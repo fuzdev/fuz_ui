@@ -40,7 +40,7 @@
 	}: SvelteHTMLElements['svg'] & {
 		data: SvgData;
 		/**
-		 * Overrides `data.fill`.
+		 * Overrides `data.fill`; without either, the fill is `currentColor`.
 		 */
 		fill?: string | null;
 		/**
@@ -63,7 +63,8 @@
 		shrink?: boolean;
 	} = $props();
 
-	const final_fill = $derived(fill ?? data.fill ?? 'var(--text_color, #000)'); // can be overridden by each path's `fill` attribute
+	// `currentColor` follows the element's `color`, as a selected button's inverse text does; each path's `fill` attribute can override it
+	const final_fill = $derived(fill ?? data.fill ?? 'currentColor');
 	const final_width = $derived(width ?? size); // TODO @many default value? `100%` or omitted or something else?
 	const final_height = $derived(height ?? size); // TODO @many default value? `100%` or omitted or something else?
 

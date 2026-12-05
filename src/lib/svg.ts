@@ -19,7 +19,7 @@ export interface SvgData {
 	 */
 	style?: string | null;
 	/**
-	 * Default `fill` for every `path`, falling back to `var(--text_color, #000)`.
+	 * Default `fill` for every `path`, falling back to `currentColor` (the `color` in effect).
 	 * Overridden by the component's `fill` prop, and per-path by a path's own `fill`.
 	 */
 	fill?: string | null;

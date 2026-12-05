@@ -72,14 +72,12 @@
 			<Svg data={logo_fuz} fill="var(--palette_b_50)" />
 		</p>
 		<p>
-			Set <code>--text_color</code> on the component or a parent, for svgs that have no default
-			fill:
+			Set <code>color</code> on the component or a parent (the default fill is
+			<code>currentColor</code>), for svgs that have no default fill:
 		</p>
-		<Code
-			content={`<span style:--text_color="var(--palette_i_50)"><Svg data={logo_github} /></span>`}
-		/>
+		<Code content={`<span style:color="var(--palette_i_50)"><Svg data={logo_github} /></span>`} />
 		<p class="width_atmost_sm">
-			<span style:--text_color="var(--palette_i_50)"><Svg data={logo_github} /></span>
+			<span style:color="var(--palette_i_50)"><Svg data={logo_github} /></span>
 		</p>
 	</TomeSection>
 	<TomeSection>
