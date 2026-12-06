@@ -1,5 +1,11 @@
 # @fuzdev/fuz_ui
 
+## 0.234.0
+
+### Minor Changes
+
+- break: `Svg`'s default fill is `currentColor`, was `var(--text_color, #000)`, so an icon follows its element's `color` (a selected button's icon now draws in its inverse text color); an ancestor setting only `--text_color` no longer tints an icon, so set `color` or pass `fill` ([e0ac6a7](https://github.com/fuzdev/fuz_ui/commit/e0ac6a7))
+
 ## 0.233.0
 
 ### Minor Changes
