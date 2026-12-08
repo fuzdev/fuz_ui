@@ -6,7 +6,7 @@
 
 	import { icon_checkmark, icon_copy } from './icons.ts';
 	import Svg from './Svg.svelte';
-	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
+	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 
 	// TODO @many should this have the Button suffix?
 
@@ -34,8 +34,8 @@
 		children?: Snippet<[copied: boolean, failed: boolean]>;
 	} = $props();
 
-	const get_labels = fuz_ui_labels_context.get();
-	const labels = $derived(get_labels());
+	const get_texts = fuz_ui_texts_context.get();
+	const texts = $derived(get_texts());
 
 	// These are for visual feedback
 	let copied = $state.raw(false);
@@ -68,7 +68,7 @@
 
 <button
 	type="button"
-	title={labels.copy_to_clipboard()}
+	title={texts.copy_to_clipboard()}
 	{...rest}
 	class={[
 		'copy-to-clipboard',

@@ -45,7 +45,7 @@
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { afterNavigate } from '$app/navigation';
 
-	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
+	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 
 	const {
 		aside,
@@ -64,15 +64,15 @@
 		 */
 		aside_width?: string;
 		/**
-		 * The stacked toggle's text. Defaults to the labels' `column_layout_toggle`.
+		 * The stacked toggle's text. Defaults to the texts' `column_layout_toggle`.
 		 */
 		toggle_label?: string;
 	} = $props();
 
-	const get_labels = fuz_ui_labels_context.get();
-	const labels = $derived(get_labels());
+	const get_texts = fuz_ui_texts_context.get();
+	const texts = $derived(get_texts());
 
-	const toggle_label = $derived(toggle_label_prop ?? labels.column_layout_toggle());
+	const toggle_label = $derived(toggle_label_prop ?? texts.column_layout_toggle());
 
 	const uid = $props.id();
 	const aside_id = `${uid}-aside`;

@@ -1,7 +1,7 @@
 import { create_context } from './context_helpers.ts';
 
 /**
- * The text fuz_ui's components show on their own: control titles, accessible
+ * The texts fuz_ui's components show on their own: control titles, accessible
  * names, option names, headings, chips. Content a caller passes in (a
  * button's label, a dialog's body) isn't here, nor is what the docs render
  * from an analyzed library (names, TSDoc prose, types) or an app's tomes.
@@ -16,25 +16,25 @@ import { create_context } from './context_helpers.ts';
  * `LibrarySummary`'s `npm` link and install command; code terms
  * (`bindable`, a member's modifiers, `var()`).
  *
- * Where a label has a bare form and a variant carrying more, the variant is
+ * Where a text has a bare form and a variant carrying more, the variant is
  * the bare key suffixed by what it adds (`contextmenu_error`, `contextmenu_error_message`).
  * The docs system's chrome is prefixed `docs_` and its API pages' `api_`. A
- * label whose value renders as markup (a link, a chip, code) takes a marker in
- * that value's place, which `split_label` splits around and `SplitLabel`
+ * text whose value renders as markup (a link, a chip, code) takes a marker in
+ * that value's place, which `split_text` splits around and `SplitText`
  * renders (`api_from`).
  *
- * An app in another language sets `fuz_ui_labels_context` once, at its root.
- * Every key is required, so a label fuz_ui adds is a type error where an app
+ * An app in another language sets `fuz_ui_texts_context` once, at its root.
+ * Every key is required, so a text fuz_ui adds is a type error where an app
  * translates, rather than English left silently on its pages.
  *
- * Every label is a function, the shape message tools compile to: one with no
+ * Every text is a function, the shape message tools compile to: one with no
  * value in it takes nothing (`close()`), one with values takes one object of
  * named values (`select_option({option})`). So an app's compiled messages,
  * with the same keys and placeholder names, satisfy the type as they are, and
- * a label passed around or destructured still reads the current locale when
+ * a text passed around or destructured still reads the current locale when
  * called, where a copied string or getter would keep the old one.
  */
-export interface FuzUiLabels {
+export interface FuzUiTexts {
 	/** `CopyToClipboard`'s title. */
 	copy_to_clipboard: () => string;
 	/** `PasteFromClipboard`'s title. */
@@ -87,7 +87,7 @@ export interface FuzUiLabels {
 	paste: () => string;
 	/**
 	 * `Redirect`'s line with no `children`: `url` stands where the link to the
-	 * target renders (see `split_label`).
+	 * target renders (see `split_text`).
 	 */
 	redirect_to: (params: { url: string }) => string;
 	/** `ColumnLayout`'s toggle for its stacked aside, unless the caller passes `toggle_label`. */
@@ -130,7 +130,7 @@ export interface FuzUiLabels {
 	api_docs_title: (params: { package_name: string }) => string;
 	/**
 	 * `ApiIndex`'s minimal content: `tome` stands where the link to the API
-	 * tome renders (see `split_label`).
+	 * tome renders (see `split_text`).
 	 */
 	api_browse_full: (params: { tome: string }) => string;
 	/** `ApiModule`'s page title, given the module's path and the package's name. */
@@ -146,9 +146,9 @@ export interface FuzUiLabels {
 	api_re_exports: () => string;
 	api_depends_on: () => string;
 	api_imported_by: () => string;
-	/** A star re-export: `module` stands where its module renders (see `split_label`). */
+	/** A star re-export: `module` stands where its module renders (see `split_text`). */
 	api_everything_from: (params: { module: string }) => string;
-	/** Named re-exports: `module` stands where their module renders (see `split_label`). */
+	/** Named re-exports: `module` stands where their module renders (see `split_text`). */
 	api_from: (params: { module: string }) => string;
 	/** A re-export of a type only. */
 	api_re_export_type: () => string;
@@ -183,7 +183,7 @@ export interface FuzUiLabels {
 	api_css_custom_properties: () => string;
 	/**
 	 * The note on inferred CSS custom properties: each value stands where its
-	 * markup renders (see `split_label`), `inferred` the chip and the others
+	 * markup renders (see `split_text`), `inferred` the chip and the others
 	 * code.
 	 */
 	api_css_inferred_note: (params: {
@@ -215,8 +215,8 @@ export interface FuzUiLabels {
 	api_field_hashlink: (params: { fragment: string }) => string;
 }
 
-/** fuz_ui's labels in English, what every component reads when no app sets its own. */
-export const FUZ_UI_LABELS_EN: FuzUiLabels = {
+/** fuz_ui's texts in English, what every component reads when no app sets its own. */
+export const FUZ_UI_TEXTS_EN: FuzUiTexts = {
 	copy_to_clipboard: () => 'copy to clipboard',
 	paste_from_clipboard: () => 'paste from clipboard',
 	close: () => 'close',
@@ -316,50 +316,50 @@ export const FUZ_UI_LABELS_EN: FuzUiLabels = {
 	api_field_hashlink: ({ fragment }) => `link to ${fragment}`
 };
 
-const get_labels_en = (): FuzUiLabels => FUZ_UI_LABELS_EN;
+const get_texts_en = (): FuzUiTexts => FUZ_UI_TEXTS_EN;
 
 /**
- * The labels fuz_ui's components read, as a getter: a component calls it
+ * The texts fuz_ui's components read, as a getter: a component calls it
  * while rendering, so a getter that reads reactive state (the app's locale)
- * swaps every label in place when that state changes. Unset, it returns
- * `FUZ_UI_LABELS_EN`.
+ * swaps every text in place when that state changes. Unset, it returns
+ * `FUZ_UI_TEXTS_EN`.
  *
  * @example
  * ```ts
- * // the app's root layout: one labels object per locale, swapped whole
- * fuz_ui_labels_context.set(() => fuz_ui_labels_by_locale[locale_state.locale]);
+ * // the app's root layout: one texts object per locale, swapped whole
+ * fuz_ui_texts_context.set(() => fuz_ui_texts_by_locale[locale_state.locale]);
  * // or one object of functions that read the locale, such as compiled messages
- * fuz_ui_labels_context.set(() => fuz_ui_label_messages);
+ * fuz_ui_texts_context.set(() => fuz_ui_text_messages);
  * ```
  */
-export const fuz_ui_labels_context = create_context<() => FuzUiLabels>(() => get_labels_en);
+export const fuz_ui_texts_context = create_context<() => FuzUiTexts>(() => get_texts_en);
 
-/** A piece of a split label: its text, or the name of a slot a component fills with markup. */
-export type LabelPiece<T extends string = string> =
+/** A piece of a split text: a run of its words, or the name of a slot a component fills with markup. */
+export type TextPiece<T extends string = string> =
 	{ text: string; slot?: undefined } | { text?: undefined; slot: T };
 
-const LABEL_SLOT_MARK = '\u0000';
+const TEXT_SLOT_MARK = '\u0000';
 
 /**
- * Splits a label around values a component renders as markup of its own (a
- * link, a chip, code), which a label's string can't carry: calls `label` with
+ * Splits a text around values a component renders as markup of its own (a
+ * link, a chip, code), which a text's string can't carry: calls `text` with
  * a marker in each slot's place, so the pieces come back in the order the
- * label's language puts them. A slot the label's text leaves out, or whose
+ * text's language puts them. A slot the text leaves out, or whose
  * marker it alters, is missing from the pieces; a slot it repeats comes back
  * each time.
  *
- * @param label - a label whose values are the slots, such as `api_from`
- * @param slots - the slot names, the label's value names
+ * @param text - a text whose values are the slots, such as `api_from`
+ * @param slots - the slot names, the text's value names
  * @returns the text between the slots, and each slot by name, in order
  */
-export const split_label = <T extends string>(
-	label: (params: Record<T, string>) => string,
+export const split_text = <T extends string>(
+	text: (params: Record<T, string>) => string,
 	slots: ReadonlyArray<T>
-): Array<LabelPiece<T>> => {
+): Array<TextPiece<T>> => {
 	const params = {} as Record<T, string>;
-	for (const slot of slots) params[slot] = LABEL_SLOT_MARK + slot + LABEL_SLOT_MARK;
-	const parts = label(params).split(LABEL_SLOT_MARK);
-	const pieces: Array<LabelPiece<T>> = [];
+	for (const slot of slots) params[slot] = TEXT_SLOT_MARK + slot + TEXT_SLOT_MARK;
+	const parts = text(params).split(TEXT_SLOT_MARK);
+	const pieces: Array<TextPiece<T>> = [];
 	for (let i = 0; i < parts.length; i++) {
 		const part = parts[i]!;
 		// the marks pair up, so the odd parts are the slot names between them

@@ -24,8 +24,8 @@
 			/**
 			 * The section's fragment, the target of its hashlink and page link.
 			 * Used verbatim, not slugified. Defaults to `text` slugified; a heading
-			 * whose text is a label passes its own, so the fragment stays put across
-			 * languages.
+			 * whose text comes from the texts passes its own, so the fragment stays
+			 * put across languages.
 			 */
 			fragment?: string;
 			tag?: DocsLinkTag;

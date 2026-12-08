@@ -7,8 +7,8 @@
 	import ApiModulesList from './ApiModulesList.svelte';
 	import ApiDeclarationList from './ApiDeclarationList.svelte';
 	import { ApiSearchState } from './api_search.svelte.ts';
-	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
-	import SplitLabel from './SplitLabel.svelte';
+	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
+	import SplitText from './SplitText.svelte';
 
 	const {
 		library: library_prop,
@@ -37,21 +37,21 @@
 
 	const search = $derived(new ApiSearchState(library));
 
-	const get_labels = fuz_ui_labels_context.get();
-	const labels = $derived(get_labels());
+	const get_texts = fuz_ui_texts_context.get();
+	const texts = $derived(get_texts());
 </script>
 
 <svelte:head>
-	<title>{labels.api_docs_title({ package_name: library.pkg_json.name })}</title>
+	<title>{texts.api_docs_title({ package_name: library.pkg_json.name })}</title>
 </svelte:head>
 
 <TomeContent {tome}>
 	{#if minimal}
 		<section>
 			<p>
-				<SplitLabel label={labels.api_browse_full} slots={['tome']}>
+				<SplitText text={texts.api_browse_full} slots={['tome']}>
 					{#snippet children()}<TomeLink slug="api" />{/snippet}
-				</SplitLabel>
+				</SplitText>
 			</p>
 		</section>
 	{:else}

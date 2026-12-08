@@ -1,24 +1,24 @@
 <script lang="ts">
-	// Test harness: sets `fuz_ui_labels_context` from a switchable locale and
+	// Test harness: sets `fuz_ui_texts_context` from a switchable locale and
 	// renders the components that read it, plus a `ContextmenuRoot` when given
-	// a `contextmenu`, for `fuz_ui_labels` tests.
+	// a `contextmenu`, for `fuz_ui_texts` tests.
 	import ContextmenuRoot from '#lib/ContextmenuRoot.svelte';
 	import type { ContextmenuState } from '#lib/contextmenu_state.svelte.ts';
 	import CopyToClipboard from '#lib/CopyToClipboard.svelte';
 	import Hashlink from '#lib/Hashlink.svelte';
 	import HueInput from '#lib/HueInput.svelte';
 	import RadioMenu from '#lib/RadioMenu.svelte';
-	import { fuz_ui_labels_context, type FuzUiLabels } from '#lib/fuz_ui_labels.ts';
+	import { fuz_ui_texts_context, type FuzUiTexts } from '#lib/fuz_ui_texts.ts';
 
 	const {
-		labels_by_locale,
+		texts_by_locale,
 		contextmenu
-	}: { labels_by_locale: Record<'en' | 'xx', FuzUiLabels>; contextmenu?: ContextmenuState } =
+	}: { texts_by_locale: Record<'en' | 'xx', FuzUiTexts>; contextmenu?: ContextmenuState } =
 		$props();
 
 	// the app's locale state, switched by the button below
 	let locale: 'en' | 'xx' = $state.raw('en');
-	fuz_ui_labels_context.set(() => labels_by_locale[locale]);
+	fuz_ui_texts_context.set(() => texts_by_locale[locale]);
 
 	let picked = $state.raw('a');
 </script>

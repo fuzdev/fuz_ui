@@ -4,7 +4,7 @@
 	import type { Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
-	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
+	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 
 	/**
 	 * A horizontal menu of joined `menuitemradio` buttons with one selected -
@@ -31,7 +31,7 @@
 		onselect?: (option: T) => void;
 		/** The display text of an option - also the default `title` source. */
 		label: (option: T) => string;
-		/** The button title, defaulting to the labels' `select_option` / `option_is_selected` over `label`. */
+		/** The button title, defaulting to the texts' `select_option` / `option_is_selected` over `label`. */
 		title?: (option: T, selected: boolean) => string;
 		/**
 		 * Keys the options list; defaults to the option itself, so a label that
@@ -42,15 +42,15 @@
 		children?: Snippet<[option: T, selected: boolean]>;
 	} = $props();
 
-	const get_labels = fuz_ui_labels_context.get();
-	const labels = $derived(get_labels());
+	const get_texts = fuz_ui_texts_context.get();
+	const texts = $derived(get_texts());
 
 	const title_of = (option: T, selected: boolean): string =>
 		title
 			? title(option, selected)
 			: selected
-				? labels.option_is_selected({ option: label(option) })
-				: labels.select_option({ option: label(option) });
+				? texts.option_is_selected({ option: label(option) })
+				: texts.select_option({ option: label(option) });
 </script>
 
 <menu {...rest} class={['radio-menu unstyled', rest.class]}>

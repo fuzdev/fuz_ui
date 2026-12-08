@@ -268,8 +268,8 @@ mdz itself (`Mdz`, `MdzRoot`, `MdzStream`, the preprocessor) lives in `@fuzdev/m
   a stanced theme renders through an injected `resolve_theme`, and construction
   throws when the registry or fallback holds one without it
 - `Redirect` - client-side redirects
-- `SplitLabel` - renders a label around markup of a component's own (a link,
-  a chip, code), a snippet per slot, over `split_label`
+- `SplitText` - renders a text around markup of a component's own (a link,
+  a chip, code), a snippet per slot, over `split_text`
 
 ## Key library files
 
@@ -280,8 +280,8 @@ mdz itself (`Mdz`, `MdzRoot`, `MdzStream`, the preprocessor) lives in `@fuzdev/m
   `save_theme`/`load_theme` persist a registry theme by name, a contrast
   composition of one as `{name, contrast}`, any other whole
 - `context_helpers.ts` - Svelte context utilities (`create_context()`)
-- `fuz_ui_labels.ts` - `FuzUiLabels`, `FUZ_UI_LABELS_EN`, and
-  `fuz_ui_labels_context`: the text components show on their own, for an
+- `fuz_ui_texts.ts` - `FuzUiTexts`, `FUZ_UI_TEXTS_EN`, and
+  `fuz_ui_texts_context`: the words components show on their own, for an
   app in another language (see the context system below)
 
 ### Component helpers
@@ -421,23 +421,24 @@ All contexts use the standardized pattern via `context_helpers.ts`:
 - `tome_context` - current documentation page (Tome)
 - `docs_links_context` - documentation navigation (DocsLinks class)
 
-**Labels:**
+**Texts:**
 
-- `fuz_ui_labels_context` - `() => FuzUiLabels`, English (`FUZ_UI_LABELS_EN`)
+- `fuz_ui_texts_context` - `() => FuzUiTexts`, English (`FUZ_UI_TEXTS_EN`)
   when unset. An app in another language sets it once at its root, with a
-  getter reading its locale, so a language switch swaps every label in
-  place; every key is required, so a new label is a type error in each
-  translating app. Every label is a function, of nothing (`close()`) or of
+  getter reading its locale, so a language switch swaps every text in
+  place; every key is required, so a new text is a type error in each
+  translating app. Every text is a function, of nothing (`close()`) or of
   one object of named values (`select_option({option})`), the shape
-  compiled messages have; a destructured label stays live. The `labels`
-  tome is the adoption guide, with a pseudo-locale demo. `FuzUiLabels`' TSDoc
+  compiled messages have; a destructured text stays live. The `texts`
+  tome is the adoption guide, with a pseudo-locale demo. `FuzUiTexts`' TSDoc
   lists which components read it (the docs and API components included,
   keys prefixed `docs_` and `api_`) and what stays as it is (the Fuz
   ecosystem links, `LibrarySummary`'s npm link and install command, code
-  terms). A label whose value renders as markup is split around a marker
-  with `split_label` and rendered with `SplitLabel`; a `TomeSectionHeader`
-  whose `text` is a label passes `fragment`, so its anchor stays English.
-  fuz_app's components read their own `fuz_app_labels_context`
+  terms). A text whose value renders as markup is split around a marker
+  with `split_text` and rendered with `SplitText`; a `TomeSectionHeader`
+  whose `text` is one of the texts passes `fragment`, so its anchor stays
+  English. fuz_app's components read their own texts, with keys disjoint
+  from these.
 
 **Layout:**
 

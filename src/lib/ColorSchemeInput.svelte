@@ -4,12 +4,12 @@
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
 	import { theme_state_context } from './theme_state.svelte.ts';
-	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
+	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 	import RadioMenu from './RadioMenu.svelte';
 
 	const get_theme_state = theme_state_context.get();
-	const get_labels = fuz_ui_labels_context.get();
-	const labels = $derived(get_labels());
+	const get_texts = fuz_ui_texts_context.get();
+	const texts = $derived(get_texts());
 
 	const {
 		value = get_theme_state(),
@@ -23,11 +23,11 @@
 	{...rest}
 	options={color_schemes}
 	bind:value={value.color_scheme}
-	label={(color_scheme) => labels[`color_scheme_${color_scheme}` as const]()}
+	label={(color_scheme) => texts[`color_scheme_${color_scheme}` as const]()}
 	title={(color_scheme, selected) => {
-		const scheme = labels[`color_scheme_${color_scheme}` as const]();
+		const scheme = texts[`color_scheme_${color_scheme}` as const]();
 		return selected
-			? labels.color_scheme_is_selected({ scheme })
-			: labels.select_color_scheme({ scheme });
+			? texts.color_scheme_is_selected({ scheme })
+			: texts.select_color_scheme({ scheme });
 	}}
 />

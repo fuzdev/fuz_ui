@@ -194,7 +194,7 @@ export const to_type_text_tokens = (
  * Splits each terminal `code` token of a rendered `TypeJson` tree at the names
  * `to_type_text_tokens` finds, so the names inside terminal text (`typeof A`,
  * `{ a: A; }`, `(a: A) => B`) link as the same text rendered flat does. `text`
- * tokens (punctuation, tuple labels) and `name` tokens pass through unscanned.
+ * tokens (punctuation, tuple texts) and `name` tokens pass through unscanned.
  * A split name carries no `module`, so it resolves by name, as a flat string's
  * names do.
  *

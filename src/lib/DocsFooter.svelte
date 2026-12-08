@@ -5,7 +5,7 @@
 
 	import Svg from './Svg.svelte';
 	import { logo_github } from './logos.ts';
-	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
+	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 
 	const {
 		repo_url,
@@ -29,8 +29,8 @@
 		logo_footer?: Snippet;
 	} = $props();
 
-	const get_labels = fuz_ui_labels_context.get();
-	const labels = $derived(get_labels());
+	const get_texts = fuz_ui_texts_context.get();
+	const texts = $derived(get_texts());
 </script>
 
 <footer {...rest} class="box {rest.class}">
@@ -39,7 +39,7 @@
 		{@render logo_header?.()}
 		{#if repo_url}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-			<a href={repo_url} rel="me" title={labels.docs_source_code()}>{@render logo_mark()}</a>
+			<a href={repo_url} rel="me" title={texts.docs_source_code()}>{@render logo_mark()}</a>
 		{:else}
 			{@render logo_mark()}
 		{/if}

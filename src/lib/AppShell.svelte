@@ -102,7 +102,7 @@
 	import { is_editable, swallow } from '@fuzdev/fuz_util/dom.ts';
 
 	import { SidebarState, sidebar_state_context } from './sidebar_state.svelte.ts';
-	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
+	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 
 	// what can take focus from the keyboard, narrowed further by `tabIndex`
 	const FOCUSABLE_SELECTOR =
@@ -131,8 +131,8 @@
 		/**
 		 * Accessible name for the sidebar while it's the narrow-mode overlay,
 		 * announced as a modal dialog, and for the built-in toggle — for a
-		 * sidebar that's more than the app's one (`Docs` passes the labels' `docs_menu`).
-		 * Defaults to the labels' `sidebar`.
+		 * sidebar that's more than the app's one (`Docs` passes the texts' `docs_menu`).
+		 * Defaults to the texts' `sidebar`.
 		 */
 		sidebar_label?: string;
 		/**
@@ -173,12 +173,12 @@
 	// viewport-dependent, only for `inert` and input handling (always `false` in SSR)
 	const overlay_open = $derived(sidebar_state.narrow && narrow_open);
 
-	const get_labels = fuz_ui_labels_context.get();
-	const labels = $derived(get_labels());
-	const sidebar_label = $derived(sidebar_label_prop ?? labels.sidebar());
+	const get_texts = fuz_ui_texts_context.get();
+	const texts = $derived(get_texts());
+	const sidebar_label = $derived(sidebar_label_prop ?? texts.sidebar());
 
 	const button_title = $derived(
-		(sidebar_state.show ? labels.hide_sidebar() : labels.show_sidebar()) +
+		(sidebar_state.show ? texts.hide_sidebar() : texts.show_sidebar()) +
 			(keyboard_shortcut ? ` [${keyboard_shortcut}]` : '')
 	);
 

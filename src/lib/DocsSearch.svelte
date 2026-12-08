@@ -3,7 +3,7 @@
 
 	import { icon_close } from './icons.ts';
 	import Svg from './Svg.svelte';
-	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
+	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 
 	let {
 		placeholder,
@@ -15,7 +15,7 @@
 		...rest
 	}: SvelteHTMLElements['input'] & {
 		/**
-		 * Defaults to the labels' `docs_search_placeholder`.
+		 * Defaults to the texts' `docs_search_placeholder`.
 		 */
 		placeholder?: string;
 		/**
@@ -37,16 +37,16 @@
 		search_query: string;
 	} = $props();
 
-	const get_labels = fuz_ui_labels_context.get();
-	const labels = $derived(get_labels());
+	const get_texts = fuz_ui_texts_context.get();
+	const texts = $derived(get_texts());
 
 	const has_search = $derived(search_query.trim().length > 0);
 
 	const total_text = $derived.by(() => {
 		const parts: Array<string> = [];
-		if (module_count !== undefined) parts.push(labels.api_module_count({ count: module_count }));
+		if (module_count !== undefined) parts.push(texts.api_module_count({ count: module_count }));
 		if (declaration_count !== undefined) {
-			parts.push(labels.api_declaration_count({ count: declaration_count }));
+			parts.push(texts.api_declaration_count({ count: declaration_count }));
 		}
 		return parts.join(' · ');
 	});
@@ -56,13 +56,13 @@
 		const parts: Array<string> = [];
 		if (filtered_declaration_count === undefined) {
 			if (filtered_module_count !== undefined) {
-				parts.push(labels.docs_search_found_modules({ count: filtered_module_count }));
+				parts.push(texts.docs_search_found_modules({ count: filtered_module_count }));
 			}
 		} else {
 			if (filtered_module_count !== undefined) {
-				parts.push(labels.api_module_count({ count: filtered_module_count }));
+				parts.push(texts.api_module_count({ count: filtered_module_count }));
 			}
-			parts.push(labels.docs_search_found_declarations({ count: filtered_declaration_count }));
+			parts.push(texts.docs_search_found_declarations({ count: filtered_declaration_count }));
 		}
 		return parts.join(' · ');
 	});
@@ -72,7 +72,7 @@
 	<input
 		{...rest}
 		type="search"
-		placeholder={placeholder ?? labels.docs_search_placeholder()}
+		placeholder={placeholder ?? texts.docs_search_placeholder()}
 		bind:value={search_query}
 	/>
 	{#if has_search}
@@ -82,8 +82,8 @@
 			onclick={() => {
 				search_query = '';
 			}}
-			title={labels.docs_search_clear()}
-			aria-label={labels.docs_search_clear()}
+			title={texts.docs_search_clear()}
+			aria-label={texts.docs_search_clear()}
 		>
 			<Svg data={icon_close} />
 		</button>

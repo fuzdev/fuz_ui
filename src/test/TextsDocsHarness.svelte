@@ -1,11 +1,11 @@
 <!--
 @component
 
-Test harness: sets `fuz_ui_labels_context` to the given labels, and the docs
+Test harness: sets `fuz_ui_texts_context` to the given texts, and the docs
 contexts `ApiModulesList`'s section needs, around `ApiModulesList` (an empty
 search, so its header and empty state show), `DocsSearch` unfiltered and
 filtered both ways, and the components with fallback text of their own
-(`PasteFromClipboard`, `Redirect`, `ColumnLayout`), for `fuz_ui_labels`
+(`PasteFromClipboard`, `Redirect`, `ColumnLayout`), for `fuz_ui_texts`
 server-render tests.
 -->
 <script lang="ts">
@@ -15,12 +15,12 @@ server-render tests.
 	import PasteFromClipboard from '#lib/PasteFromClipboard.svelte';
 	import Redirect from '#lib/Redirect.svelte';
 	import { DocsLinks, docs_links_context } from '#lib/docs_helpers.svelte.ts';
-	import { fuz_ui_labels_context, type FuzUiLabels } from '#lib/fuz_ui_labels.ts';
+	import { fuz_ui_texts_context, type FuzUiTexts } from '#lib/fuz_ui_texts.ts';
 
-	const { labels }: { labels: FuzUiLabels } = $props();
+	const { texts }: { texts: FuzUiTexts } = $props();
 
 	// svelte-ignore state_referenced_locally
-	fuz_ui_labels_context.set(() => labels);
+	fuz_ui_texts_context.set(() => texts);
 	docs_links_context.set(new DocsLinks());
 </script>
 

@@ -6,7 +6,7 @@
 	import { contextmenu_context, type ContextmenuRun } from './contextmenu_state.svelte.ts';
 	import type { SvgData } from './svg.ts';
 	import ContextmenuIcon from './ContextmenuIcon.svelte';
-	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
+	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 
 	const {
 		run,
@@ -29,8 +29,8 @@
 		() => disabled_prop
 	);
 
-	const get_labels = fuz_ui_labels_context.get();
-	const labels = $derived(get_labels());
+	const get_texts = fuz_ui_texts_context.get();
+	const texts = $derived(get_texts());
 
 	const { selected, pending, failed, error_message } = $derived(entry);
 	const disabled = $derived(entry.disabled());
@@ -50,8 +50,8 @@
 	tabindex="-1"
 	title={failed
 		? error_message === null
-			? labels.contextmenu_error()
-			: labels.contextmenu_error_message({ message: error_message })
+			? texts.contextmenu_error()
+			: texts.contextmenu_error_message({ message: error_message })
 		: undefined}
 	onclick={disabled
 		? undefined

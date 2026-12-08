@@ -39,7 +39,7 @@ export class EntryState {
 
 	selected: boolean = $state.raw(false);
 	pending: boolean = $state.raw(false);
-	/** Whether the last activation failed; `ContextmenuEntry` words it through the labels. */
+	/** Whether the last activation failed; `ContextmenuEntry` words it through the texts. */
 	failed: boolean = $state.raw(false);
 	/** The last failure's own message, `null` when it carried none or an empty one (or nothing failed). */
 	error_message: string | null = $state.raw(null);

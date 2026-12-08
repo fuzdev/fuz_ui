@@ -1,21 +1,21 @@
 <!--
 @component
 
-Test harness: sets `fuz_ui_labels_context` to the given labels and the docs
+Test harness: sets `fuz_ui_texts_context` to the given texts and the docs
 contexts `ApiModule` needs, then renders `ApiModule` for a module with each
-kind of re-export, for `fuz_ui_labels` server-render tests.
+kind of re-export, for `fuz_ui_texts` server-render tests.
 -->
 <script lang="ts">
 	import ApiModule from '#lib/ApiModule.svelte';
 	import { DocsLinks, docs_links_context } from '#lib/docs_helpers.svelte.ts';
-	import { fuz_ui_labels_context, type FuzUiLabels } from '#lib/fuz_ui_labels.ts';
+	import { fuz_ui_texts_context, type FuzUiTexts } from '#lib/fuz_ui_texts.ts';
 	import { Library } from '#lib/library.svelte.ts';
 	import type { Tome } from '#lib/tome.ts';
 
-	const { labels }: { labels: FuzUiLabels } = $props();
+	const { texts }: { texts: FuzUiTexts } = $props();
 
 	// svelte-ignore state_referenced_locally
-	fuz_ui_labels_context.set(() => labels);
+	fuz_ui_texts_context.set(() => texts);
 	docs_links_context.set(new DocsLinks());
 
 	const library = new Library({

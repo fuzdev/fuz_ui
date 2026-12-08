@@ -3,8 +3,8 @@
  */
 
 /**
- * The labels context reaches the components that read it, and a switch of
- * the locale its getter reads swaps their labels in place.
+ * The texts context reaches the components that read it, and a switch of
+ * the locale its getter reads swaps their texts in place.
  *
  * @module
  */
@@ -12,11 +12,11 @@
 import { describe, test, assert, afterEach, vi } from 'vitest';
 import { flushSync } from 'svelte';
 
-import { FUZ_UI_LABELS_EN, type FuzUiLabels } from '#lib/fuz_ui_labels.ts';
+import { FUZ_UI_TEXTS_EN, type FuzUiTexts } from '#lib/fuz_ui_texts.ts';
 import type { DeclarationJsonInput } from 'svelte-docinfo/types.js';
 import { Declaration } from '#lib/declaration.svelte.ts';
 import type { Module } from '#lib/module.svelte.ts';
-import LabelsHarness from './LabelsHarness.svelte';
+import TextsHarness from './TextsHarness.svelte';
 import DeclarationDetailHarness from './DeclarationDetailHarness.svelte';
 import { fake_library } from './library_test_helpers.ts';
 import { ContextmenuState } from '#lib/contextmenu_state.svelte.ts';
@@ -30,14 +30,14 @@ class ResizeObserverMock {
 }
 vi.stubGlobal('ResizeObserver', ResizeObserverMock);
 
-/** Labels that name their key and values, so a test sees which label rendered. */
-const LABELS_XX = Object.fromEntries(
-	Object.keys(FUZ_UI_LABELS_EN).map((key) => [
+/** Texts that name their key and values, so a test sees which text rendered. */
+const TEXTS_XX = Object.fromEntries(
+	Object.keys(FUZ_UI_TEXTS_EN).map((key) => [
 		key,
 		(params?: Record<string, unknown>) =>
 			params ? `xx:${key}:${Object.values(params).join(',')}` : `xx:${key}`
 	])
-) as unknown as FuzUiLabels;
+) as unknown as FuzUiTexts;
 
 let mounted: { instance: any; container: HTMLElement } | null = null;
 
@@ -49,8 +49,8 @@ afterEach(async () => {
 });
 
 const mount_harness = (contextmenu?: ContextmenuState): HTMLElement => {
-	mounted = mount_component(LabelsHarness as any, {
-		labels_by_locale: { en: FUZ_UI_LABELS_EN, xx: LABELS_XX },
+	mounted = mount_component(TextsHarness as any, {
+		texts_by_locale: { en: FUZ_UI_TEXTS_EN, xx: TEXTS_XX },
 		contextmenu
 	});
 	flushSync();
@@ -73,8 +73,8 @@ const read = (container: HTMLElement): Array<string | null> => [
 	container.querySelectorAll('.radio-menu button')[1]?.getAttribute('title') ?? null
 ];
 
-describe('fuz_ui_labels_context', () => {
-	test('components read the labels set above them', () => {
+describe('fuz_ui_texts_context', () => {
+	test('components read the texts set above them', () => {
 		const container = mount_harness();
 		assert.deepEqual(read(container), [
 			'copy to clipboard',
@@ -85,7 +85,7 @@ describe('fuz_ui_labels_context', () => {
 		]);
 	});
 
-	test('a locale switch swaps the labels in place', () => {
+	test('a locale switch swaps the texts in place', () => {
 		const container = mount_harness();
 		const radio_button = container.querySelectorAll('.radio-menu button')[1];
 		switch_locale(container);
@@ -109,7 +109,7 @@ describe('fuz_ui_labels_context', () => {
 	});
 });
 
-describe('fuz_ui_labels_context in the context menu', () => {
+describe('fuz_ui_texts_context in the context menu', () => {
 	const open_failing = async (
 		contextmenu: ContextmenuState,
 		container: HTMLElement,
@@ -139,7 +139,7 @@ describe('fuz_ui_labels_context in the context menu', () => {
 		return item;
 	};
 
-	test('the menu label and a failed entry title read the labels', async () => {
+	test("the menu's accessible name and a failed entry's title read the texts", async () => {
 		const contextmenu = new ContextmenuState();
 		const container = mount_harness(contextmenu);
 		switch_locale(container);
@@ -151,7 +151,7 @@ describe('fuz_ui_labels_context in the context menu', () => {
 		assert.strictEqual(item.getAttribute('title'), 'xx:contextmenu_error');
 	});
 
-	test('a failed entry with a message words it through the labels', async () => {
+	test('a failed entry with a message words it through the texts', async () => {
 		const contextmenu = new ContextmenuState();
 		const container = mount_harness(contextmenu);
 		switch_locale(container);
@@ -160,8 +160,8 @@ describe('fuz_ui_labels_context in the context menu', () => {
 	});
 });
 
-describe('fuz_ui_labels_context in DeclarationDetail', () => {
-	const mount_detail = (labels: FuzUiLabels): HTMLElement => {
+describe('fuz_ui_texts_context in DeclarationDetail', () => {
+	const mount_detail = (texts: FuzUiTexts): HTMLElement => {
 		const module = { path: 'A.ts', library: { pkg_json: { name: 'pkg' } } };
 		const declaration = new Declaration(
 			module as unknown as Module,
@@ -181,13 +181,13 @@ describe('fuz_ui_labels_context in DeclarationDetail', () => {
 		mounted = mount_component(DeclarationDetailHarness as any, {
 			declaration,
 			library: fake_library(),
-			labels
+			texts
 		});
 		flushSync();
 		return mounted.container;
 	};
 
-	const mount_css = (labels: FuzUiLabels): HTMLElement => {
+	const mount_css = (texts: FuzUiTexts): HTMLElement => {
 		const module = { path: 'A.svelte', library: { pkg_json: { name: 'pkg' } } };
 		const declaration = new Declaration(
 			module as unknown as Module,
@@ -203,7 +203,7 @@ describe('fuz_ui_labels_context in DeclarationDetail', () => {
 		mounted = mount_component(DeclarationDetailHarness as any, {
 			declaration,
 			library: fake_library(),
-			labels
+			texts
 		});
 		flushSync();
 		return mounted.container;
@@ -215,8 +215,8 @@ describe('fuz_ui_labels_context in DeclarationDetail', () => {
 	const to_chips = (container: HTMLElement): Array<string> =>
 		Array.from(container.querySelectorAll('.chip')).map((c) => c.textContent.trim());
 
-	test('section labels and chips read the labels set above them', async () => {
-		const en = mount_detail(FUZ_UI_LABELS_EN);
+	test('section labels and chips read the texts set above them', async () => {
+		const en = mount_detail(FUZ_UI_TEXTS_EN);
 		assert.deepEqual(to_section_labels(en), ['parameters', 'returns', 'since', 'see also']);
 		assert.includeMembers(to_chips(en), ['internal', 'alias of g in b.ts']);
 		assert.strictEqual(
@@ -226,7 +226,7 @@ describe('fuz_ui_labels_context in DeclarationDetail', () => {
 		await unmount_component(mounted!.instance, mounted!.container);
 		mounted = null;
 
-		const xx = mount_detail(LABELS_XX);
+		const xx = mount_detail(TEXTS_XX);
 		assert.deepEqual(to_section_labels(xx), [
 			'xx:api_parameters',
 			'xx:api_returns',
@@ -240,8 +240,8 @@ describe('fuz_ui_labels_context in DeclarationDetail', () => {
 		);
 	});
 
-	test("the CSS note splits around its chip and code, in the label's order", async () => {
-		const en = mount_css(FUZ_UI_LABELS_EN);
+	test("the CSS note splits around its chip and code, in the text's order", async () => {
+		const en = mount_css(FUZ_UI_TEXTS_EN);
 		const en_note = en.querySelector('section > p');
 		assert.ok(en_note);
 		assert.strictEqual(
@@ -257,8 +257,8 @@ describe('fuz_ui_labels_context in DeclarationDetail', () => {
 		mounted = null;
 
 		// a language that puts the slots in another order keeps each one's markup
-		const reordered: FuzUiLabels = {
-			...LABELS_XX,
+		const reordered: FuzUiTexts = {
+			...TEXTS_XX,
 			api_css_inferred_note: ({ inferred, var_fallback, property_rule, cssprop_tag }) =>
 				`${cssprop_tag} | ${property_rule} | ${var_fallback} | ${inferred}`
 		};
