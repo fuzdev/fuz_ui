@@ -5,6 +5,7 @@
 	import { dialog_context, type DialogContext, type DialogCloseButtonAttrs } from './dialog.ts';
 	import { icon_close } from './icons.ts';
 	import Svg from './Svg.svelte';
+	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
 
 	/**
 	 * The default content surface for `Dialog`: a fuz_css `.pane` card with a
@@ -100,19 +101,20 @@
 	} = $props();
 
 	const dialog = dialog_context.get('DialogContent must be rendered inside a Dialog');
+	const get_labels = fuz_ui_labels_context.get();
 
 	// the default close button's attributes; `onclick` closes the dialog and the rest
 	// is handed to a custom `close_button` snippet so it can inherit the corner-anchored
 	// button by spreading them. positioning is inline (not a scoped class) so it travels
 	// into the consumer's snippet, which carries its own style scope
-	const close_button_attrs: DialogCloseButtonAttrs = {
+	const close_button_attrs: DialogCloseButtonAttrs = $derived({
 		type: 'button',
 		class: 'sized_sm plain icon_button',
 		style: 'position: absolute; top: 0; right: 0;',
 		onclick: dialog.close,
-		title: 'close',
-		'aria-label': 'close'
-	} satisfies SvelteHTMLElements['button'];
+		title: get_labels().close,
+		'aria-label': get_labels().close
+	} satisfies SvelteHTMLElements['button']);
 </script>
 
 <!-- The surface is centered by `Dialog`'s `.dialog-wrapper` flex (no wrapper of its own

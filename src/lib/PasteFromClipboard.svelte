@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
+	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
+
 	// TODO @many should this have the Button suffix?
 
 	const {
@@ -14,12 +16,14 @@
 		onerror?: (error: Error) => void;
 	} = $props();
 
+	const get_labels = fuz_ui_labels_context.get();
+
 	// TODO add docs entry, see also CopyToClipboard.svelte
 </script>
 
 <button
 	type="button"
-	title="paste from clipboard"
+	title={get_labels().paste_from_clipboard}
 	{...rest}
 	class="paste-from-clipboard {rest.class}"
 	onclick={async (e) => {
