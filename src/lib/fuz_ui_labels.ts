@@ -4,11 +4,14 @@ import { create_context } from './context_helpers.ts';
  * The text fuz_ui's components show on their own: control titles, accessible
  * names, option names. Content a caller passes in (a button's label, a
  * dialog's body) isn't here. Covered: the clipboard buttons, `DialogContent`,
- * `AppShell`, `RadioMenu`, `ColorSchemeInput`, and `Docs`' own chrome (its
- * menu and primary nav). Not yet: the docs and API content components
- * (`DocsSearch`, `DocsPageLinks`, `DocsTertiaryNav`, `ApiModule`,
- * `DeclarationDetail`, and the rest), `ContextmenuMenu`, `Hashlink`, and
- * `HueInput`, which still show English.
+ * `AppShell`, `RadioMenu`, `ColorSchemeInput`, `HueInput`, `Hashlink`, the
+ * context menu, and `Docs`' own chrome (its menu and primary nav). Not yet:
+ * the docs and API content components (`DocsSearch`, `DocsPageLinks`,
+ * `DocsTertiaryNav`, `ApiModule`, `DeclarationDetail`, and the rest), which
+ * still show English.
+ *
+ * Where a label has a bare form and a variant carrying more, the variant is
+ * the bare key suffixed by what it adds (`contextmenu_error`, `contextmenu_error_message`).
  *
  * An app in another language sets `fuz_ui_labels_context` once, at its root.
  * Every key is required, so a label fuz_ui adds is a type error where an app
@@ -54,6 +57,16 @@ export interface FuzUiLabels {
 	select_color_scheme: (params: { scheme: string }) => string;
 	/** `ColorSchemeInput`'s title for the selected scheme, given its name. */
 	color_scheme_is_selected: (params: { scheme: string }) => string;
+	/** `HueInput`'s field name, its accessible name and visible title. */
+	hue: () => string;
+	/** `Hashlink`'s accessible name. */
+	hashlink: () => string;
+	/** The context menu's accessible name. */
+	contextmenu: () => string;
+	/** A context menu entry's title after an activation failed with no message of its own. */
+	contextmenu_error: () => string;
+	/** A context menu entry's title after an activation failed, given the failure's message. */
+	contextmenu_error_message: (params: { message: string }) => string;
 }
 
 /** fuz_ui's labels in English, what every component reads when no app sets its own. */
@@ -73,7 +86,12 @@ export const FUZ_UI_LABELS_EN: FuzUiLabels = {
 	color_scheme_dark: () => 'dark',
 	color_scheme_auto: () => 'auto',
 	select_color_scheme: ({ scheme }) => `select ${scheme} color scheme`,
-	color_scheme_is_selected: ({ scheme }) => `${scheme} color scheme is selected`
+	color_scheme_is_selected: ({ scheme }) => `${scheme} color scheme is selected`,
+	hue: () => 'hue',
+	hashlink: () => 'hashlink',
+	contextmenu: () => 'context menu',
+	contextmenu_error: () => 'Error',
+	contextmenu_error_message: ({ message }) => `Error: ${message}`
 };
 
 const get_labels_en = (): FuzUiLabels => FUZ_UI_LABELS_EN;

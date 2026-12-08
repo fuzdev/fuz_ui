@@ -33,6 +33,7 @@ describe('ContextmenuState - Activation', () => {
 			const returned = contextmenu.activate(entry);
 
 			assert.strictEqual(returned, false);
+			assert.isTrue(entry.failed);
 			assert.strictEqual(entry.error_message, 'test error');
 			assert.strictEqual(contextmenu.error, 'test error');
 			// Matches the async failure path - the menu stays open to display the error.
@@ -422,30 +423,44 @@ describe('ContextmenuState - Activation', () => {
 			assert.strictEqual(contextmenu.opened, true); // menu stays open
 		});
 
-		test('activate() uses "unknown error" fallback for non-Error sync throws', () => {
+		test('activate() marks a non-Error sync throw failed with no message', () => {
 			const entry = new EntryState(contextmenu.root_menu, () => () => {
 				throw 'not an Error object'; // eslint-disable-line @typescript-eslint/only-throw-error
 			});
 
 			void contextmenu.activate(entry);
 
-			assert.strictEqual(entry.error_message, 'unknown error');
+			assert.isTrue(entry.failed);
+			assert.strictEqual(entry.error_message, null);
 			assert.strictEqual(contextmenu.error, undefined);
 		});
 
-		test('activate() uses "unknown error" fallback for async rejection with non-Error', async () => {
+		test('activate() marks a non-Error async rejection failed with no message', async () => {
 			const entry = new EntryState(contextmenu.root_menu, () => async () => {
 				throw 42; // eslint-disable-line @typescript-eslint/only-throw-error
 			});
 
 			await contextmenu.activate(entry);
 
-			assert.strictEqual(entry.error_message, 'unknown error');
+			assert.isTrue(entry.failed);
+			assert.strictEqual(entry.error_message, null);
 			assert.strictEqual(contextmenu.error, undefined);
 			assert.strictEqual(entry.pending, false);
 		});
 
-		test('activate() uses "unknown error" for sync {ok: false} without message', () => {
+		test('activate() reads a failure with an empty message as having none', () => {
+			const entry = new EntryState(contextmenu.root_menu, () => () => {
+				return { ok: false, message: '' };
+			});
+
+			void contextmenu.activate(entry);
+
+			assert.isTrue(entry.failed);
+			assert.strictEqual(entry.error_message, null);
+			assert.strictEqual(contextmenu.error, '');
+		});
+
+		test('activate() marks a sync {ok: false} without message failed with no message', () => {
 			const entry = new EntryState(contextmenu.root_menu, () => () => {
 				return { ok: false };
 			});
@@ -453,7 +468,8 @@ describe('ContextmenuState - Activation', () => {
 			contextmenu.open([], 0, 0);
 			void contextmenu.activate(entry);
 
-			assert.strictEqual(entry.error_message, 'unknown error');
+			assert.isTrue(entry.failed);
+			assert.strictEqual(entry.error_message, null);
 			assert.strictEqual(contextmenu.error, undefined);
 			assert.strictEqual(contextmenu.opened, true);
 		});

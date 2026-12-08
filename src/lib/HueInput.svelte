@@ -3,6 +3,8 @@
 	import type { Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
+	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
+
 	let {
 		value = $bindable(180),
 		children,
@@ -11,6 +13,9 @@
 		value?: Hue;
 		children?: Snippet;
 	} = $props();
+
+	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
 
 	const update_hue = (v: Hue) => {
 		value = v;
@@ -37,7 +42,7 @@
 	<label class="unstyled">
 		{#if children}<div class="title">{@render children()}</div>{/if}
 		<div class="preview">
-			hue:
+			{labels.hue()}:
 			<input type="number" step="0" class="hue" {value} oninput={on_input_event} />
 		</div>
 	</label>
@@ -47,7 +52,7 @@
 	<input
 		bind:this={el}
 		type="range"
-		aria-label="hue"
+		aria-label={labels.hue()}
 		{value}
 		oninput={on_input_event}
 		min="0"

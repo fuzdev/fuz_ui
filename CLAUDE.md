@@ -427,9 +427,11 @@ All contexts use the standardized pattern via `context_helpers.ts`:
   place; every key is required, so a new label is a type error in each
   translating app. Every label is a function, of nothing (`close()`) or of
   one object of named values (`select_option({option})`), the shape
-  compiled messages have; a destructured label stays live. `FuzUiLabels`' TSDoc lists which components read it and
-  which still show English (the docs and API content components among
-  them). fuz_app's components read their own `fuz_app_labels_context`
+  compiled messages have; a destructured label stays live. The `labels`
+  tome is the adoption guide, with a pseudo-locale demo. `FuzUiLabels`' TSDoc
+  lists which components read it and which still show English (the docs and
+  API content components among them). fuz_app's components read their own
+  `fuz_app_labels_context`
 
 **Layout:**
 

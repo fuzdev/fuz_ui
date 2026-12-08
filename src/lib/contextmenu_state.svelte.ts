@@ -39,6 +39,9 @@ export class EntryState {
 
 	selected: boolean = $state.raw(false);
 	pending: boolean = $state.raw(false);
+	/** Whether the last activation failed; `ContextmenuEntry` words it through the labels. */
+	failed: boolean = $state.raw(false);
+	/** The last failure's own message, `null` when it carried none or an empty one (or nothing failed). */
 	error_message: string | null = $state.raw(null);
 	promise: Promise<ContextmenuActivateResult> | null = $state.raw(null);
 
@@ -238,18 +241,20 @@ export class ContextmenuState {
 			} else {
 				item.promise = null;
 				item.pending = false;
+				item.failed = false;
 				item.error_message = null;
 			}
 		}
 	}
 
 	/**
-	 * Sets the error state for a failed activation.
-	 * `error_message` falls back to `'unknown error'` so the entry always displays something,
-	 * while `error` keeps the raw message so external consumers can detect its absence.
+	 * Sets the error state for a failed activation: `failed`, and the message when
+	 * the failure carried one, left as data so the entry words it in the reader's
+	 * language.
 	 */
 	#handle_error(item: EntryState, message: string | undefined): void {
-		item.error_message = message ?? 'unknown error';
+		item.failed = true;
+		item.error_message = message || null;
 		this.error = message;
 	}
 
@@ -298,6 +303,7 @@ export class ContextmenuState {
 		}
 		if (is_promise(returned)) {
 			item.pending = true;
+			item.failed = false;
 			item.error_message = null;
 			const promise = (item.promise = returned
 				.then(

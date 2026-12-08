@@ -154,11 +154,13 @@ describe('ContextmenuState - Structure', () => {
 		test('resets entry promise and error', () => {
 			const entry = new EntryState(contextmenu.root_menu, () => () => {});
 			entry.promise = Promise.resolve();
+			entry.failed = true;
 			entry.error_message = 'error';
 
 			contextmenu.reset_items([entry]);
 
 			assert.strictEqual(entry.promise, null);
+			assert.isFalse(entry.failed);
 			assert.strictEqual(entry.error_message, null);
 		});
 

@@ -7,10 +7,15 @@
 <script lang="ts">
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
+	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
+
 	const { fragment, children, ...rest }: SvelteHTMLElements['a'] & { fragment: string } = $props();
+
+	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
 </script>
 
-<a aria-label="hashlink" {...rest} class="hashlink {rest.class}" href="#{fragment}">
+<a aria-label={labels.hashlink()} {...rest} class="hashlink {rest.class}" href="#{fragment}">
 	{#if children}{@render children()}{:else}#{/if}
 </a>
 <span class="hashlink-scroll-target" id={fragment} aria-hidden="true"></span>

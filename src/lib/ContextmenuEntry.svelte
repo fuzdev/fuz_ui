@@ -6,6 +6,7 @@
 	import { contextmenu_context, type ContextmenuRun } from './contextmenu_state.svelte.ts';
 	import type { SvgData } from './svg.ts';
 	import ContextmenuIcon from './ContextmenuIcon.svelte';
+	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
 
 	const {
 		run,
@@ -28,7 +29,10 @@
 		() => disabled_prop
 	);
 
-	const { selected, pending, error_message } = $derived(entry);
+	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
+
+	const { selected, pending, failed, error_message } = $derived(entry);
 	const disabled = $derived(entry.disabled());
 
 	let activate_timeout: NodeJS.Timeout | null = null;
@@ -44,7 +48,11 @@
 	role="menuitem"
 	aria-disabled={disabled}
 	tabindex="-1"
-	title={error_message ? `Error: ${error_message}` : undefined}
+	title={failed
+		? error_message === null
+			? labels.contextmenu_error()
+			: labels.contextmenu_error_message({ message: error_message })
+		: undefined}
 	onclick={disabled
 		? undefined
 		: () => {
@@ -68,6 +76,6 @@
 			<ContextmenuIcon {icon} />
 		</div>
 		<div class="menuitem_title">{@render children()}</div>
-		{#if pending}<PendingAnimation />{:else if error_message}⚠️{/if}
+		{#if pending}<PendingAnimation />{:else if failed}⚠️{/if}
 	</div>
 </li>

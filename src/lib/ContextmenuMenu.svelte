@@ -28,6 +28,7 @@ detection, i.e. how the menu opens. Holds no gesture state of its own; the
 		contextmenu_dimensions_context,
 		type ContextmenuState
 	} from './contextmenu_state.svelte.ts';
+	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
 	import ContextmenuLinkEntry from './ContextmenuLinkEntry.svelte';
 	import ContextmenuTextEntry from './ContextmenuTextEntry.svelte';
 	import ContextmenuSeparator from './ContextmenuSeparator.svelte';
@@ -80,6 +81,9 @@ detection, i.e. how the menu opens. Holds no gesture state of its own; the
 
 	const dimensions = contextmenu_dimensions_context.set();
 
+	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
+
 	const x = $derived(
 		contextmenu_calculate_constrained_x(contextmenu.x, dimensions.width, layout.width)
 	);
@@ -122,7 +126,7 @@ detection, i.e. how the menu opens. Holds no gesture state of its own; the
 		<ul
 			class="contextmenu unstyled pane"
 			role="menu"
-			aria-label="context menu"
+			aria-label={labels.contextmenu()}
 			tabindex="-1"
 			popover="manual"
 			{@attach contextmenu_popover_attachment(contextmenu)}

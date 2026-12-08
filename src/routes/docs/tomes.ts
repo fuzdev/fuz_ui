@@ -22,6 +22,7 @@ import csp from './csp/+page.svelte';
 import icons from './icons/+page.svelte';
 import logos from './logos/+page.svelte';
 import theming from './theming/+page.svelte';
+import labels from './labels/+page.svelte';
 import api from './api/+page.svelte';
 import intersect from './intersect/+page.svelte';
 import vite_plugin_pkg_json from './vite_plugin_pkg_json/+page.svelte';
@@ -48,6 +49,14 @@ export const tomes: Array<Tome> = [
 		related_tomes: ['ThemeRoot'],
 		related_modules: ['theme_state.svelte.ts'],
 		related_declarations: ['ThemeRoot', 'ThemeState']
+	},
+	{
+		slug: 'labels',
+		category: 'guide',
+		Component: labels,
+		related_tomes: ['AppShell', 'Docs'],
+		related_modules: ['fuz_ui_labels.ts'],
+		related_declarations: ['FuzUiLabels', 'fuz_ui_labels_context', 'FUZ_UI_LABELS_EN']
 	},
 	{
 		slug: 'api',
