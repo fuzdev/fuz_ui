@@ -76,7 +76,13 @@ const read = (container: HTMLElement): Array<string | null> => [
 describe('fuz_ui_labels_context', () => {
 	test('components read the labels set above them', () => {
 		const container = mount_harness();
-		assert.deepEqual(read(container), ['copy to clipboard', 'hashlink', 'hue', 'hue', 'select b']);
+		assert.deepEqual(read(container), [
+			'copy to clipboard',
+			'link to this section',
+			'hue',
+			'hue',
+			'select b'
+		]);
 	});
 
 	test('a locale switch swaps the labels in place', () => {
@@ -93,7 +99,13 @@ describe('fuz_ui_labels_context', () => {
 		// `RadioMenu` keys by option, so the button survives its label changing
 		assert.strictEqual(container.querySelectorAll('.radio-menu button')[1], radio_button);
 		switch_locale(container);
-		assert.deepEqual(read(container), ['copy to clipboard', 'hashlink', 'hue', 'hue', 'select b']);
+		assert.deepEqual(read(container), [
+			'copy to clipboard',
+			'link to this section',
+			'hue',
+			'hue',
+			'select b'
+		]);
 	});
 });
 
