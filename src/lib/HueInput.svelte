@@ -42,7 +42,7 @@
 	<label class="unstyled">
 		{#if children}<div class="title">{@render children()}</div>{/if}
 		<div class="preview">
-			{labels.hue()}:
+			{labels.hue_field()}
 			<input type="number" step="0" class="hue" {value} oninput={on_input_event} />
 		</div>
 	</label>

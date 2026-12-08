@@ -75,7 +75,8 @@ fuz_ui_labels_context.set(() => m);`}
 		<p>
 			A label whose value renders as markup, a link or code, is called with a marker in its place:
 			<DeclarationLink name="split_label" /> returns the text around the markers and each slot by
-			name, in the order the language puts them.
+			name, in the order the language puts them, and <DeclarationLink name="SplitLabel" /> renders
+			them, taking each slot's markup as a snippet.
 		</p>
 		<p>
 			A label a single usage needs differently stays a prop: <code>AppShell</code>'s

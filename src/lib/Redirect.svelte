@@ -4,7 +4,8 @@
 	import { goto } from '$app/navigation';
 	import { onMount, type Snippet } from 'svelte';
 
-	import { fuz_ui_labels_context, split_label } from './fuz_ui_labels.ts';
+	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
+	import SplitLabel from './SplitLabel.svelte';
 
 	const {
 		host = '',
@@ -48,13 +49,11 @@
 	{@render children(url)}
 {:else}
 	<p>
-		{#each split_label(labels.redirect_to, ['url']) as piece, i (i)}
-			{#if piece.slot}
+		<SplitLabel label={labels.redirect_to} slots={['url']}>
+			{#snippet children()}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 				<a href={url}>{strip_start(url, 'https://')}</a>
-			{:else}
-				{piece.text}
-			{/if}
-		{/each}
+			{/snippet}
+		</SplitLabel>
 	</p>
 {/if}

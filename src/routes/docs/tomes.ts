@@ -56,7 +56,13 @@ export const tomes: Array<Tome> = [
 		Component: labels,
 		related_tomes: ['AppShell', 'Docs'],
 		related_modules: ['fuz_ui_labels.ts'],
-		related_declarations: ['FuzUiLabels', 'fuz_ui_labels_context', 'FUZ_UI_LABELS_EN']
+		related_declarations: [
+			'FuzUiLabels',
+			'fuz_ui_labels_context',
+			'FUZ_UI_LABELS_EN',
+			'split_label',
+			'SplitLabel'
+		]
 	},
 	{
 		slug: 'api',

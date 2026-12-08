@@ -57,7 +57,8 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 		to_prop_signature_tokens,
 		type SignatureToken
 	} from './declaration_detail.ts';
-	import { fuz_ui_labels_context, split_label } from './fuz_ui_labels.ts';
+	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
+	import SplitLabel from './SplitLabel.svelte';
 
 	const { declaration }: { declaration: Declaration } = $props();
 
@@ -560,19 +561,19 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 		<svelte:element this={label_tag}>{labels.api_css_custom_properties()}</svelte:element>
 		{#if css_property_chips_shown}
 			<p>
-				{#each split_label(labels.api_css_inferred_note, CSS_INFERRED_NOTE_SLOTS) as piece, i (i)}
-					{#if piece.slot === 'inferred'}
-						<span class="chip">{labels.api_inferred()}</span>
-					{:else if piece.slot === 'var_fallback'}
-						<code>var()</code>
-					{:else if piece.slot === 'property_rule'}
-						<code>@property</code>
-					{:else if piece.slot === 'cssprop_tag'}
-						<code>@cssprop</code>
-					{:else}
-						{piece.text}
-					{/if}
-				{/each}
+				<SplitLabel label={labels.api_css_inferred_note} slots={CSS_INFERRED_NOTE_SLOTS}>
+					{#snippet children(slot)}
+						{#if slot === 'inferred'}
+							<span class="chip">{labels.api_inferred()}</span>
+						{:else if slot === 'var_fallback'}
+							<code>var()</code>
+						{:else if slot === 'property_rule'}
+							<code>@property</code>
+						{:else}
+							<code>@cssprop</code>
+						{/if}
+					{/snippet}
+				</SplitLabel>
 			</p>
 		{/if}
 		{#each declaration.css_custom_properties as css_property (css_property.name)}

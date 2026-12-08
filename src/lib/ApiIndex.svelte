@@ -7,7 +7,8 @@
 	import ApiModulesList from './ApiModulesList.svelte';
 	import ApiDeclarationList from './ApiDeclarationList.svelte';
 	import { ApiSearchState } from './api_search.svelte.ts';
-	import { fuz_ui_labels_context, split_label } from './fuz_ui_labels.ts';
+	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
+	import SplitLabel from './SplitLabel.svelte';
 
 	const {
 		library: library_prop,
@@ -48,9 +49,9 @@
 	{#if minimal}
 		<section>
 			<p>
-				{#each split_label(labels.api_browse_full, ['tome']) as piece, i (i)}
-					{#if piece.slot}<TomeLink slug="api" />{:else}{piece.text}{/if}
-				{/each}
+				<SplitLabel label={labels.api_browse_full} slots={['tome']}>
+					{#snippet children()}<TomeLink slug="api" />{/snippet}
+				</SplitLabel>
 			</p>
 		</section>
 	{:else}

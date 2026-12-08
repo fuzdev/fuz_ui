@@ -20,7 +20,8 @@
 	import DeclarationLink from './DeclarationLink.svelte';
 	import ApiDeclarationList from './ApiDeclarationList.svelte';
 	import { DeclarationSearchState } from './api_search.svelte.ts';
-	import { fuz_ui_labels_context, split_label } from './fuz_ui_labels.ts';
+	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
+	import SplitLabel from './SplitLabel.svelte';
 
 	const {
 		module_path: module_path_param,
@@ -191,27 +192,27 @@
 					{#each module.star_exports as star_path (star_path)}
 						<li class="mb_lg">
 							<p class="mb_sm">
-								{#each split_label(labels.api_everything_from, ['module']) as piece, i (i)}
-									{#if piece.slot}<ModuleLink module_path={star_path} />{:else}{piece.text}{/if}
-								{/each}
+								<SplitLabel label={labels.api_everything_from} slots={['module']}>
+									{#snippet children()}<ModuleLink module_path={star_path} />{/snippet}
+								</SplitLabel>
 							</p>
 						</li>
 					{/each}
 					{#each module.external_star_exports as specifier (specifier)}
 						<li class="mb_lg">
 							<p class="mb_sm">
-								{#each split_label(labels.api_everything_from, ['module']) as piece, i (i)}
-									{#if piece.slot}<code>{specifier}</code>{:else}{piece.text}{/if}
-								{/each}
+								<SplitLabel label={labels.api_everything_from} slots={['module']}>
+									{#snippet children()}<code>{specifier}</code>{/snippet}
+								</SplitLabel>
 							</p>
 						</li>
 					{/each}
 					{#each module.re_exports_by_module as [from_path, entries] (from_path)}
 						<li class="mb_lg">
 							<p class="mb_sm">
-								{#each split_label(labels.api_from, ['module']) as piece, i (i)}
-									{#if piece.slot}<ModuleLink module_path={from_path} />{:else}{piece.text}{/if}
-								{/each}
+								<SplitLabel label={labels.api_from} slots={['module']}>
+									{#snippet children()}<ModuleLink module_path={from_path} />{/snippet}
+								</SplitLabel>
 							</p>
 							<div class="row_wrap gap_md">
 								{#each entries as entry (entry.name)}
@@ -227,9 +228,9 @@
 					{#each module.external_re_exports_by_specifier as [specifier, entries] (specifier)}
 						<li class="mb_lg">
 							<p class="mb_sm">
-								{#each split_label(labels.api_from, ['module']) as piece, i (i)}
-									{#if piece.slot}<code>{specifier}</code>{:else}{piece.text}{/if}
-								{/each}
+								<SplitLabel label={labels.api_from} slots={['module']}>
+									{#snippet children()}<code>{specifier}</code>{/snippet}
+								</SplitLabel>
 							</p>
 							<div class="row_wrap gap_md">
 								{#each entries as entry (entry.name)}

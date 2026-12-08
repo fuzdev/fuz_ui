@@ -42,19 +42,14 @@
 
 	const has_search = $derived(search_query.trim().length > 0);
 
-	const to_counts_text = (
-		modules: number | undefined,
-		declarations: number | undefined
-	): string => {
+	const total_text = $derived.by(() => {
 		const parts: Array<string> = [];
-		if (modules !== undefined) parts.push(labels.api_module_count({ count: modules }));
-		if (declarations !== undefined) {
-			parts.push(labels.api_declaration_count({ count: declarations }));
+		if (module_count !== undefined) parts.push(labels.api_module_count({ count: module_count }));
+		if (declaration_count !== undefined) {
+			parts.push(labels.api_declaration_count({ count: declaration_count }));
 		}
 		return parts.join(' · ');
-	};
-
-	const total_text = $derived(to_counts_text(module_count, declaration_count));
+	});
 
 	// "found" ends the line, on the last count, so a translation can agree it with that count
 	const result_text = $derived.by(() => {

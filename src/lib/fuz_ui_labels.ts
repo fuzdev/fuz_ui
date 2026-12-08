@@ -20,7 +20,8 @@ import { create_context } from './context_helpers.ts';
  * the bare key suffixed by what it adds (`contextmenu_error`, `contextmenu_error_message`).
  * The docs system's chrome is prefixed `docs_` and its API pages' `api_`. A
  * label whose value renders as markup (a link, a chip, code) takes a marker in
- * that value's place, which `split_label` splits around (`api_from`).
+ * that value's place, which `split_label` splits around and `SplitLabel`
+ * renders (`api_from`).
  *
  * An app in another language sets `fuz_ui_labels_context` once, at its root.
  * Every key is required, so a label fuz_ui adds is a type error where an app
@@ -68,8 +69,10 @@ export interface FuzUiLabels {
 	select_color_scheme: (params: { scheme: string }) => string;
 	/** `ColorSchemeInput`'s title for the selected scheme, given its name. */
 	color_scheme_is_selected: (params: { scheme: string }) => string;
-	/** `HueInput`'s field name, its accessible name and visible title. */
+	/** `HueInput`'s slider, its accessible name. */
 	hue: () => string;
+	/** `HueInput`'s visible title before its number, punctuation included. */
+	hue_field: () => string;
 	/** `Hashlink`'s accessible name. */
 	hashlink: () => string;
 	/** The context menu's accessible name. */
@@ -232,6 +235,7 @@ export const FUZ_UI_LABELS_EN: FuzUiLabels = {
 	select_color_scheme: ({ scheme }) => `select ${scheme} color scheme`,
 	color_scheme_is_selected: ({ scheme }) => `${scheme} color scheme is selected`,
 	hue: () => 'hue',
+	hue_field: () => 'hue:',
 	hashlink: () => 'link to this section',
 	contextmenu: () => 'context menu',
 	contextmenu_error: () => 'Error',

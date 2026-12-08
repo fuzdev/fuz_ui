@@ -68,7 +68,7 @@ const switch_locale = (container: HTMLElement): void => {
 const read = (container: HTMLElement): Array<string | null> => [
 	container.querySelector('.copy-to-clipboard')?.getAttribute('title') ?? null,
 	container.querySelector('.hashlink')?.getAttribute('aria-label') ?? null,
-	container.querySelector('.hue-input .preview')?.textContent?.trim().replace(/:$/, '') ?? null,
+	container.querySelector('.hue-input .preview')?.textContent?.trim() ?? null,
 	container.querySelector('input[type="range"]')?.getAttribute('aria-label') ?? null,
 	container.querySelectorAll('.radio-menu button')[1]?.getAttribute('title') ?? null
 ];
@@ -79,7 +79,7 @@ describe('fuz_ui_labels_context', () => {
 		assert.deepEqual(read(container), [
 			'copy to clipboard',
 			'link to this section',
-			'hue',
+			'hue:',
 			'hue',
 			'select b'
 		]);
@@ -92,7 +92,7 @@ describe('fuz_ui_labels_context', () => {
 		assert.deepEqual(read(container), [
 			'xx:copy_to_clipboard',
 			'xx:hashlink',
-			'xx:hue',
+			'xx:hue_field',
 			'xx:hue',
 			'xx:select_option:xx-b'
 		]);
@@ -102,7 +102,7 @@ describe('fuz_ui_labels_context', () => {
 		assert.deepEqual(read(container), [
 			'copy to clipboard',
 			'link to this section',
-			'hue',
+			'hue:',
 			'hue',
 			'select b'
 		]);

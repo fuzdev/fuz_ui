@@ -132,7 +132,7 @@
 		 * Accessible name for the sidebar while it's the narrow-mode overlay,
 		 * announced as a modal dialog, and for the built-in toggle — for a
 		 * sidebar that's more than the app's one (`Docs` passes the labels' `docs_menu`).
-		 * @default the labels' `sidebar` (`fuz_ui_labels_context`)
+		 * Defaults to the labels' `sidebar`.
 		 */
 		sidebar_label?: string;
 		/**

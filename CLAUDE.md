@@ -268,6 +268,8 @@ mdz itself (`Mdz`, `MdzRoot`, `MdzStream`, the preprocessor) lives in `@fuzdev/m
   a stanced theme renders through an injected `resolve_theme`, and construction
   throws when the registry or fallback holds one without it
 - `Redirect` - client-side redirects
+- `SplitLabel` - renders a label around markup of a component's own (a link,
+  a chip, code), a snippet per slot, over `split_label`
 
 ## Key library files
 
@@ -432,10 +434,10 @@ All contexts use the standardized pattern via `context_helpers.ts`:
   lists which components read it (the docs and API components included,
   keys prefixed `docs_` and `api_`) and what stays as it is (the Fuz
   ecosystem links, `LibrarySummary`'s npm link and install command, code
-  terms). A label whose value renders as markup is split around
-  a marker with `split_label`; a `TomeSectionHeader` whose `text` is a label
-  passes `fragment`, so its anchor stays English. fuz_app's components read
-  their own `fuz_app_labels_context`
+  terms). A label whose value renders as markup is split around a marker
+  with `split_label` and rendered with `SplitLabel`; a `TomeSectionHeader`
+  whose `text` is a label passes `fragment`, so its anchor stays English.
+  fuz_app's components read their own `fuz_app_labels_context`
 
 **Layout:**
 
