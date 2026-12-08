@@ -149,7 +149,8 @@ the SvelteKit runtime.
 ### Forms and inputs
 
 - `HueInput`, `ColorSchemeInput`, `ThemeInput` - theme controls
-- `RadioMenu` - a joined-button `menuitemradio` row, the shape `ColorSchemeInput` is built on
+- `RadioMenu` - a joined-button `menuitemradio` row, the shape `ColorSchemeInput` is built on;
+  keyed by the option itself, so a label that changes keeps its button
 
 ### Icons and media
 
@@ -277,6 +278,9 @@ mdz itself (`Mdz`, `MdzRoot`, `MdzStream`, the preprocessor) lives in `@fuzdev/m
   `save_theme`/`load_theme` persist a registry theme by name, a contrast
   composition of one as `{name, contrast}`, any other whole
 - `context_helpers.ts` - Svelte context utilities (`create_context()`)
+- `fuz_ui_labels.ts` - `FuzUiLabels`, `FUZ_UI_LABELS_EN`, and
+  `fuz_ui_labels_context`: the text components show on their own, for an
+  app in another language (see the context system below)
 
 ### Component helpers
 
@@ -414,6 +418,18 @@ All contexts use the standardized pattern via `context_helpers.ts`:
 - `tomes_context` - available documentation (Map<string, Tome>)
 - `tome_context` - current documentation page (Tome)
 - `docs_links_context` - documentation navigation (DocsLinks class)
+
+**Labels:**
+
+- `fuz_ui_labels_context` - `() => FuzUiLabels`, English (`FUZ_UI_LABELS_EN`)
+  when unset. An app in another language sets it once at its root, with a
+  getter reading its locale, so a language switch swaps every label in
+  place; every key is required, so a new label is a type error in each
+  translating app. Every label is a function, of nothing (`close()`) or of
+  one object of named values (`select_option({option})`), the shape
+  compiled messages have; a destructured label stays live. `FuzUiLabels`' TSDoc lists which components read it and
+  which still show English (the docs and API content components among
+  them). fuz_app's components read their own `fuz_app_labels_context`
 
 **Layout:**
 

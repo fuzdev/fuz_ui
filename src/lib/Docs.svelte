@@ -54,6 +54,7 @@
 	import { FUZ_DEV_URL } from './constants.ts';
 	import { DocsLinks, docs_links_context } from './docs_helpers.svelte.ts';
 	import { SidebarState, sidebar_state_context } from './sidebar_state.svelte.ts';
+	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
 
 	const {
 		tomes,
@@ -91,6 +92,9 @@
 		footer?: Snippet;
 		children: Snippet;
 	} = $props();
+
+	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
 
 	const site = site_context.get('`Docs` requires `site_context`; set it in your root layout');
 
@@ -140,7 +144,7 @@
 						aria-controls={sidebar_state.id}
 						onclick={() => sidebar_state.toggle()}
 					>
-						menu
+						{labels.docs_menu_toggle()}
 					</button>
 				</div>
 			</DocsPrimaryNav>
@@ -175,7 +179,7 @@
 		{sidebar}
 		{sidebar_state}
 		sidebar_width={DOCS_SIDEBAR_WIDTH}
-		sidebar_label="docs menu"
+		sidebar_label={labels.docs_menu()}
 		show_toggle={false}
 	>
 		{@render content()}

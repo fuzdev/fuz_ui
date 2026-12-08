@@ -9,6 +9,7 @@
 
 	const get_theme_state = theme_state_context.get();
 	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
 
 	const {
 		value = get_theme_state(),
@@ -22,11 +23,11 @@
 	{...rest}
 	options={color_schemes}
 	bind:value={value.color_scheme}
-	label={(color_scheme) => get_labels().color_scheme[color_scheme]}
-	key={(color_scheme) => color_scheme}
+	label={(color_scheme) => labels[`color_scheme_${color_scheme}` as const]()}
 	title={(color_scheme, selected) => {
-		const labels = get_labels();
-		const name = labels.color_scheme[color_scheme];
-		return selected ? labels.color_scheme_is_selected(name) : labels.select_color_scheme(name);
+		const scheme = labels[`color_scheme_${color_scheme}` as const]();
+		return selected
+			? labels.color_scheme_is_selected({ scheme })
+			: labels.select_color_scheme({ scheme });
 	}}
 />

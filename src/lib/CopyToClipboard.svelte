@@ -35,6 +35,7 @@
 	} = $props();
 
 	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
 
 	// These are for visual feedback
 	let copied = $state.raw(false);
@@ -67,7 +68,7 @@
 
 <button
 	type="button"
-	title={get_labels().copy_to_clipboard}
+	title={labels.copy_to_clipboard()}
 	{...rest}
 	class={[
 		'copy-to-clipboard',

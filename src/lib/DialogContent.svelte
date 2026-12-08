@@ -102,6 +102,7 @@
 
 	const dialog = dialog_context.get('DialogContent must be rendered inside a Dialog');
 	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
 
 	// the default close button's attributes; `onclick` closes the dialog and the rest
 	// is handed to a custom `close_button` snippet so it can inherit the corner-anchored
@@ -112,8 +113,8 @@
 		class: 'sized_sm plain icon_button',
 		style: 'position: absolute; top: 0; right: 0;',
 		onclick: dialog.close,
-		title: get_labels().close,
-		'aria-label': get_labels().close
+		title: labels.close(),
+		'aria-label': labels.close()
 	} satisfies SvelteHTMLElements['button']);
 </script>
 

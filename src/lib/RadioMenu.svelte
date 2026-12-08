@@ -20,7 +20,7 @@
 		onselect,
 		label,
 		title,
-		key = (option: T): unknown => label(option),
+		key = (option: T): unknown => option,
 		children,
 		...rest
 	}: OmitStrict<SvelteHTMLElements['menu'], 'title' | 'children' | 'onselect'> & {
@@ -29,24 +29,28 @@
 		value: T;
 		/** Called after a click selects an option. */
 		onselect?: (option: T) => void;
-		/** The display text of an option - also the default `title` and `key` source. */
+		/** The display text of an option - also the default `title` source. */
 		label: (option: T) => string;
 		/** The button title, defaulting to the labels' `select_option` / `option_is_selected` over `label`. */
 		title?: (option: T, selected: boolean) => string;
-		/** Keys the options list; defaults to the label. */
+		/**
+		 * Keys the options list; defaults to the option itself, so a label that
+		 * changes (a language switch) keeps its button and its focus.
+		 */
 		key?: (option: T) => unknown;
 		/** Custom button content in place of the label text. */
 		children?: Snippet<[option: T, selected: boolean]>;
 	} = $props();
 
 	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
 
 	const title_of = (option: T, selected: boolean): string =>
 		title
 			? title(option, selected)
 			: selected
-				? get_labels().option_is_selected(label(option))
-				: get_labels().select_option(label(option));
+				? labels.option_is_selected({ option: label(option) })
+				: labels.select_option({ option: label(option) });
 </script>
 
 <menu {...rest} class={['radio-menu unstyled', rest.class]}>

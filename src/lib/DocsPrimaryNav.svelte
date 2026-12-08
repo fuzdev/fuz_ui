@@ -9,6 +9,7 @@
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
 	import Breadcrumb from './Breadcrumb.svelte';
+	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
 
 	const {
 		children,
@@ -17,13 +18,16 @@
 		children?: Snippet;
 	} = $props();
 
+	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
+
 	const scrolled = $derived(scrollY.current && scrollY.current > 0);
 </script>
 
 <div {...rest} class={['docs-primary-nav', rest.class, { scrolled }]}>
 	<div class="background" aria-hidden="true"></div>
 	<div class="content">
-		<nav aria-label="Primary nav">
+		<nav aria-label={labels.primary_nav()}>
 			<Breadcrumb />
 		</nav>
 		{@render children?.()}

@@ -17,13 +17,14 @@
 	} = $props();
 
 	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
 
 	// TODO add docs entry, see also CopyToClipboard.svelte
 </script>
 
 <button
 	type="button"
-	title={get_labels().paste_from_clipboard}
+	title={labels.paste_from_clipboard()}
 	{...rest}
 	class="paste-from-clipboard {rest.class}"
 	onclick={async (e) => {
