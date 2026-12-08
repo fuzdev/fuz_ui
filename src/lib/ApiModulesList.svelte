@@ -3,6 +3,7 @@
 	import ModuleLink from './ModuleLink.svelte';
 	import TomeSection from './TomeSection.svelte';
 	import TomeSectionHeader from './TomeSectionHeader.svelte';
+	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
 
 	const {
 		modules,
@@ -18,14 +19,17 @@
 		search_query?: string;
 	} = $props();
 
+	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
+
 	const has_search = $derived(search_query.trim().length > 0);
 </script>
 
 {#if modules.length > 0 || has_search}
 	<TomeSection>
-		<TomeSectionHeader text="Modules" />
+		<TomeSectionHeader text={labels.api_modules()} fragment="Modules" />
 		{#if modules.length === 0}
-			<p class="text_70">No modules match your search.</p>
+			<p class="text_70">{labels.api_no_modules_match()}</p>
 		{:else}
 			<ul class="modules-list">
 				{#each modules as module (module.path)}

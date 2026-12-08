@@ -37,5 +37,5 @@
 		}
 	}}
 >
-	{#if children}{@render children()}{:else}paste{/if}
+	{#if children}{@render children()}{:else}{labels.paste()}{/if}
 </button>

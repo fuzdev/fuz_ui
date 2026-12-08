@@ -3,6 +3,7 @@
 	import DeclarationDetail from './DeclarationDetail.svelte';
 	import TomeSection from './TomeSection.svelte';
 	import TomeSectionHeader from './TomeSectionHeader.svelte';
+	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
 
 	const {
 		declarations,
@@ -11,14 +12,17 @@
 		declarations: Array<Declaration>;
 		search_query?: string;
 	} = $props();
+
+	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
 </script>
 
 {#if declarations.length === 0}
 	<section>
 		{#if search_query.trim()}
-			<p class="text_70">No declarations match your search.</p>
+			<p class="text_70">{labels.api_no_declarations_match()}</p>
 		{:else}
-			<p class="text_70">No declarations.</p>
+			<p class="text_70">{labels.api_no_declarations()}</p>
 		{/if}
 	</section>
 {:else}

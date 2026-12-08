@@ -5,6 +5,7 @@
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
 	import { theme_state_context } from './theme_state.svelte.ts';
+	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
 
 	const get_theme_state = theme_state_context.get();
 
@@ -26,6 +27,9 @@
 		onselect?: (theme: Theme) => void;
 		onedit?: (theme: Theme) => void;
 	} = $props();
+
+	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
 </script>
 
 <menu {...rest} class="theme-input unstyled {rest.class}">
@@ -37,7 +41,7 @@
 				type="button"
 				class={['theme-button palette_a', { selected }]}
 				role="menuitemradio"
-				aria-label="{theme.name} theme"
+				aria-label={labels.theme_option({ theme: theme.name })}
 				aria-checked={selected}
 				onclick={(e) => {
 					swallow(e);

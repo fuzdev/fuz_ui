@@ -69,7 +69,13 @@ fuz_ui_labels_context.set(() => m);`}
 			suffixed by what it adds (<code>contextmenu_error</code>,
 			<code>contextmenu_error_message</code>). fuz_app's components read their own
 			<code>fuz_app_labels_context</code>, whose keys are disjoint from these, so one flat set of
-			messages can serve both.
+			messages can serve both. The docs system's labels are prefixed <code>docs_</code> for its
+			chrome and <code>api_</code> for its API pages.
+		</p>
+		<p>
+			A label whose value renders as markup, a link or code, is called with a marker in its place:
+			<DeclarationLink name="split_label" /> returns the text around the markers and each slot by
+			name, in the order the language puts them.
 		</p>
 		<p>
 			A label a single usage needs differently stays a prop: <code>AppShell</code>'s

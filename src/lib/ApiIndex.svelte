@@ -7,6 +7,7 @@
 	import ApiModulesList from './ApiModulesList.svelte';
 	import ApiDeclarationList from './ApiDeclarationList.svelte';
 	import { ApiSearchState } from './api_search.svelte.ts';
+	import { fuz_ui_labels_context, split_label } from './fuz_ui_labels.ts';
 
 	const {
 		library: library_prop,
@@ -34,16 +35,23 @@
 	const library = $derived(get_library());
 
 	const search = $derived(new ApiSearchState(library));
+
+	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
 </script>
 
 <svelte:head>
-	<title>API docs - {library.pkg_json.name}</title>
+	<title>{labels.api_docs_title({ package_name: library.pkg_json.name })}</title>
 </svelte:head>
 
 <TomeContent {tome}>
 	{#if minimal}
 		<section>
-			<p>Browse the full <TomeLink slug="api" /> docs.</p>
+			<p>
+				{#each split_label(labels.api_browse_full, ['tome']) as piece, i (i)}
+					{#if piece.slot}<TomeLink slug="api" />{:else}{piece.text}{/if}
+				{/each}
+			</p>
 		</section>
 	{:else}
 		<section>

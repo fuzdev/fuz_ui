@@ -4,6 +4,8 @@
 	import { goto } from '$app/navigation';
 	import { onMount, type Snippet } from 'svelte';
 
+	import { fuz_ui_labels_context, split_label } from './fuz_ui_labels.ts';
+
 	const {
 		host = '',
 		path = page.url.pathname,
@@ -25,6 +27,9 @@
 		children?: Snippet<[url: string]>;
 	} = $props();
 
+	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
+
 	const url = $derived(host + path);
 
 	onMount(() => {
@@ -43,7 +48,13 @@
 	{@render children(url)}
 {:else}
 	<p>
-		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-		redirect to <a href={url}>{strip_start(url, 'https://')}</a>
+		{#each split_label(labels.redirect_to, ['url']) as piece, i (i)}
+			{#if piece.slot}
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+				<a href={url}>{strip_start(url, 'https://')}</a>
+			{:else}
+				{piece.text}
+			{/if}
+		{/each}
 	</p>
 {/if}

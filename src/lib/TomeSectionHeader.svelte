@@ -14,17 +14,25 @@
 
 	const {
 		text,
+		fragment: fragment_prop,
 		tag,
 		children,
 		...rest
 	}: // eslint-disable-next-line @typescript-eslint/no-duplicate-type-constituents
 		(SvelteHTMLElements['h2'] | SvelteHTMLElements['h3'] | SvelteHTMLElements['h4']) & {
 			text: string;
+			/**
+			 * The section's fragment, the target of its hashlink and page link.
+			 * Used verbatim, not slugified. Defaults to `text` slugified; a heading
+			 * whose text is a label passes its own, so the fragment stays put across
+			 * languages.
+			 */
+			fragment?: string;
 			tag?: DocsLinkTag;
 			children?: Snippet;
 		} = $props();
 
-	const fragment = $derived(docs_slugify(text));
+	const fragment = $derived(fragment_prop ?? docs_slugify(text));
 
 	const register_section_header = register_section_header_context.get();
 	if (!register_section_header) {

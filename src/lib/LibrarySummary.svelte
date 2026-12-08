@@ -11,6 +11,7 @@
 
 	import type { Library } from './library.svelte.ts';
 	import ImgOrSvg from './ImgOrSvg.svelte';
+	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
 
 	const {
 		library,
@@ -34,6 +35,9 @@
 	} = $props();
 
 	const { pkg_json } = $derived(library);
+
+	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
 </script>
 
 <div {...rest} class="library-summary {rest.class}">
@@ -100,11 +104,13 @@
 	<p class="flex gap_xs2">
 		{#if library.repo_url}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-			<a class="chip" href={library.repo_url}>repo</a>
+			<a class="chip" href={library.repo_url}>{labels.docs_repo()}</a>
 		{/if}
 		{#if library.changelog_url}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-			<a class="chip" title="version" href={library.changelog_url}>{pkg_json.version}</a>
+			<a class="chip" title={labels.docs_version()} href={library.changelog_url}>
+				{pkg_json.version}
+			</a>
 		{/if}
 		{#if library.npm_url}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->

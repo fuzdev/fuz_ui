@@ -4,6 +4,7 @@
 
 	import DocsMenu from './DocsMenu.svelte';
 	import type { Tome } from './tome.ts';
+	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
 
 	const {
 		tomes,
@@ -17,9 +18,12 @@
 		/** Rendered below the menu. */
 		footer?: Snippet;
 	} = $props();
+
+	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
 </script>
 
-<nav aria-label="Secondary nav" {...rest} class={['docs-secondary-nav p_md', rest.class]}>
+<nav aria-label={labels.secondary_nav()} {...rest} class={['docs-secondary-nav p_md', rest.class]}>
 	{@render header?.()}
 	<DocsMenu {tomes} />
 	{@render footer?.()}

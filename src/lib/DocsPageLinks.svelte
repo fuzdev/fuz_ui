@@ -4,8 +4,12 @@
 
 	import DocsList from './DocsList.svelte';
 	import { docs_links_context } from './docs_helpers.svelte.ts';
+	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
 
 	const rest: SvelteHTMLElements['div'] = $props();
+
+	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
 
 	const docs_links = docs_links_context.get();
 
@@ -13,12 +17,12 @@
 </script>
 
 <DocsList {...rest} class="docs-page-links {rest.class}">
-	<h4 class="mb_sm">on this page</h4>
+	<h4 class="mb_sm">{labels.docs_page_links()}</h4>
 	{@render content()}
 </DocsList>
 
 {#snippet content()}
-	<nav aria-label="on this page" class="width:100%">
+	<nav aria-label={labels.docs_page_links()} class="width:100%">
 		<ul class="unstyled">
 			{#each docs_links.docs_links as item (item.id)}
 				<li

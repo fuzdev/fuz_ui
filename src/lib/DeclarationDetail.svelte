@@ -57,8 +57,12 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 		to_prop_signature_tokens,
 		type SignatureToken
 	} from './declaration_detail.ts';
+	import { fuz_ui_labels_context, split_label } from './fuz_ui_labels.ts';
 
 	const { declaration }: { declaration: Declaration } = $props();
+
+	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
 
 	// headings render through `svelte:element`, so declare the tags for
 	// fuz_css extraction
@@ -136,6 +140,13 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 		return css_properties.some((p) => p.documented) && css_properties.some((p) => !p.documented);
 	});
 
+	const CSS_INFERRED_NOTE_SLOTS = [
+		'inferred',
+		'var_fallback',
+		'property_rule',
+		'cssprop_tag'
+	] as const;
+
 	// a documented `default` (the tag's claim) and the style's `fallback` are
 	// shown as one row when they agree, as the analyzer compares them
 	const css_values_agree = (a: string, b: string): boolean =>
@@ -206,7 +217,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 			{/if}
 		</div>
 		{#if fragment}
-			<Hashlink {fragment} aria-label="link to {fragment}" />
+			<Hashlink {fragment} aria-label={labels.api_field_hashlink({ fragment })} />
 		{/if}
 	</div>
 {/snippet}
@@ -216,7 +227,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 	{@const block = to_default_block(default_value)}
 	{#if block !== undefined}
 		<div class="row gap_md mb_md">
-			<strong>default</strong>
+			<strong>{labels.api_default()}</strong>
 			<Code lang="ts" content={block} />
 		</div>
 	{/if}
@@ -270,7 +281,9 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 	{/if}
 	{#if return_description}
 		<!-- a `div`: the prose can hold block content, which a `p` can't -->
-		<div class="mb_md"><strong>returns</strong> <Mdz content={return_description} inline /></div>
+		<div class="mb_md">
+			<strong>{labels.api_returns()}</strong> <Mdz content={return_description} inline />
+		</div>
 	{/if}
 {/snippet}
 
@@ -337,19 +350,19 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 	<!-- eslint-disable-next-line @typescript-eslint/no-deprecated -->
 	{#if item.deprecatedMessage !== undefined}
 		<p class="row gap_md">
-			<span class="chip">⚠️ deprecated</span>
+			<span class="chip">⚠️ {labels.api_deprecated()}</span>
 			<!-- eslint-disable-next-line @typescript-eslint/no-deprecated -->
 			{#if item.deprecatedMessage}{item.deprecatedMessage}{/if}
 		</p>
 	{/if}
 	{#if item.internalMessage !== undefined}
 		<p class="row gap_md">
-			<span class="chip">internal</span>
+			<span class="chip">{labels.api_internal()}</span>
 			{#if item.internalMessage}{item.internalMessage}{/if}
 		</p>
 	{/if}
 	{#if item.since}
-		<p><strong>since</strong> {item.since}</p>
+		<p><strong>{labels.api_since()}</strong> {item.since}</p>
 	{/if}
 	{#if item.examples?.length}
 		{#each item.examples as example (example)}
@@ -357,15 +370,15 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 		{/each}
 	{/if}
 	{#if item.seeAlso?.length}
-		<p><strong>see also</strong></p>
+		<p><strong>{labels.api_see_also()}</strong></p>
 		{@render see_also_list(item.seeAlso)}
 	{/if}
 	{#if item.throws?.length}
-		<p><strong>throws</strong></p>
+		<p><strong>{labels.api_throws()}</strong></p>
 		{@render throws_list(item.throws)}
 	{/if}
 	{#if item.mutates && Object.keys(item.mutates).length}
-		<p><strong>mutates</strong></p>
+		<p><strong>{labels.api_mutates()}</strong></p>
 		{@render mutates_list(item.mutates)}
 	{/if}
 {/snippet}
@@ -385,7 +398,9 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 	<ModuleLink module_path={declaration.module_path} />
 	{#if declaration.url_github}
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-		<a class="chip" href={declaration.url_github} target="_blank" rel="noopener">view source</a>
+		<a class="chip" href={declaration.url_github} target="_blank" rel="noopener">
+			{labels.api_view_source()}
+		</a>
 	{/if}
 </p>
 
@@ -401,25 +416,28 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 	<p class="row_wrap gap_md">
 		<!-- eslint-disable-next-line @typescript-eslint/no-deprecated -->
 		{#if declaration.is_deprecated}
-			<span class="chip">⚠️ deprecated</span>
+			<span class="chip">⚠️ {labels.api_deprecated()}</span>
 		{/if}
 		{#if declaration.is_internal}
-			<span class="chip">internal</span>
+			<span class="chip">{labels.api_internal()}</span>
 		{/if}
 		{#if declaration.reactivity}
 			<span class="chip">{declaration.reactivity}</span>
 		{/if}
 		{#if declaration.accepts_children}
-			<span class="chip">accepts children</span>
+			<span class="chip">{labels.api_accepts_children()}</span>
 		{/if}
 		{#if declaration.merged_value}
-			<span class="chip">value + type</span>
+			<span class="chip">{labels.api_value_and_type()}</span>
 		{/if}
 		{#if declaration.alias_of}
 			<span class="chip">
-				alias of {declaration.alias_of.name}{#if declaration.alias_of.module}
-					in {declaration.alias_of.module}
-				{/if}
+				{declaration.alias_of.module
+					? labels.api_alias_of_module({
+							name: declaration.alias_of.name,
+							module: declaration.alias_of.module
+						})
+					: labels.api_alias_of({ name: declaration.alias_of.name })}
 			</span>
 		{/if}
 	</p>
@@ -428,7 +446,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 <!-- also exported from -->
 {#if declaration.also_exported_from?.length}
 	<p class="row_wrap gap_md">
-		<strong>also exported from</strong>
+		<strong>{labels.api_also_exported_from()}</strong>
 		{#each declaration.also_exported_from as module_path (module_path)}
 			<ModuleLink {module_path} />
 		{/each}
@@ -460,7 +478,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 	into its members here instead of linking circularly to itself -->
 {#if declaration.type_info_expanded}
 	<p class="row gap_md">
-		<strong>type</strong>
+		<strong>{labels.api_type()}</strong>
 		<TypeJsonView type_info={declaration.type_info_expanded} title={declaration.type_signature} />
 	</p>
 {/if}
@@ -468,7 +486,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 <!-- default (top-level variables; params, props, and members carry theirs in their signature) -->
 {#if declaration.default_value}
 	<p class="row gap_md">
-		<strong>default</strong>
+		<strong>{labels.api_default()}</strong>
 		<Code lang="ts" content={declaration.default_value} />
 	</p>
 {/if}
@@ -484,7 +502,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 <!-- parameters -->
 {#if parameters_shown?.length}
 	<section>
-		<svelte:element this={label_tag}>parameters</svelte:element>
+		<svelte:element this={label_tag}>{labels.api_parameters()}</svelte:element>
 		{#each parameters_shown as param (param)}
 			{@render param_field(
 				param,
@@ -501,7 +519,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 <!-- returns: the type is in the signature, so only the `@returns` prose -->
 {#if declaration.return_description}
 	<section>
-		<svelte:element this={label_tag}>returns</svelte:element>
+		<svelte:element this={label_tag}>{labels.api_returns()}</svelte:element>
 		<Mdz content={declaration.return_description} />
 	</section>
 {/if}
@@ -509,7 +527,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 <!-- component props (for Svelte components) -->
 {#if declaration.props?.length}
 	<section>
-		<svelte:element this={label_tag}>props</svelte:element>
+		<svelte:element this={label_tag}>{labels.api_props()}</svelte:element>
 		{#each declaration.props as prop (prop)}
 			<section>
 				{@render field_header(
@@ -539,11 +557,22 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 	the list mixes both -->
 {#if declaration.css_custom_properties?.length}
 	<section>
-		<svelte:element this={label_tag}>CSS custom properties</svelte:element>
+		<svelte:element this={label_tag}>{labels.api_css_custom_properties()}</svelte:element>
 		{#if css_property_chips_shown}
 			<p>
-				Properties marked <span class="chip">inferred</span> are found by their <code>var()</code>
-				fallback or <code>@property</code> rule, not documented with <code>@cssprop</code>.
+				{#each split_label(labels.api_css_inferred_note, CSS_INFERRED_NOTE_SLOTS) as piece, i (i)}
+					{#if piece.slot === 'inferred'}
+						<span class="chip">{labels.api_inferred()}</span>
+					{:else if piece.slot === 'var_fallback'}
+						<code>var()</code>
+					{:else if piece.slot === 'property_rule'}
+						<code>@property</code>
+					{:else if piece.slot === 'cssprop_tag'}
+						<code>@cssprop</code>
+					{:else}
+						{piece.text}
+					{/if}
+				{/each}
 			</p>
 		{/if}
 		{#each declaration.css_custom_properties as css_property (css_property.name)}
@@ -552,20 +581,20 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 					[{ kind: 'name', text: css_property.name }],
 					field_tag,
 					to_declaration_field_fragment(declaration.name, css_property.name),
-					css_property_chips_shown && !css_property.documented ? ['inferred'] : undefined
+					css_property_chips_shown && !css_property.documented ? [labels.api_inferred()] : undefined
 				)}
 				{#if css_property.description}
 					<Mdz content={css_property.description} />
 				{/if}
 				{#if css_property.syntax}
 					<div class="row gap_md mb_sm">
-						<strong>syntax</strong>
+						<strong>{labels.api_syntax()}</strong>
 						<code>{css_property.syntax}</code>
 					</div>
 				{/if}
 				{#if css_property.default !== undefined}
 					<div class="row gap_md">
-						<strong>default</strong>
+						<strong>{labels.api_default()}</strong>
 						<Code lang="css" content={dedent_continuation_lines(css_property.default)} wrap />
 					</div>
 				{/if}
@@ -574,12 +603,12 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 						!css_values_agree(css_property.default, css_property.fallback))
 				}
 					<div class="row gap_md">
-						<strong>fallback</strong>
+						<strong>{labels.api_fallback()}</strong>
 						{#if css_property.fallback}
 							<Code lang="css" content={dedent_continuation_lines(css_property.fallback)} wrap />
 						{:else}
 							<!-- `var(--a,)`, a fallback of nothing -->
-							<span>empty</span>
+							<span>{labels.api_empty()}</span>
 						{/if}
 					</div>
 				{/if}
@@ -591,7 +620,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 <!-- overloads -->
 {#if declaration.overloads?.length}
 	<section>
-		<svelte:element this={label_tag}>overloads</svelte:element>
+		<svelte:element this={label_tag}>{labels.api_overloads()}</svelte:element>
 		<!-- an overload's parameters sit directly under the `overloads` label -->
 		{@render overloads_list(declaration.name, declaration.overloads, field_tag)}
 	</section>
@@ -602,7 +631,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 	its `$props()` destructuring names is documented anyway -->
 {#if external_types_not_inherited}
 	<section>
-		<svelte:element this={label_tag}>external types</svelte:element>
+		<svelte:element this={label_tag}>{labels.api_external_types()}</svelte:element>
 		<div class="row_wrap gap_md">
 			{@render type_list(external_types_not_inherited)}
 		</div>
@@ -614,7 +643,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 {#if declaration.generic_params.length && !signature_tokens}
 	<section>
 		<div class="row gap_md">
-			<svelte:element this={label_tag}>generics</svelte:element>
+			<svelte:element this={label_tag}>{labels.api_generics()}</svelte:element>
 			<!-- plain code: `TypeLink` would link the declaration to itself -->
 			<Code lang="ts" content={declaration.display_name} inline />
 		</div>
@@ -623,13 +652,13 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 				<svelte:element this={field_tag}><code>{generic.name}</code></svelte:element>
 				{#if generic.constraint}
 					<div class="row gap_md">
-						<strong>constraint</strong>
+						<strong>{labels.api_constraint()}</strong>
 						<TypeLink type={generic.constraint} type_info={generic.constraintInfo} />
 					</div>
 				{/if}
 				{#if generic.defaultType}
 					<div class="row gap_md">
-						<strong>default</strong>
+						<strong>{labels.api_default()}</strong>
 						<TypeLink type={generic.defaultType} type_info={generic.defaultTypeInfo} />
 					</div>
 				{/if}
@@ -641,16 +670,16 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 <!-- Extends/Implements -->
 {#if declaration.extends_types?.length || declaration.implements_types?.length}
 	<section>
-		<svelte:element this={label_tag}>inheritance</svelte:element>
+		<svelte:element this={label_tag}>{labels.api_inheritance()}</svelte:element>
 		{#if declaration.extends_types?.length}
 			<div class="row_wrap gap_md">
-				<strong>extends:</strong>
+				<strong>{labels.api_extends()}</strong>
 				{@render type_list(declaration.extends_types, declaration.extends_types_info)}
 			</div>
 		{/if}
 		{#if declaration.implements_types?.length}
 			<div class="row_wrap gap_md">
-				<strong>implements:</strong>
+				<strong>{labels.api_implements()}</strong>
 				{@render type_list(declaration.implements_types, declaration.implements_types_info)}
 			</div>
 		{/if}
@@ -660,7 +689,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 <!-- throws -->
 {#if declaration.throws.length}
 	<section>
-		<svelte:element this={label_tag}>throws</svelte:element>
+		<svelte:element this={label_tag}>{labels.api_throws()}</svelte:element>
 		{@render throws_list(declaration.throws)}
 	</section>
 {/if}
@@ -668,7 +697,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 <!-- mutates -->
 {#if declaration.mutates && Object.keys(declaration.mutates).length}
 	<section>
-		<svelte:element this={label_tag}>mutates</svelte:element>
+		<svelte:element this={label_tag}>{labels.api_mutates()}</svelte:element>
 		{@render mutates_list(declaration.mutates)}
 	</section>
 {/if}
@@ -676,7 +705,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 <!-- since -->
 {#if declaration.since}
 	<section>
-		<svelte:element this={label_tag}>since</svelte:element>
+		<svelte:element this={label_tag}>{labels.api_since()}</svelte:element>
 		<p>{declaration.since}</p>
 	</section>
 {/if}
@@ -684,7 +713,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 <!-- members (classes, interfaces, types, enums) -->
 {#if declaration.members?.length}
 	<section>
-		<svelte:element this={label_tag}>members</svelte:element>
+		<svelte:element this={label_tag}>{labels.api_members()}</svelte:element>
 		{#each declaration.members as member (member)}
 			{@const chip_modifiers = to_member_chip_modifiers(member)}
 			<section>
@@ -708,7 +737,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 					{#if member.overloads?.length}
 						<!-- the header shows the first signature; each overload carries
 							its own parameters and returns prose -->
-						<p><strong>overloads</strong></p>
+						<p><strong>{labels.api_overloads()}</strong></p>
 						<div class="pl_lg my_md">
 							{@render overloads_list(
 								member.name,
@@ -735,7 +764,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 <!-- examples -->
 {#if declaration.examples.length}
 	<section>
-		<svelte:element this={label_tag}>examples</svelte:element>
+		<svelte:element this={label_tag}>{labels.api_examples()}</svelte:element>
 		{#each declaration.examples as example (example)}
 			<Mdz content={example} />
 		{/each}
@@ -745,7 +774,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 <!-- see also -->
 {#if declaration.see_also.length}
 	<section>
-		<svelte:element this={label_tag}>see also</svelte:element>
+		<svelte:element this={label_tag}>{labels.api_see_also()}</svelte:element>
 		{@render see_also_list(declaration.see_also)}
 	</section>
 {/if}

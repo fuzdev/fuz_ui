@@ -429,9 +429,13 @@ All contexts use the standardized pattern via `context_helpers.ts`:
   one object of named values (`select_option({option})`), the shape
   compiled messages have; a destructured label stays live. The `labels`
   tome is the adoption guide, with a pseudo-locale demo. `FuzUiLabels`' TSDoc
-  lists which components read it and which still show English (the docs and
-  API content components among them). fuz_app's components read their own
-  `fuz_app_labels_context`
+  lists which components read it (the docs and API components included,
+  keys prefixed `docs_` and `api_`) and what stays as it is (the Fuz
+  ecosystem links, `LibrarySummary`'s npm link and install command, code
+  terms). A label whose value renders as markup is split around
+  a marker with `split_label`; a `TomeSectionHeader` whose `text` is a label
+  passes `fragment`, so its anchor stays English. fuz_app's components read
+  their own `fuz_app_labels_context`
 
 **Layout:**
 

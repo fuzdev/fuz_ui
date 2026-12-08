@@ -13,7 +13,12 @@ import { describe, test, assert, afterEach, vi } from 'vitest';
 import { flushSync } from 'svelte';
 
 import { FUZ_UI_LABELS_EN, type FuzUiLabels } from '#lib/fuz_ui_labels.ts';
+import type { DeclarationJsonInput } from 'svelte-docinfo/types.js';
+import { Declaration } from '#lib/declaration.svelte.ts';
+import type { Module } from '#lib/module.svelte.ts';
 import LabelsHarness from './LabelsHarness.svelte';
+import DeclarationDetailHarness from './DeclarationDetailHarness.svelte';
+import { fake_library } from './library_test_helpers.ts';
 import { ContextmenuState } from '#lib/contextmenu_state.svelte.ts';
 import { mount_component, unmount_component, create_mouse_event } from './test_helpers.ts';
 
@@ -140,5 +145,122 @@ describe('fuz_ui_labels_context in the context menu', () => {
 		switch_locale(container);
 		const item = await open_failing(contextmenu, container, 'boom');
 		assert.strictEqual(item.getAttribute('title'), 'xx:contextmenu_error_message:boom');
+	});
+});
+
+describe('fuz_ui_labels_context in DeclarationDetail', () => {
+	const mount_detail = (labels: FuzUiLabels): HTMLElement => {
+		const module = { path: 'A.ts', library: { pkg_json: { name: 'pkg' } } };
+		const declaration = new Declaration(
+			module as unknown as Module,
+			{
+				name: 'f',
+				kind: 'function',
+				typeSignature: '(a: A): R',
+				parameters: [{ name: 'a', type: 'A', description: 'the input' }],
+				returnType: 'R',
+				returnDescription: 'the result',
+				internalMessage: '',
+				since: '1.0.0',
+				seeAlso: ['g'],
+				aliasOf: { module: 'b.ts', name: 'g' }
+			} as unknown as DeclarationJsonInput
+		);
+		mounted = mount_component(DeclarationDetailHarness as any, {
+			declaration,
+			library: fake_library(),
+			labels
+		});
+		flushSync();
+		return mounted.container;
+	};
+
+	const mount_css = (labels: FuzUiLabels): HTMLElement => {
+		const module = { path: 'A.svelte', library: { pkg_json: { name: 'pkg' } } };
+		const declaration = new Declaration(
+			module as unknown as Module,
+			{
+				name: 'A',
+				kind: 'component',
+				cssCustomProperties: [
+					{ name: '--a', syntax: '<color>', sourceLine: 2, documented: true },
+					{ name: '--b', fallback: '1px', sourceLine: 4 }
+				]
+			} as unknown as DeclarationJsonInput
+		);
+		mounted = mount_component(DeclarationDetailHarness as any, {
+			declaration,
+			library: fake_library(),
+			labels
+		});
+		flushSync();
+		return mounted.container;
+	};
+
+	const to_section_labels = (container: HTMLElement): Array<string> =>
+		Array.from(container.querySelectorAll('h4')).map((h) => h.textContent);
+
+	const to_chips = (container: HTMLElement): Array<string> =>
+		Array.from(container.querySelectorAll('.chip')).map((c) => c.textContent.trim());
+
+	test('section labels and chips read the labels set above them', async () => {
+		const en = mount_detail(FUZ_UI_LABELS_EN);
+		assert.deepEqual(to_section_labels(en), ['parameters', 'returns', 'since', 'see also']);
+		assert.includeMembers(to_chips(en), ['internal', 'alias of g in b.ts']);
+		assert.strictEqual(
+			en.querySelector('.field-header .hashlink')?.getAttribute('aria-label'),
+			'link to f.a'
+		);
+		await unmount_component(mounted!.instance, mounted!.container);
+		mounted = null;
+
+		const xx = mount_detail(LABELS_XX);
+		assert.deepEqual(to_section_labels(xx), [
+			'xx:api_parameters',
+			'xx:api_returns',
+			'xx:api_since',
+			'xx:api_see_also'
+		]);
+		assert.includeMembers(to_chips(xx), ['xx:api_internal', 'xx:api_alias_of_module:g,b.ts']);
+		assert.strictEqual(
+			xx.querySelector('.field-header .hashlink')?.getAttribute('aria-label'),
+			'xx:api_field_hashlink:f.a'
+		);
+	});
+
+	test("the CSS note splits around its chip and code, in the label's order", async () => {
+		const en = mount_css(FUZ_UI_LABELS_EN);
+		const en_note = en.querySelector('section > p');
+		assert.ok(en_note);
+		assert.strictEqual(
+			en_note.textContent.replace(/\s+/g, ' ').trim(),
+			'Properties marked inferred are found by their var() fallback or @property rule, not documented with @cssprop.'
+		);
+		assert.strictEqual(en_note.querySelector('.chip')?.textContent, 'inferred');
+		assert.deepEqual(
+			Array.from(en_note.querySelectorAll('code')).map((c) => c.textContent),
+			['var()', '@property', '@cssprop']
+		);
+		await unmount_component(mounted!.instance, mounted!.container);
+		mounted = null;
+
+		// a language that puts the slots in another order keeps each one's markup
+		const reordered: FuzUiLabels = {
+			...LABELS_XX,
+			api_css_inferred_note: ({ inferred, var_fallback, property_rule, cssprop_tag }) =>
+				`${cssprop_tag} | ${property_rule} | ${var_fallback} | ${inferred}`
+		};
+		const xx = mount_css(reordered);
+		const xx_note = xx.querySelector('section > p');
+		assert.ok(xx_note);
+		assert.strictEqual(
+			xx_note.textContent.replace(/\s+/g, ' ').trim(),
+			'@cssprop | @property | var() | xx:api_inferred'
+		);
+		assert.deepEqual(
+			Array.from(xx_note.querySelectorAll('code')).map((c) => c.textContent),
+			['@cssprop', '@property', 'var()']
+		);
+		assert.strictEqual(xx_note.querySelector('.chip')?.textContent, 'xx:api_inferred');
 	});
 });

@@ -9,6 +9,7 @@
 	import TomeLink from './TomeLink.svelte';
 	import ModuleLink from './ModuleLink.svelte';
 	import DeclarationLink from './DeclarationLink.svelte';
+	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
 
 	const {
 		tomes,
@@ -44,6 +45,9 @@
 
 	const docs_links = docs_links_context.get();
 
+	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
+
 	const should_show_page_links = $derived(docs_links.docs_links.length > 0);
 </script>
 
@@ -54,7 +58,7 @@
 	{/if}
 	{#if tomes_related_to_selected.length}
 		<section class="related-section">
-			<h4 class="mb_sm">related tomes</h4>
+			<h4 class="mb_sm">{labels.docs_related_tomes()}</h4>
 			<ul class="unstyled">
 				{#each tomes_related_to_selected as tome (tome.slug)}
 					<li><TomeLink slug={tome.slug} class="menuitem" /></li>
@@ -64,7 +68,7 @@
 	{/if}
 	{#if modules_related_to_selected.length}
 		<section class="related-section">
-			<h4 class="mb_sm">related modules</h4>
+			<h4 class="mb_sm">{labels.docs_related_modules()}</h4>
 			<ul class="unstyled">
 				{#each modules_related_to_selected as module (module.path)}
 					<li><ModuleLink module_path={module.path} class="menuitem" /></li>
@@ -74,7 +78,7 @@
 	{/if}
 	{#if declarations_related_to_selected.length}
 		<section class="related-section">
-			<h4 class="mb_sm">related declarations</h4>
+			<h4 class="mb_sm">{labels.docs_related_declarations()}</h4>
 			<ul class="unstyled">
 				{#each declarations_related_to_selected as declaration (declaration.name)}
 					<li><DeclarationLink name={declaration.name} class="menuitem" /></li>

@@ -20,6 +20,7 @@
 	import DeclarationLink from './DeclarationLink.svelte';
 	import ApiDeclarationList from './ApiDeclarationList.svelte';
 	import { DeclarationSearchState } from './api_search.svelte.ts';
+	import { fuz_ui_labels_context, split_label } from './fuz_ui_labels.ts';
 
 	const {
 		module_path: module_path_param,
@@ -42,6 +43,9 @@
 		tome?: Tome;
 	} = $props();
 
+	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
+
 	const get_library = set_library_context_with_fallback(() => library_prop, 'ApiModule');
 	const library = $derived(get_library());
 
@@ -63,7 +67,11 @@
 
 	// fallback for 404
 	const module_name = $derived(
-		module?.path || (directory_modules ? module_path : '[missing module]')
+		module?.path || (directory_modules ? module_path : labels.api_missing_module())
+	);
+
+	const page_title = $derived(
+		labels.api_module_title({ module: module_name, package_name: library.pkg_json.name })
 	);
 
 	const search = $derived(new DeclarationSearchState(module?.declarations ?? []));
@@ -77,17 +85,17 @@
 	{#if m.is_deprecated || m.is_internal}
 		<p class="row_wrap gap_md">
 			{#if m.is_deprecated}
-				<span class="chip">⚠️ deprecated</span>
+				<span class="chip">⚠️ {labels.api_deprecated()}</span>
 			{/if}
 			{#if m.is_internal}
-				<span class="chip">internal</span>
+				<span class="chip">{labels.api_internal()}</span>
 			{/if}
 		</p>
 	{/if}
 {/snippet}
 
 <svelte:head>
-	<title>{module_name} - API docs - {library.pkg_json.name}</title>
+	<title>{page_title}</title>
 </svelte:head>
 
 <TomeContent {tome}>
@@ -99,11 +107,11 @@
 		<!-- no module, maybe a dir? -->
 		{#if !directory_modules}
 			<section>
-				<p>Module not found: {module_path}</p>
+				<p>{labels.api_module_not_found({ path: module_path })}</p>
 			</section>
 		{:else}
 			<section>
-				<p>{directory_modules.length} module{directory_modules.length === 1 ? '' : 's'}</p>
+				<p>{labels.api_module_count({ count: directory_modules.length })}</p>
 				<ul class="unstyled">
 					{#each directory_modules as child_module (child_module.path)}
 						<li>
@@ -132,13 +140,13 @@
 					<Mdz content={module.module_comment} />
 				{/if}
 				{#if module.since}
-					<p><strong>since</strong> {module.since}</p>
+					<p><strong>{labels.api_since()}</strong> {module.since}</p>
 				{/if}
 				{#each module.examples as example (example)}
 					<Mdz content={example} />
 				{/each}
 				{#if module.see_also.length}
-					<p><strong>see also</strong></p>
+					<p><strong>{labels.api_see_also()}</strong></p>
 					<ul>
 						{#each module.see_also as ref (ref)}
 							<li><Mdz content={mdz_from_tsdoc(ref)} /></li>
@@ -150,18 +158,20 @@
 		{#if source_url}
 			<section>
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a href={source_url} class="chip" target="_blank" rel="noopener">view source</a>
+				<a href={source_url} class="chip" target="_blank" rel="noopener">
+					{labels.api_view_source()}
+				</a>
 			</section>
 		{/if}
 		<!-- Declarations section -->
 		{#if module.has_declarations}
 			<TomeSection>
-				<TomeSectionHeader text="Declarations" />
+				<TomeSectionHeader text={labels.api_declarations()} fragment="Declarations" />
 
 				{#if search.declarations.length > 1}
 					<section>
 						<DocsSearch
-							placeholder="search declarations in this module..."
+							placeholder={labels.api_search_module_placeholder()}
 							declaration_count={search.declarations.length}
 							filtered_declaration_count={search.query.trim() ? search.filtered.length : undefined}
 							bind:search_query={search.query}
@@ -176,26 +186,38 @@
 		<!-- Re-exports section -->
 		{#if module.has_any_re_exports}
 			<TomeSection>
-				<TomeSectionHeader text="Re-exports" />
+				<TomeSectionHeader text={labels.api_re_exports()} fragment="Re-exports" />
 				<ul class="unstyled">
 					{#each module.star_exports as star_path (star_path)}
 						<li class="mb_lg">
-							<p class="mb_sm">everything from <ModuleLink module_path={star_path} /></p>
+							<p class="mb_sm">
+								{#each split_label(labels.api_everything_from, ['module']) as piece, i (i)}
+									{#if piece.slot}<ModuleLink module_path={star_path} />{:else}{piece.text}{/if}
+								{/each}
+							</p>
 						</li>
 					{/each}
 					{#each module.external_star_exports as specifier (specifier)}
 						<li class="mb_lg">
-							<p class="mb_sm">everything from <code>{specifier}</code></p>
+							<p class="mb_sm">
+								{#each split_label(labels.api_everything_from, ['module']) as piece, i (i)}
+									{#if piece.slot}<code>{specifier}</code>{:else}{piece.text}{/if}
+								{/each}
+							</p>
 						</li>
 					{/each}
 					{#each module.re_exports_by_module as [from_path, entries] (from_path)}
 						<li class="mb_lg">
-							<p class="mb_sm">from <ModuleLink module_path={from_path} /></p>
+							<p class="mb_sm">
+								{#each split_label(labels.api_from, ['module']) as piece, i (i)}
+									{#if piece.slot}<ModuleLink module_path={from_path} />{:else}{piece.text}{/if}
+								{/each}
+							</p>
 							<div class="row_wrap gap_md">
 								{#each entries as entry (entry.name)}
 									<DeclarationLink name={entry.name} module_path={from_path}>
 										{#if entry.typeOnly}
-											<small>type</small>
+											<small>{labels.api_re_export_type()}</small>
 										{/if}{entry.name}
 									</DeclarationLink>
 								{/each}
@@ -204,14 +226,18 @@
 					{/each}
 					{#each module.external_re_exports_by_specifier as [specifier, entries] (specifier)}
 						<li class="mb_lg">
-							<p class="mb_sm">from <code>{specifier}</code></p>
+							<p class="mb_sm">
+								{#each split_label(labels.api_from, ['module']) as piece, i (i)}
+									{#if piece.slot}<code>{specifier}</code>{:else}{piece.text}{/if}
+								{/each}
+							</p>
 							<div class="row_wrap gap_md">
 								{#each entries as entry (entry.name)}
 									<span class="chip">
 										{#if entry.typeOnly}
-											<small>type</small>
+											<small>{labels.api_re_export_type()}</small>
 										{/if}{#if entry.originalName}
-											<small>{entry.originalName} as</small>
+											<small>{labels.api_original_name({ name: entry.originalName })}</small>
 										{/if}{entry.name}
 									</span>
 								{/each}
@@ -225,7 +251,7 @@
 		<!-- Depends on section -->
 		{#if module.has_dependencies}
 			<TomeSection>
-				<TomeSectionHeader text="Depends on" />
+				<TomeSectionHeader text={labels.api_depends_on()} fragment="Depends-on" />
 				<ul>
 					{#each module.dependencies as dep_path (dep_path)}
 						<li>
@@ -239,7 +265,7 @@
 		<!-- Imported by section -->
 		{#if module.has_dependents}
 			<TomeSection>
-				<TomeSectionHeader text="Imported by" />
+				<TomeSectionHeader text={labels.api_imported_by()} fragment="Imported-by" />
 				<ul>
 					{#each module.dependents as dependent_path (dependent_path)}
 						<li>

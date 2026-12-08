@@ -3,9 +3,10 @@
 
 	import { icon_close } from './icons.ts';
 	import Svg from './Svg.svelte';
+	import { fuz_ui_labels_context } from './fuz_ui_labels.ts';
 
 	let {
-		placeholder = 'search modules and declarations...',
+		placeholder,
 		module_count,
 		declaration_count,
 		filtered_module_count,
@@ -13,6 +14,9 @@
 		search_query = $bindable(), // eslint-disable-line @typescript-eslint/no-useless-default-assignment
 		...rest
 	}: SvelteHTMLElements['input'] & {
+		/**
+		 * Defaults to the labels' `docs_search_placeholder`.
+		 */
 		placeholder?: string;
 		/**
 		 * Total number of modules.
@@ -33,37 +37,49 @@
 		search_query: string;
 	} = $props();
 
+	const get_labels = fuz_ui_labels_context.get();
+	const labels = $derived(get_labels());
+
 	const has_search = $derived(search_query.trim().length > 0);
 
-	const total_text = $derived.by(() => {
+	const to_counts_text = (
+		modules: number | undefined,
+		declarations: number | undefined
+	): string => {
 		const parts: Array<string> = [];
-		if (module_count !== undefined) {
-			parts.push(module_count === 1 ? '1 module' : `${module_count} modules`);
-		}
-		if (declaration_count !== undefined) {
-			parts.push(declaration_count === 1 ? '1 declaration' : `${declaration_count} declarations`);
+		if (modules !== undefined) parts.push(labels.api_module_count({ count: modules }));
+		if (declarations !== undefined) {
+			parts.push(labels.api_declaration_count({ count: declarations }));
 		}
 		return parts.join(' · ');
-	});
+	};
 
+	const total_text = $derived(to_counts_text(module_count, declaration_count));
+
+	// "found" ends the line, on the last count, so a translation can agree it with that count
 	const result_text = $derived.by(() => {
 		const parts: Array<string> = [];
-		if (filtered_module_count !== undefined) {
-			parts.push(filtered_module_count === 1 ? '1 module' : `${filtered_module_count} modules`);
-		}
-		if (filtered_declaration_count !== undefined) {
-			parts.push(
-				filtered_declaration_count === 1
-					? '1 declaration'
-					: `${filtered_declaration_count} declarations`
-			);
+		if (filtered_declaration_count === undefined) {
+			if (filtered_module_count !== undefined) {
+				parts.push(labels.docs_search_found_modules({ count: filtered_module_count }));
+			}
+		} else {
+			if (filtered_module_count !== undefined) {
+				parts.push(labels.api_module_count({ count: filtered_module_count }));
+			}
+			parts.push(labels.docs_search_found_declarations({ count: filtered_declaration_count }));
 		}
 		return parts.join(' · ');
 	});
 </script>
 
 <label class="block relative">
-	<input {...rest} type="search" {placeholder} bind:value={search_query} />
+	<input
+		{...rest}
+		type="search"
+		placeholder={placeholder ?? labels.docs_search_placeholder()}
+		bind:value={search_query}
+	/>
 	{#if has_search}
 		<button
 			type="button"
@@ -71,8 +87,8 @@
 			onclick={() => {
 				search_query = '';
 			}}
-			title="clear search"
-			aria-label="clear search"
+			title={labels.docs_search_clear()}
+			aria-label={labels.docs_search_clear()}
 		>
 			<Svg data={icon_close} />
 		</button>
@@ -81,7 +97,7 @@
 
 <p>
 	{#if has_search && result_text}
-		{result_text} found
+		{result_text}
 	{:else if total_text}
 		{total_text}
 	{/if}
