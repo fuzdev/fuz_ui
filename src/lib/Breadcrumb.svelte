@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { parse_path_pieces } from '@fuzdev/fuz_util/path.ts';
+	import { parse_path_pieces, type PathPiece } from '@fuzdev/fuz_util/path.ts';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import type { Snippet } from 'svelte';
@@ -15,6 +15,7 @@
 		root_path,
 		base_path,
 		separator,
+		piece,
 		children,
 		...rest
 	}: SvelteHTMLElements['div'] & {
@@ -39,6 +40,11 @@
 		 */
 		base_path?: string;
 		separator?: Snippet;
+		/**
+		 * Content of each path piece's link, which keeps its `href`.
+		 * Defaults to the piece's `name`, its path segment.
+		 */
+		piece?: Snippet<[path_piece: Extract<PathPiece, { type: 'piece' }>]>;
 		/**
 		 * Content of the root link. Defaults to the `site_context` icon rendered as
 		 * an `Svg`, then the `site_context` glyph, then `•`.
@@ -86,7 +92,7 @@
 				href={final_base_path + path_piece.path}
 				class={{ selected: path_piece.path === final_selected_path }}
 			>
-				{path_piece.name}
+				{#if piece}{@render piece(path_piece)}{:else}{path_piece.name}{/if}
 			</a>
 		{:else}
 			<span class="separator">

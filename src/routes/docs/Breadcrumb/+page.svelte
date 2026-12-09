@@ -54,6 +54,21 @@ site_context.set(new SiteState({icon: logo_fuz, glyph: '🧶'}));`}
 		</Breadcrumb>
 	</TomeSection>
 	<TomeSection>
+		<TomeSectionHeader text="With custom piece content" />
+		<p>
+			The <Code inline content="piece" /> snippet sets each path piece's link content, and the link
+			keeps its <Code inline content="href" />:
+		</p>
+		<Code
+			content={`<Breadcrumb>
+	{#snippet piece(path_piece)}{path_piece.name.toUpperCase()}{/snippet}
+</Breadcrumb>`}
+		/>
+		<Breadcrumb>
+			{#snippet piece(path_piece)}{path_piece.name.toUpperCase()}{/snippet}
+		</Breadcrumb>
+	</TomeSection>
+	<TomeSection>
 		<TomeSectionHeader text="With a custom root link" />
 		<p>
 			<Code inline content="root_path" /> sets where the root link goes, relative to the base path.
