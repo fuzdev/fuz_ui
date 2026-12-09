@@ -57,10 +57,10 @@ export const tomes: Array<Tome> = [
 		related_tomes: ['AppShell', 'Docs'],
 		related_modules: ['fuz_ui_texts.ts'],
 		related_declarations: [
+			'FUZ_UI_TEXT_SET',
 			'FuzUiTexts',
 			'fuz_ui_texts_context',
 			'FUZ_UI_TEXTS_EN',
-			'split_text',
 			'SplitText'
 		]
 	},

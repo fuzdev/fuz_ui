@@ -3,12 +3,13 @@
 
 Renders a text whose values render as markup (a link, a chip, code): the
 text's own words as text, and `children` in each slot's place, given the
-slot's name, in the order the text's language puts them. See `split_text`.
+slot's name, in the order the text's language puts them. See fuz_util's
+`split_text`.
 -->
 <script lang="ts" generics="T extends string">
 	import type { Snippet } from 'svelte';
 
-	import { split_text } from './fuz_ui_texts.ts';
+	import { split_text } from '@fuzdev/fuz_util/texts.ts';
 
 	const {
 		text,

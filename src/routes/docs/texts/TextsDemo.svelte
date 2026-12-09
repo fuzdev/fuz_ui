@@ -1,22 +1,19 @@
 <script lang="ts">
-	import { FUZ_UI_TEXTS_EN, fuz_ui_texts_context, type FuzUiTexts } from '#lib/fuz_ui_texts.ts';
+	import { create_texts, TEXT_CONTEXT_EN, type TextContext } from '@fuzdev/fuz_util/texts.ts';
+
+	import { FUZ_UI_TEXT_SET, fuz_ui_texts_context } from '#lib/fuz_ui_texts.ts';
 	import CopyToClipboard from '#lib/CopyToClipboard.svelte';
 	import ColorSchemeInput from '#lib/ColorSchemeInput.svelte';
 	import HueInput from '#lib/HueInput.svelte';
 
-	// a pseudo-locale: every English text wrapped, so each one that renders shows,
-	// without a partial texts object
-	const TEXTS_PSEUDO = Object.fromEntries(
-		Object.entries(FUZ_UI_TEXTS_EN).map(([key, text]) => [
-			key,
-			(params?: never) => `⟦${(text as (params?: never) => string)(params)}⟧`
-		])
-	) as unknown as FuzUiTexts;
+	// a pseudo-locale: every English wording wrapped, so each text that renders shows
+	const PSEUDO: TextContext = { ...TEXT_CONTEXT_EN, transform: (text) => `⟦${text}⟧` };
 
 	let pseudo = $state.raw(false);
 	let hue = $state.raw(180);
 
-	fuz_ui_texts_context.set(() => (pseudo ? TEXTS_PSEUDO : FUZ_UI_TEXTS_EN));
+	const texts = create_texts(FUZ_UI_TEXT_SET, () => (pseudo ? PSEUDO : TEXT_CONTEXT_EN));
+	fuz_ui_texts_context.set(() => texts);
 </script>
 
 <div class="panel p_md">

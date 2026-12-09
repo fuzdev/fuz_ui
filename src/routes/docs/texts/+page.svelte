@@ -27,54 +27,61 @@
 	<TomeSection>
 		<TomeSectionHeader text="Setting the texts" />
 		<p>
-			The context holds a getter, so a getter that reads the app's locale swaps every text in place
-			when the locale changes. Either hold one texts object per locale and swap it whole:
+			The English is data, <DeclarationLink name="FUZ_UI_TEXT_SET" />, declared with fuz_util's
+			<code>define_texts</code>. An app adds its languages to it with the <code>extend_texts</code>
+			of fuz_util's <code>create_text_definers</code>, reads the result with
+			<code>create_texts</code> in its own locale, and sets it once at its root:
 		</p>
 		<Code
 			lang="ts"
-			content={`import {fuz_ui_texts_context} from '@fuzdev/fuz_ui/fuz_ui_texts.ts';
+			content={`import {create_text_definers, create_texts} from '@fuzdev/fuz_util/texts.ts';
+import {FUZ_UI_TEXT_SET, fuz_ui_texts_context} from '@fuzdev/fuz_ui/fuz_ui_texts.ts';
+
+// the app's languages, named once
+const {extend_texts} = create_text_definers<'es'>();
+
+const FUZ_UI_TEXT_SET_TRANSLATED = extend_texts(FUZ_UI_TEXT_SET, {
+	close: {es: 'cerrar'},
+	select_option: {es: 'seleccionar {option}'},
+	hue: null, // not translated yet: reads as the English
+	// ...every key
+});
 
 // the root layout
-fuz_ui_texts_context.set(() => fuz_ui_texts_by_locale[locale_state.locale]);`}
+const texts = create_texts(FUZ_UI_TEXT_SET_TRANSLATED, () => text_context);
+fuz_ui_texts_context.set(() => texts);`}
 		/>
 		<p>
-			Or hand over one object of functions that read the locale themselves, such as compiled
-			messages:
+			The context holds a getter and each text reads the context it was created with when called, so
+			a text context that follows the app's locale swaps every text in place when the locale
+			changes.
 		</p>
-		<Code
-			lang="ts"
-			content={`import {m} from '$lib/paraglide/messages.js';
-
-fuz_ui_texts_context.set(() => m);`}
-		/>
 		<p>
-			Every key is required: a text fuz_ui adds is a type error where an app translates, rather than
-			English left silently on its pages. Don't spread <DeclarationLink name="FUZ_UI_TEXTS_EN" />
-			under a partial translation, which hides exactly that.
+			Every key is required, <code>null</code> for a text not yet translated: a text fuz_ui adds is
+			a type error where an app translates, rather than English left silently on its pages.
 		</p>
 	</TomeSection>
 
 	<TomeSection>
 		<TomeSectionHeader text="The shape" />
 		<p>
-			Every text is a function, the shape message tools compile to. One with no value in it takes
-			nothing (<code>close()</code>); one with values takes one object of named values
-			(<code>{'select_option({option})'}</code>). A message with the same key and placeholder names
-			satisfies the type as it is, and a text destructured or passed around still reads the current
-			locale when called.
+			Every text is a function. One with no value in it takes nothing (<code>close()</code>); one
+			with values takes one object of named values (<code>{'select_option({option})'}</code>), and a
+			plural takes its <code>count</code>. A text destructured or passed around still reads the
+			current locale when called.
 		</p>
 		<p>
 			Where a text has a bare form and a variant carrying more, the variant is the bare key suffixed
 			by what it adds (<code>contextmenu_error</code>, <code>contextmenu_error_message</code>).
-			fuz_app's components read their own texts, whose keys are disjoint from these, so one flat set
-			of messages can serve both. The docs system's texts are prefixed <code>docs_</code> for its
-			chrome and <code>api_</code> for its API pages.
+			fuz_app's components read their own texts, whose keys are disjoint from these. The docs
+			system's texts are prefixed <code>docs_</code> for its chrome and <code>api_</code> for its
+			API pages.
 		</p>
 		<p>
 			A text whose value renders as markup, a link or code, is called with a marker in its place:
-			<DeclarationLink name="split_text" /> returns the text around the markers and each slot by
-			name, in the order the language puts them, and <DeclarationLink name="SplitText" /> renders
-			them, taking each slot's markup as a snippet.
+			fuz_util's <code>split_text</code> returns the text around the markers and each slot by name,
+			in the order the language puts them, and <DeclarationLink name="SplitText" /> renders them,
+			taking each slot's markup as a snippet.
 		</p>
 		<p>
 			Wording a single usage needs differently stays a prop: <code>AppShell</code>'s

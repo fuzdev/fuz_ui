@@ -1,3 +1,5 @@
+import { create_texts, define_texts, type Texts } from '@fuzdev/fuz_util/texts.ts';
+
 import { create_context } from './context_helpers.ts';
 
 /**
@@ -19,302 +21,207 @@ import { create_context } from './context_helpers.ts';
  * Where a text has a bare form and a variant carrying more, the variant is
  * the bare key suffixed by what it adds (`contextmenu_error`, `contextmenu_error_message`).
  * The docs system's chrome is prefixed `docs_` and its API pages' `api_`. A
- * text whose value renders as markup (a link, a chip, code) takes a marker in
- * that value's place, which `split_text` splits around and `SplitText`
- * renders (`api_from`).
+ * text whose value renders as markup (a link, a chip, code) is a placeholder,
+ * which fuz_util's `split_text` splits around and `SplitText` renders
+ * (`api_from`).
  *
- * An app in another language sets `fuz_ui_texts_context` once, at its root.
- * Every key is required, so a text fuz_ui adds is a type error where an app
- * translates, rather than English left silently on its pages.
- *
- * Every text is a function, the shape message tools compile to: one with no
- * value in it takes nothing (`close()`), one with values takes one object of
- * named values (`select_option({option})`). So an app's compiled messages,
- * with the same keys and placeholder names, satisfy the type as they are, and
- * a text passed around or destructured still reads the current locale when
- * called, where a copied string or getter would keep the old one.
+ * The English is data, a fuz_util text set: an app in another language adds
+ * its languages with `extend_texts(FUZ_UI_TEXT_SET, translations)` (from
+ * fuz_util's `create_text_definers`, over the app's languages), which
+ * requires every key (`null` for a text not yet translated), so a text
+ * fuz_ui adds is a type error where an app translates rather than English
+ * left silently on its pages, and sets the result, read through
+ * `create_texts`, as `fuz_ui_texts_context` once at its root.
  */
-export interface FuzUiTexts {
+export const FUZ_UI_TEXT_SET = define_texts({
 	/** `CopyToClipboard`'s title. */
-	copy_to_clipboard: () => string;
+	copy_to_clipboard: { en: 'copy to clipboard' },
 	/** `PasteFromClipboard`'s title. */
-	paste_from_clipboard: () => string;
+	paste_from_clipboard: { en: 'paste from clipboard' },
 	/** `DialogContent`'s close button, its title and accessible name. */
-	close: () => string;
+	close: { en: 'close' },
 	/** `AppShell`'s sidebar, its accessible name, unless the caller passes `sidebar_label`. */
-	sidebar: () => string;
+	sidebar: { en: 'sidebar' },
 	/** `AppShell`'s toggle title while the sidebar is hidden. */
-	show_sidebar: () => string;
+	show_sidebar: { en: 'show sidebar' },
 	/** `AppShell`'s toggle title while the sidebar shows. */
-	hide_sidebar: () => string;
+	hide_sidebar: { en: 'hide sidebar' },
 	/** `Docs`' tome menu, its accessible name as the sidebar. */
-	docs_menu: () => string;
+	docs_menu: { en: 'docs menu' },
 	/** `Docs`' button that opens the tome menu on narrow screens. */
-	docs_menu_toggle: () => string;
+	docs_menu_toggle: { en: 'menu' },
 	/** `DocsPrimaryNav`'s accessible name. */
-	primary_nav: () => string;
+	primary_nav: { en: 'Primary nav' },
 	/** `DocsSecondaryNav`'s accessible name. */
-	secondary_nav: () => string;
+	secondary_nav: { en: 'Secondary nav' },
 	/** `RadioMenu`'s default title for an option not selected, given its label. */
-	select_option: (params: { option: string }) => string;
+	select_option: { en: 'select {option}' },
 	/** `RadioMenu`'s default title for the selected option, given its label. */
-	option_is_selected: (params: { option: string }) => string;
+	option_is_selected: { en: '{option} is selected' },
 	/** `ColorSchemeInput`'s name for the light scheme. */
-	color_scheme_light: () => string;
+	color_scheme_light: { en: 'light' },
 	/** `ColorSchemeInput`'s name for the dark scheme. */
-	color_scheme_dark: () => string;
+	color_scheme_dark: { en: 'dark' },
 	/** `ColorSchemeInput`'s name for following the OS. */
-	color_scheme_auto: () => string;
+	color_scheme_auto: { en: 'auto' },
 	/** `ColorSchemeInput`'s title for a scheme not selected, given its name. */
-	select_color_scheme: (params: { scheme: string }) => string;
+	select_color_scheme: { en: 'select {scheme} color scheme' },
 	/** `ColorSchemeInput`'s title for the selected scheme, given its name. */
-	color_scheme_is_selected: (params: { scheme: string }) => string;
+	color_scheme_is_selected: { en: '{scheme} color scheme is selected' },
 	/** `HueInput`'s slider, its accessible name. */
-	hue: () => string;
+	hue: { en: 'hue' },
 	/** `HueInput`'s visible title before its number, punctuation included. */
-	hue_field: () => string;
+	hue_field: { en: 'hue:' },
 	/** `Hashlink`'s accessible name. */
-	hashlink: () => string;
+	hashlink: { en: 'link to this section' },
 	/** The context menu's accessible name. */
-	contextmenu: () => string;
+	contextmenu: { en: 'context menu' },
 	/** A context menu entry's title after an activation failed with no message of its own. */
-	contextmenu_error: () => string;
+	contextmenu_error: { en: 'Error' },
 	/** A context menu entry's title after an activation failed, given the failure's message. */
-	contextmenu_error_message: (params: { message: string }) => string;
+	contextmenu_error_message: { en: 'Error: {message}' },
 	/** `ThemeInput`'s accessible name for a theme, given its name. */
-	theme_option: (params: { theme: string }) => string;
+	theme_option: { en: '{theme} theme' },
 	/** `PasteFromClipboard`'s text with no `children`. */
-	paste: () => string;
+	paste: { en: 'paste' },
 	/**
 	 * `Redirect`'s line with no `children`: `url` stands where the link to the
 	 * target renders (see `split_text`).
 	 */
-	redirect_to: (params: { url: string }) => string;
+	redirect_to: { en: 'redirect to {url}' },
 	/** `ColumnLayout`'s toggle for its stacked aside, unless the caller passes `toggle_label`. */
-	column_layout_toggle: () => string;
-
+	column_layout_toggle: { en: 'menu' },
 	// docs chrome
 	/** `DocsSearch`'s default placeholder. */
-	docs_search_placeholder: () => string;
+	docs_search_placeholder: { en: 'search modules and declarations...' },
 	/** `DocsSearch`'s button that clears the query, its title and accessible name. */
-	docs_search_clear: () => string;
+	docs_search_clear: { en: 'clear search' },
 	/**
 	 * `DocsSearch`'s count of the modules found, when it counts no
 	 * declarations; with them, it counts the modules with `api_module_count`
 	 * and ends on `docs_search_found_declarations`.
 	 */
-	docs_search_found_modules: (params: { count: number }) => string;
+	docs_search_found_modules: {
+		en: { one: '{count} module found', other: '{count} modules found' }
+	},
 	/** `DocsSearch`'s count of the declarations found, last in its results line. */
-	docs_search_found_declarations: (params: { count: number }) => string;
+	docs_search_found_declarations: {
+		en: { one: '{count} declaration found', other: '{count} declarations found' }
+	},
 	/** `DocsPageLinks`' heading and accessible name. */
-	docs_page_links: () => string;
+	docs_page_links: { en: 'on this page' },
 	/** `DocsTertiaryNav`'s heading over the tomes the page relates to. */
-	docs_related_tomes: () => string;
+	docs_related_tomes: { en: 'related tomes' },
 	/** `DocsTertiaryNav`'s heading over the modules the page relates to. */
-	docs_related_modules: () => string;
+	docs_related_modules: { en: 'related modules' },
 	/** `DocsTertiaryNav`'s heading over the declarations the page relates to. */
-	docs_related_declarations: () => string;
+	docs_related_declarations: { en: 'related declarations' },
 	/** `DocsFooter`'s logo link title. */
-	docs_source_code: () => string;
+	docs_source_code: { en: 'source code' },
 	/** `LibrarySummary`'s link to the repo. */
-	docs_repo: () => string;
+	docs_repo: { en: 'repo' },
 	/** `LibrarySummary`'s title for the version, which links to the changelog. */
-	docs_version: () => string;
-
+	docs_version: { en: 'version' },
 	// API docs
 	/** A count of modules (`DocsSearch`, `ApiModule`'s directory listing). */
-	api_module_count: (params: { count: number }) => string;
+	api_module_count: { en: { one: '{count} module', other: '{count} modules' } },
 	/** A count of declarations (`DocsSearch`). */
-	api_declaration_count: (params: { count: number }) => string;
+	api_declaration_count: { en: { one: '{count} declaration', other: '{count} declarations' } },
 	/** `ApiIndex`'s page title, given the package's name. */
-	api_docs_title: (params: { package_name: string }) => string;
+	api_docs_title: { en: 'API docs - {package_name}' },
 	/**
 	 * `ApiIndex`'s minimal content: `tome` stands where the link to the API
 	 * tome renders (see `split_text`).
 	 */
-	api_browse_full: (params: { tome: string }) => string;
+	api_browse_full: { en: 'Browse the full {tome} docs.' },
 	/** `ApiModule`'s page title, given the module's path and the package's name. */
-	api_module_title: (params: { module: string; package_name: string }) => string;
+	api_module_title: { en: '{module} - API docs - {package_name}' },
 	/** `ApiModule`'s name for a path that's neither a module nor a directory. */
-	api_missing_module: () => string;
+	api_missing_module: { en: '[missing module]' },
 	/** `ApiModule`'s message for a path that's neither a module nor a directory. */
-	api_module_not_found: (params: { path: string }) => string;
+	api_module_not_found: { en: 'Module not found: {path}' },
 	/** `ApiModule`'s placeholder for searching its declarations. */
-	api_search_module_placeholder: () => string;
-	api_modules: () => string;
-	api_declarations: () => string;
-	api_re_exports: () => string;
-	api_depends_on: () => string;
-	api_imported_by: () => string;
+	api_search_module_placeholder: { en: 'search declarations in this module...' },
+	api_modules: { en: 'Modules' },
+	api_declarations: { en: 'Declarations' },
+	api_re_exports: { en: 'Re-exports' },
+	api_depends_on: { en: 'Depends on' },
+	api_imported_by: { en: 'Imported by' },
 	/** A star re-export: `module` stands where its module renders (see `split_text`). */
-	api_everything_from: (params: { module: string }) => string;
+	api_everything_from: { en: 'everything from {module}' },
 	/** Named re-exports: `module` stands where their module renders (see `split_text`). */
-	api_from: (params: { module: string }) => string;
+	api_from: { en: 'from {module}' },
 	/** A re-export of a type only. */
-	api_re_export_type: () => string;
+	api_re_export_type: { en: 'type' },
 	/** A renamed re-export, given its original name. */
-	api_original_name: (params: { name: string }) => string;
+	api_original_name: { en: '{name} as' },
 	/** `ApiModulesList`'s empty search. */
-	api_no_modules_match: () => string;
+	api_no_modules_match: { en: 'No modules match your search.' },
 	/** `ApiDeclarationList` with nothing to list. */
-	api_no_declarations: () => string;
+	api_no_declarations: { en: 'No declarations.' },
 	/** `ApiDeclarationList`'s empty search. */
-	api_no_declarations_match: () => string;
-
+	api_no_declarations_match: { en: 'No declarations match your search.' },
 	// `DeclarationDetail`, and a module's own doc in `ApiModule`
-	api_view_source: () => string;
+	api_view_source: { en: 'view source' },
 	/** The deprecated chip, after its warning sign. */
-	api_deprecated: () => string;
-	api_internal: () => string;
+	api_deprecated: { en: 'deprecated' },
+	api_internal: { en: 'internal' },
 	/** A component that takes `children`. */
-	api_accepts_children: () => string;
+	api_accepts_children: { en: 'accepts children' },
 	/** A name that is both a value and a type. */
-	api_value_and_type: () => string;
+	api_value_and_type: { en: 'value + type' },
 	/** An alias, given the name it aliases. */
-	api_alias_of: (params: { name: string }) => string;
+	api_alias_of: { en: 'alias of {name}' },
 	/** An alias, given the name it aliases and that name's module. */
-	api_alias_of_module: (params: { name: string; module: string }) => string;
-	api_also_exported_from: () => string;
-	api_type: () => string;
-	api_default: () => string;
-	api_parameters: () => string;
-	api_returns: () => string;
-	api_props: () => string;
-	api_css_custom_properties: () => string;
+	api_alias_of_module: { en: 'alias of {name} in {module}' },
+	api_also_exported_from: { en: 'also exported from' },
+	api_type: { en: 'type' },
+	api_default: { en: 'default' },
+	api_parameters: { en: 'parameters' },
+	api_returns: { en: 'returns' },
+	api_props: { en: 'props' },
+	api_css_custom_properties: { en: 'CSS custom properties' },
 	/**
 	 * The note on inferred CSS custom properties: each value stands where its
 	 * markup renders (see `split_text`), `inferred` the chip and the others
 	 * code.
 	 */
-	api_css_inferred_note: (params: {
-		inferred: string;
-		var_fallback: string;
-		property_rule: string;
-		cssprop_tag: string;
-	}) => string;
+	api_css_inferred_note: {
+		en: 'Properties marked {inferred} are found by their {var_fallback} fallback or {property_rule} rule, not documented with {cssprop_tag}.'
+	},
 	/** The chip on a CSS custom property found without `@cssprop`. */
-	api_inferred: () => string;
-	api_syntax: () => string;
-	api_fallback: () => string;
+	api_inferred: { en: 'inferred' },
+	api_syntax: { en: 'syntax' },
+	api_fallback: { en: 'fallback' },
 	/** A CSS fallback of nothing, `var(--a,)`. */
-	api_empty: () => string;
-	api_overloads: () => string;
-	api_external_types: () => string;
-	api_generics: () => string;
-	api_constraint: () => string;
-	api_inheritance: () => string;
-	api_extends: () => string;
-	api_implements: () => string;
-	api_throws: () => string;
-	api_mutates: () => string;
-	api_since: () => string;
-	api_members: () => string;
-	api_examples: () => string;
-	api_see_also: () => string;
+	api_empty: { en: 'empty' },
+	api_overloads: { en: 'overloads' },
+	api_external_types: { en: 'external types' },
+	api_generics: { en: 'generics' },
+	api_constraint: { en: 'constraint' },
+	api_inheritance: { en: 'inheritance' },
+	api_extends: { en: 'extends:' },
+	api_implements: { en: 'implements:' },
+	api_throws: { en: 'throws' },
+	api_mutates: { en: 'mutates' },
+	api_since: { en: 'since' },
+	api_members: { en: 'members' },
+	api_examples: { en: 'examples' },
+	api_see_also: { en: 'see also' },
 	/** A field's hashlink, its accessible name, given the field's fragment. */
-	api_field_hashlink: (params: { fragment: string }) => string;
-}
+	api_field_hashlink: { en: 'link to {fragment}' }
+});
 
-/** fuz_ui's texts in English, what every component reads when no app sets its own. */
-export const FUZ_UI_TEXTS_EN: FuzUiTexts = {
-	copy_to_clipboard: () => 'copy to clipboard',
-	paste_from_clipboard: () => 'paste from clipboard',
-	close: () => 'close',
-	sidebar: () => 'sidebar',
-	show_sidebar: () => 'show sidebar',
-	hide_sidebar: () => 'hide sidebar',
-	docs_menu: () => 'docs menu',
-	docs_menu_toggle: () => 'menu',
-	primary_nav: () => 'Primary nav',
-	secondary_nav: () => 'Secondary nav',
-	select_option: ({ option }) => `select ${option}`,
-	option_is_selected: ({ option }) => `${option} is selected`,
-	color_scheme_light: () => 'light',
-	color_scheme_dark: () => 'dark',
-	color_scheme_auto: () => 'auto',
-	select_color_scheme: ({ scheme }) => `select ${scheme} color scheme`,
-	color_scheme_is_selected: ({ scheme }) => `${scheme} color scheme is selected`,
-	hue: () => 'hue',
-	hue_field: () => 'hue:',
-	hashlink: () => 'link to this section',
-	contextmenu: () => 'context menu',
-	contextmenu_error: () => 'Error',
-	contextmenu_error_message: ({ message }) => `Error: ${message}`,
-	theme_option: ({ theme }) => `${theme} theme`,
-	paste: () => 'paste',
-	redirect_to: ({ url }) => `redirect to ${url}`,
-	column_layout_toggle: () => 'menu',
+/**
+ * The texts fuz_ui's components read: each a function, of nothing
+ * (`close()`) or of one object of named values (`select_option({option})`),
+ * so a text passed around or destructured still reads the current locale
+ * when called.
+ */
+export type FuzUiTexts = Texts<typeof FUZ_UI_TEXT_SET>;
 
-	docs_search_placeholder: () => 'search modules and declarations...',
-	docs_search_clear: () => 'clear search',
-	docs_search_found_modules: ({ count }) =>
-		count === 1 ? '1 module found' : `${count} modules found`,
-	docs_search_found_declarations: ({ count }) =>
-		count === 1 ? '1 declaration found' : `${count} declarations found`,
-	docs_page_links: () => 'on this page',
-	docs_related_tomes: () => 'related tomes',
-	docs_related_modules: () => 'related modules',
-	docs_related_declarations: () => 'related declarations',
-	docs_source_code: () => 'source code',
-	docs_repo: () => 'repo',
-	docs_version: () => 'version',
-
-	api_module_count: ({ count }) => (count === 1 ? '1 module' : `${count} modules`),
-	api_declaration_count: ({ count }) => (count === 1 ? '1 declaration' : `${count} declarations`),
-	api_docs_title: ({ package_name }) => `API docs - ${package_name}`,
-	api_browse_full: ({ tome }) => `Browse the full ${tome} docs.`,
-	api_module_title: ({ module, package_name }) => `${module} - API docs - ${package_name}`,
-	api_missing_module: () => '[missing module]',
-	api_module_not_found: ({ path }) => `Module not found: ${path}`,
-	api_search_module_placeholder: () => 'search declarations in this module...',
-	api_modules: () => 'Modules',
-	api_declarations: () => 'Declarations',
-	api_re_exports: () => 'Re-exports',
-	api_depends_on: () => 'Depends on',
-	api_imported_by: () => 'Imported by',
-	api_everything_from: ({ module }) => `everything from ${module}`,
-	api_from: ({ module }) => `from ${module}`,
-	api_re_export_type: () => 'type',
-	api_original_name: ({ name }) => `${name} as`,
-	api_no_modules_match: () => 'No modules match your search.',
-	api_no_declarations: () => 'No declarations.',
-	api_no_declarations_match: () => 'No declarations match your search.',
-
-	api_view_source: () => 'view source',
-	api_deprecated: () => 'deprecated',
-	api_internal: () => 'internal',
-	api_accepts_children: () => 'accepts children',
-	api_value_and_type: () => 'value + type',
-	api_alias_of: ({ name }) => `alias of ${name}`,
-	api_alias_of_module: ({ name, module }) => `alias of ${name} in ${module}`,
-	api_also_exported_from: () => 'also exported from',
-	api_type: () => 'type',
-	api_default: () => 'default',
-	api_parameters: () => 'parameters',
-	api_returns: () => 'returns',
-	api_props: () => 'props',
-	api_css_custom_properties: () => 'CSS custom properties',
-	api_css_inferred_note: ({ inferred, var_fallback, property_rule, cssprop_tag }) =>
-		`Properties marked ${inferred} are found by their ${var_fallback} fallback or ${property_rule} rule, not documented with ${cssprop_tag}.`,
-	api_inferred: () => 'inferred',
-	api_syntax: () => 'syntax',
-	api_fallback: () => 'fallback',
-	api_empty: () => 'empty',
-	api_overloads: () => 'overloads',
-	api_external_types: () => 'external types',
-	api_generics: () => 'generics',
-	api_constraint: () => 'constraint',
-	api_inheritance: () => 'inheritance',
-	api_extends: () => 'extends:',
-	api_implements: () => 'implements:',
-	api_throws: () => 'throws',
-	api_mutates: () => 'mutates',
-	api_since: () => 'since',
-	api_members: () => 'members',
-	api_examples: () => 'examples',
-	api_see_also: () => 'see also',
-	api_field_hashlink: ({ fragment }) => `link to ${fragment}`
-};
+/** fuz_ui's texts in English, what its components read when no app sets the context. */
+export const FUZ_UI_TEXTS_EN: FuzUiTexts = create_texts(FUZ_UI_TEXT_SET);
 
 const get_texts_en = (): FuzUiTexts => FUZ_UI_TEXTS_EN;
 
@@ -326,48 +233,10 @@ const get_texts_en = (): FuzUiTexts => FUZ_UI_TEXTS_EN;
  *
  * @example
  * ```ts
- * // the app's root layout: one texts object per locale, swapped whole
- * fuz_ui_texts_context.set(() => fuz_ui_texts_by_locale[locale_state.locale]);
- * // or one object of functions that read the locale, such as compiled messages
- * fuz_ui_texts_context.set(() => fuz_ui_text_messages);
+ * // the app's root layout: fuz_ui's texts with the app's languages added,
+ * // each text reading the app's locale when called
+ * const texts = create_texts(extend_texts(FUZ_UI_TEXT_SET, translations), () => text_context);
+ * fuz_ui_texts_context.set(() => texts);
  * ```
  */
 export const fuz_ui_texts_context = create_context<() => FuzUiTexts>(() => get_texts_en);
-
-/** A piece of a split text: a run of its words, or the name of a slot a component fills with markup. */
-export type TextPiece<T extends string = string> =
-	{ text: string; slot?: undefined } | { text?: undefined; slot: T };
-
-const TEXT_SLOT_MARK = '\u0000';
-
-/**
- * Splits a text around values a component renders as markup of its own (a
- * link, a chip, code), which a text's string can't carry: calls `text` with
- * a marker in each slot's place, so the pieces come back in the order the
- * text's language puts them. A slot the text leaves out, or whose
- * marker it alters, is missing from the pieces; a slot it repeats comes back
- * each time.
- *
- * @param text - a text whose values are the slots, such as `api_from`
- * @param slots - the slot names, the text's value names
- * @returns the text between the slots, and each slot by name, in order
- */
-export const split_text = <T extends string>(
-	text: (params: Record<T, string>) => string,
-	slots: ReadonlyArray<T>
-): Array<TextPiece<T>> => {
-	const params = {} as Record<T, string>;
-	for (const slot of slots) params[slot] = TEXT_SLOT_MARK + slot + TEXT_SLOT_MARK;
-	const parts = text(params).split(TEXT_SLOT_MARK);
-	const pieces: Array<TextPiece<T>> = [];
-	for (let i = 0; i < parts.length; i++) {
-		const part = parts[i]!;
-		// the marks pair up, so the odd parts are the slot names between them
-		if (i % 2 === 1) {
-			if ((slots as ReadonlyArray<string>).includes(part)) pieces.push({ slot: part as T });
-		} else if (part) {
-			pieces.push({ text: part });
-		}
-	}
-	return pieces;
-};

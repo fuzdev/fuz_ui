@@ -269,7 +269,7 @@ mdz itself (`Mdz`, `MdzRoot`, `MdzStream`, the preprocessor) lives in `@fuzdev/m
   throws when the registry or fallback holds one without it
 - `Redirect` - client-side redirects
 - `SplitText` - renders a text around markup of a component's own (a link,
-  a chip, code), a snippet per slot, over `split_text`
+  a chip, code), a snippet per slot, over fuz_util's `split_text`
 
 ## Key library files
 
@@ -280,9 +280,10 @@ mdz itself (`Mdz`, `MdzRoot`, `MdzStream`, the preprocessor) lives in `@fuzdev/m
   `save_theme`/`load_theme` persist a registry theme by name, a contrast
   composition of one as `{name, contrast}`, any other whole
 - `context_helpers.ts` - Svelte context utilities (`create_context()`)
-- `fuz_ui_texts.ts` - `FuzUiTexts`, `FUZ_UI_TEXTS_EN`, and
-  `fuz_ui_texts_context`: the words components show on their own, for an
-  app in another language (see the context system below)
+- `fuz_ui_texts.ts` - `FUZ_UI_TEXT_SET` (the English, a fuz_util text set),
+  `FuzUiTexts`, `FUZ_UI_TEXTS_EN`, and `fuz_ui_texts_context`: the words
+  components show on their own, for an app in another language (see the
+  context system below)
 
 ### Component helpers
 
@@ -424,18 +425,20 @@ All contexts use the standardized pattern via `context_helpers.ts`:
 **Texts:**
 
 - `fuz_ui_texts_context` - `() => FuzUiTexts`, English (`FUZ_UI_TEXTS_EN`)
-  when unset. An app in another language sets it once at its root, with a
-  getter reading its locale, so a language switch swaps every text in
-  place; every key is required, so a new text is a type error in each
-  translating app. Every text is a function, of nothing (`close()`) or of
-  one object of named values (`select_option({option})`), the shape
-  compiled messages have; a destructured text stays live. The `texts`
+  when unset. The English is data (`FUZ_UI_TEXT_SET`); an app in another
+  language adds its languages with the `extend_texts` of fuz_util's
+  `create_text_definers` (every key,
+  `null` for none yet, so a new text is a type error in each translating
+  app), reads them with `create_texts` in its locale, and sets them once at
+  its root, so a language switch swaps every text in place. Every text is a
+  function, of nothing (`close()`) or of one object of named values
+  (`select_option({option})`); a destructured text stays live. The `texts`
   tome is the adoption guide, with a pseudo-locale demo. `FuzUiTexts`' TSDoc
   lists which components read it (the docs and API components included,
   keys prefixed `docs_` and `api_`) and what stays as it is (the Fuz
   ecosystem links, `LibrarySummary`'s npm link and install command, code
   terms). A text whose value renders as markup is split around a marker
-  with `split_text` and rendered with `SplitText`; a `TomeSectionHeader`
+  with fuz_util's `split_text` and rendered with `SplitText`; a `TomeSectionHeader`
   whose `text` is one of the texts passes `fragment`, so its anchor stays
   English. fuz_app's components read their own texts, with keys disjoint
   from these.
