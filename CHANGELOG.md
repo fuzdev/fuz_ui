@@ -1,5 +1,11 @@
 # @fuzdev/fuz_ui
 
+## 0.238.0
+
+### Minor Changes
+
+- feat: add the `piece` snippet to `Breadcrumb`, setting each path piece's link content while the link keeps its `href` ([e3d18a3](https://github.com/fuzdev/fuz_ui/commit/e3d18a3))
+
 ## 0.237.0
 
 ### Minor Changes
