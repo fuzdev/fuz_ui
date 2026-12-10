@@ -1,6 +1,6 @@
 # fuz_ui
 
-[<img src="static/logo.svg" alt="a friendly brown spider facing you" align="right" width="192" height="192">](https://ui.fuz.dev/)
+[<img src="static/logo.svg" alt="a friendly red spider facing you" align="right" width="192" height="192">](https://ui.fuz.dev/)
 
 > friendly user zystem 🧶 [fuz.dev](https://ui.fuz.dev/)
 
