@@ -13,8 +13,8 @@
 	 * both receive the `Popover` instance.
 	 * `position`, `align`, and `disable_outside_click` default to `Popover`'s:
 	 * below the trigger, centered, or above it and aligned to fit when that has no room.
-	 * The content takes its own width, wrapping at `--distance_sm` (a class
-	 * in `popover_attrs` overrides both).
+	 * The content takes its own width, wrapping at `--distance_md` or the
+	 * viewport less a margin (a class in `popover_attrs` overrides both).
 	 *
 	 * @example
 	 * ```svelte
@@ -171,7 +171,7 @@
 			containing block, so text would wrap at every word */
 		:where(.popover-content) {
 			width: max-content;
-			max-width: var(--distance_sm);
+			max-width: min(var(--distance_md), calc(100vw - 2 * var(--space_md)));
 		}
 	}
 </style>

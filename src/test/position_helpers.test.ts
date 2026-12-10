@@ -304,15 +304,21 @@ describe('position_flip_to_fit', () => {
 		assert.strictEqual(position_flip_to_fit('bottom', below(low), low, bounds), 'top');
 	});
 
-	test('keeps bottom when neither side fits', () => {
+	test('takes the side with more room when neither fits', () => {
+		const short: BoxEdges = { top: 200, right: 800, bottom: 360, left: 0 };
+		// 100px above, 20px below, 104px needed
+		assert.strictEqual(position_flip_to_fit('bottom', below(anchor), anchor, short), 'top');
+	});
+
+	test('keeps bottom when neither side fits and below has more room', () => {
 		const tight: BoxEdges = { top: 250, right: 800, bottom: 420, left: 0 };
 		assert.strictEqual(position_flip_to_fit('bottom', below(anchor), anchor, tight), 'bottom');
 	});
 
 	test('counts the gap on the flipped side', () => {
-		// above needs 104px: 100 tall + the 4px gap
+		// above needs 104px: 100 tall + the 4px gap; below has 103.5px, just more than above's 103
 		const low: BoxEdges = { ...anchor, top: 103, bottom: 143 };
-		const visible: BoxEdges = { ...bounds, bottom: 200 };
+		const visible: BoxEdges = { ...bounds, bottom: 246.5 };
 		assert.strictEqual(position_flip_to_fit('bottom', below(low), low, visible), 'bottom');
 		const lower: BoxEdges = { ...anchor, top: 104, bottom: 144 };
 		assert.strictEqual(position_flip_to_fit('bottom', below(lower), lower, visible), 'top');

@@ -111,9 +111,9 @@ export interface BoxEdges {
 /**
  * Flips a cardinal position to the opposite side of its anchor when the
  * content, as placed at `position`, overflows `bounds` on that side and
- * would fit entirely on the other, keeping the same gap. Anything else,
- * including content that fits neither side and the non-cardinal positions,
- * returns `position` unchanged.
+ * would fit entirely on the other, keeping the same gap. Content that fits
+ * neither side takes the side with more room. Content that fits, and the
+ * non-cardinal positions, keep `position`.
  *
  * @param position - where the content was placed
  * @param content - the content's edges at `position`, untransformed
@@ -131,25 +131,35 @@ export const position_flip_to_fit = (
 			if (content.bottom <= bounds.bottom) return position;
 			const gap = content.top - anchor.bottom;
 			const flipped_top = anchor.top - gap - (content.bottom - content.top);
-			return flipped_top >= bounds.top ? 'top' : position;
+			return flipped_top >= bounds.top || anchor.top - bounds.top > bounds.bottom - anchor.bottom
+				? 'top'
+				: position;
 		}
 		case 'top': {
 			if (content.top >= bounds.top) return position;
 			const gap = anchor.top - content.bottom;
 			const flipped_bottom = anchor.bottom + gap + (content.bottom - content.top);
-			return flipped_bottom <= bounds.bottom ? 'bottom' : position;
+			return flipped_bottom <= bounds.bottom ||
+				bounds.bottom - anchor.bottom > anchor.top - bounds.top
+				? 'bottom'
+				: position;
 		}
 		case 'right': {
 			if (content.right <= bounds.right) return position;
 			const gap = content.left - anchor.right;
 			const flipped_left = anchor.left - gap - (content.right - content.left);
-			return flipped_left >= bounds.left ? 'left' : position;
+			return flipped_left >= bounds.left || anchor.left - bounds.left > bounds.right - anchor.right
+				? 'left'
+				: position;
 		}
 		case 'left': {
 			if (content.left >= bounds.left) return position;
 			const gap = anchor.left - content.right;
 			const flipped_right = anchor.right + gap + (content.right - content.left);
-			return flipped_right <= bounds.right ? 'right' : position;
+			return flipped_right <= bounds.right ||
+				bounds.right - anchor.right > anchor.left - bounds.left
+				? 'right'
+				: position;
 		}
 		case 'center':
 		case 'overlay':

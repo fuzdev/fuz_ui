@@ -85,7 +85,9 @@ const create_client_id = (): string => Math.random().toString(36).substring(2);
 
 /**
  * The visible area around `node`: the viewport, narrowed on each axis by
- * every ancestor whose overflow on that axis isn't `visible`.
+ * every ancestor whose overflow on that axis isn't `visible`, up to the
+ * first that's fixed or in the top layer (a modal `<dialog>`), which the
+ * ancestors past it don't clip.
  */
 const to_visible_bounds = (node: HTMLElement): BoxEdges => {
 	const bounds = { top: 0, left: 0, bottom: window.innerHeight, right: window.innerWidth };
@@ -93,18 +95,20 @@ const to_visible_bounds = (node: HTMLElement): BoxEdges => {
 		const style = getComputedStyle(el);
 		const clips_y = style.overflowY !== 'visible';
 		const clips_x = style.overflowX !== 'visible';
-		if (!clips_y && !clips_x) continue;
-		const rect = el.getBoundingClientRect();
-		if (clips_y) {
-			const top = rect.top + el.clientTop;
-			bounds.top = Math.max(bounds.top, top);
-			bounds.bottom = Math.min(bounds.bottom, top + el.clientHeight);
+		if (clips_y || clips_x) {
+			const rect = el.getBoundingClientRect();
+			if (clips_y) {
+				const top = rect.top + el.clientTop;
+				bounds.top = Math.max(bounds.top, top);
+				bounds.bottom = Math.min(bounds.bottom, top + el.clientHeight);
+			}
+			if (clips_x) {
+				const left = rect.left + el.clientLeft;
+				bounds.left = Math.max(bounds.left, left);
+				bounds.right = Math.min(bounds.right, left + el.clientWidth);
+			}
 		}
-		if (clips_x) {
-			const left = rect.left + el.clientLeft;
-			bounds.left = Math.max(bounds.left, left);
-			bounds.right = Math.min(bounds.right, left + el.clientWidth);
-		}
+		if (style.position === 'fixed' || el.matches(':modal, :popover-open')) break;
 	}
 	return bounds;
 };
@@ -113,14 +117,17 @@ const to_visible_bounds = (node: HTMLElement): BoxEdges => {
  * The position and alignment `node` should take: `position`, or its opposite
  * when `node` overflows the visible area there and fits on the other side,
  * and `align`, or another alignment when `node` overflows sideways. Measures
- * with the `offset*` properties, which ignore transforms, so an intro
- * transition's scale and the centering translate don't skew it.
+ * the content with the `offset*` properties, which ignore transforms, so an
+ * intro transition's scale and the centering translate don't skew it (the
+ * anchor's rect still counts an ancestor's transform). Assumes the
+ * container is positioned, so it's the content's `offsetParent`.
  */
 const to_fitted_placement = (
 	node: HTMLElement,
 	position: Position,
 	align: Alignment
 ): { position: Position; align: Alignment } => {
+	if (position === 'center' || position === 'overlay') return { position, align };
 	const anchor_element = node.offsetParent;
 	if (!(anchor_element instanceof HTMLElement)) return { position, align };
 	const anchor_rect = anchor_element.getBoundingClientRect();
@@ -194,7 +201,10 @@ export class Popover {
 	/** Whether the popover is currently visible. */
 	visible = $state.raw(false);
 
-	/** Position of the popover relative to its trigger; the opposite side when this one has no room. */
+	/**
+	 * Requested position of the popover relative to its trigger; the content
+	 * opens on the opposite side when this one has no room.
+	 */
 	position: Position = $state.raw('bottom');
 
 	/** Alignment along the position edge. */
