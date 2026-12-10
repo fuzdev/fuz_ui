@@ -45,9 +45,10 @@ describe('Icon', () => {
 		assert.equal(svg.getAttribute('aria-label'), 'copy the path');
 	});
 
-	test('an aria-label names it too', () => {
+	test("an aria-label names it too, over the icon data's own label", () => {
 		const svg = mount_icon({ 'aria-label': 'copy the path' });
 		assert.notOk(svg.hasAttribute('aria-hidden'));
+		assert.equal(svg.getAttribute('aria-label'), 'copy the path');
 	});
 
 	test('an explicit aria-hidden wins', () => {
