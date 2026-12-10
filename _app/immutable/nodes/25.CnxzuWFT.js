@@ -1,1 +1,0 @@
-export{t as component}from"../chunks/R7-P0QxS.js";
