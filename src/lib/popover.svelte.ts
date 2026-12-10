@@ -19,6 +19,13 @@
  * a modal (`:modal`) is open, a popover outside it leaves Escape to the modal;
  * a popover inside the modal still closes first.
  *
+ * The content opens at `position`, unless that side would cut it off — past
+ * the viewport or an ancestor that clips overflow, like the last row of a
+ * scrolling table — and the opposite side has room: then it opens there.
+ * Likewise, when its alignment would push it out sideways, it takes the
+ * first of `start`, `end`, and `center` that fits. Both are decided once,
+ * when the content attaches.
+ *
  * For the common button + popover pattern, see `PopoverButton`.
  *
  * @example
@@ -65,9 +72,79 @@ import type { Attachment } from 'svelte/attachments';
 import { on } from 'svelte/events';
 import { swallow } from '@fuzdev/fuz_util/dom.ts';
 
-import { type Position, type Alignment, generate_position_styles } from './position_helpers.ts';
+import {
+	type Position,
+	type Alignment,
+	type BoxEdges,
+	generate_position_styles,
+	position_flip_to_fit,
+	align_shift_to_fit
+} from './position_helpers.ts';
 
 const create_client_id = (): string => Math.random().toString(36).substring(2);
+
+/**
+ * The visible area around `node`: the viewport, narrowed on each axis by
+ * every ancestor whose overflow on that axis isn't `visible`.
+ */
+const to_visible_bounds = (node: HTMLElement): BoxEdges => {
+	const bounds = { top: 0, left: 0, bottom: window.innerHeight, right: window.innerWidth };
+	for (let el = node.parentElement; el && el !== document.body; el = el.parentElement) {
+		const style = getComputedStyle(el);
+		const clips_y = style.overflowY !== 'visible';
+		const clips_x = style.overflowX !== 'visible';
+		if (!clips_y && !clips_x) continue;
+		const rect = el.getBoundingClientRect();
+		if (clips_y) {
+			const top = rect.top + el.clientTop;
+			bounds.top = Math.max(bounds.top, top);
+			bounds.bottom = Math.min(bounds.bottom, top + el.clientHeight);
+		}
+		if (clips_x) {
+			const left = rect.left + el.clientLeft;
+			bounds.left = Math.max(bounds.left, left);
+			bounds.right = Math.min(bounds.right, left + el.clientWidth);
+		}
+	}
+	return bounds;
+};
+
+/**
+ * The position and alignment `node` should take: `position`, or its opposite
+ * when `node` overflows the visible area there and fits on the other side,
+ * and `align`, or another alignment when `node` overflows sideways. Measures
+ * with the `offset*` properties, which ignore transforms, so an intro
+ * transition's scale and the centering translate don't skew it.
+ */
+const to_fitted_placement = (
+	node: HTMLElement,
+	position: Position,
+	align: Alignment
+): { position: Position; align: Alignment } => {
+	const anchor_element = node.offsetParent;
+	if (!(anchor_element instanceof HTMLElement)) return { position, align };
+	const anchor_rect = anchor_element.getBoundingClientRect();
+	const anchor: BoxEdges = {
+		top: anchor_rect.top,
+		right: anchor_rect.right,
+		bottom: anchor_rect.bottom,
+		left: anchor_rect.left
+	};
+	// `offsetTop`/`offsetLeft` count from the anchor's padding edge
+	const top = anchor.top + anchor_element.clientTop + node.offsetTop;
+	const left = anchor.left + anchor_element.clientLeft + node.offsetLeft;
+	const content: BoxEdges = {
+		top,
+		left,
+		bottom: top + node.offsetHeight,
+		right: left + node.offsetWidth
+	};
+	const bounds = to_visible_bounds(node);
+	return {
+		position: position_flip_to_fit(position, content, anchor, bounds),
+		align: align_shift_to_fit(position, align, content, anchor, bounds)
+	};
+};
 
 /**
  * The popovers listening for Escape, oldest first — only the last one handles
@@ -117,7 +194,7 @@ export class Popover {
 	/** Whether the popover is currently visible. */
 	visible = $state.raw(false);
 
-	/** Position of the popover relative to its trigger. */
+	/** Position of the popover relative to its trigger; the opposite side when this one has no room. */
 	position: Position = $state.raw('bottom');
 
 	/** Alignment along the position edge. */
@@ -420,8 +497,8 @@ export class Popover {
 			node.style.position = 'absolute';
 			node.style.zIndex = '10';
 
-			const update_node_position = () => {
-				const styles = generate_position_styles(this.position, this.align, this.offset);
+			const update_node_position = (position: Position, align: Alignment) => {
+				const styles = generate_position_styles(position, align, this.offset);
 
 				const position_props = [
 					'top',
@@ -442,7 +519,13 @@ export class Popover {
 				}
 			};
 
-			update_node_position();
+			update_node_position(this.position, this.align);
+			// opens on the other side when its own would cut it off, as on the last row
+			// of a scrolling table, and aligns to fit sideways; decided once, at open
+			const fitted = to_fitted_placement(node, this.position, this.align);
+			if (fitted.position !== this.position || fitted.align !== this.align) {
+				update_node_position(fitted.position, fitted.align);
+			}
 			this.#manage_outside_click();
 			this.#manage_escape();
 

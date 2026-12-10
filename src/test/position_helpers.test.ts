@@ -1,12 +1,19 @@
 /**
- * Tests for `generate_position_styles` — pure CSS position calculation.
+ * Tests for `generate_position_styles`, `position_flip_to_fit`, and `align_shift_to_fit` — pure position calculation.
  *
  * @module
  */
 
 import { describe, test, assert } from 'vitest';
 
-import { generate_position_styles, type Position, type Alignment } from '#lib/position_helpers.ts';
+import {
+	generate_position_styles,
+	position_flip_to_fit,
+	align_shift_to_fit,
+	type Position,
+	type Alignment,
+	type BoxEdges
+} from '#lib/position_helpers.ts';
 
 const COMMON_STYLES = { position: 'absolute', 'z-index': '10' };
 
@@ -274,5 +281,100 @@ describe('generate_position_styles', () => {
 				}
 			}
 		}
+	});
+});
+
+describe('position_flip_to_fit', () => {
+	// a 40px-tall anchor in the middle of a 600px visible area, 100px tall content, 4px gap
+	const bounds: BoxEdges = { top: 0, right: 800, bottom: 600, left: 0 };
+	const anchor: BoxEdges = { top: 300, right: 420, bottom: 340, left: 380 };
+	const below = (anchor_edges: BoxEdges): BoxEdges => ({
+		top: anchor_edges.bottom + 4,
+		bottom: anchor_edges.bottom + 104,
+		left: anchor_edges.left,
+		right: anchor_edges.right
+	});
+
+	test('keeps a position that fits', () => {
+		assert.strictEqual(position_flip_to_fit('bottom', below(anchor), anchor, bounds), 'bottom');
+	});
+
+	test('flips bottom to top when below overflows and above fits', () => {
+		const low: BoxEdges = { ...anchor, top: 520, bottom: 560 };
+		assert.strictEqual(position_flip_to_fit('bottom', below(low), low, bounds), 'top');
+	});
+
+	test('keeps bottom when neither side fits', () => {
+		const tight: BoxEdges = { top: 250, right: 800, bottom: 420, left: 0 };
+		assert.strictEqual(position_flip_to_fit('bottom', below(anchor), anchor, tight), 'bottom');
+	});
+
+	test('counts the gap on the flipped side', () => {
+		// above needs 104px: 100 tall + the 4px gap
+		const low: BoxEdges = { ...anchor, top: 103, bottom: 143 };
+		const visible: BoxEdges = { ...bounds, bottom: 200 };
+		assert.strictEqual(position_flip_to_fit('bottom', below(low), low, visible), 'bottom');
+		const lower: BoxEdges = { ...anchor, top: 104, bottom: 144 };
+		assert.strictEqual(position_flip_to_fit('bottom', below(lower), lower, visible), 'top');
+	});
+
+	test('flips top to bottom', () => {
+		const high: BoxEdges = { ...anchor, top: 40, bottom: 80 };
+		const content: BoxEdges = { top: -64, bottom: 36, left: 380, right: 420 };
+		assert.strictEqual(position_flip_to_fit('top', content, high, bounds), 'bottom');
+	});
+
+	test('flips right to left and left to right', () => {
+		const at_right: BoxEdges = { top: 300, bottom: 340, left: 740, right: 780 };
+		const right_content: BoxEdges = { top: 300, bottom: 340, left: 784, right: 884 };
+		assert.strictEqual(position_flip_to_fit('right', right_content, at_right, bounds), 'left');
+		const at_left: BoxEdges = { top: 300, bottom: 340, left: 20, right: 60 };
+		const left_content: BoxEdges = { top: 300, bottom: 340, left: -84, right: 16 };
+		assert.strictEqual(position_flip_to_fit('left', left_content, at_left, bounds), 'right');
+	});
+
+	test('leaves center and overlay alone', () => {
+		const outside: BoxEdges = { top: -100, bottom: 900, left: -100, right: 900 };
+		assert.strictEqual(position_flip_to_fit('center', outside, anchor, bounds), 'center');
+		assert.strictEqual(position_flip_to_fit('overlay', outside, anchor, bounds), 'overlay');
+	});
+});
+
+describe('align_shift_to_fit', () => {
+	const bounds: BoxEdges = { top: 0, right: 800, bottom: 600, left: 0 };
+	// 320px wide content; only its size is read
+	const content: BoxEdges = { top: 0, right: 320, bottom: 64, left: 0 };
+
+	test('keeps an alignment that fits', () => {
+		const anchor: BoxEdges = { top: 300, right: 420, bottom: 340, left: 380 };
+		assert.strictEqual(align_shift_to_fit('bottom', 'center', content, anchor, bounds), 'center');
+	});
+
+	test('shifts a centered popover near the left edge to start', () => {
+		const anchor: BoxEdges = { top: 300, right: 60, bottom: 340, left: 10 };
+		assert.strictEqual(align_shift_to_fit('bottom', 'center', content, anchor, bounds), 'start');
+	});
+
+	test('shifts a centered popover near the right edge to end', () => {
+		const anchor: BoxEdges = { top: 300, right: 790, bottom: 340, left: 740 };
+		assert.strictEqual(align_shift_to_fit('top', 'center', content, anchor, bounds), 'end');
+	});
+
+	test('shifts along the vertical axis for left and right', () => {
+		const tall: BoxEdges = { top: 0, right: 100, bottom: 300, left: 0 };
+		const anchor: BoxEdges = { top: 560, right: 420, bottom: 590, left: 380 };
+		assert.strictEqual(align_shift_to_fit('left', 'center', tall, anchor, bounds), 'end');
+	});
+
+	test('keeps the alignment when nothing fits', () => {
+		const wide: BoxEdges = { top: 0, right: 900, bottom: 64, left: 0 };
+		const anchor: BoxEdges = { top: 300, right: 420, bottom: 340, left: 380 };
+		assert.strictEqual(align_shift_to_fit('bottom', 'center', wide, anchor, bounds), 'center');
+	});
+
+	test('leaves center and overlay alone', () => {
+		const anchor: BoxEdges = { top: 300, right: 60, bottom: 340, left: 10 };
+		assert.strictEqual(align_shift_to_fit('center', 'center', content, anchor, bounds), 'center');
+		assert.strictEqual(align_shift_to_fit('overlay', 'end', content, anchor, bounds), 'end');
 	});
 });

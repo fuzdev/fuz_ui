@@ -97,3 +97,106 @@ export const generate_position_styles = (
 
 	return styles;
 };
+
+/**
+ * A box's edges in viewport coordinates, as `getBoundingClientRect` reports them.
+ */
+export interface BoxEdges {
+	top: number;
+	right: number;
+	bottom: number;
+	left: number;
+}
+
+/**
+ * Flips a cardinal position to the opposite side of its anchor when the
+ * content, as placed at `position`, overflows `bounds` on that side and
+ * would fit entirely on the other, keeping the same gap. Anything else,
+ * including content that fits neither side and the non-cardinal positions,
+ * returns `position` unchanged.
+ *
+ * @param position - where the content was placed
+ * @param content - the content's edges at `position`, untransformed
+ * @param anchor - the edges of the element the content is positioned against
+ * @param bounds - the visible area: the viewport within each clipping ancestor
+ */
+export const position_flip_to_fit = (
+	position: Position,
+	content: BoxEdges,
+	anchor: BoxEdges,
+	bounds: BoxEdges
+): Position => {
+	switch (position) {
+		case 'bottom': {
+			if (content.bottom <= bounds.bottom) return position;
+			const gap = content.top - anchor.bottom;
+			const flipped_top = anchor.top - gap - (content.bottom - content.top);
+			return flipped_top >= bounds.top ? 'top' : position;
+		}
+		case 'top': {
+			if (content.top >= bounds.top) return position;
+			const gap = anchor.top - content.bottom;
+			const flipped_bottom = anchor.bottom + gap + (content.bottom - content.top);
+			return flipped_bottom <= bounds.bottom ? 'bottom' : position;
+		}
+		case 'right': {
+			if (content.right <= bounds.right) return position;
+			const gap = content.left - anchor.right;
+			const flipped_left = anchor.left - gap - (content.right - content.left);
+			return flipped_left >= bounds.left ? 'left' : position;
+		}
+		case 'left': {
+			if (content.left >= bounds.left) return position;
+			const gap = anchor.left - content.right;
+			const flipped_right = anchor.right + gap + (content.right - content.left);
+			return flipped_right <= bounds.right ? 'right' : position;
+		}
+		case 'center':
+		case 'overlay':
+			return position;
+		default:
+			throw new UnreachableError(position);
+	}
+};
+
+/**
+ * Shifts a cardinal position's alignment when the content, as aligned at
+ * `align`, overflows `bounds` across that position's axis (sideways for
+ * `top` and `bottom`): the first of `align`, `start`, `end`, and `center`
+ * that fits. Content that fits no alignment, and the non-cardinal positions,
+ * keep `align`.
+ *
+ * @param position - where the content is placed
+ * @param align - the content's alignment along its anchor's edge
+ * @param content - the content's edges, untransformed; only its size is read
+ * @param anchor - the edges of the element the content is positioned against
+ * @param bounds - the visible area: the viewport within each clipping ancestor
+ */
+export const align_shift_to_fit = (
+	position: Position,
+	align: Alignment,
+	content: BoxEdges,
+	anchor: BoxEdges,
+	bounds: BoxEdges
+): Alignment => {
+	if (position === 'center' || position === 'overlay') return align;
+	const horizontal = position === 'top' || position === 'bottom';
+	const size = horizontal ? content.right - content.left : content.bottom - content.top;
+	const anchor_start = horizontal ? anchor.left : anchor.top;
+	const anchor_end = horizontal ? anchor.right : anchor.bottom;
+	const bounds_start = horizontal ? bounds.left : bounds.top;
+	const bounds_end = horizontal ? bounds.right : bounds.bottom;
+	const fits = (candidate: Alignment): boolean => {
+		const start =
+			candidate === 'start'
+				? anchor_start
+				: candidate === 'end'
+					? anchor_end - size
+					: (anchor_start + anchor_end - size) / 2;
+		return start >= bounds_start && start + size <= bounds_end;
+	};
+	for (const candidate of [align, 'start', 'end', 'center'] as const) {
+		if (fits(candidate)) return candidate;
+	}
+	return align;
+};

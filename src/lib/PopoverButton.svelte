@@ -12,7 +12,9 @@
 	 * simple button content or `button` for a fully custom trigger —
 	 * both receive the `Popover` instance.
 	 * `position`, `align`, and `disable_outside_click` default to `Popover`'s:
-	 * below the trigger, centered.
+	 * below the trigger, centered, or above it and aligned to fit when that has no room.
+	 * The content takes its own width, wrapping at `--distance_sm` (a class
+	 * in `popover_attrs` overrides both).
 	 *
 	 * @example
 	 * ```svelte
@@ -146,6 +148,7 @@
 			in:scale={{ duration: 80 }}
 			out:scale={{ duration: 200 }}
 			{...popover_attrs}
+			class={['popover-content', popover_attrs?.class]}
 		>
 			{@render popover_content(popover)}
 		</div>
@@ -163,6 +166,12 @@
 	@layer fuz.components {
 		:where(.popover-button) {
 			display: inline-flex;
+		}
+		/* its own width, not the button's: an absolute box shrinks to fit the
+			containing block, so text would wrap at every word */
+		:where(.popover-content) {
+			width: max-content;
+			max-width: var(--distance_sm);
 		}
 	}
 </style>

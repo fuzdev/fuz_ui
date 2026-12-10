@@ -156,7 +156,9 @@ the SvelteKit runtime.
 - `Dialog`, `DialogContent` - native `<dialog>` modal and its default content surface
 - `popover.svelte.ts` - `Popover`: `container`, `trigger(params?)` and
   `content(params?)` attachments, positioned by `position_helpers.ts`
-  (`generate_position_styles`); closes on an outside click or Escape (only
+  (`generate_position_styles`), and at open flipped to the other side or
+  realigned when its own would cut it off against the viewport or a
+  clipping ancestor (`position_flip_to_fit`, `align_shift_to_fit`); closes on an outside click or Escape (only
   the newest visible one, and never past a `:modal` it isn't inside,
   preventing the default so `AppShell`'s overlay stays open), and wires
   `aria-expanded`/`aria-controls` on the trigger and `role="dialog"` +
@@ -167,7 +169,8 @@ the SvelteKit runtime.
   params; its container is an inline-flex `<span>` (a default in
   fuz_css's `fuz.components` layer, so a utility class overrides it), sized to the
   button so the popover positions against it, and safe inside a `<p>` (the
-  content renders only while open)
+  content renders only while open); the content takes its own width up to
+  `--distance_sm`
 - `ConfirmButton` - `PopoverButton` with a confirm step; the trigger is a
   `PendingButton`, so `pending` blocks opening, and it closes an open
   popover. Neither takes `onclick`: the trigger swallows its clicks
