@@ -19,6 +19,7 @@ import Breadcrumb from './Breadcrumb/+page.svelte';
 import Card from './Card/+page.svelte';
 import Sparkline from './Sparkline/+page.svelte';
 import Svg from './Svg/+page.svelte';
+import SwapButton from './SwapButton/+page.svelte';
 import csp from './csp/+page.svelte';
 import icons from './icons/+page.svelte';
 import logos from './logos/+page.svelte';
@@ -225,7 +226,7 @@ export const tomes: Array<Tome> = [
 		slug: 'PendingButton',
 		category: 'components',
 		Component: PendingButton,
-		related_tomes: ['PendingAnimation', 'Popover'],
+		related_tomes: ['PendingAnimation', 'Popover', 'SwapButton'],
 		related_modules: [],
 		related_declarations: ['PendingButton']
 	},
@@ -260,6 +261,14 @@ export const tomes: Array<Tome> = [
 		related_tomes: ['logos'],
 		related_modules: ['svg.ts'],
 		related_declarations: ['Svg', 'Icon']
+	},
+	{
+		slug: 'SwapButton',
+		category: 'components',
+		Component: SwapButton,
+		related_tomes: ['PendingButton', 'Svg'],
+		related_modules: [],
+		related_declarations: ['SwapButton', 'Icon']
 	},
 	{
 		slug: 'Teleport',

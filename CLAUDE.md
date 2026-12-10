@@ -136,7 +136,19 @@ the SvelteKit runtime.
 ### Feedback and alerts
 
 - `Alert` - alert/notification component
-- `PendingAnimation`, `PendingButton` - loading states
+- `PendingAnimation` - loading animation
+
+### Buttons
+
+- `PendingButton` - an animation over its content while `pending`, keeping
+  its size; `aria-disabled` and swallowing clicks while pending, so it keeps
+  focus
+- `SwapButton` - one button swapping between two forms in place (reset and
+  restore): controlled by `swapped`, with `swapped_children` and
+  `swapped_attrs` (spread over the rest; `class` adds) for the swapped form.
+  Both forms render stacked in one grid cell, so its size holds, and it stays
+  one element, so it keeps focus. The shown form is the accessible name, so
+  each form names its action; it's not an `aria-pressed` toggle
 
 ### Overlays and dialogs
 
