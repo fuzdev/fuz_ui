@@ -3,7 +3,7 @@
 	import { project_items, type ProjectItem } from './projects.ts';
 </script>
 
-<h2 class="mt_0 mb_xl2">Packages</h2>
+<h2 class="mt_0 mb_xl2">Projects</h2>
 <menu class="unstyled font_size_lg">
 	{#each project_items as project_item (project_item.name)}
 		{@render package_thumbnail(project_item)}
@@ -15,7 +15,16 @@
 	<a class="thumbnail row shade_00 px_md py_xs border_radius_sm mb_lg" href={project_item.url}>
 		<Svg shrink={false} data={project_item.logo} size="var(--icon_size_lg)" />
 		<div class="pl_lg width_atmost_sm">
-			<div class="thumbnail-name {project_item.color_class}">{project_item.name}</div>
+			<div class="thumbnail-head">
+				<span class="thumbnail-name {project_item.color_class}">{project_item.name}</span>
+				{#if project_item.status}
+					<span
+						class={['chip sized_sm', project_item.status === 'early' ? 'palette_e' : 'palette_g']}
+					>
+						{project_item.status}
+					</span>
+				{/if}
+			</div>
 			<div class="thumbnail-description font_size_md text_70 font-weight:500">
 				{project_item.description}
 				{project_item.glyph}
@@ -25,6 +34,13 @@
 {/snippet}
 
 <style>
+	.thumbnail-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--space_xs);
+	}
 	.thumbnail {
 		box-shadow: var(--shadow_bottom_xs)
 			color-mix(
