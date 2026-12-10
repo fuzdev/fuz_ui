@@ -1,5 +1,21 @@
 # @fuzdev/fuz_ui
 
+## 0.242.0
+
+### Minor Changes
+
+- Update dependencies (BREAKING CHANGES) ([f160174](https://github.com/fuzdev/fuz_ui/commit/f160174))
+  
+  Breaking dependency changes:
+  - @fuzdev/fuz_util: 0.86.0 → 0.87.0 (minor)
+  - @fuzdev/fuz_css: 0.84.0 → 0.85.0 (minor)
+  - @fuzdev/gro: 0.239.0 → 0.242.0 (minor)
+  - @fuzdev/mdz: 0.11.0 → 0.14.0 (minor)
+  - @fuzdev/fuz_code: 0.61.0 → 0.62.0 (minor)
+- feat: `Popover` opens on the opposite side when its own would cut it off (past the viewport or an ancestor that clips overflow, like the last row of a scrolling table) and the other side has room (or has more room, when neither fits), and shifts its alignment to `start` or `end` when centered would push it out sideways; both decided at open, with `position_flip_to_fit` and `align_shift_to_fit` in `position_helpers.ts` ([e452dd5](https://github.com/fuzdev/fuz_ui/commit/e452dd5))
+  
+  fix: `PopoverButton`'s content takes its own width up to `--distance_md` or the viewport less a margin, where it wrapped at every word, shrunk to the trigger's container (a class in `popover_attrs` overrides it)
+
 ## 0.241.0
 
 ### Minor Changes
