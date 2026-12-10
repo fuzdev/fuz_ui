@@ -3,6 +3,7 @@ import introduction from './introduction/+page.svelte';
 import ThemeRoot from './ThemeRoot/+page.svelte';
 import PendingAnimation from './PendingAnimation/+page.svelte';
 import PendingButton from './PendingButton/+page.svelte';
+import Popover from './Popover/+page.svelte';
 import LibrarySummary from './LibrarySummary/+page.svelte';
 import Details from './Details/+page.svelte';
 import Dialog from './Dialog/+page.svelte';
@@ -156,7 +157,13 @@ export const tomes: Array<Tome> = [
 		Component: Contextmenu,
 		related_tomes: [],
 		related_modules: ['contextmenu_helpers.ts', 'contextmenu_state.svelte.ts'],
-		related_declarations: ['Contextmenu', 'ContextmenuRoot', 'ContextmenuEntry']
+		related_declarations: [
+			'Contextmenu',
+			'ContextmenuRoot',
+			'ContextmenuEntry',
+			'ContextmenuCopyEntry',
+			'ContextmenuToggleEntry'
+		]
 	},
 	{
 		slug: 'Details',
@@ -218,9 +225,17 @@ export const tomes: Array<Tome> = [
 		slug: 'PendingButton',
 		category: 'components',
 		Component: PendingButton,
-		related_tomes: ['PendingAnimation'],
+		related_tomes: ['PendingAnimation', 'Popover'],
 		related_modules: [],
 		related_declarations: ['PendingButton']
+	},
+	{
+		slug: 'Popover',
+		category: 'components',
+		Component: Popover,
+		related_tomes: ['PendingButton'],
+		related_modules: ['popover.svelte.ts', 'position_helpers.ts'],
+		related_declarations: ['Popover', 'PopoverButton', 'ConfirmButton']
 	},
 	{
 		slug: 'Redirect',

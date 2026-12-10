@@ -37,13 +37,19 @@ either. Its hidden content stays its accessible name, and the animation is
 	const content_id = $props.id();
 
 	// a listener on the button itself, because Svelte delegates `onclick` to
-	// the mount root, past any ancestor listening in between; on the target,
-	// `on` runs before the delegated handlers, so swallowing here also keeps
-	// `onclick` from running, like `disabled`
+	// the mount root, past any ancestor listening in between; in the capture
+	// phase, so it also runs before every other listener on the button,
+	// whatever attached first (`Popover.trigger`'s, when `ConfirmButton`
+	// passes it in), and swallowing stops them and `onclick`, like `disabled`
 	const swallow_while_pending: Attachment<HTMLButtonElement> = (node) =>
-		on(node, 'click', (e) => {
-			if (pending) swallow(e);
-		});
+		on(
+			node,
+			'click',
+			(e) => {
+				if (pending) swallow(e);
+			},
+			{ capture: true }
+		);
 
 	export const focus = (options?: FocusOptions): void => el?.focus(options);
 </script>

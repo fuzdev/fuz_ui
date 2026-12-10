@@ -1,0 +1,170 @@
+/**
+ * @vitest-environment jsdom
+ */
+import { describe, test, assert, vi, afterEach, beforeAll, afterAll } from 'vitest';
+import { flushSync } from 'svelte';
+
+import ConfirmButton from '#lib/ConfirmButton.svelte';
+import ConfirmButtonHarness from './ConfirmButtonHarness.svelte';
+import { mount_component, unmount_component, create_mouse_event } from './test_helpers.ts';
+
+// jsdom has no Web Animations, and the popover's transition calls `animate`:
+// a stub that finishes at once
+const original_animate = Element.prototype.animate as typeof Element.prototype.animate | undefined;
+beforeAll(() => {
+	Element.prototype.animate = function (): Animation {
+		const animation = {
+			cancel: () => {},
+			finish: () => {},
+			currentTime: 0,
+			onfinish: null as (() => void) | null
+		};
+		queueMicrotask(() => animation.onfinish?.());
+		return animation as unknown as Animation;
+	};
+});
+afterAll(() => {
+	if (original_animate) Element.prototype.animate = original_animate;
+	else delete (Element.prototype as { animate?: unknown }).animate;
+});
+
+let mounted: { instance: any; container: HTMLElement } | null = null;
+
+afterEach(async () => {
+	if (mounted) {
+		await unmount_component(mounted.instance, mounted.container);
+		mounted = null;
+	}
+});
+
+const mount_confirm = (
+	props: Record<string, any> = {}
+): { container: HTMLElement; trigger: HTMLButtonElement; onconfirm: ReturnType<typeof vi.fn> } => {
+	const onconfirm = vi.fn();
+	mounted = mount_component(ConfirmButton as any, {
+		onconfirm,
+		label: 'delete',
+		title: 'delete item',
+		...props
+	});
+	flushSync();
+	const trigger = mounted.container.querySelector('button');
+	assert(trigger instanceof HTMLButtonElement);
+	return { container: mounted.container, trigger, onconfirm };
+};
+
+const click = (button: HTMLButtonElement): void => {
+	button.dispatchEvent(create_mouse_event('click'));
+	flushSync();
+};
+
+/** The popover's confirm button, found by its title. */
+const find_confirm = (container: HTMLElement): HTMLButtonElement | null =>
+	container.querySelector('button[title="confirm delete item"]');
+
+describe('ConfirmButton', () => {
+	test('renders the label in the trigger, with the trigger props', () => {
+		const { trigger } = mount_confirm();
+		assert.equal(trigger.textContent.trim(), 'delete');
+		assert.equal(trigger.title, 'delete item');
+		assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+	});
+
+	test('a click opens the popover, and confirming calls onconfirm and hides it', () => {
+		const { container, trigger, onconfirm } = mount_confirm();
+		click(trigger);
+		assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+		const confirm = find_confirm(container);
+		assert.ok(confirm, 'the confirm button titles itself from the trigger');
+		click(confirm);
+		assert.equal(onconfirm.mock.calls.length, 1);
+		assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+	});
+
+	test('hide_on_confirm={false} keeps the popover open', () => {
+		const { container, trigger, onconfirm } = mount_confirm({ hide_on_confirm: false });
+		click(trigger);
+		const confirm = find_confirm(container);
+		assert.ok(confirm);
+		click(confirm);
+		assert.equal(onconfirm.mock.calls.length, 1);
+		assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+	});
+
+	test('without a title the confirm button is titled confirm', () => {
+		const { container, trigger } = mount_confirm({ title: undefined });
+		click(trigger);
+		assert.ok(container.querySelector('button[title="confirm"]'));
+	});
+
+	test('pending, the trigger is aria-disabled, enabled, and does not open', () => {
+		const { container, trigger } = mount_confirm({ pending: true });
+		assert.equal(trigger.getAttribute('aria-disabled'), 'true');
+		assert.notOk(trigger.disabled);
+		click(trigger);
+		assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+		assert.equal(find_confirm(container), null);
+	});
+
+	test('pending, the trigger keeps its label as its name', () => {
+		const { trigger } = mount_confirm({ pending: true });
+		const id = trigger.getAttribute('aria-labelledby');
+		assert(id);
+		assert.equal(document.getElementById(id)?.textContent.trim(), 'delete');
+	});
+
+	test("a class merges with the trigger's own", () => {
+		const { trigger } = mount_confirm({ class: 'plain' });
+		assert.ok(trigger.classList.contains('plain'));
+		assert.ok(trigger.classList.contains('pending-button'));
+	});
+
+	test('pending turning true closes an open popover, so its confirm cannot run again', () => {
+		const onconfirm = vi.fn();
+		let setters!: { set_pending: (v: boolean) => void; set_disabled: (v: boolean) => void };
+		mounted = mount_component(ConfirmButtonHarness as any, {
+			onconfirm,
+			hide_on_confirm: false,
+			expose: (s: typeof setters) => (setters = s)
+		});
+		flushSync();
+		const trigger = mounted.container.querySelector('button');
+		assert(trigger instanceof HTMLButtonElement);
+		click(trigger);
+		const confirm = find_confirm(mounted.container);
+		assert.ok(confirm);
+		click(confirm);
+		assert.equal(onconfirm.mock.calls.length, 1);
+		assert.equal(
+			trigger.getAttribute('aria-expanded'),
+			'true',
+			'hide_on_confirm={false} keeps it open'
+		);
+
+		setters.set_pending(true);
+		flushSync();
+		assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+	});
+
+	test('disabled turning true closes an open popover', () => {
+		let setters!: { set_pending: (v: boolean) => void; set_disabled: (v: boolean) => void };
+		mounted = mount_component(ConfirmButtonHarness as any, {
+			onconfirm: () => {},
+			expose: (s: typeof setters) => (setters = s)
+		});
+		flushSync();
+		const trigger = mounted.container.querySelector('button');
+		assert(trigger instanceof HTMLButtonElement);
+		click(trigger);
+		assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+		setters.set_disabled(true);
+		flushSync();
+		assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+		assert.ok(trigger.disabled);
+	});
+
+	test('disabled passes through to the trigger', () => {
+		const { trigger } = mount_confirm({ disabled: true });
+		assert.ok(trigger.disabled);
+	});
+});

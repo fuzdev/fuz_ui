@@ -1,0 +1,35 @@
+<script lang="ts">
+	import ConfirmButton from '#lib/ConfirmButton.svelte';
+
+	const {
+		onconfirm,
+		hide_on_confirm,
+		expose
+	}: {
+		onconfirm: () => void;
+		hide_on_confirm?: boolean;
+		/** Hands the test setters for the props it changes after mount. */
+		expose: (setters: {
+			set_pending: (v: boolean) => void;
+			set_disabled: (v: boolean) => void;
+		}) => void;
+	} = $props();
+
+	let pending = $state(false);
+	let disabled = $state(false);
+
+	expose({
+		set_pending: (v) => (pending = v),
+		set_disabled: (v) => (disabled = v)
+	});
+</script>
+
+<ConfirmButton
+	{onconfirm}
+	{hide_on_confirm}
+	{pending}
+	{disabled}
+	label="delete"
+	title="delete item"
+	class="plain"
+/>

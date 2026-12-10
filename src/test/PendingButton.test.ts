@@ -3,6 +3,8 @@
  */
 import { describe, test, assert, vi, afterEach } from 'vitest';
 import { flushSync } from 'svelte';
+import { createAttachmentKey } from 'svelte/attachments';
+import { on } from 'svelte/events';
 
 import PendingButtonHarness from './PendingButtonHarness.svelte';
 import { mount_component, unmount_component, create_mouse_event } from './test_helpers.ts';
@@ -80,6 +82,18 @@ describe('PendingButton', () => {
 		click(button);
 		form.removeEventListener('click', form_onclick);
 		assert.equal(form_onclick.mock.calls.length, 0);
+	});
+
+	test('pending, a click does not reach a listener attached to the button before its own', () => {
+		// an attachment passed through `rest`, like `Popover.trigger`, which
+		// attaches before the button's own
+		const earlier = vi.fn();
+		const { button } = mount_harness({
+			pending: true,
+			[createAttachmentKey()]: (node: HTMLElement) => on(node, 'click', earlier)
+		});
+		click(button);
+		assert.equal(earlier.mock.calls.length, 0);
 	});
 
 	test('pending, a focused button keeps focus', () => {

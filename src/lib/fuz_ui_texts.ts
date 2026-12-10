@@ -7,7 +7,7 @@ import { create_context } from './context_helpers.ts';
  * names, option names, headings, chips. Content a caller passes in (a
  * button's label, a dialog's body) isn't here, nor is what the docs render
  * from an analyzed library (names, TSDoc prose, types) or an app's tomes.
- * Covered: the clipboard buttons, `DialogContent`, `AppShell`,
+ * Covered: the clipboard buttons, `ConfirmButton`, `DialogContent`, `AppShell`,
  * `ColumnLayout`, `Redirect`, `RadioMenu`, `ColorSchemeInput`, `ThemeInput`,
  * `HueInput`, `Hashlink`, the context menu, and the docs system (`Docs` and
  * its navs, `DocsSearch`, `DocsPageLinks`, `DocsTertiaryNav`, `DocsFooter`,
@@ -40,6 +40,10 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	paste_from_clipboard: { en: 'paste from clipboard' },
 	/** `DialogContent`'s close button, its title and accessible name. */
 	close: { en: 'close' },
+	/** `ConfirmButton`'s confirm button title with no `title` of its own. */
+	confirm: { en: 'confirm' },
+	/** `ConfirmButton`'s confirm button title, given the trigger's `title`. */
+	confirm_action: { en: 'confirm {title}' },
 	/** `AppShell`'s sidebar, its accessible name, unless the caller passes `sidebar_label`. */
 	sidebar: { en: 'sidebar' },
 	/** `AppShell`'s toggle title while the sidebar is hidden. */
@@ -80,6 +84,14 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	contextmenu_error: { en: 'Error' },
 	/** A context menu entry's title after an activation failed, given the failure's message. */
 	contextmenu_error_message: { en: 'Error: {message}' },
+	/** `ContextmenuCopyEntry`'s label, unless the caller passes `label`. */
+	contextmenu_copy: { en: 'copy' },
+	/** `ContextmenuCopyEntry`'s message when its write after a load was refused. */
+	contextmenu_copy_again: { en: 'loaded — copy again' },
+	/** `ContextmenuToggleEntry`'s text while disabled, given its label. */
+	contextmenu_enable: { en: 'enable {label}' },
+	/** `ContextmenuToggleEntry`'s text while enabled, given its label. */
+	contextmenu_disable: { en: 'disable {label}' },
 	/** `ThemeInput`'s accessible name for a theme, given its name. */
 	theme_option: { en: '{theme} theme' },
 	/** `PasteFromClipboard`'s text with no `children`. */

@@ -141,10 +141,27 @@ the SvelteKit runtime.
 ### Overlays and dialogs
 
 - `Dialog`, `DialogContent` - native `<dialog>` modal and its default content surface
+- `popover.svelte.ts` - `Popover`: `container`, `trigger(params?)` and
+  `content(params?)` attachments, positioned by `position_helpers.ts`
+  (`generate_position_styles`); closes on an outside click or Escape (only
+  the newest visible one, and never past a `:modal` it isn't inside,
+  preventing the default so `AppShell`'s overlay stays open), and wires
+  `aria-expanded`/`aria-controls` on the trigger and `role="dialog"` +
+  `aria-labelledby` on the content. Its trigger listener swallows clicks
+- `PopoverButton` - a `Popover` with a button (or a `button` snippet as a
+  custom trigger); its container is an inline-flex `<div>` (a default in
+  fuz_css's `fuz.base` layer, so a utility class overrides it), sized to the
+  button so the popover positions against it; a `<div>`, so not in a `<p>`
+- `ConfirmButton` - `PopoverButton` with a confirm step; the trigger is a
+  `PendingButton`, so `pending` blocks opening, and it closes an open
+  popover. Neither takes `onclick`: the trigger swallows its clicks
 - `Contextmenu*` - context menu system (Root, Menu, Entry, LinkEntry, TextEntry,
-  Submenu, Separator, Icon); `ContextmenuMenu` is the open-menu surface shared by
-  the two roots, which own gesture detection, and `ContextmenuIcon` renders the
-  shared `icon` prop (string, `SvgData`, or snippet)
+  CopyEntry, ToggleEntry, Submenu, Separator, Icon); `ContextmenuMenu` is the
+  open-menu surface shared by the two roots, which own gesture detection, and
+  `ContextmenuIcon` renders the shared `icon` prop (string, `SvgData`, or
+  snippet). `ContextmenuCopyEntry` writes with no await before the write
+  unless given `load_content`, keeping the click's user activation;
+  `ContextmenuToggleEntry` flips a bindable `enabled`
 
 ### Forms and inputs
 

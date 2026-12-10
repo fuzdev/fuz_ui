@@ -19,6 +19,7 @@ import { afterNavigate } from '$app/navigation';
 
 import AppShell from '#lib/AppShell.svelte';
 import { SidebarState } from '#lib/sidebar_state.svelte.ts';
+import { Popover } from '#lib/popover.svelte.ts';
 import { stub_match_media, type MatchMediaStub } from './match_media_test_helpers.ts';
 
 vi.mock('$app/navigation', () => ({ afterNavigate: vi.fn() }));
@@ -156,6 +157,31 @@ describe('AppShell Escape', () => {
 
 		press('Escape');
 		assert.isFalse(popover_open, 'the popover closes');
+		assert.isTrue(shell.sidebar_state.show_narrow, 'the overlay stays open');
+
+		press('Escape');
+		assert.isFalse(shell.sidebar_state.show_narrow);
+	});
+
+	test('closes a real Popover open in the sidebar first, then the overlay', () => {
+		const shell = mount_shell();
+		open_overlay(shell, shell.opener);
+		// a popover opened from the sidebar after the overlay, its content beside the link
+		const popover = new Popover();
+		const content = document.createElement('div');
+		shell.link.after(content);
+		const detach_trigger = popover.trigger()(shell.link);
+		const detach_content = popover.content()(content);
+		cleanups.push(() => {
+			detach_content?.();
+			detach_trigger?.();
+			popover.hide();
+			content.remove();
+		});
+		popover.show();
+
+		press('Escape');
+		assert.isFalse(popover.visible, 'the popover closes');
 		assert.isTrue(shell.sidebar_state.show_narrow, 'the overlay stays open');
 
 		press('Escape');
