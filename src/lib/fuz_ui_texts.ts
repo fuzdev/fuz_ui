@@ -88,10 +88,8 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	contextmenu_copy: { en: 'copy' },
 	/** `ContextmenuCopyEntry`'s message when its write after a load was refused. */
 	contextmenu_copy_again: { en: 'loaded — copy again' },
-	/** `ContextmenuToggleEntry`'s text while disabled, given its label. */
-	contextmenu_enable: { en: 'enable {label}' },
-	/** `ContextmenuToggleEntry`'s text while enabled, given its label. */
-	contextmenu_disable: { en: 'disable {label}' },
+	/** `ContextmenuToggleEntry`'s text, given its label; its checked state is announced. */
+	contextmenu_enabled: { en: '{label} enabled' },
 	/** `ThemeInput`'s accessible name for a theme, given its name. */
 	theme_option: { en: '{theme} theme' },
 	/** `PasteFromClipboard`'s text with no `children`. */

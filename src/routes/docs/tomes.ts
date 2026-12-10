@@ -259,7 +259,7 @@ export const tomes: Array<Tome> = [
 		Component: Svg,
 		related_tomes: ['logos'],
 		related_modules: ['svg.ts'],
-		related_declarations: ['Svg']
+		related_declarations: ['Svg', 'Icon']
 	},
 	{
 		slug: 'Teleport',

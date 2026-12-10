@@ -56,6 +56,7 @@
 
 	import { icon_remove } from './icons.ts';
 	import Svg from './Svg.svelte';
+	import Icon from './Icon.svelte';
 	import PendingButton from './PendingButton.svelte';
 	import PopoverButton from './PopoverButton.svelte';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
@@ -88,7 +89,7 @@
 		disable_outside_click?: boolean | undefined;
 		popover_class?: string | undefined;
 		popover_attrs?: SvelteHTMLElements['div'] | undefined;
-		popover_container_attrs?: SvelteHTMLElements['div'] | undefined;
+		popover_container_attrs?: SvelteHTMLElements['span'] | undefined;
 		/** Unlike on `PopoverButton` this is optional and has a `confirm` arg */
 		popover_content?: Snippet<[popover: Popover, confirm: () => void]> | undefined;
 		/** Content for the popover button */
@@ -179,8 +180,7 @@
 		{:else if label !== undefined}
 			{label}
 		{:else}
-			<!-- sized, since a bare `Svg` in a button not sized by a class renders at 0x0 -->
-			<Svg data={icon_remove} size="1em" />
+			<Icon data={icon_remove} />
 		{/if}
 	</PendingButton>
 {/snippet}

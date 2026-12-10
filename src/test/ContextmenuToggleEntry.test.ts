@@ -16,21 +16,30 @@ afterEach(async () => {
 });
 
 describe('ContextmenuToggleEntry', () => {
-	test('reads what a click does, and a click flips enabled', async () => {
+	test('is a checkbox item named for the setting, and a click flips enabled', async () => {
 		const onenabled = vi.fn();
 		mounted = mount_entry({ toggle_label: 'thread', onenabled });
 		const { entry } = mounted;
-		assert.include(entry.textContent, 'enable thread');
+		assert.equal(entry.getAttribute('role'), 'menuitemcheckbox');
+		assert.equal(entry.getAttribute('aria-checked'), 'false');
+		assert.include(entry.textContent, 'thread enabled');
+		assert.equal(entry.querySelector('svg'), null, 'no checkmark while unchecked');
+
 		await click_entry(entry);
 		assert.equal(onenabled.mock.calls.at(-1)?.[0], true);
-		assert.include(entry.textContent, 'disable thread');
+		assert.equal(entry.getAttribute('aria-checked'), 'true');
+		assert.include(entry.textContent, 'thread enabled', 'the text stays put');
+		const checkmark = entry.querySelector('svg');
+		assert.ok(checkmark, 'a checkmark while checked');
+		assert.equal(checkmark.getAttribute('aria-hidden'), 'true', 'aria-checked says it already');
+
 		await click_entry(entry);
 		assert.equal(onenabled.mock.calls.at(-1)?.[0], false);
-		assert.include(entry.textContent, 'enable thread');
+		assert.equal(entry.getAttribute('aria-checked'), 'false');
 	});
 
-	test('starts as disable when enabled', () => {
+	test('starts checked when enabled', () => {
 		mounted = mount_entry({ toggle_label: 'part', initial_enabled: true });
-		assert.include(mounted.entry.textContent, 'disable part');
+		assert.equal(mounted.entry.getAttribute('aria-checked'), 'true');
 	});
 });

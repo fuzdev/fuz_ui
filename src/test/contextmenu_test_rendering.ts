@@ -90,6 +90,7 @@ export const create_shared_rendering_tests = (
 
 			const item = container.querySelector('.contextmenu [role="menuitem"]');
 			assert.ok(item);
+			assert.notOk(item.hasAttribute('aria-checked'), 'only a checkbox item has aria-checked');
 			assert.strictEqual(container.querySelector('.pending-animation'), null);
 
 			const entry = contextmenu.root_menu.items[0]!;

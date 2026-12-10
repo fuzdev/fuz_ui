@@ -149,9 +149,10 @@ the SvelteKit runtime.
   `aria-expanded`/`aria-controls` on the trigger and `role="dialog"` +
   `aria-labelledby` on the content. Its trigger listener swallows clicks
 - `PopoverButton` - a `Popover` with a button (or a `button` snippet as a
-  custom trigger); its container is an inline-flex `<div>` (a default in
+  custom trigger); its container is an inline-flex `<span>` (a default in
   fuz_css's `fuz.base` layer, so a utility class overrides it), sized to the
-  button so the popover positions against it; a `<div>`, so not in a `<p>`
+  button so the popover positions against it, and safe inside a `<p>` (the
+  content renders only while open)
 - `ConfirmButton` - `PopoverButton` with a confirm step; the trigger is a
   `PendingButton`, so `pending` blocks opening, and it closes an open
   popover. Neither takes `onclick`: the trigger swallows its clicks
@@ -161,7 +162,9 @@ the SvelteKit runtime.
   `ContextmenuIcon` renders the shared `icon` prop (string, `SvgData`, or
   snippet). `ContextmenuCopyEntry` writes with no await before the write
   unless given `load_content`, keeping the click's user activation;
-  `ContextmenuToggleEntry` flips a bindable `enabled`
+  `ContextmenuToggleEntry` flips a bindable `enabled` as a `menuitemcheckbox`
+  ("{label} enabled", a checkmark while checked), over `ContextmenuEntry`'s
+  `checked` prop
 
 ### Forms and inputs
 
@@ -171,7 +174,8 @@ the SvelteKit runtime.
 
 ### Icons and media
 
-- `Svg`, `Glyph`, `ImgOrSvg`
+- `Svg`, `Icon`, `Glyph`, `ImgOrSvg` - `Svg` scales to its container (or an
+  explicit `size`); `Icon` is the text-sized one, `1em`, inline, unshrinking
 
 ### Data display
 

@@ -12,12 +12,19 @@
 		run,
 		icon,
 		children,
-		disabled: disabled_prop = false
+		disabled: disabled_prop = false,
+		checked
 	}: {
 		run: ContextmenuRun;
 		icon?: SvgData | string | Snippet;
 		children: Snippet;
 		disabled?: boolean;
+		/**
+		 * Makes the entry a checkbox item (`menuitemcheckbox`) in this state,
+		 * which a screen reader announces, so the text names the setting rather
+		 * than the action.
+		 */
+		checked?: boolean;
 	} = $props();
 
 	const get_contextmenu = contextmenu_context.get();
@@ -45,7 +52,8 @@
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <li
 	class={['menuitem plain selectable deselectable', { selected, disabled }]}
-	role="menuitem"
+	role={checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
+	aria-checked={checked}
 	aria-disabled={disabled}
 	tabindex="-1"
 	title={failed

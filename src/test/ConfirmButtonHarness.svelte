@@ -18,6 +18,7 @@
 	let pending = $state(false);
 	let disabled = $state(false);
 
+	// svelte-ignore state_referenced_locally
 	expose({
 		set_pending: (v) => (pending = v),
 		set_disabled: (v) => (disabled = v)

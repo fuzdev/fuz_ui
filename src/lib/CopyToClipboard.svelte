@@ -84,8 +84,11 @@
 	{#if children}
 		{@render children(copied, failed)}
 	{:else if copied}
-		<div style:width="100%" in:scale={{ duration: 200 }}><Svg data={icon_checkmark} /></div>
+		<!-- `span`s, since a `button` holds phrasing content; `block` for the transitions, inline so it needs no class extraction -->
+		<span style:display="block" style:width="100%" in:scale={{ duration: 200 }}>
+			<Svg data={icon_checkmark} />
+		</span>
 	{:else}
-		<div style:width="100%" in:slide><Svg data={icon_copy} /></div>
+		<span style:display="block" style:width="100%" in:slide><Svg data={icon_copy} /></span>
 	{/if}
 </button>

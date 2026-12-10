@@ -3,6 +3,9 @@
 
 	import { tome_get_by_slug } from '#lib/tome.ts';
 	import Svg from '#lib/Svg.svelte';
+	import Icon from '#lib/Icon.svelte';
+	import DeclarationLink from '#lib/DeclarationLink.svelte';
+	import { icon_checkmark, icon_copy } from '#lib/icons.ts';
 	import TomeContent from '#lib/TomeContent.svelte';
 	import TomeSection from '#lib/TomeSection.svelte';
 	import TomeSectionHeader from '#lib/TomeSectionHeader.svelte';
@@ -39,6 +42,19 @@
 		<p>Fills available space by default:</p>
 		<Svg data={logo_fuz} />
 	</section>
+	<TomeSection>
+		<TomeSectionHeader text="Icon" />
+		<p>
+			<DeclarationLink name="Svg" /> scales to its container. For an icon that sits with text, use
+			<DeclarationLink name="Icon" />: <code>1em</code> square, inline, and never squeezed by a flex
+			container.
+		</p>
+		<Code content={`<button type="button"><Icon data={icon_copy} /> copy</button>`} />
+		<p>
+			<button type="button"><Icon data={icon_copy} /> copy</button> text with an icon
+			<Icon data={icon_checkmark} /> inline
+		</p>
+	</TomeSection>
 	<TomeSection>
 		<TomeSectionHeader text="With custom size" />
 		<p>

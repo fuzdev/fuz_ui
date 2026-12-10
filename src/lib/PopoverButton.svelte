@@ -3,8 +3,9 @@
 	 * Button + popover composition for the common toggle-on-click pattern.
 	 *
 	 * Wraps a `Popover` instance with a `<button>`, a positioned content area,
-	 * and scale transitions. The container is inline-flex, sized to the
-	 * button (a `<div>`, so not inside a `<p>`). Spreads extra props onto
+	 * and scale transitions. The container is an inline-flex `<span>`, sized
+	 * to the button and safe inside a `<p>` (the content renders only while
+	 * open, so the parser never meets it). Spreads extra props onto
 	 * the button element, which takes no `onclick`: `Popover.trigger`
 	 * swallows its clicks.
 	 * Pass `popover_content` for the popover body, and either `children` for
@@ -73,7 +74,7 @@
 		popover_class?: string | undefined;
 		popover_attrs?: SvelteHTMLElements['div'] | undefined;
 		popover_content: Snippet<[popover: Popover]>;
-		popover_container_attrs?: SvelteHTMLElements['div'] | undefined;
+		popover_container_attrs?: SvelteHTMLElements['span'] | undefined;
 		button?: Snippet<[popover: Popover]> | undefined;
 		children?: Snippet<[popover: Popover]> | undefined;
 	} = $props();
@@ -104,9 +105,9 @@
 	});
 </script>
 
-<div
+<span
 	{...popover_container_attrs}
-	class="popover-button relative {popover_container_attrs?.class}"
+	class={['popover-button relative', popover_container_attrs?.class]}
 	{@attach popover.container}
 >
 	{#if button}
@@ -140,7 +141,7 @@
 			{@render popover_content(popover)}
 		</div>
 	{/if}
-</div>
+</span>
 
 <style>
 	/* inline, so the container is the button's size and the popover positions
