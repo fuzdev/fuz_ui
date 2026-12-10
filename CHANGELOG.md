@@ -1,5 +1,23 @@
 # @fuzdev/fuz_ui
 
+## 0.241.0
+
+### Minor Changes
+
+- break: `ConfirmButton` opens below its trigger by default, not to the left: it and `PopoverButton` no longer set their own `position`, `align`, or `disable_outside_click`, taking `Popover`'s (below, centered); pass `position="left"` to keep the old placement. Its icon-only trigger and its confirm button are now named by their `title` with the icon decorative, where the icon's "remove, x mark" was the name and the title only its description; a trigger without a `title` is still named by its icon ([c968365](https://github.com/fuzdev/fuz_ui/commit/c968365))
+- feat: `ConfirmButton` takes an `icon` for its confirm button and an icon-only trigger, defaulting to `icon_remove` ([2cdc3eb](https://github.com/fuzdev/fuz_ui/commit/2cdc3eb))
+- feat: `PopoverButton` takes an optional `popover`, a `Popover` you own, to show, hide, or read it from outside; it takes the place of the button's HTML `popover` attribute ([5e71037](https://github.com/fuzdev/fuz_ui/commit/5e71037))
+- break: `PopoverButton`'s `children` and `button`, and `ConfirmButton`'s `label` and `children` and its `popover_content` and `popover_button_attrs`/`popover_button_content`, are union types that exclude each other, where both together logged a DEV error; `Popover` takes `disabled`, which hides it and blocks `show` (`PopoverButton` sets it from its button's `disabled`); `ConfirmButton` forwards `popover`, and `popover_button_attrs.class` adds to the confirm button's classes rather than replacing them; a wrapper spreading button attributes into `ConfirmButton` or `PopoverButton` omits `popover`, the HTML attribute their `popover` prop takes the place of ([32ab69b](https://github.com/fuzdev/fuz_ui/commit/32ab69b))
+- feat: `ProjectLinks` follows the Fuz stack page: its order (cord first), its taglines as descriptions, fuz and pglet added, and a status tag from the new optional `ProjectItem.status` (`ProjectStatus`, `'early' | 'experimental'`) in place of the `[pre-alpha]` description prefix; its heading reads "Projects", and cord links to cord.fuz.dev ([1e5d22c](https://github.com/fuzdev/fuz_ui/commit/1e5d22c))
+- break: `Svg` without `size`, `width`, or `height` fills its container's width at its `viewBox`'s aspect ratio, `width: 100%` where it was `auto`, so Safari no longer collapses it to zero width as a flex item; `--font_size` still sizes it when set. An unsized `Svg` in a box that sizes to its content, like a button beside text, now grows to fill it: use `Icon` beside text, or pass `size` ([cf7fcbe](https://github.com/fuzdev/fuz_ui/commit/cf7fcbe))
+- feat: add `SwapButton`, a button that swaps between two forms in place (like reset and restore), keeping its size and focus; controlled by `swapped`, with `swapped_children` and `swapped_attrs` for the swapped form ([4447d1d](https://github.com/fuzdev/fuz_ui/commit/4447d1d))
+
+### Patch Changes
+
+- redraw `logo_mdz` as an angular inkwell and `logo_docs_fuz_dev` as a cyan owl, and lower `logo_pglet`'s tail ([4b1e95f](https://github.com/fuzdev/fuz_ui/commit/4b1e95f))
+- fix: `Svg` (and so `Icon`) names itself from a passed `aria-label` before the icon data's own `label`, so `aria-label` renames an icon as `label` does ([3d8b7bc](https://github.com/fuzdev/fuz_ui/commit/3d8b7bc))
+- fix: `SwapButton`'s forms fill a fixed-size button like `icon_button`, so a `Svg` inside one, which scales to its container, renders instead of collapsing to nothing ([484d8ed](https://github.com/fuzdev/fuz_ui/commit/484d8ed))
+
 ## 0.240.0
 
 ### Minor Changes
