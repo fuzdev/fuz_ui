@@ -1,14 +1,27 @@
+<!--
+@component
+
+A button that shows an animation over its content while `pending`, keeping
+its size.
+
+While `pending` the button is `aria-disabled`, not natively `disabled`, so
+it keeps focus, which native `disabled` drops to `<body>`. It swallows
+clicks, so `onclick` doesn't run and a form doesn't submit, from Enter
+either. Its hidden content stays its accessible name, and the animation is
+`aria-hidden`. `disabled` passes through for a button that can't act at all.
+-->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import type { SvelteHTMLElements } from 'svelte/elements';
+	import type { Attachment } from 'svelte/attachments';
+	import { on } from 'svelte/events';
+	import { swallow } from '@fuzdev/fuz_util/dom.ts';
 
 	import PendingAnimation from './PendingAnimation.svelte';
-	import type { SvelteHTMLElements } from 'svelte/elements';
 
 	const {
 		pending,
-		onclick,
 		running,
-		disabled: disabled_prop,
 		animation,
 		children,
 		...rest
@@ -21,9 +34,18 @@
 
 	let el: HTMLButtonElement | undefined = $state.raw();
 
-	export const focus = (options?: FocusOptions): void => el?.focus(options);
+	const content_id = $props.id();
 
-	// TODO maybe this shouldn't disable? just visually look disabled, maybe with `.disabled`?
+	// a listener on the button itself, because Svelte delegates `onclick` to
+	// the mount root, past any ancestor listening in between; on the target,
+	// `on` runs before the delegated handlers, so swallowing here also keeps
+	// `onclick` from running, like `disabled`
+	const swallow_while_pending: Attachment<HTMLButtonElement> = (node) =>
+		on(node, 'click', (e) => {
+			if (pending) swallow(e);
+		});
+
+	export const focus = (options?: FocusOptions): void => el?.focus(options);
 </script>
 
 <button
@@ -31,14 +53,18 @@
 	type="button"
 	{...rest}
 	class={['pending-button', rest.class, { pending }]}
-	disabled={disabled_prop ?? pending}
-	{onclick}
+	aria-disabled={pending || rest['aria-disabled']}
+	aria-labelledby={rest['aria-labelledby'] ??
+		(pending && !rest['aria-label'] ? content_id : undefined)}
+	{@attach swallow_while_pending}
 >
-	<span class="content">
+	<!-- hidden while pending, which would drop it from the accessible name,
+		except that accname keeps hidden content `aria-labelledby` points at -->
+	<span class="content" id={content_id}>
 		{@render children()}
 	</span>
 	{#if pending}
-		<span class="animation">
+		<span class="animation" aria-hidden="true">
 			{#if animation}
 				{@render animation()}
 			{:else}

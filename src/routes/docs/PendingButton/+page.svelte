@@ -17,6 +17,12 @@
 <TomeContent {tome}>
 	<section>
 		<p>Preserves a button's normal width while animating.</p>
+		<p>
+			While <code>pending</code> the button is <code>aria-disabled</code> rather than natively
+			<code>disabled</code>: it keeps focus and its accessible name, and it swallows clicks, so
+			neither <code>onclick</code> nor a form submit runs twice. Pass <code>disabled</code> for a
+			button that can't act at all.
+		</p>
 		<aside>
 			<p>This component may be replaced with an action in the future or otherwise change.</p>
 		</aside>
