@@ -79,7 +79,7 @@ describe('DialogContent', () => {
 		// corner-anchored placement travels as inline style (not a scoped class, which
 		// wouldn't match a consumer-defined snippet)
 		assert(button.getAttribute('style')?.includes('position: absolute'));
-		// global fuz_css icon-button styling rides along too
+		// global fuz_css icon_button styling rides along too
 		assert(button.classList.contains('icon_button'));
 	});
 
