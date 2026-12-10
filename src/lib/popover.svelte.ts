@@ -93,6 +93,8 @@ export interface PopoverParameters {
 	offset?: string;
 	/** Whether to disable closing when clicking outside. */
 	disable_outside_click?: boolean;
+	/** Whether it can't open: setting it hides an open popover. */
+	disabled?: boolean;
 	/** Custom class for the popover content. */
 	popover_class?: string;
 	/** Optional callback when popover is shown. */
@@ -126,6 +128,12 @@ export class Popover {
 
 	/** Whether to disable closing when clicking outside. */
 	disable_outside_click = $state.raw(false);
+
+	#disabled = $state.raw(false);
+	/** Whether it can't open; set through `update`, which hides an open popover. */
+	get disabled(): boolean {
+		return this.#disabled;
+	}
 
 	/** Custom class for the popover. */
 	popover_class = $state.raw('');
@@ -233,6 +241,7 @@ export class Popover {
 		if (params.popover_class !== undefined) this.popover_class = params.popover_class;
 		if (params.disable_outside_click !== undefined)
 			this.disable_outside_click = params.disable_outside_click;
+		if (params.disabled !== undefined) this.#disabled = params.disabled;
 
 		// Update classes on content element if it exists and class changed
 		if (
@@ -261,6 +270,8 @@ export class Popover {
 
 		if (params.onshow !== undefined) this.#onshow = params.onshow;
 		if (params.onhide !== undefined) this.#onhide = params.onhide;
+
+		if (this.#disabled) this.hide();
 
 		// Update ARIA attributes on trigger if it exists
 		this.#update_trigger_aria_attributes();
@@ -301,12 +312,13 @@ export class Popover {
 
 	/**
 	 * Shows the popover, registering the outside-click handler and updating
-	 * `aria-expanded` on the trigger. No-ops when already visible.
+	 * `aria-expanded` on the trigger. No-ops when already visible or
+	 * `disabled`.
 	 *
 	 * @mutates `this`
 	 */
 	show(): void {
-		if (this.visible) return;
+		if (this.visible || this.#disabled) return;
 
 		this.visible = true;
 

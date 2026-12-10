@@ -74,6 +74,16 @@ describe('SwapButton', () => {
 		assert.ok(button.disabled);
 	});
 
+	test('the form not shown is aria-hidden', () => {
+		const { button, set_swapped } = mount_harness({});
+		const [form_1, form_2] = button.querySelectorAll('.form');
+		assert.notOk(form_1!.hasAttribute('aria-hidden'));
+		assert.equal(form_2!.getAttribute('aria-hidden'), 'true');
+		set_swapped(true);
+		assert.equal(form_1!.getAttribute('aria-hidden'), 'true');
+		assert.notOk(form_2!.hasAttribute('aria-hidden'));
+	});
+
 	test('renders snippet content', () => {
 		const { button } = mount_harness({
 			children: createRawSnippet(() => ({ render: () => '<b>reset</b>' })),

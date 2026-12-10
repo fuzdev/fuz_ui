@@ -176,22 +176,23 @@
 		/>
 		<p>deleted {deleted_count} times</p>
 		<p>
-			<code>icon</code> swaps the x mark for another, on the confirm button and on an icon-only
-			trigger.
+			<code>icon</code> swaps the confirm button's x mark for another. The contents also take
+			snippets: <code>children</code> for the trigger, <code>popover_button_content</code> for the
+			confirm button, and <code>popover_content</code> for the whole popover.
 		</p>
 		<Code
 			content={`<ConfirmButton
 	onconfirm={() => approved_count++}
 	icon={icon_checkmark}
 	title="approve the thing"
-	class="icon_button"
+	label="approve"
 />`}
 		/>
 		<ConfirmButton
 			onconfirm={() => approved_count++}
 			icon={icon_checkmark}
 			title="approve the thing"
-			class="icon_button"
+			label="approve"
 		/>
 		<p>approved {approved_count} times</p>
 	</TomeSection>

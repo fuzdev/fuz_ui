@@ -8,8 +8,8 @@
 	 * default to `Popover`'s: below the trigger, centered.
 	 *
 	 * Trigger content: pass `label` for a simple string, or a `children`
-	 * snippet for custom content (the two are mutually exclusive — DEV
-	 * errors when both are set). The trigger is a `PendingButton`, so while
+	 * snippet for custom content (their types exclude each other), or neither
+	 * for the `icon`. The trigger is a `PendingButton`, so while
 	 * `pending` it shows the animation over its content, keeps its size and
 	 * focus, and is `aria-disabled`, swallowing clicks so the popover doesn't
 	 * open, and an open popover closes. Other props go to the trigger, except
@@ -50,7 +50,6 @@
 	 * @module
 	 */
 
-	import { DEV } from 'esm-env';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import type { ComponentProps, Snippet } from 'svelte';
 	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
@@ -64,10 +63,47 @@
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 	import type { Popover } from './popover.svelte.ts';
 
+	type ConfirmSnippet = Snippet<[popover: Popover, confirm: () => void]>;
+
+	/** The trigger's content: `children` or `label`, or neither for the icon. */
+	type ConfirmButtonTriggerContent =
+		| {
+				/** The trigger's content; unlike on `PopoverButton` it has a `confirm` arg */
+				children?: ConfirmSnippet | undefined;
+				/** Simple string content for the trigger, in place of `children` */
+				label?: never;
+		  }
+		| {
+				/** The trigger's content; unlike on `PopoverButton` it has a `confirm` arg */
+				children?: never;
+				/** Simple string content for the trigger, in place of `children` */
+				label?: string | undefined;
+		  };
+
+	/** The popover's content: your own, or the default confirm button. */
+	type ConfirmButtonPopoverContent =
+		| {
+				/** The whole popover's content, in place of the confirm button; unlike on `PopoverButton` it's optional and has a `confirm` arg */
+				popover_content?: ConfirmSnippet | undefined;
+				/** Attributes for the default confirm button; `class` adds to its own */
+				popover_button_attrs?: never;
+				/** Content for the default confirm button, in place of `icon` */
+				popover_button_content?: never;
+		  }
+		| {
+				/** The whole popover's content, in place of the confirm button; unlike on `PopoverButton` it's optional and has a `confirm` arg */
+				popover_content?: never;
+				/** Attributes for the default confirm button; `class` adds to its own */
+				popover_button_attrs?: SvelteHTMLElements['button'] | undefined;
+				/** Content for the default confirm button, in place of `icon` */
+				popover_button_content?: ConfirmSnippet | undefined;
+		  };
+
 	const {
 		onconfirm,
 		popover_button_attrs,
 		hide_on_confirm = true,
+		popover,
 		position,
 		align,
 		disable_outside_click,
@@ -82,29 +118,23 @@
 		icon = icon_remove,
 		pending = false,
 		...rest
-	}: OmitStrict<SvelteHTMLElements['button'], 'children' | 'onclick'> &
+	}: OmitStrict<SvelteHTMLElements['button'], 'children' | 'onclick' | 'popover'> &
 		Pick<
 			ComponentProps<typeof PopoverButton>,
+			| 'popover'
 			| 'position'
 			| 'align'
 			| 'disable_outside_click'
 			| 'popover_class'
 			| 'popover_attrs'
 			| 'popover_container_attrs'
-		> & {
+		> &
+		ConfirmButtonTriggerContent &
+		ConfirmButtonPopoverContent & {
 			onconfirm: (popover: Popover) => void;
-			popover_button_attrs?: SvelteHTMLElements['button'] | undefined;
 			hide_on_confirm?: boolean | undefined;
-			/** Unlike on `PopoverButton` this is optional and has a `confirm` arg */
-			popover_content?: Snippet<[popover: Popover, confirm: () => void]> | undefined;
-			/** Content for the popover button */
-			popover_button_content?: Snippet<[popover: Popover, confirm: () => void]> | undefined;
-			/** A custom trigger, which attaches `popover.trigger()` itself; `pending` doesn't apply */
+			/** A custom trigger, which attaches `popover.trigger()` itself; `pending` shows no animation on it, but still blocks opening */
 			button?: Snippet<[popover: Popover]> | undefined;
-			/** Unlike on `PopoverButton` this has a `confirm` arg */
-			children?: Snippet<[popover: Popover, confirm: () => void]> | undefined;
-			/** Simple string content for the trigger. Mutually exclusive with `children`. */
-			label?: string | undefined;
 			/**
 			 * The icon of the confirm button, and of the trigger without `label`
 			 * or `children`, like `icon_checkmark` for an approval.
@@ -123,25 +153,6 @@
 	const get_texts = fuz_ui_texts_context.get();
 	const texts = $derived(get_texts());
 
-	// TODO @many type union instead of this pattern?
-	if (DEV) {
-		$effect(() => {
-			if (popover_content_prop && popover_button_attrs) {
-				console.error(
-					'ConfirmButton has both popover_content and popover_button_attrs defined - popover_content takes precedence'
-				);
-			}
-			if (popover_content_prop && popover_button_content) {
-				console.error(
-					'ConfirmButton has both popover_content and popover_button_content defined - popover_content takes precedence'
-				);
-			}
-			if (label !== undefined && children) {
-				console.error('ConfirmButton has both label and children defined - pick one');
-			}
-		});
-	}
-
 	const confirm = (popover: Popover): void => {
 		if (hide_on_confirm) popover.hide();
 		onconfirm(popover);
@@ -149,6 +160,7 @@
 </script>
 
 <PopoverButton
+	{popover}
 	{position}
 	{align}
 	{disable_outside_click}
@@ -164,11 +176,14 @@
 		{:else}
 			<button
 				type="button"
-				class="palette_c background-color:var(--paper_100)"
-				class:icon_button={!popover_button_content}
 				onclick={() => confirm(popover)}
 				title={rest.title ? texts.confirm_action({ title: rest.title }) : texts.confirm()}
 				{...popover_button_attrs}
+				class={[
+					'palette_c background-color:var(--paper_100)',
+					{ icon_button: !popover_button_content },
+					popover_button_attrs?.class
+				]}
 			>
 				{#if popover_button_content}
 					{@render popover_button_content(popover, () => confirm(popover))}

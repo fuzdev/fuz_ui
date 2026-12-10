@@ -170,6 +170,26 @@ describe('ConfirmButton', () => {
 		assert.equal(confirm.querySelector('svg')?.getAttribute('aria-label'), icon_checkmark.label);
 	});
 
+	test('popover_button_attrs.class adds to the confirm button classes', () => {
+		const { container, trigger } = mount_confirm({ popover_button_attrs: { class: 'extra' } });
+		click(trigger);
+		const confirm = find_confirm(container);
+		assert.ok(confirm);
+		assert.ok(confirm.classList.contains('extra'));
+		assert.ok(confirm.classList.contains('palette_c'));
+		assert.ok(confirm.classList.contains('icon_button'));
+	});
+
+	test('a passed popover is the one the trigger drives', () => {
+		const popover = new Popover();
+		const { trigger } = mount_confirm({ popover });
+		click(trigger);
+		assert.isTrue(popover.visible);
+		popover.hide();
+		flushSync();
+		assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+	});
+
 	test('hide_on_confirm={false} keeps the popover open', () => {
 		const { container, trigger, onconfirm } = mount_confirm({ hide_on_confirm: false });
 		click(trigger);

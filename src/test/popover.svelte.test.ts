@@ -246,6 +246,18 @@ describe('Popover', () => {
 			assert.strictEqual(popover.align, 'start');
 			assert.strictEqual(popover.offset, '5px');
 		});
+
+		test('disabled hides an open popover and blocks show until cleared', () => {
+			popover = new Popover();
+			popover.show();
+			popover.update({ disabled: true });
+			assert.isFalse(popover.visible);
+			popover.show();
+			assert.isFalse(popover.visible, 'show no-ops while disabled');
+			popover.update({ disabled: false });
+			popover.show();
+			assert.isTrue(popover.visible);
+		});
 	});
 
 	// --- trigger attachment ---

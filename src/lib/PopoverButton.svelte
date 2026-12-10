@@ -52,7 +52,6 @@
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { untrack, type Snippet } from 'svelte';
 	import { scale } from 'svelte/transition';
-	import { DEV } from 'esm-env';
 	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
 
 	import { Popover } from './popover.svelte.ts';
@@ -84,23 +83,20 @@
 		popover_attrs?: SvelteHTMLElements['div'] | undefined;
 		popover_content: Snippet<[popover: Popover]>;
 		popover_container_attrs?: SvelteHTMLElements['span'] | undefined;
-		button?: Snippet<[popover: Popover]> | undefined;
-		children?: Snippet<[popover: Popover]> | undefined;
-	} = $props();
-
-	// TODO @many type union instead of this pattern?
-	if (DEV) {
-		$effect(() => {
-			if (children && button) {
-				console.error(
-					'PopoverButton has both children and button defined - button takes precedence'
-				);
-			}
-			if (!children && !button) {
-				console.error('PopoverButton requires either children or a button snippet prop');
-			}
-		});
-	}
+	} & (
+			| {
+					/** The default button's content; this or `button` is required */
+					children: Snippet<[popover: Popover]>;
+					/** A custom trigger, which attaches `popover.trigger()` itself; this or `children` is required */
+					button?: never;
+			  }
+			| {
+					/** The default button's content; this or `button` is required */
+					children?: never;
+					/** A custom trigger, which attaches `popover.trigger()` itself; this or `children` is required */
+					button: Snippet<[popover: Popover]>;
+			  }
+		) = $props();
 
 	// svelte-ignore state_referenced_locally
 	const popover = popover_prop ?? new Popover();
@@ -111,7 +107,8 @@
 		position: popover.position,
 		align: popover.align,
 		disable_outside_click: popover.disable_outside_click,
-		popover_class: popover.popover_class
+		popover_class: popover.popover_class,
+		disabled: popover.disabled
 	};
 
 	// the one place these reach the popover, so the trigger and content
@@ -122,17 +119,11 @@
 			position: position ?? defaults.position,
 			align: align ?? defaults.align,
 			disable_outside_click: disable_outside_click ?? defaults.disable_outside_click,
-			popover_class: popover_class ?? defaults.popover_class
+			popover_class: popover_class ?? defaults.popover_class,
+			// a disabled button can't open it, and closes it if open
+			disabled: !!rest.disabled || defaults.disabled
 		};
 		untrack(() => popover.update(params));
-	});
-
-	// TODO refactor, try to remove
-	// This hides the popover when the button is disabled
-	$effect.pre(() => {
-		if (rest.disabled) {
-			popover.hide();
-		}
 	});
 </script>
 

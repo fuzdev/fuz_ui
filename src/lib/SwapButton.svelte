@@ -64,8 +64,13 @@ the base `class`.
 	class={['swap-button', rest.class, swapped && swapped_attrs?.class]}
 >
 	<span class="forms">
-		<span class={['form', { shown: !swapped }]}>{@render content(children)}</span>
-		<span class={['form', { shown: swapped }]}>{@render content(swapped_children)}</span>
+		<!-- `aria-hidden` as well as hidden: it holds even where the style doesn't apply -->
+		<span class={['form', { shown: !swapped }]} aria-hidden={swapped ? 'true' : undefined}>
+			{@render content(children)}
+		</span>
+		<span class={['form', { shown: swapped }]} aria-hidden={swapped ? undefined : 'true'}>
+			{@render content(swapped_children)}
+		</span>
 	</span>
 </button>
 
