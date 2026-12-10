@@ -11,10 +11,12 @@
 	 * Pass `popover_content` for the popover body, and either `children` for
 	 * simple button content or `button` for a fully custom trigger —
 	 * both receive the `Popover` instance.
+	 * `position`, `align`, and `disable_outside_click` default to `Popover`'s:
+	 * below the trigger, centered.
 	 *
 	 * @example
 	 * ```svelte
-	 * <PopoverButton position="bottom" align="center">
+	 * <PopoverButton>
 	 * 	{#snippet popover_content(popover)}
 	 * 		<div class="panel p_md">
 	 * 			<button type="button" onclick={() => popover.hide()}>close</button>
@@ -48,7 +50,7 @@
 	 */
 
 	import type { SvelteHTMLElements } from 'svelte/elements';
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { scale } from 'svelte/transition';
 	import { DEV } from 'esm-env';
 	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
@@ -57,9 +59,9 @@
 	import type { Position, Alignment } from './position_helpers.ts';
 
 	const {
-		position = 'bottom',
-		align = 'center',
-		disable_outside_click = false,
+		position,
+		align,
+		disable_outside_click,
 		popover_class,
 		popover_attrs,
 		popover_content,
@@ -93,8 +95,29 @@
 		});
 	}
 
-	// Create a popover instance
 	const popover = new Popover();
+
+	// `Popover`'s own defaults, which an unset prop falls back to (`update`
+	// skips `undefined`, so a prop set back to it would keep its last value)
+	const defaults = {
+		position: popover.position,
+		align: popover.align,
+		disable_outside_click: popover.disable_outside_click,
+		popover_class: popover.popover_class
+	};
+
+	// the one place these reach the popover, so the trigger and content
+	// attachments take no params, a custom `button` snippet's included;
+	// untracked so the update's own reads of the popover don't rerun it
+	$effect.pre(() => {
+		const params = {
+			position: position ?? defaults.position,
+			align: align ?? defaults.align,
+			disable_outside_click: disable_outside_click ?? defaults.disable_outside_click,
+			popover_class: popover_class ?? defaults.popover_class
+		};
+		untrack(() => popover.update(params));
+	});
 
 	// TODO refactor, try to remove
 	// This hides the popover when the button is disabled
@@ -113,27 +136,14 @@
 	{#if button}
 		{@render button(popover)}
 	{:else}
-		<button
-			type="button"
-			{@attach popover.trigger({
-				position,
-				align,
-				disable_outside_click
-			})}
-			{...rest}
-		>
+		<button type="button" {@attach popover.trigger()} {...rest}>
 			{@render children?.(popover)}
 		</button>
 	{/if}
 
 	{#if popover.visible}
 		<div
-			{@attach popover.content({
-				position,
-				align,
-				disable_outside_click,
-				popover_class
-			})}
+			{@attach popover.content()}
 			in:scale={{ duration: 80 }}
 			out:scale={{ duration: 200 }}
 			{...popover_attrs}

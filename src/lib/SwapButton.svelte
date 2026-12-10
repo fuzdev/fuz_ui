@@ -12,11 +12,12 @@ and height of the larger and nothing after it shifts on a swap. It stays
 one element, so it keeps focus, which swapping two buttons with `{#if}`
 drops to `<body>`. The hidden form is `visibility: hidden`, out of the
 accessible name, so the shown form names the button: name each form's
-action ("reset", "restore"), and give an icon its `label`. `title` is an
-extra, varied through `swapped_attrs`. An `aria-label` overrides the
-content's name, so swap it through `swapped_attrs` too, or prefer `Icon`'s
-`label`. It isn't an `aria-pressed` toggle: a fixed label with
-`aria-pressed` needs no component.
+action ("reset", "restore"). For icon forms, give each form a `title`,
+the swapped one through `swapped_attrs`, and leave the icons decorative:
+the title names the button and is its tooltip over the whole button. An
+`aria-label` or a labelled icon beside a `title` gets the name announced
+twice, the title as its description. It isn't an `aria-pressed` toggle: a
+fixed label with `aria-pressed` needs no component.
 
 `swapped_attrs` replaces the props it names, except `class`, which adds to
 the base `class`.

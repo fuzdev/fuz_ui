@@ -4,7 +4,8 @@
 	 *
 	 * Clicking the trigger opens a popover with a confirm button.
 	 * On confirm, calls `onconfirm` and hides the popover (controlled
-	 * by `hide_on_confirm`). Defaults to `position="left"`.
+	 * by `hide_on_confirm`). `position`, `align`, and `disable_outside_click`
+	 * default to `Popover`'s: below the trigger, centered.
 	 *
 	 * Trigger content: pass `label` for a simple string, or a `children`
 	 * snippet for custom content (the two are mutually exclusive — DEV
@@ -51,7 +52,7 @@
 
 	import { DEV } from 'esm-env';
 	import type { SvelteHTMLElements } from 'svelte/elements';
-	import type { Snippet } from 'svelte';
+	import type { ComponentProps, Snippet } from 'svelte';
 	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
 
 	import { icon_remove } from './icons.ts';
@@ -61,15 +62,14 @@
 	import PopoverButton from './PopoverButton.svelte';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 	import type { Popover } from './popover.svelte.ts';
-	import type { Position, Alignment } from './position_helpers.ts';
 
 	const {
 		onconfirm,
 		popover_button_attrs,
 		hide_on_confirm = true,
-		position = 'left',
-		align = 'center',
-		disable_outside_click = false,
+		position,
+		align,
+		disable_outside_click,
 		popover_class,
 		popover_attrs,
 		popover_container_attrs,
@@ -80,34 +80,37 @@
 		label,
 		pending = false,
 		...rest
-	}: OmitStrict<SvelteHTMLElements['button'], 'children' | 'onclick'> & {
-		onconfirm: (popover: Popover) => void;
-		popover_button_attrs?: SvelteHTMLElements['button'] | undefined;
-		hide_on_confirm?: boolean | undefined;
-		position?: Position | undefined;
-		align?: Alignment | undefined;
-		disable_outside_click?: boolean | undefined;
-		popover_class?: string | undefined;
-		popover_attrs?: SvelteHTMLElements['div'] | undefined;
-		popover_container_attrs?: SvelteHTMLElements['span'] | undefined;
-		/** Unlike on `PopoverButton` this is optional and has a `confirm` arg */
-		popover_content?: Snippet<[popover: Popover, confirm: () => void]> | undefined;
-		/** Content for the popover button */
-		popover_button_content?: Snippet<[popover: Popover, confirm: () => void]> | undefined;
-		/** A custom trigger, which attaches `popover.trigger()` itself; `pending` doesn't apply */
-		button?: Snippet<[popover: Popover]> | undefined;
-		/** Unlike on `PopoverButton` this has a `confirm` arg */
-		children?: Snippet<[popover: Popover, confirm: () => void]> | undefined;
-		/** Simple string content for the trigger. Mutually exclusive with `children`. */
-		label?: string | undefined;
-		/**
-		 * When `true`, an animation covers the trigger's content, which keeps
-		 * its size, the trigger is `aria-disabled` and won't open the popover
-		 * (see `PendingButton`), and an open popover closes, so its confirm
-		 * can't run again until the action settles.
-		 */
-		pending?: boolean | undefined;
-	} = $props();
+	}: OmitStrict<SvelteHTMLElements['button'], 'children' | 'onclick'> &
+		Pick<
+			ComponentProps<typeof PopoverButton>,
+			| 'position'
+			| 'align'
+			| 'disable_outside_click'
+			| 'popover_class'
+			| 'popover_attrs'
+			| 'popover_container_attrs'
+		> & {
+			onconfirm: (popover: Popover) => void;
+			popover_button_attrs?: SvelteHTMLElements['button'] | undefined;
+			hide_on_confirm?: boolean | undefined;
+			/** Unlike on `PopoverButton` this is optional and has a `confirm` arg */
+			popover_content?: Snippet<[popover: Popover, confirm: () => void]> | undefined;
+			/** Content for the popover button */
+			popover_button_content?: Snippet<[popover: Popover, confirm: () => void]> | undefined;
+			/** A custom trigger, which attaches `popover.trigger()` itself; `pending` doesn't apply */
+			button?: Snippet<[popover: Popover]> | undefined;
+			/** Unlike on `PopoverButton` this has a `confirm` arg */
+			children?: Snippet<[popover: Popover, confirm: () => void]> | undefined;
+			/** Simple string content for the trigger. Mutually exclusive with `children`. */
+			label?: string | undefined;
+			/**
+			 * When `true`, an animation covers the trigger's content, which keeps
+			 * its size, the trigger is `aria-disabled` and won't open the popover
+			 * (see `PendingButton`), and an open popover closes, so its confirm
+			 * can't run again until the action settles.
+			 */
+			pending?: boolean | undefined;
+		} = $props();
 
 	const get_texts = fuz_ui_texts_context.get();
 	const texts = $derived(get_texts());
@@ -162,7 +165,8 @@
 				{#if popover_button_content}
 					{@render popover_button_content(popover, () => confirm(popover))}
 				{:else}
-					<Svg data={icon_remove} />
+					<!-- decorative: the `title` names the button -->
+					<Svg data={icon_remove} aria-hidden="true" />
 				{/if}
 			</button>
 		{/if}
@@ -170,18 +174,14 @@
 </PopoverButton>
 
 {#snippet button_default(popover: Popover)}
-	<PendingButton
-		{pending}
-		{...rest}
-		{@attach popover.trigger({ position, align, disable_outside_click })}
-	>
+	<PendingButton {pending} {...rest} {@attach popover.trigger()}>
 		{#if children}
 			{@render children(popover, () => confirm(popover))}
 		{:else if label !== undefined}
 			{label}
 		{:else}
-			<!-- the button's only content, so named, not decorative -->
-			<Icon data={icon_remove} label={icon_remove.label} />
+			<!-- a `title` names the button and is its tooltip; without one the icon names it -->
+			<Icon data={icon_remove} label={rest.title ? undefined : icon_remove.label} />
 		{/if}
 	</PendingButton>
 {/snippet}

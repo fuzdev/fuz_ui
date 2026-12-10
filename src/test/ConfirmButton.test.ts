@@ -6,6 +6,7 @@ import { flushSync } from 'svelte';
 
 import ConfirmButton from '#lib/ConfirmButton.svelte';
 import ConfirmButtonHarness from './ConfirmButtonHarness.svelte';
+import PopoverButtonHarness from './PopoverButtonHarness.svelte';
 import { mount_component, unmount_component, create_mouse_event } from './test_helpers.ts';
 
 // jsdom has no Web Animations, and the popover's transition calls `animate`:
@@ -79,6 +80,64 @@ describe('ConfirmButton', () => {
 		click(confirm);
 		assert.equal(onconfirm.mock.calls.length, 1);
 		assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+	});
+
+	test("the popover takes Popover's defaults, below and centered", () => {
+		const { container, trigger } = mount_confirm();
+		click(trigger);
+		const content = container.querySelector('[role="dialog"]');
+		assert(content instanceof HTMLElement);
+		assert.equal(content.style.top, '100%');
+		assert.equal(content.style.left, '50%');
+	});
+
+	test('position and align pass through to the popover', () => {
+		const { container, trigger } = mount_confirm({ position: 'left', align: 'start' });
+		click(trigger);
+		const content = container.querySelector('[role="dialog"]');
+		assert(content instanceof HTMLElement);
+		assert.equal(content.style.right, '100%');
+		assert.equal(content.style.top, '0px');
+	});
+
+	test('a position change repositions an open popover, and unset falls back to the default', () => {
+		let setters!: { set_position: (v: string | undefined) => void };
+		mounted = mount_component(ConfirmButtonHarness as any, {
+			onconfirm: () => {},
+			hide_on_confirm: false,
+			expose: (s: typeof setters) => (setters = s)
+		});
+		flushSync();
+		setters.set_position('left');
+		flushSync();
+		const trigger = mounted.container.querySelector('button');
+		assert(trigger instanceof HTMLButtonElement);
+		click(trigger);
+		const content = () => {
+			const el = mounted!.container.querySelector('[role="dialog"]');
+			assert(el instanceof HTMLElement);
+			return el;
+		};
+		assert.equal(content().style.right, '100%');
+
+		setters.set_position('right');
+		flushSync();
+		assert.equal(content().style.left, '100%');
+
+		setters.set_position(undefined);
+		flushSync();
+		assert.equal(content().style.top, '100%', 'back to below');
+	});
+
+	test('a custom trigger attaching with no params still gets the position', () => {
+		mounted = mount_component(PopoverButtonHarness as any, { position: 'right' });
+		flushSync();
+		const trigger = mounted.container.querySelector('button');
+		assert(trigger instanceof HTMLButtonElement);
+		click(trigger);
+		const content = mounted.container.querySelector('[role="dialog"]');
+		assert(content instanceof HTMLElement);
+		assert.equal(content.style.left, '100%');
 	});
 
 	test('hide_on_confirm={false} keeps the popover open', () => {
@@ -163,7 +222,25 @@ describe('ConfirmButton', () => {
 		assert.ok(trigger.disabled);
 	});
 
-	test('with no label, the icon-only trigger is named by its icon', () => {
+	test('with no label but a title, the title names the trigger and the icon is decorative', () => {
+		const { trigger } = mount_confirm({ label: undefined });
+		const svg = trigger.querySelector('svg');
+		assert.ok(svg);
+		assert.equal(svg.getAttribute('aria-hidden'), 'true');
+		assert.equal(trigger.title, 'delete item');
+	});
+
+	test('the confirm button is named by its title, its icon decorative', () => {
+		const { container, trigger } = mount_confirm();
+		click(trigger);
+		const confirm = find_confirm(container);
+		assert.ok(confirm);
+		const svg = confirm.querySelector('svg');
+		assert.ok(svg);
+		assert.equal(svg.getAttribute('aria-hidden'), 'true');
+	});
+
+	test('with neither label nor title, the icon-only trigger is named by its icon', () => {
 		const { trigger } = mount_confirm({ label: undefined, title: undefined });
 		const svg = trigger.querySelector('svg');
 		assert.ok(svg);

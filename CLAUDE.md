@@ -148,7 +148,8 @@ the SvelteKit runtime.
   `swapped_attrs` (spread over the rest; `class` adds) for the swapped form.
   Both forms render stacked in one grid cell, so its size holds, and it stays
   one element, so it keeps focus. The shown form is the accessible name, so
-  each form names its action; it's not an `aria-pressed` toggle
+  each form names its action (for icons, a `title` per form, icons
+  decorative); it's not an `aria-pressed` toggle
 
 ### Overlays and dialogs
 
@@ -188,7 +189,10 @@ the SvelteKit runtime.
 
 - `Svg`, `Icon`, `Glyph`, `ImgOrSvg` - `Svg` scales to its container (or an
   explicit `size`); `Icon` is the text-sized one, `1em`, inline, unshrinking,
-  and decorative (`aria-hidden`) unless given `label`
+  and decorative (`aria-hidden`) unless given `label`. An icon-only button
+  takes its name from its `title`, with the icon decorative: the name and
+  a tooltip over the whole button, announced once (a labelled icon beside
+  a `title` is announced twice)
 
 ### Data display
 

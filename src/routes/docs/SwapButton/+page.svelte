@@ -13,6 +13,8 @@
 	const TOME_SLUG = 'SwapButton';
 	const tome = tome_get_by_slug(TOME_SLUG);
 
+	let playing = $state(false);
+
 	let count = $state(3);
 	let count_before_reset: number | null = $state(null);
 
@@ -32,38 +34,55 @@
 
 	let text = $state('some text');
 	let text_cleared = $state('');
+
+	const clear = (): void => {
+		text_cleared = text;
+		text = '';
+	};
+	const restore_text = (): void => {
+		text = text_cleared;
+		text_cleared = '';
+	};
 </script>
 
 <TomeContent {tome}>
 	<section>
 		<p>
-			<DeclarationLink name="SwapButton" /> swaps between two forms in place, like reset and
-			restore. It's controlled: <code>swapped</code> comes from your state, and each form's
-			<code>onclick</code> does the work, so a click changes nothing by itself.
-		</p>
-		<p>
-			Both forms render stacked, so the button keeps the size of the larger and nothing beside it
-			shifts. It stays one element, so it keeps focus, which swapping two buttons with
-			<code>{'{#if}'}</code> would drop.
+			<DeclarationLink name="SwapButton" /> is one button that swaps between two forms in place. It
+			keeps the size of the larger form, so nothing beside it shifts, and it stays one element, so
+			it keeps focus. <code>swapped</code> comes from your state; a click changes nothing by itself.
 		</p>
 		<Code lang="ts" content={`import SwapButton from '@fuzdev/fuz_ui/SwapButton.svelte';`} />
 	</section>
 	<TomeSection>
+		<TomeSectionHeader text="One action" />
+		<p>One <code>onclick</code> that flips your state serves both forms.</p>
+		<Code
+			content={`<SwapButton
+	swapped={playing}
+	onclick={() => (playing = !playing)}
+	swapped_children="pause"
+>
+	play
+</SwapButton>`}
+		/>
+		<p>
+			<SwapButton swapped={playing} onclick={() => (playing = !playing)} swapped_children="pause">
+				play
+			</SwapButton>
+		</p>
+	</TomeSection>
+	<TomeSection>
 		<TomeSectionHeader text="Two actions" />
 		<p>
 			<code>swapped_attrs</code> is spread over the other props while <code>swapped</code>, so it
-			can swap the handler, the title, or anything else. <code>class</code> adds to the base class
-			rather than replacing it.
+			swaps the handler, a <code>title</code>, or anything else; <code>class</code> adds instead.
 		</p>
 		<Code
 			content={`<SwapButton
 	swapped={count_before_reset !== null}
 	onclick={reset}
-	title="reset the count to 0"
-	swapped_attrs={{
-		onclick: restore,
-		title: 'restore the count from before the reset'
-	}}
+	swapped_attrs={{onclick: restore}}
 	swapped_children="restore"
 	disabled={count === 0 && count_before_reset === null}
 >
@@ -76,8 +95,7 @@
 			<SwapButton
 				swapped={count_before_reset !== null}
 				onclick={reset}
-				title="reset the count to 0"
-				swapped_attrs={{ onclick: restore, title: 'restore the count from before the reset' }}
+				swapped_attrs={{ onclick: restore }}
 				swapped_children="restore"
 				disabled={count === 0 && count_before_reset === null}
 			>
@@ -86,37 +104,24 @@
 		</p>
 	</TomeSection>
 	<TomeSection>
-		<TomeSectionHeader text="Naming" />
+		<TomeSectionHeader text="Icons" />
 		<p>
-			Name each form after what a click does, and let the shown form be the button's name: the
-			hidden form is out of the accessible name. For an icon, give the
-			<DeclarationLink name="Icon" /> its <code>label</code>, which reaches every user, where a
-			<code>title</code> doesn't reach touch or keyboard users. A <code>title</code> can still add
-			detail.
-		</p>
-		<p>
-			For a fixed label whose state is on or off, use a plain button with <code>aria-pressed</code>
-			instead.
+			The shown form names the button, so name each after what a click does. For icons, give each
+			form a <code>title</code> and leave the <DeclarationLink name="Icon" /> decorative: the title
+			is the button's name and its tooltip, over the whole button. For a fixed label that's on or
+			off, use a plain button with <code>aria-pressed</code> instead.
 		</p>
 		<Code
 			content={`<SwapButton
 	swapped={!text && !!text_cleared}
-	onclick={() => {
-		text_cleared = text;
-		text = '';
-	}}
-	swapped_attrs={{
-		onclick: () => {
-			text = text_cleared;
-			text_cleared = '';
-		}
-	}}
-	disabled={!text && !text_cleared}
-	class="icon-button plain"
+	onclick={clear}
+	title="clear"
+	swapped_attrs={{onclick: restore_text, title: 'restore'}}
+	class="icon_button plain"
 >
-	<Icon data={icon_clear} label="clear" />
+	<Icon data={icon_clear} />
 	{#snippet swapped_children()}
-		<Icon data={icon_restore} label="restore" />
+		<Icon data={icon_restore} />
 	{/snippet}
 </SwapButton>`}
 		/>
@@ -124,22 +129,14 @@
 			<input bind:value={text} aria-label="some text" />
 			<SwapButton
 				swapped={!text && !!text_cleared}
-				onclick={() => {
-					text_cleared = text;
-					text = '';
-				}}
-				swapped_attrs={{
-					onclick: () => {
-						text = text_cleared;
-						text_cleared = '';
-					}
-				}}
-				disabled={!text && !text_cleared}
-				class="icon-button plain"
+				onclick={clear}
+				title="clear"
+				swapped_attrs={{ onclick: restore_text, title: 'restore' }}
+				class="icon_button plain"
 			>
-				<Icon data={icon_clear} label="clear" />
+				<Icon data={icon_clear} />
 				{#snippet swapped_children()}
-					<Icon data={icon_restore} label="restore" />
+					<Icon data={icon_restore} />
 				{/snippet}
 			</SwapButton>
 		</p>
