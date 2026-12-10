@@ -1,5 +1,14 @@
 # @fuzdev/fuz_ui
 
+## 0.240.0
+
+### Minor Changes
+
+- feat: add `Icon` from zzz, a text-sized `Svg` (`1em`, inline, unshrinking), decorative (`aria-hidden`) unless given `label` or `aria-label`, unlike zzz's, so an icon-only button passes `label`; `ContextmenuEntry` takes `checked`, making it a `menuitemcheckbox`, and `ContextmenuToggleEntry` is one, reading "{label} enabled" (the `contextmenu_enabled` text) with a checkmark while checked; `PopoverButton`'s container is a `<span>`, safe inside a `<p>`, and `popover_container_attrs` takes span attributes; `CopyToClipboard` wraps its icon in a `<span>`, not a `<div>` ([47b9227](https://github.com/fuzdev/fuz_ui/commit/47b9227))
+- break: `PendingButton` is `aria-disabled` while `pending` instead of natively `disabled`, keeping focus and its accessible name and swallowing clicks in the capture phase, so no listener on the button sees them, attachments passed through `rest` included; `disabled` no longer falls back to `pending`, so drop `disabled={false} aria-disabled={pending}` workarounds ([63b15ca](https://github.com/fuzdev/fuz_ui/commit/63b15ca))
+- break: requires `@fuzdev/fuz_css` 0.84.0 or later; `PopoverButton`'s inline-flex container default moves to fuz_css's `fuz.components` layer ([4d8d137](https://github.com/fuzdev/fuz_ui/commit/4d8d137))
+- feat: add `Popover`, `position_helpers.ts`, `PopoverButton`, and `ConfirmButton` from fuz_app, and `ContextmenuCopyEntry` and `ContextmenuToggleEntry` from zzz; `ConfirmButton`'s trigger is now a `PendingButton`, and the new texts (`confirm`, `confirm_action`, `contextmenu_copy`, `contextmenu_copy_again`, `contextmenu_enabled`) need translations where an app extends `FUZ_UI_TEXT_SET`; for zzz's migration, `ContextmenuCopyEntry`'s `preview_limit` now counts the `...` within it, and `ContextmenuToggleEntry` requires `label` or `children`; `PopoverButton` and `ConfirmButton` take no `onclick` (the popover trigger swallows its clicks), and `ConfirmButton` closes an open popover while `pending`; `PopoverButton`'s container is now `display: inline-flex` (in fuz_css's `fuz.base` layer, so a class like `display:flex` overrides it), so a `bottom`/`top` popover centers on its button; `ConfirmButton`'s default icon is sized `1em` instead of collapsing to nothing ([f27831d](https://github.com/fuzdev/fuz_ui/commit/f27831d))
+
 ## 0.239.0
 
 ### Minor Changes
