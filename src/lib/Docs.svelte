@@ -108,11 +108,16 @@
 	// read before this component's own `AppShell` sets the context, so it finds only an outer one
 	const nested = sidebar_state_context.get_maybe() !== undefined;
 
-	if (DEV && nested && (primary_nav || secondary_nav_header || secondary_nav_footer)) {
-		// eslint-disable-next-line no-console
-		console.warn(
-			'`Docs` is nested in an outer `AppShell`, so `primary_nav`, `secondary_nav_header`, and `secondary_nav_footer` do not render; put that content in the outer shell'
-		);
+	if (DEV && nested) {
+		// an effect, so a snippet passed after mount warns too
+		$effect(() => {
+			if (primary_nav || secondary_nav_header || secondary_nav_footer) {
+				// eslint-disable-next-line no-console
+				console.warn(
+					'`Docs` is nested in an outer `AppShell`, so `primary_nav`, `secondary_nav_header`, and `secondary_nav_footer` do not render; put that content in the outer shell'
+				);
+			}
+		});
 	}
 
 	const uid = $props.id();
