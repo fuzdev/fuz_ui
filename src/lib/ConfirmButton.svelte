@@ -57,6 +57,7 @@
 
 	import { icon_remove } from './icons.ts';
 	import Svg from './Svg.svelte';
+	import type { SvgData } from './svg.ts';
 	import Icon from './Icon.svelte';
 	import PendingButton from './PendingButton.svelte';
 	import PopoverButton from './PopoverButton.svelte';
@@ -78,6 +79,7 @@
 		button: button_prop,
 		children,
 		label,
+		icon = icon_remove,
 		pending = false,
 		...rest
 	}: OmitStrict<SvelteHTMLElements['button'], 'children' | 'onclick'> &
@@ -103,6 +105,12 @@
 			children?: Snippet<[popover: Popover, confirm: () => void]> | undefined;
 			/** Simple string content for the trigger. Mutually exclusive with `children`. */
 			label?: string | undefined;
+			/**
+			 * The icon of the confirm button, and of the trigger without `label`
+			 * or `children`, like `icon_checkmark` for an approval.
+			 * @default icon_remove
+			 */
+			icon?: SvgData | undefined;
 			/**
 			 * When `true`, an animation covers the trigger's content, which keeps
 			 * its size, the trigger is `aria-disabled` and won't open the popover
@@ -166,7 +174,7 @@
 					{@render popover_button_content(popover, () => confirm(popover))}
 				{:else}
 					<!-- decorative: the `title` names the button -->
-					<Svg data={icon_remove} aria-hidden="true" />
+					<Svg data={icon} aria-hidden="true" />
 				{/if}
 			</button>
 		{/if}
@@ -181,7 +189,7 @@
 			{label}
 		{:else}
 			<!-- a `title` names the button and is its tooltip; without one the icon names it -->
-			<Icon data={icon_remove} label={rest.title ? undefined : icon_remove.label} />
+			<Icon data={icon} label={rest.title ? undefined : (icon.label ?? undefined)} />
 		{/if}
 	</PendingButton>
 {/snippet}

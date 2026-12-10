@@ -9,6 +9,7 @@
 	import PopoverButton from '#lib/PopoverButton.svelte';
 	import ConfirmButton from '#lib/ConfirmButton.svelte';
 	import { Popover } from '#lib/popover.svelte.ts';
+	import { icon_checkmark } from '#lib/icons.ts';
 	import type { Position, Alignment } from '#lib/position_helpers.ts';
 	import { tome_get_by_slug } from '#lib/tome.ts';
 
@@ -33,11 +34,16 @@
 	};
 
 	// layout only: never shown, so no listeners, and no trigger
-	const layout_popovers = (['top', 'right', 'bottom', 'left'] as const).map(
-		(position) => new Popover({ position, offset: 'var(--space_xs)' })
-	);
+	const layout_sets = (['center', 'end'] as const).map((align) => ({
+		align,
+		popovers: (['top', 'right', 'bottom', 'left'] as const).map(
+			(position) => new Popover({ position, align, offset: 'var(--space_xs)' })
+		)
+	}));
 
 	let confirmed_count = $state(0);
+
+	let approved_count = $state(0);
 
 	let deleting = $state(false);
 	let deleted_count = $state(0);
@@ -169,6 +175,25 @@
 			label="delete async"
 		/>
 		<p>deleted {deleted_count} times</p>
+		<p>
+			<code>icon</code> swaps the x mark for another, on the confirm button and on an icon-only
+			trigger.
+		</p>
+		<Code
+			content={`<ConfirmButton
+	onconfirm={() => approved_count++}
+	icon={icon_checkmark}
+	title="approve the thing"
+	class="icon_button"
+/>`}
+		/>
+		<ConfirmButton
+			onconfirm={() => approved_count++}
+			icon={icon_checkmark}
+			title="approve the thing"
+			class="icon_button"
+		/>
+		<p>approved {approved_count} times</p>
 	</TomeSection>
 	<TomeSection>
 		<TomeSectionHeader text="The Popover class" />
@@ -178,29 +203,37 @@
 			<code>trigger</code> and <code>container</code> attachments add the behavior: opening, closing
 			on an outside click or Escape, and the ARIA.
 		</p>
+		<p>
+			Here are four on one element, once with the default <code>align</code>, centered, and once
+			with <code>align: 'end'</code>, which lines each up with the element's far edge.
+		</p>
 		<Code
 			lang="ts"
 			content={`const popovers = ['top', 'right', 'bottom', 'left'].map(
-	(position) => new Popover({position, offset: 'var(--space_xs)'})
+	(position) => new Popover({position, align: 'end', offset: 'var(--space_xs)'})
 );`}
 		/>
 		<Code
-			content={`<div class="relative pane p_md">
-	center
+			content={`<div class="relative pane p_lg">
+	align: end
 	{#each popovers as popover}
 		<div class="pane p_xs" {@attach popover.content()}>{popover.position}</div>
 	{/each}
 </div>`}
 		/>
-		<!-- room on every side, so each position shows -->
-		<div class="display:flex justify-content:center py_xl5">
-			<div class="relative pane p_md">
-				center
-				{#each layout_popovers as popover (popover)}
-					<!-- `role="none"`: shown for its layout, not a dialog -->
-					<div class="pane p_xs" role="none" {@attach popover.content()}>{popover.position}</div>
-				{/each}
-			</div>
+		<!-- side by side, with room on every side, so each position shows -->
+		<div class="display:flex justify-content:space-evenly py_xl5">
+			{#each layout_sets as { align, popovers } (align)}
+				<div class="relative pane p_lg">
+					align: {align}
+					{#each popovers as popover (popover)}
+						<!-- `role="none"`: shown for its layout, not a dialog -->
+						<div class="pane p_xs" role="none" {@attach popover.content()}>
+							{popover.position}
+						</div>
+					{/each}
+				</div>
+			{/each}
 		</div>
 	</TomeSection>
 </TomeContent>

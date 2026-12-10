@@ -8,6 +8,7 @@ import ConfirmButton from '#lib/ConfirmButton.svelte';
 import ConfirmButtonHarness from './ConfirmButtonHarness.svelte';
 import PopoverButtonHarness from './PopoverButtonHarness.svelte';
 import { Popover } from '#lib/popover.svelte.ts';
+import { icon_checkmark } from '#lib/icons.ts';
 import { mount_component, unmount_component, create_mouse_event } from './test_helpers.ts';
 
 // jsdom has no Web Animations, and the popover's transition calls `animate`:
@@ -154,6 +155,19 @@ describe('ConfirmButton', () => {
 		assert(trigger instanceof HTMLButtonElement);
 		click(trigger);
 		assert.notOk(popover.visible, 'the trigger toggles the same instance');
+	});
+
+	test('icon replaces the x mark on the icon-only trigger and the confirm button', () => {
+		const { container, trigger } = mount_confirm({
+			label: undefined,
+			title: undefined,
+			icon: icon_checkmark
+		});
+		assert.equal(trigger.querySelector('svg')?.getAttribute('aria-label'), icon_checkmark.label);
+		click(trigger);
+		const confirm = container.querySelector('button[title="confirm"]');
+		assert.ok(confirm);
+		assert.equal(confirm.querySelector('svg')?.getAttribute('aria-label'), icon_checkmark.label);
 	});
 
 	test('hide_on_confirm={false} keeps the popover open', () => {
