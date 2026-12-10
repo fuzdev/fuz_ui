@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import Code from '@fuzdev/fuz_code/Code.svelte';
 
 	import TomeContent from '#lib/TomeContent.svelte';
@@ -16,9 +15,6 @@
 	const tome = tome_get_by_slug(TOME_SLUG);
 
 	const popover = new Popover({ position: 'right', align: 'start', offset: 'var(--space_xs)' });
-
-	// open from the start, after mount so the server doesn't render it unpositioned
-	onMount(() => popover.show());
 
 	const positions: Array<Position> = ['top', 'right', 'bottom', 'left', 'center', 'overlay'];
 
@@ -95,13 +91,14 @@
 			content={`<div class="relative" {@attach popover.container}>
 	<button type="button" {@attach popover.trigger()}>toggle</button>
 	{#if popover.visible}
-		<div class="panel p_md shadow_md white-space:nowrap" {@attach popover.content()}>
+		<div class="pane p_md white-space:nowrap" {@attach popover.content()}>
 			positioned content
 		</div>
 	{/if}
 </div>`}
 		/>
-		<!-- the container spans the radios too, so picking a position isn't an outside click -->
+		<!-- picking a position opens the popover, and the container spans the radios, so the
+			pick isn't an outside click that would close it -->
 		<div {@attach popover.container}>
 			<fieldset class="row flex-wrap:wrap">
 				<legend>position</legend>
@@ -112,6 +109,7 @@
 							name="popover_position"
 							value={position}
 							bind:group={popover.position}
+							onclick={() => popover.show()}
 						/>
 						{position}
 					</label>
@@ -122,7 +120,7 @@
 				<div class="relative display:inline-block">
 					<button type="button" {@attach popover.trigger()}>toggle</button>
 					{#if popover.visible}
-						<div class="panel p_md shadow_md white-space:nowrap" {@attach popover.content()}>
+						<div class="pane p_md white-space:nowrap" {@attach popover.content()}>
 							positioned content
 						</div>
 					{/if}
