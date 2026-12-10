@@ -21,7 +21,14 @@
 		logo_docs_fuz_dev,
 		logo_svelte_docinfo,
 		logo_fuz_schema,
-		logo_mdz
+		logo_mdz,
+		logo_zzz,
+		logo_zervo,
+		logo_cord,
+		logo_zap,
+		logo_corpora,
+		logo_pglet,
+		logo_fuz_forge
 	} from '#lib/logos.ts';
 
 	const TOME_SLUG = 'logos';
@@ -127,6 +134,48 @@
 					<Svg data={logo_svelte_docinfo} size="var(--icon_size_xl3)" />
 				</a>
 				<Code content={`<Svg data={logo_svelte_docinfo} />`} />
+			</li>
+			<li>
+				<a class="box" href="https://github.com/fuzdev/zzz">
+					<Svg data={logo_zzz} size="var(--icon_size_xl3)" />
+				</a>
+				<Code content={`<Svg data={logo_zzz} />`} />
+			</li>
+			<li>
+				<a class="box" href="https://github.com/fuzdev/zervo">
+					<Svg data={logo_zervo} size="var(--icon_size_xl3)" />
+				</a>
+				<Code content={`<Svg data={logo_zervo} />`} />
+			</li>
+			<li>
+				<a class="box" href="https://github.com/fuzdev/cord">
+					<Svg data={logo_cord} size="var(--icon_size_xl3)" />
+				</a>
+				<Code content={`<Svg data={logo_cord} />`} />
+			</li>
+			<li>
+				<a class="box" href="https://github.com/fuzdev/fuz_forge">
+					<Svg data={logo_fuz_forge} size="var(--icon_size_xl3)" />
+				</a>
+				<Code content={`<Svg data={logo_fuz_forge} />`} />
+			</li>
+			<li>
+				<a class="box" href="https://zap.fuz.dev/">
+					<Svg data={logo_zap} size="var(--icon_size_xl3)" />
+				</a>
+				<Code content={`<Svg data={logo_zap} />`} />
+			</li>
+			<li>
+				<a class="box" href="https://github.com/fuzdev/pglet">
+					<Svg data={logo_pglet} size="var(--icon_size_xl3)" />
+				</a>
+				<Code content={`<Svg data={logo_pglet} />`} />
+			</li>
+			<li>
+				<a class="box" href="https://github.com/fuzdev/corpora">
+					<Svg data={logo_corpora} size="var(--icon_size_xl3)" />
+				</a>
+				<Code content={`<Svg data={logo_corpora} />`} />
 			</li>
 			<li>
 				<a class="box" href="https://github.com/">
