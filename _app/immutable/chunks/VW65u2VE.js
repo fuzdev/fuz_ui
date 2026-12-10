@@ -1,0 +1,3 @@
+import{Dt as e,G as t,J as n,Mt as r,Nt as i,Ot as a,U as o,ft as s,ht as c}from"./BiZ_fy9T.js";import{n as l}from"./BCzuZWS1.js";import{t as u}from"./jjDWMCp5.js";import{t as d}from"./BkS6Zh0r.js";import{t as f}from"./Bk9Ynnr4.js";var p=t(`<section><p>Fuz bases its theme support on <a href="https://css.fuz.dev/">fuz_css</a>, which is based on
+			semantic HTML and <!>. For usage docs
+			see <!>.</p></section>`);function m(t,m){a(m,!0);let h=l(`theming`);u(t,{get tome(){return h},children:(e,t)=>{var a=p(),l=s(a),u=c(s(l),3);f(u,{path:`Web/CSS/--*`,children:(e,t)=>{r();var i=n(`CSS custom properties`);o(e,i)},$$slots:{default:!0}});var m=c(u,2);d(m,{slug:`ThemeRoot`}),r(),i(l),i(a),o(e,a)},$$slots:{default:!0}}),e()}export{m as t};
