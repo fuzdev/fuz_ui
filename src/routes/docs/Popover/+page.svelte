@@ -32,7 +32,10 @@
 		button_popover.show();
 	};
 
-	const popover = new Popover({ position: 'right', align: 'start', offset: 'var(--space_xs)' });
+	// layout only: never shown, so no listeners, and no trigger
+	const layout_popovers = (['top', 'right', 'bottom', 'left'] as const).map(
+		(position) => new Popover({ position, offset: 'var(--space_xs)' })
+	);
 
 	let confirmed_count = $state(0);
 
@@ -169,28 +172,35 @@
 	</TomeSection>
 	<TomeSection>
 		<TomeSectionHeader text="The Popover class" />
-		<p>To build your own, attach its container, trigger, and content.</p>
+		<p>
+			To build your own, attach a <DeclarationLink name="Popover" />'s <code>content</code> to an
+			element inside a positioned one, and it lays out against that element. Its
+			<code>trigger</code> and <code>container</code> attachments add the behavior: opening, closing
+			on an outside click or Escape, and the ARIA.
+		</p>
 		<Code
 			lang="ts"
-			content={`const popover = new Popover({position: 'right', align: 'start', offset: 'var(--space_xs)'});`}
+			content={`const popovers = ['top', 'right', 'bottom', 'left'].map(
+	(position) => new Popover({position, offset: 'var(--space_xs)'})
+);`}
 		/>
 		<Code
-			content={`<div class="relative" {@attach popover.container}>
-	<button type="button" {@attach popover.trigger()}>toggle</button>
-	{#if popover.visible}
-		<div class="pane p_md white-space:nowrap" {@attach popover.content()}>
-			positioned content
-		</div>
-	{/if}
+			content={`<div class="relative pane p_md">
+	center
+	{#each popovers as popover}
+		<div class="pane p_xs" {@attach popover.content()}>{popover.position}</div>
+	{/each}
 </div>`}
 		/>
-		<div class="relative display:inline-block" {@attach popover.container}>
-			<button type="button" {@attach popover.trigger()}>toggle</button>
-			{#if popover.visible}
-				<div class="pane p_md white-space:nowrap" {@attach popover.content()}>
-					positioned content
-				</div>
-			{/if}
+		<!-- room on every side, so each position shows -->
+		<div class="display:flex justify-content:center py_xl5">
+			<div class="relative pane p_md">
+				center
+				{#each layout_popovers as popover (popover)}
+					<!-- `role="none"`: shown for its layout, not a dialog -->
+					<div class="pane p_xs" role="none" {@attach popover.content()}>{popover.position}</div>
+				{/each}
+			</div>
 		</div>
 	</TomeSection>
 </TomeContent>
