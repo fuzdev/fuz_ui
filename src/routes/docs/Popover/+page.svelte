@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Code from '@fuzdev/fuz_code/Code.svelte';
+	import { wait } from '@fuzdev/fuz_util/async.ts';
 
 	import TomeContent from '#lib/TomeContent.svelte';
 	import TomeSection from '#lib/TomeSection.svelte';
@@ -14,13 +15,36 @@
 	const TOME_SLUG = 'Popover';
 	const tome = tome_get_by_slug(TOME_SLUG);
 
-	const popover = new Popover({ position: 'right', align: 'start', offset: 'var(--space_xs)' });
-
 	const positions: Array<Position> = ['top', 'right', 'bottom', 'left', 'center', 'overlay'];
 	const alignments: Array<Alignment> = ['start', 'center', 'end'];
 
+	let position: Position = $state('bottom');
+	let align: Alignment = $state('center');
+
+	// the PopoverButton demo's own, so picking a position or alignment can open it
+	const button_popover = new Popover();
+
+	// the radios sit outside the PopoverButton's container, so a pick would
+	// be an outside click that closes the popover: stop it reaching the
+	// document listener, then open
+	const show_on_pick = (e: MouseEvent): void => {
+		e.stopPropagation();
+		button_popover.show();
+	};
+
+	const popover = new Popover({ position: 'right', align: 'start', offset: 'var(--space_xs)' });
+
 	let confirmed_count = $state(0);
-	let pending = $state(false);
+
+	let deleting = $state(false);
+	let deleted_count = $state(0);
+
+	const delete_async = async (): Promise<void> => {
+		deleting = true;
+		await wait(1500); // stands in for a request
+		deleted_count++;
+		deleting = false;
+	};
 </script>
 
 <TomeContent {tome}>
@@ -37,7 +61,7 @@
 		<Code
 			content={`<PopoverButton>
 	{#snippet popover_content(popover)}
-		<div class="panel p_md shadow_md">
+		<div class="pane p_md">
 			<button type="button" onclick={() => popover.hide()}>close</button>
 		</div>
 	{/snippet}
@@ -46,7 +70,7 @@
 		/>
 		<PopoverButton>
 			{#snippet popover_content(popover)}
-				<div class="panel p_md shadow_md">
+				<div class="pane p_md">
 					<button type="button" onclick={() => popover.hide()}>close</button>
 				</div>
 			{/snippet}
@@ -54,39 +78,101 @@
 		</PopoverButton>
 	</TomeSection>
 	<TomeSection>
-		<TomeSectionHeader text="ConfirmButton" />
+		<TomeSectionHeader text="Position and align" />
 		<p>
-			While <code>pending</code> the trigger is a <DeclarationLink name="PendingButton" />'s: it
-			keeps its size and focus and won't open.
+			<code>position</code> places the popover against its button, and <code>align</code> lines it
+			up along that side. Both default to <DeclarationLink name="Popover" />'s: below, centered.
 		</p>
+		<Code
+			content={`<PopoverButton position="${position}" align="${align}">
+	{#snippet popover_content(popover)}
+		<div class="pane p_md">
+			<button type="button" onclick={() => popover.hide()}>close</button>
+		</div>
+	{/snippet}
+	open
+</PopoverButton>`}
+		/>
+		<fieldset class="row flex-wrap:wrap">
+			<legend>position</legend>
+			{#each positions as p (p)}
+				<label class="box gap_xs px_xs4" class:selected={position === p}>
+					<input
+						type="radio"
+						name="popover_position"
+						value={p}
+						bind:group={position}
+						onclick={show_on_pick}
+					/>
+					{p}
+				</label>
+			{/each}
+		</fieldset>
+		<fieldset class="row flex-wrap:wrap">
+			<legend>align</legend>
+			{#each alignments as a (a)}
+				<label class="box gap_xs px_xs4" class:selected={align === a}>
+					<input
+						type="radio"
+						name="popover_align"
+						value={a}
+						bind:group={align}
+						onclick={show_on_pick}
+					/>
+					{a}
+				</label>
+			{/each}
+		</fieldset>
+		<!-- room on every side, so each position shows -->
+		<div class="display:flex justify-content:center py_xl5">
+			<PopoverButton popover={button_popover} {position} {align}>
+				{#snippet popover_content(popover)}
+					<div class="pane p_md">
+						<button type="button" onclick={() => popover.hide()}>close</button>
+					</div>
+				{/snippet}
+				open
+			</PopoverButton>
+		</div>
+	</TomeSection>
+	<TomeSection>
+		<TomeSectionHeader text="ConfirmButton" />
 		<Code
 			content={`<ConfirmButton
 	onconfirm={() => confirmed_count++}
 	title="delete the thing"
 	label="delete"
-	{pending}
 />`}
 		/>
-		<div class="display:flex gap_sm align-items:center">
-			<button type="button" onclick={() => (pending = !pending)}>toggle pending</button>
-			<ConfirmButton
-				onconfirm={() => confirmed_count++}
-				title="delete the thing"
-				label="delete"
-				{pending}
-			/>
-		</div>
+		<ConfirmButton onconfirm={() => confirmed_count++} title="delete the thing" label="delete" />
 		<p>confirmed {confirmed_count} times</p>
+		<p>
+			For an async action, pass <code>pending</code> while it runs. The trigger is a
+			<DeclarationLink name="PendingButton" />, so it keeps its size and focus and won't open again
+			until the action settles.
+		</p>
+		<Code
+			content={`<ConfirmButton
+	onconfirm={delete_async}
+	pending={deleting}
+	title="delete the thing, slowly"
+	label="delete async"
+/>`}
+		/>
+		<ConfirmButton
+			onconfirm={delete_async}
+			pending={deleting}
+			title="delete the thing, slowly"
+			label="delete async"
+		/>
+		<p>deleted {deleted_count} times</p>
 	</TomeSection>
 	<TomeSection>
 		<TomeSectionHeader text="The Popover class" />
+		<p>To build your own, attach its container, trigger, and content.</p>
 		<Code
 			lang="ts"
-			content={`const popover = new Popover({
-	position: '${popover.position}',
-	align: '${popover.align}',
-	offset: 'var(--space_xs)'
-});`}
+			content={`const popover = new Popover({position: 'right', align: 'start', offset: 'var(--space_xs)'});`}
 		/>
 		<Code
 			content={`<div class="relative" {@attach popover.container}>
@@ -98,50 +184,13 @@
 	{/if}
 </div>`}
 		/>
-		<!-- picking a position or alignment opens the popover, and the container spans the
-			radios, so the pick isn't an outside click that would close it -->
-		<div {@attach popover.container}>
-			<fieldset class="row flex-wrap:wrap">
-				<legend>position</legend>
-				{#each positions as position (position)}
-					<label class="box gap_xs px_xs4" class:selected={popover.position === position}>
-						<input
-							type="radio"
-							name="popover_position"
-							value={position}
-							bind:group={popover.position}
-							onclick={() => popover.show()}
-						/>
-						{position}
-					</label>
-				{/each}
-			</fieldset>
-			<fieldset class="row flex-wrap:wrap">
-				<legend>align</legend>
-				{#each alignments as alignment (alignment)}
-					<label class="box gap_xs px_xs4" class:selected={popover.align === alignment}>
-						<input
-							type="radio"
-							name="popover_align"
-							value={alignment}
-							bind:group={popover.align}
-							onclick={() => popover.show()}
-						/>
-						{alignment}
-					</label>
-				{/each}
-			</fieldset>
-			<!-- room on every side, so each position shows -->
-			<div class="display:flex justify-content:center py_xl5">
-				<div class="relative display:inline-block">
-					<button type="button" {@attach popover.trigger()}>toggle</button>
-					{#if popover.visible}
-						<div class="pane p_md white-space:nowrap" {@attach popover.content()}>
-							positioned content
-						</div>
-					{/if}
+		<div class="relative display:inline-block" {@attach popover.container}>
+			<button type="button" {@attach popover.trigger()}>toggle</button>
+			{#if popover.visible}
+				<div class="pane p_md white-space:nowrap" {@attach popover.content()}>
+					positioned content
 				</div>
-			</div>
+			{/if}
 		</div>
 	</TomeSection>
 </TomeContent>

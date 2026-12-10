@@ -162,7 +162,9 @@ the SvelteKit runtime.
   `aria-expanded`/`aria-controls` on the trigger and `role="dialog"` +
   `aria-labelledby` on the content. Its trigger listener swallows clicks
 - `PopoverButton` - a `Popover` with a button (or a `button` snippet as a
-  custom trigger); its container is an inline-flex `<span>` (a default in
+  custom trigger), its own or one passed as `popover`; it syncs the
+  placement props into the popover in one effect, so no attachment takes
+  params; its container is an inline-flex `<span>` (a default in
   fuz_css's `fuz.components` layer, so a utility class overrides it), sized to the
   button so the popover positions against it, and safe inside a `<p>` (the
   content renders only while open)

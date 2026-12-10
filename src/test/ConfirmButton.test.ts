@@ -7,6 +7,7 @@ import { flushSync } from 'svelte';
 import ConfirmButton from '#lib/ConfirmButton.svelte';
 import ConfirmButtonHarness from './ConfirmButtonHarness.svelte';
 import PopoverButtonHarness from './PopoverButtonHarness.svelte';
+import { Popover } from '#lib/popover.svelte.ts';
 import { mount_component, unmount_component, create_mouse_event } from './test_helpers.ts';
 
 // jsdom has no Web Animations, and the popover's transition calls `animate`:
@@ -138,6 +139,21 @@ describe('ConfirmButton', () => {
 		const content = mounted.container.querySelector('[role="dialog"]');
 		assert(content instanceof HTMLElement);
 		assert.equal(content.style.left, '100%');
+	});
+
+	test('a passed popover is the one the button drives, keeping its own settings', () => {
+		const popover = new Popover({ position: 'top' });
+		mounted = mount_component(PopoverButtonHarness as any, { popover });
+		flushSync();
+		popover.show();
+		flushSync();
+		const content = mounted.container.querySelector('[role="dialog"]');
+		assert(content instanceof HTMLElement, 'showing it from outside opens it');
+		assert.equal(content.style.bottom, '100%', 'its own position stands with no prop');
+		const trigger = mounted.container.querySelector('button');
+		assert(trigger instanceof HTMLButtonElement);
+		click(trigger);
+		assert.notOk(popover.visible, 'the trigger toggles the same instance');
 	});
 
 	test('hide_on_confirm={false} keeps the popover open', () => {

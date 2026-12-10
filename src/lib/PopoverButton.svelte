@@ -59,6 +59,7 @@
 	import type { Position, Alignment } from './position_helpers.ts';
 
 	const {
+		popover: popover_prop,
 		position,
 		align,
 		disable_outside_click,
@@ -69,7 +70,13 @@
 		button,
 		children,
 		...rest
-	}: OmitStrict<SvelteHTMLElements['button'], 'children' | 'onclick'> & {
+	}: OmitStrict<SvelteHTMLElements['button'], 'children' | 'onclick' | 'popover'> & {
+		/**
+		 * A `Popover` you own, to show, hide, or read it from outside; read
+		 * once, at creation. Its own settings stand except where a prop here
+		 * sets one. Takes the place of the button's HTML `popover` attribute.
+		 */
+		popover?: Popover | undefined;
 		position?: Position | undefined;
 		align?: Alignment | undefined;
 		disable_outside_click?: boolean | undefined;
@@ -95,9 +102,10 @@
 		});
 	}
 
-	const popover = new Popover();
+	// svelte-ignore state_referenced_locally
+	const popover = popover_prop ?? new Popover();
 
-	// `Popover`'s own defaults, which an unset prop falls back to (`update`
+	// the popover's own settings, which an unset prop falls back to (`update`
 	// skips `undefined`, so a prop set back to it would keep its last value)
 	const defaults = {
 		position: popover.position,
