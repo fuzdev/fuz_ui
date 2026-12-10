@@ -8,7 +8,7 @@
 	import PopoverButton from '#lib/PopoverButton.svelte';
 	import ConfirmButton from '#lib/ConfirmButton.svelte';
 	import { Popover } from '#lib/popover.svelte.ts';
-	import type { Position } from '#lib/position_helpers.ts';
+	import type { Position, Alignment } from '#lib/position_helpers.ts';
 	import { tome_get_by_slug } from '#lib/tome.ts';
 
 	const TOME_SLUG = 'Popover';
@@ -17,6 +17,7 @@
 	const popover = new Popover({ position: 'right', align: 'start', offset: 'var(--space_xs)' });
 
 	const positions: Array<Position> = ['top', 'right', 'bottom', 'left', 'center', 'overlay'];
+	const alignments: Array<Alignment> = ['start', 'center', 'end'];
 
 	let confirmed_count = $state(0);
 	let pending = $state(false);
@@ -83,7 +84,7 @@
 			lang="ts"
 			content={`const popover = new Popover({
 	position: '${popover.position}',
-	align: 'start',
+	align: '${popover.align}',
 	offset: 'var(--space_xs)'
 });`}
 		/>
@@ -97,8 +98,8 @@
 	{/if}
 </div>`}
 		/>
-		<!-- picking a position opens the popover, and the container spans the radios, so the
-			pick isn't an outside click that would close it -->
+		<!-- picking a position or alignment opens the popover, and the container spans the
+			radios, so the pick isn't an outside click that would close it -->
 		<div {@attach popover.container}>
 			<fieldset class="row flex-wrap:wrap">
 				<legend>position</legend>
@@ -112,6 +113,21 @@
 							onclick={() => popover.show()}
 						/>
 						{position}
+					</label>
+				{/each}
+			</fieldset>
+			<fieldset class="row flex-wrap:wrap">
+				<legend>align</legend>
+				{#each alignments as alignment (alignment)}
+					<label class="box gap_xs px_xs4" class:selected={popover.align === alignment}>
+						<input
+							type="radio"
+							name="popover_align"
+							value={alignment}
+							bind:group={popover.align}
+							onclick={() => popover.show()}
+						/>
+						{alignment}
 					</label>
 				{/each}
 			</fieldset>
