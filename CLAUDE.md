@@ -150,7 +150,7 @@ the SvelteKit runtime.
   `aria-labelledby` on the content. Its trigger listener swallows clicks
 - `PopoverButton` - a `Popover` with a button (or a `button` snippet as a
   custom trigger); its container is an inline-flex `<span>` (a default in
-  fuz_css's `fuz.base` layer, so a utility class overrides it), sized to the
+  fuz_css's `fuz.components` layer, so a utility class overrides it), sized to the
   button so the popover positions against it, and safe inside a `<p>` (the
   content renders only while open)
 - `ConfirmButton` - `PopoverButton` with a confirm step; the trigger is a

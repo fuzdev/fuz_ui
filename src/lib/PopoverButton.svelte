@@ -145,10 +145,13 @@
 
 <style>
 	/* inline, so the container is the button's size and the popover positions
-		against the button rather than the row; in fuz_css's `fuz.base` layer,
-		below `fuz.utilities` whichever sheet loads first, so a class in
-		`popover_container_attrs` (`display:flex`) still sets `display` */
-	@layer fuz.base {
+		against the button rather than the row; in fuz_css's `fuz.components`
+		layer, below `fuz.utilities`, so a class in `popover_container_attrs`
+		(`display:flex`) still sets `display`. The statement first: a layer's
+		place is fixed where its name first appears, and this sheet may load
+		before fuz_css's */
+	@layer fuz.base, fuz.components, fuz.preferences, fuz.theme, fuz.utilities;
+	@layer fuz.components {
 		:where(.popover-button) {
 			display: inline-flex;
 		}
