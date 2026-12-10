@@ -1,5 +1,11 @@
 # @fuzdev/fuz_ui
 
+## 0.239.0
+
+### Minor Changes
+
+- feat: add `logo_zzz`, `logo_zervo`, `logo_cord`, `logo_zap`, `logo_corpora`, `logo_pglet`, and `logo_fuz_forge` to `logos.ts`, and zzz, cord, zap, and docs.fuz.dev to `project_items` ([247718e](https://github.com/fuzdev/fuz_ui/commit/247718e))
+
 ## 0.238.0
 
 ### Minor Changes
