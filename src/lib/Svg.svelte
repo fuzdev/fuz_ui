@@ -30,7 +30,7 @@
 	const {
 		data,
 		fill,
-		size = 'var(--font_size, auto)',
+		size,
 		width,
 		height,
 		label,
@@ -45,6 +45,9 @@
 		fill?: string | null;
 		/**
 		 * Sets both the `width` and `height` of the svg. Overridden by the `width` and `height` props.
+		 * Without any of the three, the svg is `--font_size` square when that's set, as in headings
+		 * or a parent that sets it, and otherwise fills its container's width at the `viewBox`'s
+		 * aspect ratio.
 		 */
 		size?: string;
 		/**
@@ -65,8 +68,17 @@
 
 	// `currentColor` follows the element's `color`, as a selected button's inverse text does; each path's `fill` attribute can override it
 	const final_fill = $derived(fill ?? data.fill ?? 'currentColor');
-	const final_width = $derived(width ?? size); // TODO @many default value? `100%` or omitted or something else?
-	const final_height = $derived(height ?? size); // TODO @many default value? `100%` or omitted or something else?
+	// an explicit `100%` and `aspect-ratio` rather than `auto`: an `auto`-sized svg has no natural
+	// size, and Safari lays one out at zero width as a flex item where Chromium fills the space
+	const final_width = $derived(width ?? size ?? 'var(--font_size, 100%)');
+	const final_height = $derived(height ?? size ?? 'var(--font_size, auto)');
+	const view_box = $derived(data.viewBox ?? '0 0 100 100');
+	const aspect_ratio = $derived.by(() => {
+		const parts = view_box.trim().split(/[\s,]+/);
+		const w = Number(parts[2]);
+		const h = Number(parts[3]);
+		return w > 0 && h > 0 ? `${w} / ${h}` : undefined;
+	});
 
 	// merge `style` so the icon's own style and a per-instance `style` prop don't clobber each other
 	const style = $derived(
@@ -77,12 +89,13 @@
 </script>
 
 <svg
-	viewBox={data.viewBox ?? '0 0 100 100'}
+	viewBox={view_box}
 	{...rest}
 	aria-label={label ?? rest['aria-label'] ?? data.label}
 	class={[rest.class, { inline }]}
 	style:width={final_width}
 	style:height={final_height}
+	style:aspect-ratio={aspect_ratio}
 	style:flex-shrink={shrink ? 1 : 0}
 	{style}
 >

@@ -43,7 +43,7 @@
 <!-- TODO show when intersected in viewport, maybe inline `svelte-intersect` in Fuz? -->
 <div {...rest} class="spiders {rest.class}" style:--spider_count={spiders.length}>
 	{#each shuffled as color, i (color)}
-		<Svg data={logo_fuz} fill={color} style="transform: rotate(${rotations[i]}deg)" />
+		<Svg data={logo_fuz} fill={color} style="transform: rotate({rotations[i]}deg)" />
 	{/each}
 </div>
 
