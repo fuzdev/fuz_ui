@@ -47,7 +47,9 @@
 		<p>
 			<DeclarationLink name="Svg" /> scales to its container. For an icon that sits with text, use
 			<DeclarationLink name="Icon" />: <code>1em</code> square, inline, and never squeezed by a flex
-			container.
+			container. It's decorative by default, hidden from screen readers since the text beside it
+			says what it means; pass <code>label</code> when it stands alone, as an icon button's only
+			content.
 		</p>
 		<Code content={`<button type="button"><Icon data={icon_copy} /> copy</button>`} />
 		<p>

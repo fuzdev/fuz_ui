@@ -163,6 +163,14 @@ describe('ConfirmButton', () => {
 		assert.ok(trigger.disabled);
 	});
 
+	test('with no label, the icon-only trigger is named by its icon', () => {
+		const { trigger } = mount_confirm({ label: undefined, title: undefined });
+		const svg = trigger.querySelector('svg');
+		assert.ok(svg);
+		assert.notOk(svg.hasAttribute('aria-hidden'));
+		assert.equal(svg.getAttribute('aria-label'), 'remove, x mark');
+	});
+
 	test('disabled passes through to the trigger', () => {
 		const { trigger } = mount_confirm({ disabled: true });
 		assert.ok(trigger.disabled);

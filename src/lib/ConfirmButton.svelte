@@ -180,7 +180,8 @@
 		{:else if label !== undefined}
 			{label}
 		{:else}
-			<Icon data={icon_remove} />
+			<!-- the button's only content, so named, not decorative -->
+			<Icon data={icon_remove} label={icon_remove.label} />
 		{/if}
 	</PendingButton>
 {/snippet}

@@ -175,7 +175,8 @@ the SvelteKit runtime.
 ### Icons and media
 
 - `Svg`, `Icon`, `Glyph`, `ImgOrSvg` - `Svg` scales to its container (or an
-  explicit `size`); `Icon` is the text-sized one, `1em`, inline, unshrinking
+  explicit `size`); `Icon` is the text-sized one, `1em`, inline, unshrinking,
+  and decorative (`aria-hidden`) unless given `label`
 
 ### Data display
 

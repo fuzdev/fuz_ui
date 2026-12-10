@@ -12,6 +12,10 @@
 	 * that scales to its container or takes an explicit `size`; `Icon` is for one
 	 * that sits with text.
 	 *
+	 * Decorative by default (`aria-hidden`), since the text beside it says what
+	 * it means; pass `label` (or `aria-label`) when the icon stands alone, as
+	 * the only content of an icon button.
+	 *
 	 * @module
 	 */
 	const {
@@ -19,12 +23,17 @@
 		inline = true,
 		shrink = false,
 		style,
+		label,
 		...rest
 	}: ComponentProps<typeof Svg> = $props();
+
+	const decorative = $derived(label === undefined && rest['aria-label'] === undefined);
 </script>
 
 <Svg
 	{...rest}
+	{label}
+	aria-hidden={rest['aria-hidden'] ?? (decorative ? 'true' : undefined)}
 	{size}
 	{inline}
 	{shrink}
