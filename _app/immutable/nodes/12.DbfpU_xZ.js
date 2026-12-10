@@ -1,0 +1,1 @@
+import{G as e,U as t,ht as n,pt as r}from"../chunks/BiZ_fy9T.js";import{t as i}from"../chunks/CItMMX6N.js";import{n as a,t as o}from"../chunks/DChIFGQR.js";var s=e(`<!> <!>`,1);function c(e){a(e,{children:(e,a)=>{var c=s(),l=r(c);o(l,{text:`Custom paths`});var u=n(l,2);i(u,{selected_path:`/a/b/c`}),t(e,c)},$$slots:{default:!0}})}export{c as component};
