@@ -6,7 +6,7 @@
 	import TomeSectionHeader from '#lib/TomeSectionHeader.svelte';
 	import DeclarationLink from '#lib/DeclarationLink.svelte';
 	import SwapButton from '#lib/SwapButton.svelte';
-	import Icon from '#lib/Icon.svelte';
+	import Svg from '#lib/Svg.svelte';
 	import { icon_clear, icon_restore } from '#lib/icons.ts';
 	import { tome_get_by_slug } from '#lib/tome.ts';
 
@@ -107,9 +107,10 @@
 		<TomeSectionHeader text="Icons" />
 		<p>
 			The shown form names the button, so name each after what a click does. For icons, give each
-			form a <code>title</code> and leave the <DeclarationLink name="Icon" /> decorative: the title
-			is the button's name and its tooltip, over the whole button. For a fixed label that's on or
-			off, use a plain button with <code>aria-pressed</code> instead.
+			form a <code>title</code> and hide the <DeclarationLink name="Svg" /> with
+			<code>aria-hidden</code>: the title is the button's name and its tooltip, over the whole
+			button. For a fixed label that's on or off, use a plain button with <code>aria-pressed</code>
+			instead.
 		</p>
 		<Code
 			content={`<SwapButton
@@ -119,9 +120,9 @@
 	swapped_attrs={{onclick: restore_text, title: 'restore'}}
 	class="icon_button plain"
 >
-	<Icon data={icon_clear} />
+	<Svg data={icon_clear} aria-hidden="true" />
 	{#snippet swapped_children()}
-		<Icon data={icon_restore} />
+		<Svg data={icon_restore} aria-hidden="true" />
 	{/snippet}
 </SwapButton>`}
 		/>
@@ -134,9 +135,9 @@
 				swapped_attrs={{ onclick: restore_text, title: 'restore' }}
 				class="icon_button plain"
 			>
-				<Icon data={icon_clear} />
+				<Svg data={icon_clear} aria-hidden="true" />
 				{#snippet swapped_children()}
-					<Icon data={icon_restore} />
+					<Svg data={icon_restore} aria-hidden="true" />
 				{/snippet}
 			</SwapButton>
 		</p>

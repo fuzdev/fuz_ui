@@ -79,9 +79,14 @@ the base `class`.
 {/snippet}
 
 <style>
-	/* gap inherits so a gap class on the button reaches each form's content */
+	/* fills a button of a fixed size (`icon_button`), so a `Svg` that scales to
+		its container has one, and sizes to the larger form otherwise, whether
+		the button lays out as flex or (in a `p`) as a block; gap inherits so a
+		gap class on the button reaches each form's content */
 	.forms {
-		display: inline-grid;
+		display: grid;
+		width: 100%;
+		height: 100%;
 		gap: inherit;
 	}
 	/* a flex row like fuz_css's button itself, so a form of an icon and text

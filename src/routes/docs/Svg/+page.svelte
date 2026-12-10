@@ -48,8 +48,13 @@
 			<DeclarationLink name="Svg" /> scales to its container. For an icon that sits with text, use
 			<DeclarationLink name="Icon" />: <code>1em</code> square, inline, and never squeezed by a flex
 			container. It's decorative by default, hidden from screen readers since the text beside it
-			says what it means; pass <code>label</code> when it stands alone, as an icon button's only
-			content.
+			says what it means; pass <code>label</code> when it stands alone outside a button.
+		</p>
+		<p>
+			An <code>icon_button</code> is sized for a <code>Svg</code>, which fills it, where an
+			<code>Icon</code> would sit at text size in the middle. Name an icon-only button with its
+			<code>title</code>, the name and a tooltip over the whole button, and hide the icon with
+			<code>aria-hidden</code>.
 		</p>
 		<Code content={`<button type="button"><Icon data={icon_copy} /> copy</button>`} />
 		<p>

@@ -191,10 +191,12 @@ the SvelteKit runtime.
 
 - `Svg`, `Icon`, `Glyph`, `ImgOrSvg` - `Svg` scales to its container (or an
   explicit `size`); `Icon` is the text-sized one, `1em`, inline, unshrinking,
-  and decorative (`aria-hidden`) unless given `label`. An icon-only button
-  takes its name from its `title`, with the icon decorative: the name and
-  a tooltip over the whole button, announced once (a labelled icon beside
-  a `title` is announced twice)
+  and decorative (`aria-hidden`) unless given `label`. A `Svg` goes inside an
+  `icon_button` (it fills the square; an `Icon` sits at text size in it), an
+  `Icon` in text-sized places. An icon-only button takes its name from its
+  `title`, with the icon decorative: the name and a tooltip over the whole
+  button, announced once (a labelled icon beside a `title` is announced
+  twice)
 
 ### Data display
 

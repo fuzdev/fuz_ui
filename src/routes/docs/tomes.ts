@@ -268,7 +268,7 @@ export const tomes: Array<Tome> = [
 		Component: SwapButton,
 		related_tomes: ['PendingButton', 'Svg'],
 		related_modules: [],
-		related_declarations: ['SwapButton', 'Icon']
+		related_declarations: ['SwapButton', 'Svg']
 	},
 	{
 		slug: 'Teleport',
