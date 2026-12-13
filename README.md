@@ -13,6 +13,9 @@ while following idiomatic Svelte patterns.
 
 This library has no AI features by design, for that see [zzz](https://github.com/fuzdev/zzz).
 
+fuz_ui is part of the [Fuz stack](https://www.fuz.dev/stack)
+([intro post](https://www.fuz.dev/blog/1-fuz-is-a-free-software-stack-for-human-agency), [@fuzdev](https://github.com/fuzdev)).
+
 To learn more see [the docs](https://ui.fuz.dev/docs) and [contributing](CONTRIBUTING.md).
 Feel free to take the ideas and code for your own purposes.
 

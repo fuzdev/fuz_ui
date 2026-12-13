@@ -18,6 +18,12 @@
 		Fuz stack homepage{#if selected === 'fuz.dev'}, you are here{/if}
 	</li>
 	<li>
+		the <a href="https://www.fuz.dev/stack">Fuz stack</a> and its
+		<a href="https://www.fuz.dev/blog/1-fuz-is-a-free-software-stack-for-human-agency">
+			intro post
+		</a>
+	</li>
+	<li>
 		GitHub as <a rel="me" href="https://github.com/fuzdev">@fuzdev</a>
 	</li>
 </ul>

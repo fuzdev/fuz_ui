@@ -60,8 +60,10 @@ export default defineConfig({
 	</TomeSection>
 	<section>
 		<p>
-			fuz_ui is part of the <a href="https://www.fuz.dev/">Fuz stack</a>. See also the
-			<a href="https://github.com/fuzdev/fuz_ui">repo</a>.
+			fuz_ui is part of the <a href="https://www.fuz.dev/stack">Fuz stack</a>
+			(<a href="https://www.fuz.dev/blog/1-fuz-is-a-free-software-stack-for-human-agency">
+				intro post
+			</a>). See also the <a href="https://github.com/fuzdev/fuz_ui">repo</a>.
 		</p>
 	</section>
 </TomeContent>
