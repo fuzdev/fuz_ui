@@ -282,7 +282,8 @@ API:
   structured data so every type links, including svelte-docinfo's signature
   fields (`returnPredicate`, `thisType`, `pattern`, `property`, generic
   `modifiers`, and the trees for heritage, constraints and `@throws` types),
-  which need svelte-docinfo 0.19.0 or later. Each rendered field carries a
+  which need svelte-docinfo 0.19.0 or later (its CSS custom property
+  fields need 0.22.0). Each rendered field carries a
   `Declaration.field` id (`SidebarState.toggle`,
   `SidebarState.constructor.options` for a member's parameter). Heading levels
   follow the enclosing `TomeSection`'s depth. The component comment and
