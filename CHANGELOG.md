@@ -1,5 +1,16 @@
 # @fuzdev/fuz_ui
 
+## 0.243.0
+
+### Minor Changes
+
+- feat: `ColorSchemeInput` takes `onselect`, called with the picked color scheme ([c10d8c8](https://github.com/fuzdev/fuz_ui/commit/c10d8c8))
+- break: add `ContrastInput` and `ThemeState.contrast` (`'default' | 'high'`), which `ThemeRoot` composes over the picked theme and saves as `fuz:contrast`; `save_theme`/`load_theme` no longer read or write `{name, contrast}`, so a saved one loads its theme at default contrast, and an app assigning `compose_themes(theme, contrast_modifiers.high)` to `theme_state.theme` sets `theme_state.contrast = 'high'` instead; the new texts (`contrast_default`, `contrast_high`, `select_contrast`, `contrast_is_selected`) need translations where an app extends `FUZ_UI_TEXT_SET` ([c10d8c8](https://github.com/fuzdev/fuz_ui/commit/c10d8c8))
+- feat: `DeclarationDetail` shows a component's CSS custom properties three ways, for svelte-docinfo's list of every property a component reads: the styling hooks keep their rows, a documented hook the component also sets itself carries a `local` chip, and the rest list by name, as `local` (set by the component, undocumented) or `reads` (mostly design tokens). `Declaration` gains `css_hooks`, `css_local_properties`, and `css_reads`. ([3d79df6](https://github.com/fuzdev/fuz_ui/commit/3d79df6))
+  
+  **Breaking**: needs svelte-docinfo 0.22.0 or later, for `isLikelyStylingHook` and the `setLocally` and `nestedInFallback` fields. `Declaration.has_field`, and so a `Component.--name` link, matches a component's styling hooks only, not every custom property in its list. `FuzUiTexts` gains `api_css_local`, `api_css_local_note`, and `api_css_reads`, which an app that translates the texts must add.
+- feat: `EcosystemLinks` links the Fuz stack page and its intro post ([707c94b](https://github.com/fuzdev/fuz_ui/commit/707c94b))
+
 ## 0.242.0
 
 ### Minor Changes
