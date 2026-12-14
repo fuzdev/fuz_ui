@@ -8,7 +8,8 @@ import { create_context } from './context_helpers.ts';
  * button's label, a dialog's body) isn't here, nor is what the docs render
  * from an analyzed library (names, TSDoc prose, types) or an app's tomes.
  * Covered: the clipboard buttons, `ConfirmButton`, `DialogContent`, `AppShell`,
- * `ColumnLayout`, `Redirect`, `RadioMenu`, `ColorSchemeInput`, `ThemeInput`,
+ * `ColumnLayout`, `Redirect`, `RadioMenu`, `ColorSchemeInput`,
+ * `ContrastInput`, `ThemeInput`,
  * `HueInput`, `Hashlink`, the context menu, and the docs system (`Docs` and
  * its navs, `DocsSearch`, `DocsPageLinks`, `DocsTertiaryNav`, `DocsFooter`,
  * `LibrarySummary`, `ApiIndex`, `ApiModule`, `ApiModulesList`,
@@ -72,6 +73,14 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	select_color_scheme: { en: 'select {scheme} color scheme' },
 	/** `ColorSchemeInput`'s title for the selected scheme, given its name. */
 	color_scheme_is_selected: { en: '{scheme} color scheme is selected' },
+	/** `ContrastInput`'s name for the theme's own contrast. */
+	contrast_default: { en: 'default' },
+	/** `ContrastInput`'s name for high contrast. */
+	contrast_high: { en: 'high' },
+	/** `ContrastInput`'s title for a contrast not selected, given its name. */
+	select_contrast: { en: 'select {contrast} contrast' },
+	/** `ContrastInput`'s title for the selected contrast, given its name. */
+	contrast_is_selected: { en: '{contrast} contrast is selected' },
 	/** `HueInput`'s slider, its accessible name. */
 	hue: { en: 'hue' },
 	/** `HueInput`'s visible title before its number, punctuation included. */

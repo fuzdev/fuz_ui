@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Code from '@fuzdev/fuz_code/Code.svelte';
 	import type { Theme } from '@fuzdev/fuz_css/variable.ts';
-	import { default_themes } from '@fuzdev/fuz_css/themes.ts';
 
 	import TomeContent from '#lib/TomeContent.svelte';
 	import Details from '#lib/Details.svelte';
@@ -9,10 +8,11 @@
 	import DialogContent from '#lib/DialogContent.svelte';
 	import { tome_get_by_slug } from '#lib/tome.ts';
 	import ColorSchemeInput from '#lib/ColorSchemeInput.svelte';
+	import ContrastInput from '#lib/ContrastInput.svelte';
 	import TomeSectionHeader from '#lib/TomeSectionHeader.svelte';
 	import TomeSection from '#lib/TomeSection.svelte';
-	import ThemeInput from '#lib/ThemeInput.svelte';
 	import ThemeForm from '#routes/ThemeForm.svelte';
+	import ThemeControls from '#routes/ThemeControls.svelte';
 	import MdnLink from '#lib/MdnLink.svelte';
 	import DeclarationLink from '#lib/DeclarationLink.svelte';
 	import { theme_state_context } from '#lib/theme_state.svelte.ts';
@@ -20,8 +20,6 @@
 	const TOME_SLUG = 'ThemeRoot';
 
 	const tome = tome_get_by_slug(TOME_SLUG);
-
-	const themes = default_themes.slice();
 
 	const get_theme_state = theme_state_context.get();
 	const theme_state = $derived(get_theme_state());
@@ -64,6 +62,8 @@
 					<li><code>sync_color_scheme</code></li>
 					<li><code>load_color_scheme</code></li>
 					<li><code>save_color_scheme</code></li>
+					<li><code>load_contrast</code></li>
+					<li><code>save_contrast</code></li>
 					<li><code>load_theme</code></li>
 					<li><code>save_theme</code></li>
 				</ul>
@@ -74,7 +74,7 @@
 			<aside>
 				<p>
 					<DeclarationLink name="ThemeRoot" /> is designed to wrap every page at the top level so it
-					can provide the selected theme and color scheme in the Svelte context via a
+					can provide the selected theme, color scheme, and contrast in the Svelte context via a
 					<code>theme_state</code> instance. It works without children, but
 					<code>theme_state_context.get()</code> will fail unless you call
 					<code>theme_state_context.set()</code> yourself.
@@ -87,15 +87,15 @@
 					<code>theme_state</code> prop.
 				</p>
 				<p>
-					If you don't don't want to wrap everything in <DeclarationLink name="ThemeRoot" /> for
-					some reason, you can set a <DeclarationLink name="ThemeState" /> in context manually. It
-					must be the same reference as the <DeclarationLink name="ThemeRoot" /> prop:
+					If you don't want to wrap everything in <DeclarationLink name="ThemeRoot" /> for some
+					reason, you can set a <DeclarationLink name="ThemeState" /> in context manually. It must
+					be the same reference as the <DeclarationLink name="ThemeRoot" /> prop:
 				</p>
 				<Code
 					content={'<' +
 						`script>
 	const theme_state = new ThemeState(...);
-	set_theme_state(theme_state);
+	theme_state_context.set(() => theme_state);
 </script>
 <ThemeRoot {theme_state} />
 <!--
@@ -121,16 +121,27 @@
 			content={`import ColorSchemeInput from '@fuzdev/fuz_ui/ColorSchemeInput.svelte';`}
 		/>
 		<Code content="<ColorSchemeInput />" />
-		<p>Pass props to override the default:</p>
-		<!-- TODO this is bugged on page load, auto is SSR'd but doesn't update here, can we fix? Should Svelte prefer the client value? -->
+		<p>
+			To react to a pick, pass <code>onselect</code>. To keep the color scheme somewhere else, pass
+			a <code>value</code>, any reactive object with a <code>color_scheme</code>:
+		</p>
 		<Code
-			content={`<ColorSchemeInput\n\tvalue={{color_scheme: ${
-				"'" + JSON.stringify(theme_state.color_scheme).replace(/"/g, '') + "'"
-			}}}\n\tonchange={...}\n/>`}
+			content={`<` +
+				`script>
+	class Preferences {
+		color_scheme = $state.raw('auto');
+	}
+	const preferences = new Preferences();
+</script>
+
+<ColorSchemeInput
+	value={preferences}
+	onselect={(color_scheme) => console.log(color_scheme)}
+/>`}
 		/>
 		<p>
-			The builtin themes support both dark and light color schemes. Custom themes may support one or
-			both color schemes.
+			Most of the builtin themes support both dark and light color schemes, and phosphor and marquee
+			are dark-only. Custom themes may support one or both color schemes.
 		</p>
 		<Details>
 			{#snippet summary()}More about <DeclarationLink name="ColorSchemeInput" />{/snippet}
@@ -142,13 +153,31 @@
 				<p>
 					By default, <DeclarationLink name="ColorSchemeInput" /> works with
 					<DeclarationLink name="ThemeRoot" />'s <code>theme_state</code> in context to save the
-					user's preference to <code>localStorage</code>. To customize this behavior, pass your own
-					<code>value</code> or <code>onchange</code> props. The <code>value</code> defaults to
-					<code>theme_state_context.get()</code> so technically you could call
-					<code>set_theme_state</code>, but it's unlikely you want to override it in context.
+					user's preference to <code>localStorage</code>. With your own <code>value</code>, saving
+					and applying the choice are up to you.
 				</p>
 			</aside>
 		</Details>
+	</TomeSection>
+	<TomeSection>
+		<TomeSectionHeader text="Contrast" />
+		<p>
+			<DeclarationLink name="ContrastInput" /> sets the contrast of whichever theme is picked:
+		</p>
+		<div class="mb_lg">
+			<ContrastInput />
+		</div>
+		<Code lang="ts" content={`import ContrastInput from '@fuzdev/fuz_ui/ContrastInput.svelte';`} />
+		<Code content="<ContrastInput />" />
+		<p>
+			<code>default</code> is the theme's own contrast, and <code>high</code> composes fuz_css' high
+			contrast modifier over the theme when <DeclarationLink name="ThemeRoot" /> renders it, so
+			<code>theme_state.theme</code> stays the theme that was picked. A browser set to
+			<MdnLink path="Web/CSS/@media/prefers-contrast" /> gets at least high contrast under either.
+			<DeclarationLink name="ContrastInput" /> takes the same <code>value</code> and
+			<code>onselect</code> props as <DeclarationLink name="ColorSchemeInput" />, with
+			<code>contrast</code> in place of <code>color_scheme</code>.
+		</p>
 	</TomeSection>
 	<TomeSection>
 		<TomeSectionHeader text="Builtin themes" />
@@ -160,9 +189,12 @@
 			can implement.
 		</p>
 		<!-- TODO explain when exported <Code code={`<ThemeInput\n\t{themes}\n\t{selected_theme}\n/>`} /> -->
-		<div class="width_atmost_sm mb_lg">
-			<ThemeInput {themes} enable_editing onedit={(t) => (editing_theme = t)} />
-		</div>
+		<ThemeControls onedit={(theme) => (editing_theme = theme)} />
+		<p>
+			These are all of the themes that ship with fuz_css. <code>default_themes</code> holds the
+			first two, and this page imports each of the others when it's picked, through
+			<DeclarationLink name="ThemeInput" />'s <code>select</code> prop.
+		</p>
 		<aside>
 			⚠️ The builtin themes need a lot more work, but the proof of concept seems to work.
 		</aside>
@@ -177,12 +209,10 @@
 		<p>
 			The <code>themes</code> prop is the app's theme registry, defaulting to fuz_css'
 			<code>default_themes</code>. <DeclarationLink name="ThemeRoot" /> persists a registry theme by
-			its name and a registry theme composed with a contrast modifier as the pair
-			<code>{'{name, contrast}'}</code>, so a returning user gets the registry's current version,
-			recomposed; any other theme persists whole, trimmed to its <code>name</code>,
-			<code>summary</code>, <code>scheme</code>, and <code>variables</code>. Names identify registry
-			themes and their compositions, so a custom theme sharing one's name loads as that registry
-			theme or composition.
+			its name, so a returning user gets the registry's current version; any other theme persists
+			whole, trimmed to its <code>name</code>, <code>summary</code>, <code>scheme</code>, and
+			<code>variables</code>. Names identify registry themes, so a custom theme sharing one's name
+			loads as that registry theme.
 		</p>
 		<Code
 			content={`<ThemeRoot themes={[DEFAULT_THEME, ledger_theme, my_theme]}>
@@ -247,7 +277,7 @@
 			<code>base_css: null</code> and <code>variables: null</code> on the plugin.
 		</aside>
 		<p>
-			<DeclarationLink name="ThemeRoot" /> can be customized with the the nonreactive prop
+			<DeclarationLink name="ThemeRoot" /> can be customized with the nonreactive prop
 			<code>theme_state</code>:
 		</p>
 		<Code
@@ -274,7 +304,8 @@ import {theme_state_context} from '@fuzdev/fuz_ui/theme_state.svelte.js';
 const get_theme_state = theme_state_context.get();
 const theme_state = $derived(get_theme_state());
 theme_state.theme.name; // '${theme_state.theme.name}'
-theme_state.color_scheme; // '${theme_state.color_scheme}'`}
+theme_state.color_scheme; // '${theme_state.color_scheme}'
+theme_state.contrast; // '${theme_state.contrast}'`}
 		/>
 		<p>
 			For a more complete example, see

@@ -9,7 +9,7 @@ import { ledger_theme } from '@fuzdev/fuz_css/themes/ledger.ts';
 import { phosphor_theme } from '@fuzdev/fuz_css/themes/phosphor.ts';
 import { resolve_theme_stance } from '@fuzdev/fuz_css/theme_stance.ts';
 
-import { THEME_STORAGE_KEY, ThemeState } from '#lib/theme_state.svelte.ts';
+import { CONTRAST_STORAGE_KEY, THEME_STORAGE_KEY, ThemeState } from '#lib/theme_state.svelte.ts';
 import ThemeRootHarness from './ThemeRootHarness.svelte';
 import { mount_component, unmount_component } from './test_helpers.ts';
 
@@ -103,6 +103,34 @@ describe('ThemeRoot', () => {
 		assert.include(style, '--hue_accent: 200');
 		assert.include(style, 'color-scheme: dark');
 		assert.notInclude(style, MIRROR_ONLY_VARIABLE);
+	});
+
+	test('contrast composes over the picked theme, the default one included', () => {
+		const theme_state = new ThemeState({ contrast: 'high' });
+		const container = mount_root({ theme_state });
+		assert.include(get_style(container), '--contrast: ');
+		theme_state.theme = ledger_theme;
+		flushSync();
+		assert.include(get_style(container), '--contrast: ');
+		assert.strictEqual(theme_state.theme, ledger_theme);
+		theme_state.contrast = 'default';
+		flushSync();
+		assert.notInclude(get_style(container), '--contrast: ');
+		assert.equal(localStorage.getItem(CONTRAST_STORAGE_KEY), 'default');
+	});
+
+	test('a saved contrast loads', () => {
+		localStorage.setItem(CONTRAST_STORAGE_KEY, 'high');
+		assert.include(get_style(mount_root()), '--contrast: ');
+	});
+
+	test('contrast keeps a stanced theme its mirror, resolving the picked theme', () => {
+		const resolve_theme = vi.fn(resolve_theme_stance);
+		const theme_state = new ThemeState({ theme: phosphor_theme, contrast: 'high' });
+		const style = get_style(mount_root({ theme_state, resolve_theme }));
+		assert.strictEqual(resolve_theme.mock.calls[0]![0], phosphor_theme);
+		assert.include(style, MIRROR_ONLY_VARIABLE);
+		assert.include(style, '--contrast: ');
 	});
 
 	test('a new themes array does not re-save an unchanged theme', () => {

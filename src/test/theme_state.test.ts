@@ -2,16 +2,19 @@
  * @vitest-environment jsdom
  */
 import { describe, test, assert, beforeEach } from 'vitest';
-import { compose_themes } from '@fuzdev/fuz_css/theme.ts';
-import { contrast_modifiers, default_themes, DEFAULT_THEME } from '@fuzdev/fuz_css/themes.ts';
+import { default_themes, DEFAULT_THEME } from '@fuzdev/fuz_css/themes.ts';
 import { ledger_theme } from '@fuzdev/fuz_css/themes/ledger.ts';
 import type { Theme } from '@fuzdev/fuz_css/variable.ts';
 
 import {
+	CONTRAST_STORAGE_KEY,
+	load_contrast,
 	load_theme,
 	parse_saved_theme,
+	save_contrast,
 	save_theme,
-	THEME_STORAGE_KEY
+	THEME_STORAGE_KEY,
+	ThemeState
 } from '#lib/theme_state.svelte.ts';
 
 const custom_theme: Theme = {
@@ -61,25 +64,6 @@ describe('save_theme', () => {
 		assert.equal(localStorage.getItem(THEME_STORAGE_KEY), null);
 	});
 
-	test('saves a contrast composition by reference', () => {
-		save_theme(compose_themes(ledger_theme, contrast_modifiers.high), default_themes);
-		assert.deepEqual(read_saved(), { name: 'ledger', contrast: 'high' });
-		save_theme(compose_themes(DEFAULT_THEME, contrast_modifiers.high), default_themes);
-		assert.deepEqual(read_saved(), { name: DEFAULT_THEME.name, contrast: 'high' });
-	});
-
-	test('a theme named like a composition saves as that composition', () => {
-		const name = compose_themes(ledger_theme, contrast_modifiers.high).name;
-		save_theme({ name, variables: [{ name: 'hue_accent', base: '10' }] }, default_themes);
-		assert.deepEqual(read_saved(), { name: 'ledger', contrast: 'high' });
-	});
-
-	test('a composition over a theme outside the registry saves whole', () => {
-		const composed = compose_themes(custom_theme, contrast_modifiers.high);
-		save_theme(composed, default_themes);
-		assert.deepEqual(read_saved(), composed);
-	});
-
 	test('membership follows the given registry', () => {
 		save_theme(custom_theme, [DEFAULT_THEME, custom_theme]);
 		assert.equal(read_saved(), 'custom');
@@ -106,43 +90,9 @@ describe('load_theme', () => {
 		assert.equal(load_theme([DEFAULT_THEME]), DEFAULT_THEME);
 	});
 
-	test('{name, contrast} loads the registry theme composed with the modifier', () => {
-		write_saved({ name: 'ledger', contrast: 'high' });
-		assert.deepEqual(load_theme(), compose_themes(ledger_theme, contrast_modifiers.high));
-	});
-
-	test("`contrast: 'low'` loads the registry theme", () => {
-		write_saved({ name: 'ledger', contrast: 'low' });
-		assert.equal(load_theme(), ledger_theme);
-	});
-
-	test('an unknown contrast loads the registry theme', () => {
-		write_saved({ name: 'ledger', contrast: 'medium' });
-		assert.equal(load_theme(), ledger_theme);
-	});
-
-	test('a contrast on an unknown name falls through to the object parse', () => {
-		write_saved({ name: 'gone', contrast: 'high' });
-		assert.equal(load_theme(), DEFAULT_THEME);
-	});
-
 	test('an object named like a registry theme loads the registry theme', () => {
 		write_saved({ name: 'ledger', variables: [{ name: 'hue_accent', base: '10' }] });
 		assert.equal(load_theme(), ledger_theme);
-	});
-
-	test('an object named like a composition loads the current composition', () => {
-		const composed = compose_themes(ledger_theme, contrast_modifiers.high);
-		// a whole save from before compositions saved by reference, now stale
-		write_saved({ name: composed.name, variables: [{ name: 'hue_accent', base: '10' }] });
-		assert.deepEqual(load_theme(), composed);
-	});
-
-	test('a whole composition save rewrites by reference on the next save', () => {
-		const composed = compose_themes(ledger_theme, contrast_modifiers.high);
-		write_saved(composed);
-		save_theme(load_theme(), default_themes);
-		assert.deepEqual(read_saved(), { name: 'ledger', contrast: 'high' });
 	});
 
 	test('any other object loads its authored fields', () => {
@@ -168,16 +118,6 @@ describe('load_theme', () => {
 		}
 	});
 
-	test('a contrast composition round-trips byte-stable', () => {
-		write_saved({ name: 'ledger', contrast: 'high' });
-		const saved = localStorage.getItem(THEME_STORAGE_KEY);
-		const loaded = load_theme();
-		assert.deepEqual(loaded, compose_themes(ledger_theme, contrast_modifiers.high));
-		save_theme(loaded, default_themes);
-		assert.equal(localStorage.getItem(THEME_STORAGE_KEY), saved);
-		assert.deepEqual(load_theme(), loaded);
-	});
-
 	test('round-trips through save_theme', () => {
 		save_theme(ledger_theme, default_themes);
 		assert.equal(load_theme(), ledger_theme);
@@ -191,11 +131,20 @@ describe('parse_saved_theme', () => {
 		assert.equal(parse_saved_theme('custom', [custom_theme]), custom_theme);
 		assert.equal(parse_saved_theme('custom', default_themes), null);
 	});
+});
 
-	test('composition names follow the given registry', () => {
-		const composed = compose_themes(custom_theme, contrast_modifiers.high);
-		const stale = { ...composed, variables: [{ name: 'hue_accent', base: '10' }] };
-		assert.deepEqual(parse_saved_theme(stale, [custom_theme]), composed);
-		assert.deepEqual(parse_saved_theme(stale, default_themes), stale);
+describe('contrast', () => {
+	test('round-trips through storage, defaulting when unset or unknown', () => {
+		assert.equal(load_contrast(), 'default');
+		save_contrast('high');
+		assert.equal(load_contrast(), 'high');
+		localStorage.setItem(CONTRAST_STORAGE_KEY, 'low');
+		assert.equal(load_contrast(), 'default');
+	});
+
+	test('ThemeState defaults, serializes, and rejects an unknown contrast', () => {
+		assert.equal(new ThemeState().contrast, 'default');
+		assert.equal(new ThemeState({ contrast: 'high' }).toJSON().contrast, 'high');
+		assert.throws(() => new ThemeState({ contrast: 'low' as any }), /unknown contrast: low/);
 	});
 });

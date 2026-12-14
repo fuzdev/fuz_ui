@@ -5,18 +5,21 @@
 <script lang="ts">
 	import { onMount, untrack, type Snippet } from 'svelte';
 	import {
+		compose_themes,
 		render_theme_style,
 		to_theme_stance,
 		type ResolvedTheme
 	} from '@fuzdev/fuz_css/theme.ts';
 	import type { Theme } from '@fuzdev/fuz_css/variable.ts';
-	import { DEFAULT_THEME, default_themes } from '@fuzdev/fuz_css/themes.ts';
+	import { contrast_modifiers, DEFAULT_THEME, default_themes } from '@fuzdev/fuz_css/themes.ts';
 	import { DEV } from 'esm-env';
 
 	import {
 		load_color_scheme as default_load_color_scheme,
 		save_color_scheme as default_save_color_scheme,
 		sync_color_scheme as default_sync_color_scheme,
+		load_contrast as default_load_contrast,
+		save_contrast as default_save_contrast,
 		save_theme as default_save_theme,
 		load_theme as default_load_theme,
 		theme_state_context,
@@ -28,6 +31,8 @@
 		sync_color_scheme = default_sync_color_scheme,
 		load_color_scheme = default_load_color_scheme,
 		save_color_scheme = default_save_color_scheme,
+		load_contrast = default_load_contrast,
+		save_contrast = default_save_contrast,
 		load_theme = default_load_theme,
 		save_theme = default_save_theme,
 		themes = default_themes,
@@ -35,13 +40,16 @@
 		theme_fallback,
 		theme_state = new ThemeState({
 			theme: load_theme(themes, theme_fallback),
-			color_scheme: load_color_scheme()
+			color_scheme: load_color_scheme(),
+			contrast: load_contrast()
 		}),
 		children
 	}: {
 		sync_color_scheme?: typeof default_sync_color_scheme;
 		load_color_scheme?: typeof default_load_color_scheme;
 		save_color_scheme?: typeof default_save_color_scheme;
+		load_contrast?: typeof default_load_contrast;
+		save_contrast?: typeof default_save_contrast;
 		load_theme?: typeof default_load_theme;
 		save_theme?: typeof default_save_theme;
 		/**
@@ -64,9 +72,9 @@
 		 */
 		theme_fallback?: Theme | undefined;
 		/**
-		 * A reactive class containing the selected theme and color scheme.
+		 * A reactive class containing the selected theme, color scheme, and contrast.
 		 * Defaults to a `ThemeState` over `load_theme(themes, theme_fallback)` and
-		 * the saved color scheme.
+		 * the saved color scheme and contrast.
 		 */
 		theme_state?: ThemeState;
 		children: Snippet<
@@ -89,7 +97,8 @@
 
 	/**
 	 * `ThemeRoot` adds global color scheme and theme support to the page.
-	 * It also sets in the Svelte context a reactive `theme_state` containing the theme and color scheme.
+	 * It also sets in the Svelte context a reactive `theme_state` containing the theme,
+	 * color scheme, and contrast.
 	 *
 	 * @module
 	 */
@@ -117,16 +126,21 @@
 
 	theme_state_context.set(() => theme_state);
 
+	const compose_contrast = (theme: Theme, modifier: Theme | null): Theme =>
+		modifier ? compose_themes(theme, modifier) : theme;
+
 	let logged_unresolved = false;
 
 	const style = $derived.by(() => {
-		const { theme } = theme_state;
+		const { theme, contrast } = theme_state;
+		const modifier = contrast === 'default' ? null : contrast_modifiers[contrast];
 		// the bundled CSS already renders the default theme, compared by reference
 		// because a custom theme may share its name
-		if (theme === DEFAULT_THEME) return null;
+		if (theme === DEFAULT_THEME && !modifier) return null;
 		if (resolve_theme) {
+			// the resolver takes the picked theme, whose stance the composition keeps
 			const resolved = resolve_theme(theme);
-			return render_theme_style(resolved.theme, resolved) || null;
+			return render_theme_style(compose_contrast(resolved.theme, modifier), resolved) || null;
 		}
 		// a stanced theme the app didn't ship, like a custom one restored from
 		// storage, renders without its mirror rather than throwing on saved data
@@ -138,7 +152,7 @@
 					' is injected, so it renders without its stance mirror'
 			);
 		}
-		return render_theme_style(theme) || null;
+		return render_theme_style(compose_contrast(theme, modifier)) || null;
 	});
 	const theme_style_html = $derived(style ? `<style>${style}</style>` : null);
 
@@ -151,6 +165,11 @@
 		const v = theme_state.color_scheme;
 		if (count === 1) return;
 		save_color_scheme(v); // helper may change, so is separate from `sync_color_scheme`
+	});
+	effect_with_count((count) => {
+		const v = theme_state.contrast;
+		if (count === 1) return;
+		save_contrast(v);
 	});
 	effect_with_count((count) => {
 		const v = theme_state.theme;

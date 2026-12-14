@@ -187,7 +187,7 @@ the SvelteKit runtime.
 
 ### Forms and inputs
 
-- `HueInput`, `ColorSchemeInput`, `ThemeInput` - theme controls
+- `HueInput`, `ColorSchemeInput`, `ContrastInput`, `ThemeInput` - theme controls
 - `RadioMenu` - a joined-button `menuitemradio` row, the shape `ColorSchemeInput` is built on;
   keyed by the option itself, so a label that changes keeps its button
 
@@ -322,9 +322,11 @@ mdz itself (`Mdz`, `MdzRoot`, `MdzStream`, the preprocessor) lives in `@fuzdev/m
 ### Core systems
 
 - `tome.ts` - documentation system types and utilities
-- `theme_state.svelte.ts` - theme and color scheme management (ThemeState class);
-  `save_theme`/`load_theme` persist a registry theme by name, a contrast
-  composition of one as `{name, contrast}`, any other whole
+- `theme_state.svelte.ts` - theme, color scheme, and contrast management
+  (ThemeState class); `save_theme`/`load_theme` persist a registry theme by
+  name, any other whole. `contrast` (`'default' | 'high'`) persists on its own
+  and is composed over the theme where `ThemeRoot` renders, so `theme` stays
+  the one picked
 - `context_helpers.ts` - Svelte context utilities (`create_context()`)
 - `fuz_ui_texts.ts` - `FUZ_UI_TEXT_SET` (the English, a fuz_util text set),
   `FuzUiTexts`, `FUZ_UI_TEXTS_EN`, and `fuz_ui_texts_context`: the words

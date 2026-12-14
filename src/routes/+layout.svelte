@@ -11,6 +11,7 @@
 
 	import { SiteState, site_context } from '#lib/site.svelte.ts';
 	import { logo_fuz_ui } from '#lib/logos.ts';
+	import { LazyThemeResolver } from '#routes/lazy_themes.svelte.ts';
 
 	const {
 		children
@@ -26,13 +27,16 @@
 			pkg_json
 		})
 	);
+
+	// the ThemeRoot docs offer single-scheme themes, which can be restored on any page
+	const theme_resolver = new LazyThemeResolver();
 </script>
 
 <svelte:head>
 	<title>Fuz - friendly user zystem</title>
 </svelte:head>
 
-<ThemeRoot>
+<ThemeRoot resolve_theme={theme_resolver.resolve_theme}>
 	<ContextmenuRoot>
 		{@render children()}
 		<Spiders />
