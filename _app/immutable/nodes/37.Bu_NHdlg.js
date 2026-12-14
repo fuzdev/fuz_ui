@@ -1,0 +1,1 @@
+export{t as component}from"../chunks/BJ99T_Vy.js";

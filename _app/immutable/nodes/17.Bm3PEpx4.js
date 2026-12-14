@@ -1,1 +1,0 @@
-export{t as component}from"../chunks/Jd4_Bc0c.js";
