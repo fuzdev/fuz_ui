@@ -28,6 +28,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 		mdz_set_context_with_fallback
 	} from '@fuzdev/mdz/mdz_contexts.ts';
 	import type {
+		ComponentCssPropertyJsonInput,
 		OverloadJsonInput,
 		ParameterJsonInput,
 		ThrowsJsonInput,
@@ -132,14 +133,31 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 		return filtered.length ? filtered : undefined;
 	});
 
-	// the "inferred" chip marks entries found by a `var()` fallback or an
-	// `@property` rule, which only distinguishes anything when the list also
-	// has `@cssprop`-documented ones
-	const css_property_chips_shown = $derived.by(() => {
-		const css_properties = declaration.css_custom_properties;
-		if (!css_properties) return false;
-		return css_properties.some((p) => p.documented) && css_properties.some((p) => !p.documented);
-	});
+	// a component's custom properties, three ways: the styling hooks get a row
+	// each, the rest list by name
+	const css_hooks = $derived(declaration.css_hooks);
+	const css_local_properties = $derived(declaration.css_local_properties);
+	const css_reads = $derived(declaration.css_reads);
+
+	// the "inferred" chip marks hooks found by a `var()` fallback or an
+	// `@property` rule, which only distinguishes anything when the rows also
+	// have `@cssprop`-documented ones
+	const css_inferred_chips_shown = $derived(
+		css_hooks.some((p) => p.documented) && css_hooks.some((p) => !p.documented)
+	);
+
+	// "local" marks what the component sets itself: a chip on a documented
+	// hook's row, and the label of the undocumented ones' list
+	const css_local_shown = $derived(
+		css_local_properties.length > 0 || css_hooks.some((p) => p.setLocally)
+	);
+
+	const to_css_hook_chips = (css_property: ComponentCssPropertyJsonInput): Array<string> => {
+		const chips: Array<string> = [];
+		if (css_inferred_chips_shown && !css_property.documented) chips.push(texts.api_inferred());
+		if (css_property.setLocally) chips.push(texts.api_css_local());
+		return chips;
+	};
 
 	const CSS_INFERRED_NOTE_SLOTS = [
 		'inferred',
@@ -147,6 +165,8 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 		'property_rule',
 		'cssprop_tag'
 	] as const;
+
+	const CSS_LOCAL_NOTE_SLOTS = ['local'] as const;
 
 	// a documented `default` (the tag's claim) and the style's `fallback` are
 	// shown as one row when they agree, as the analyzer compares them
@@ -394,6 +414,18 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 	{/each}
 {/snippet}
 
+<!-- A labeled list of custom property names, the ones that get no row. -->
+{#snippet css_name_list(label: string, css_properties: Array<ComponentCssPropertyJsonInput>)}
+	{#if css_properties.length}
+		<p class="row_wrap gap_xs">
+			<strong class="mr_sm">{label}</strong>
+			{#each css_properties as css_property (css_property.name)}
+				<code>{css_property.name}</code>
+			{/each}
+		</p>
+	{/if}
+{/snippet}
+
 <!-- Metadata -->
 <p class="row justify-content:space-between">
 	<ModuleLink module_path={declaration.module_path} />
@@ -551,15 +583,16 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 	</section>
 {/if}
 
-<!-- CSS custom properties (for Svelte components): the styling API a
-	consumer sets on the component or an ancestor; `documented` entries come
-	from `@cssprop` tags and arrive first, the rest are inferred from `var()`
-	fallbacks and `@property` rules in the component's styles, marked only when
-	the list mixes both -->
-{#if declaration.css_custom_properties?.length}
+<!-- CSS custom properties (for Svelte components). The styling hooks, which
+	a consumer sets on the component or an ancestor, get a row each:
+	`documented` entries come from `@cssprop` tags and arrive first, the rest
+	are inferred from `var()` fallbacks and `@property` rules in the
+	component's styles, marked only when the rows mix both. Then the names the
+	component sets itself, and the ones it only reads, mostly design tokens -->
+{#if css_hooks.length || css_local_properties.length || css_reads.length}
 	<section>
 		<svelte:element this={label_tag}>{texts.api_css_custom_properties()}</svelte:element>
-		{#if css_property_chips_shown}
+		{#if css_inferred_chips_shown}
 			<p>
 				<SplitText text={texts.api_css_inferred_note} slots={CSS_INFERRED_NOTE_SLOTS}>
 					{#snippet children(slot)}
@@ -576,13 +609,22 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 				</SplitText>
 			</p>
 		{/if}
-		{#each declaration.css_custom_properties as css_property (css_property.name)}
+		{#if css_local_shown}
+			<p>
+				<SplitText text={texts.api_css_local_note} slots={CSS_LOCAL_NOTE_SLOTS}>
+					{#snippet children()}
+						<span class="chip">{texts.api_css_local()}</span>
+					{/snippet}
+				</SplitText>
+			</p>
+		{/if}
+		{#each css_hooks as css_property (css_property.name)}
 			<section>
 				{@render field_header(
 					[{ kind: 'name', text: css_property.name }],
 					field_tag,
 					to_declaration_field_fragment(declaration.name, css_property.name),
-					css_property_chips_shown && !css_property.documented ? [texts.api_inferred()] : undefined
+					to_css_hook_chips(css_property)
 				)}
 				{#if css_property.description}
 					<Mdz content={css_property.description} />
@@ -615,6 +657,8 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 				{/if}
 			</section>
 		{/each}
+		{@render css_name_list(texts.api_css_local(), css_local_properties)}
+		{@render css_name_list(texts.api_css_reads(), css_reads)}
 	</section>
 {/if}
 

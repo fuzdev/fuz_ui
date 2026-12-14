@@ -138,6 +138,90 @@ describe('css_custom_properties', () => {
 	});
 });
 
+describe('css_hooks, css_local_properties, css_reads', () => {
+	const documented = { name: '--a', sourceLine: 1, documented: true };
+	const documented_local = { name: '--b', sourceLine: 2, documented: true, setLocally: true };
+	const documented_nested = {
+		name: '--c',
+		sourceLine: 3,
+		documented: true,
+		nestedInFallback: true
+	};
+	const with_fallback = { name: '--d', fallback: '1px', sourceLine: 4 };
+	const with_empty_fallback = { name: '--e', fallback: '', sourceLine: 5 };
+	const registered = { name: '--f', syntax: '<color>', sourceLine: 6 };
+	const bare = { name: '--g', sourceLine: 7 };
+	const nested = { name: '--h', fallback: '2px', sourceLine: 8, nestedInFallback: true };
+	const local = { name: '--i', fallback: '3px', sourceLine: 9, setLocally: true };
+	const local_nested = {
+		name: '--j',
+		sourceLine: 10,
+		setLocally: true,
+		nestedInFallback: true
+	};
+	const css_custom_properties = [
+		documented,
+		documented_local,
+		documented_nested,
+		with_fallback,
+		with_empty_fallback,
+		registered,
+		bare,
+		nested,
+		local,
+		local_nested
+	];
+	const declaration = create_declaration({
+		name: 'A',
+		kind: 'component',
+		cssCustomProperties: css_custom_properties
+	});
+
+	test('the hooks are the documented entries and the likely ones, in wire order', () => {
+		assert.deepEqual(declaration.css_hooks, [
+			documented,
+			documented_local,
+			documented_nested,
+			with_fallback,
+			with_empty_fallback,
+			registered
+		]);
+	});
+
+	test('the local properties are the undocumented ones the component sets', () => {
+		assert.deepEqual(declaration.css_local_properties, [local, local_nested]);
+	});
+
+	test('the reads are the rest: bare and nested reads', () => {
+		assert.deepEqual(declaration.css_reads, [bare, nested]);
+	});
+
+	test('every entry is in exactly one of the three', () => {
+		const all = [
+			...declaration.css_hooks,
+			...declaration.css_local_properties,
+			...declaration.css_reads
+		];
+		assert.strictEqual(all.length, css_custom_properties.length);
+		assert.sameMembers(all, css_custom_properties);
+	});
+
+	test('absent on the wire, each is empty', () => {
+		const none = create_declaration({ name: 'A', kind: 'component' });
+		assert.deepEqual(none.css_hooks, []);
+		assert.deepEqual(none.css_local_properties, []);
+		assert.deepEqual(none.css_reads, []);
+	});
+
+	test('has_field matches the hooks only, the entries that render with an anchor', () => {
+		assert.ok(declaration.has_field('--a'));
+		assert.ok(declaration.has_field('--d'));
+		assert.ok(!declaration.has_field('--g'));
+		assert.ok(!declaration.has_field('--h'));
+		assert.ok(!declaration.has_field('--i'));
+	});
+});
+
 describe('import_statement', () => {
 	const create = (path: string, exports: unknown): Declaration =>
 		new Declaration(

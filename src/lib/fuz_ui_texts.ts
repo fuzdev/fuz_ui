@@ -210,6 +210,23 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	},
 	/** The chip on a CSS custom property found without `@cssprop`. */
 	api_inferred: { en: 'inferred' },
+	/**
+	 * The chip on a documented CSS custom property the component also sets
+	 * itself, and the label of the list of undocumented ones.
+	 */
+	api_css_local: { en: 'local' },
+	/**
+	 * The note on local CSS custom properties, `local` standing where the chip
+	 * renders (see `split_text`).
+	 */
+	api_css_local_note: {
+		en: 'Properties marked {local} are set by the component itself, so a value from an ancestor is shadowed where the component sets it.'
+	},
+	/**
+	 * The label of the list of CSS custom properties a component only reads,
+	 * mostly design tokens.
+	 */
+	api_css_reads: { en: 'reads' },
 	api_syntax: { en: 'syntax' },
 	api_fallback: { en: 'fallback' },
 	/** A CSS fallback of nothing, `var(--a,)`. */

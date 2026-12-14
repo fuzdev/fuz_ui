@@ -641,6 +641,78 @@ describe('DeclarationDetail CSS custom properties', () => {
 		assert.strictEqual(section.querySelector('.chip[title]'), null);
 	});
 
+	// a labeled list of names, the entries that get no row
+	const to_name_list = (section: HTMLElement, label: string): Array<string> | undefined => {
+		const list = Array.from(section.querySelectorAll(':scope > p')).find(
+			(p) => p.querySelector('strong')?.textContent === label
+		);
+		return list && Array.from(list.querySelectorAll('code')).map((code) => code.textContent);
+	};
+
+	test('hooks get rows, and the rest list by name as local or reads', () => {
+		const container = mount_detail({
+			name: 'A',
+			kind: 'component',
+			cssCustomProperties: [
+				{ name: '--a', sourceLine: 2, documented: true, setLocally: true },
+				{ name: '--b', fallback: '1px', sourceLine: 4 },
+				{ name: '--c', sourceLine: 5 },
+				{ name: '--d', fallback: '2px', sourceLine: 6, setLocally: true },
+				{ name: '--e', fallback: '3px', sourceLine: 7, nestedInFallback: true }
+			]
+		});
+		const section = find_css_section(container);
+		const rows = Array.from(section.querySelectorAll(':scope > section'));
+		assert.deepEqual(to_signatures(section), ['--a', '--b']);
+		// a documented hook the component sets itself is marked, beside the inferred one
+		assert.deepEqual(
+			rows.map((row) => Array.from(row.querySelectorAll('.chip')).map((chip) => chip.textContent)),
+			[['local'], ['inferred']]
+		);
+		assert.deepEqual(to_name_list(section, 'local'), ['--d']);
+		assert.deepEqual(to_name_list(section, 'reads'), ['--c', '--e']);
+		// only the rows are addressable
+		assert.deepEqual(
+			Array.from(section.querySelectorAll('[id]')).map((el) => el.id),
+			['A.--a', 'A.--b']
+		);
+	});
+
+	test('a local chip or list explains itself in a note', () => {
+		const container = mount_detail({
+			name: 'A',
+			kind: 'component',
+			cssCustomProperties: [{ name: '--a', fallback: '1px', sourceLine: 2, setLocally: true }]
+		});
+		const section = find_css_section(container);
+		assert.strictEqual(section.querySelectorAll(':scope > section').length, 0);
+		const note = Array.from(section.querySelectorAll(':scope > p')).find((p) =>
+			p.querySelector('.chip')
+		);
+		assert.ok(note, 'expected the local note');
+		assert.strictEqual(
+			note.textContent.replace(/\s+/g, ' ').trim(),
+			'Properties marked local are set by the component itself, so a value from an ancestor is shadowed where the component sets it.'
+		);
+		assert.deepEqual(to_name_list(section, 'local'), ['--a']);
+	});
+
+	test('a component that only reads tokens lists them, with no rows and no notes', () => {
+		const container = mount_detail({
+			name: 'A',
+			kind: 'component',
+			cssCustomProperties: [
+				{ name: '--a', sourceLine: 2 },
+				{ name: '--b', sourceLine: 3, nestedInFallback: true }
+			]
+		});
+		const section = find_css_section(container);
+		assert.strictEqual(section.querySelectorAll(':scope > section').length, 0);
+		assert.strictEqual(section.querySelectorAll('.chip').length, 0);
+		assert.deepEqual(to_name_list(section, 'reads'), ['--a', '--b']);
+		assert.strictEqual(to_name_list(section, 'local'), undefined);
+	});
+
 	test('an empty list renders no section', () => {
 		const container = mount_detail({ name: 'A', kind: 'component', cssCustomProperties: [] });
 		const headings = Array.from(container.querySelectorAll('h4')).map((h) => h.textContent);

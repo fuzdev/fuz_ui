@@ -10,7 +10,11 @@ import type {
 	ReturnPredicateJsonInput,
 	TypeJson
 } from 'svelte-docinfo/types.js';
-import { generateImport, getDisplayName } from 'svelte-docinfo/declaration-helpers.js';
+import {
+	generateImport,
+	getDisplayName,
+	isLikelyStylingHook
+} from 'svelte-docinfo/declaration-helpers.js';
 import { EMPTY_ARRAY } from '@fuzdev/fuz_util/array.ts';
 
 import type { Module } from './module.svelte.ts';
@@ -302,14 +306,52 @@ export class Declaration {
 	}
 
 	/**
-	 * The component's styling API: CSS custom properties its styles read with
-	 * a `var()` fallback or register with `@property`, plus any its doc comment
-	 * documents with `@cssprop` tags (`documented`), the documented ones first.
-	 * A documented entry carries the tag's `default` beside the style's
-	 * `fallback`. Present on `component` kind only.
+	 * Every CSS custom property the component's styles read through `var()`,
+	 * plus any its doc comment documents with `@cssprop` tags (`documented`),
+	 * the documented ones first. A documented entry carries the tag's `default`
+	 * beside the style's `fallback`. Most entries are design tokens;
+	 * `css_hooks`, `css_local_properties`, and `css_reads` split the list three
+	 * ways, each entry in exactly one. Present on `component` kind only.
 	 */
 	get css_custom_properties(): Array<ComponentCssPropertyJsonInput> | undefined {
 		return field(this.declaration_json, 'cssCustomProperties');
+	}
+
+	/**
+	 * The component's styling hooks, the custom properties a consumer sets to
+	 * style it: the documented ones, then those svelte-docinfo's
+	 * `isLikelyStylingHook` reads as hooks (read with a fallback or registered
+	 * with `@property`, not set by the component, not read only inside another
+	 * fallback).
+	 */
+	get css_hooks(): Array<ComponentCssPropertyJsonInput> {
+		return this.css_custom_properties?.filter(isLikelyStylingHook) ?? EMPTY_ARRAY;
+	}
+
+	/**
+	 * The undocumented custom properties the component both reads and sets
+	 * itself (`setLocally`): its own plumbing, or a hook with a declared
+	 * default, which only a value on the same element overrides. A documented
+	 * one is in `css_hooks`.
+	 */
+	get css_local_properties(): Array<ComponentCssPropertyJsonInput> {
+		return (
+			this.css_custom_properties?.filter(
+				(css_property) => css_property.setLocally && !css_property.documented
+			) ?? EMPTY_ARRAY
+		);
+	}
+
+	/**
+	 * The custom properties the component only reads, mostly design tokens:
+	 * every entry that is neither in `css_hooks` nor set by the component.
+	 */
+	get css_reads(): Array<ComponentCssPropertyJsonInput> {
+		return (
+			this.css_custom_properties?.filter(
+				(css_property) => !css_property.setLocally && !isLikelyStylingHook(css_property)
+			) ?? EMPTY_ARRAY
+		);
 	}
 
 	/**
@@ -370,15 +412,17 @@ export class Declaration {
 	}
 
 	/**
-	 * Whether `name` is one of this declaration's members, props, or CSS
-	 * custom properties — the fields `DeclarationDetail` always renders, each
-	 * under its `Declaration.field` anchor.
+	 * Whether `name` is one of this declaration's members, props, or styling
+	 * hooks (`css_hooks`) — the fields `DeclarationDetail` always renders, each
+	 * under its `Declaration.field` anchor. A custom property the component
+	 * only reads, or sets itself undocumented, renders as a name in a list,
+	 * with no anchor.
 	 */
 	has_field(name: string): boolean {
 		return !!(
 			this.members?.some((member) => member.name === name) ||
 			this.props?.some((prop) => prop.name === name) ||
-			this.css_custom_properties?.some((css_property) => css_property.name === name)
+			this.css_hooks.some((css_property) => css_property.name === name)
 		);
 	}
 
