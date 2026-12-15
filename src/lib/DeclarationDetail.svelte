@@ -44,6 +44,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 	import { section_depth_context } from './TomeSection.svelte';
 	import { dedent_continuation_lines } from './helpers.ts';
 	import {
+		css_hook_value_names,
 		parameter_has_detail,
 		prop_is_composable,
 		to_declaration_field_fragment,
@@ -56,8 +57,10 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 		to_parameter_fragment_name,
 		to_parameter_signature_tokens,
 		to_prop_signature_tokens,
+		sort_css_properties_by_name,
 		type SignatureToken
 	} from './declaration_detail.ts';
+	import { css_vocabulary_context } from './css_vocabulary.ts';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 	import SplitText from './SplitText.svelte';
 
@@ -133,18 +136,30 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 		return filtered.length ? filtered : undefined;
 	});
 
-	// a component's custom properties, three ways: the styling hooks get a row
+	// a component's custom properties by role: the styling hooks get a row
 	// each, the rest list by name
-	const css_hooks = $derived(declaration.css_hooks);
-	const css_local_properties = $derived(declaration.css_local_properties);
-	const css_reads = $derived(declaration.css_reads);
+	const css_vocabulary = css_vocabulary_context.get();
+	const css_roles = $derived(declaration.to_css_custom_property_roles(css_vocabulary));
+	const css_hooks = $derived(css_roles.hooks);
 
-	// the "inferred" chip marks hooks found by a `var()` fallback or an
-	// `@property` rule, which only distinguishes anything when the rows also
-	// have `@cssprop`-documented ones
-	const css_inferred_chips_shown = $derived(
-		css_hooks.some((p) => p.documented) && css_hooks.some((p) => !p.documented)
-	);
+	// the lists sort by name; a read nested in a fallback that a hook's row
+	// already shows is left out of them
+	const to_css_name_list = (
+		css_properties: Array<ComponentCssPropertyJsonInput>
+	): Array<ComponentCssPropertyJsonInput> =>
+		sort_css_properties_by_name(
+			css_properties.filter(
+				(p) => !(p.nestedInFallback && css_hooks.some((h) => css_hook_value_names(h, p.name)))
+			)
+		);
+	const css_shared_hooks = $derived(to_css_name_list(css_roles.shared_hooks));
+	const css_local_properties = $derived(to_css_name_list(css_roles.local));
+	const css_tokens = $derived(to_css_name_list(css_roles.tokens));
+	const css_reads = $derived(to_css_name_list(css_roles.reads));
+
+	// "inferred" marks the hooks read from the styles rather than documented
+	// with `@cssprop`, so they never read as the author's word
+	const css_inferred_shown = $derived(css_hooks.some((p) => !p.documented));
 
 	// "local" marks what the component sets itself: a chip on a documented
 	// hook's row, and the label of the undocumented ones' list
@@ -152,21 +167,23 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 		css_local_properties.length > 0 || css_hooks.some((p) => p.setLocally)
 	);
 
+	// "registered" marks a hook an `@property` rule in the component's style
+	// registers, which types it and applies to the whole page
+	const css_registered_shown = $derived(css_hooks.some((p) => p.registered));
+
 	const to_css_hook_chips = (css_property: ComponentCssPropertyJsonInput): Array<string> => {
 		const chips: Array<string> = [];
-		if (css_inferred_chips_shown && !css_property.documented) chips.push(texts.api_inferred());
+		if (!css_property.documented) chips.push(texts.api_inferred());
 		if (css_property.setLocally) chips.push(texts.api_css_local());
+		if (css_property.registered) chips.push(texts.api_css_registered());
 		return chips;
 	};
 
-	const CSS_INFERRED_NOTE_SLOTS = [
-		'inferred',
-		'var_fallback',
-		'property_rule',
-		'cssprop_tag'
-	] as const;
+	const CSS_INFERRED_NOTE_SLOTS = ['inferred', 'cssprop_tag'] as const;
 
 	const CSS_LOCAL_NOTE_SLOTS = ['local'] as const;
+
+	const CSS_REGISTERED_NOTE_SLOTS = ['registered', 'property_rule'] as const;
 
 	// a documented `default` (the tag's claim) and the style's `fallback` are
 	// shown as one row when they agree, as the analyzer compares them
@@ -586,22 +603,24 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 <!-- CSS custom properties (for Svelte components). The styling hooks, which
 	a consumer sets on the component or an ancestor, get a row each:
 	`documented` entries come from `@cssprop` tags and arrive first, the rest
-	are inferred from `var()` fallbacks and `@property` rules in the
-	component's styles, marked only when the rows mix both. Then the names the
-	component sets itself, and the ones it only reads, mostly design tokens -->
-{#if css_hooks.length || css_local_properties.length || css_reads.length}
+	are inferred from the component's styles, each marked inferred, and
+	`css_vocabulary_context` sorts the names a design system defines out of
+	them. Then, each a sorted list of names: the shared hooks it reads, the
+	names it sets itself, the theme tokens it reads, and any other reads -->
+{#if css_hooks.length ||
+	css_shared_hooks.length ||
+	css_local_properties.length ||
+	css_tokens.length ||
+	css_reads.length
+}
 	<section>
 		<svelte:element this={label_tag}>{texts.api_css_custom_properties()}</svelte:element>
-		{#if css_inferred_chips_shown}
+		{#if css_inferred_shown}
 			<p>
 				<SplitText text={texts.api_css_inferred_note} slots={CSS_INFERRED_NOTE_SLOTS}>
 					{#snippet children(slot)}
 						{#if slot === 'inferred'}
 							<span class="chip">{texts.api_inferred()}</span>
-						{:else if slot === 'var_fallback'}
-							<code>var()</code>
-						{:else if slot === 'property_rule'}
-							<code>@property</code>
 						{:else}
 							<code>@cssprop</code>
 						{/if}
@@ -614,6 +633,19 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 				<SplitText text={texts.api_css_local_note} slots={CSS_LOCAL_NOTE_SLOTS}>
 					{#snippet children()}
 						<span class="chip">{texts.api_css_local()}</span>
+					{/snippet}
+				</SplitText>
+			</p>
+		{/if}
+		{#if css_registered_shown}
+			<p>
+				<SplitText text={texts.api_css_registered_note} slots={CSS_REGISTERED_NOTE_SLOTS}>
+					{#snippet children(slot)}
+						{#if slot === 'registered'}
+							<span class="chip">{texts.api_css_registered()}</span>
+						{:else}
+							<code>@property</code>
+						{/if}
 					{/snippet}
 				</SplitText>
 			</p>
@@ -657,7 +689,9 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 				{/if}
 			</section>
 		{/each}
+		{@render css_name_list(texts.api_css_shared_hooks(), css_shared_hooks)}
 		{@render css_name_list(texts.api_css_local(), css_local_properties)}
+		{@render css_name_list(texts.api_css_tokens(), css_tokens)}
 		{@render css_name_list(texts.api_css_reads(), css_reads)}
 	</section>
 {/if}

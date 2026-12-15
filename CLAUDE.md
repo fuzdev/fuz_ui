@@ -283,7 +283,10 @@ API:
   fields (`returnPredicate`, `thisType`, `pattern`, `property`, generic
   `modifiers`, and the trees for heritage, constraints and `@throws` types),
   which need svelte-docinfo 0.19.0 or later (its CSS custom property
-  fields need 0.22.0). Each rendered field carries a
+  fields need 0.23.0). A component's CSS custom properties sort by
+  `css_vocabulary_context`: documented and own names as hook rows, then
+  sorted name lists of shared hooks, local, tokens, and other reads. Each
+  rendered field carries a
   `Declaration.field` id (`SidebarState.toggle`,
   `SidebarState.constructor.options` for a member's parameter). Heading levels
   follow the enclosing `TomeSection`'s depth. The component comment and
@@ -380,8 +383,14 @@ re-strip drops the extras. See the `vite_plugin_pkg_json` tome for the pattern.
   in a composite type; `TypeLink` delegates to it when given `type_info`)
 - `declaration_detail.ts` - pure helpers behind `DeclarationDetail`: signature
   token streams (`to_member_signature_tokens` and siblings), which callback
-  props compose (`prop_is_composable`), which parameters earn a row (`parameter_has_detail`), and field fragments
-  (`to_declaration_field_fragment`)
+  props compose (`prop_is_composable`), which parameters earn a row (`parameter_has_detail`), field fragments
+  (`to_declaration_field_fragment`), and the CSS name lists'
+  order (`sort_css_properties_by_name`, `css_hook_value_names`)
+- `css_vocabulary.ts` - `CssVocabulary`, which sorts a component's custom
+  properties into a design system's tokens and shared hooks and its own
+  names (`to_css_custom_property_roles`); `css_vocabulary_context` defaults
+  to fuz_css's catalogs (`default_variables`, `style_hooks`), and `null`
+  falls back to svelte-docinfo's `groupCssCustomProperties`
 - `type_link.ts` - `to_type_text_tokens`, the name scan behind `TypeLink`'s
   flat-string linking, `link_type_json_terminals`, which applies it to a
   tree's terminal text for `TypeJsonView`, and `type_name_is_keyword`
@@ -491,6 +500,12 @@ All contexts use the standardized pattern via `context_helpers.ts`:
   whose `text` is one of the texts passes `fragment`, so its anchor stays
   English. fuz_app's components read their own texts, with keys disjoint
   from these.
+
+**CSS vocabulary:**
+
+- `css_vocabulary_context` - `CssVocabulary | null`, fuz_css's when unset;
+  read by `DeclarationDetail` and `DocsLink` (a `Component.--name` link
+  resolves only to a hook row)
 
 **Layout:**
 

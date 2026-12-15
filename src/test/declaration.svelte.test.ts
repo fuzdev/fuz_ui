@@ -4,6 +4,7 @@ import { typeJsonToText } from 'svelte-docinfo/declaration-helpers.js';
 
 import { Declaration } from '#lib/declaration.svelte.ts';
 import type { Module } from '#lib/module.svelte.ts';
+import { create_css_vocabulary } from '#lib/css_vocabulary.ts';
 
 // The fields under test read only `declaration_json` and `name`, so a bare
 // module stub suffices; the loose input cast mirrors the runtime's untyped
@@ -138,7 +139,7 @@ describe('css_custom_properties', () => {
 	});
 });
 
-describe('css_hooks, css_local_properties, css_reads', () => {
+describe('to_css_custom_property_roles', () => {
 	const documented = { name: '--a', sourceLine: 1, documented: true };
 	const documented_local = { name: '--b', sourceLine: 2, documented: true, setLocally: true };
 	const documented_nested = {
@@ -149,7 +150,16 @@ describe('css_hooks, css_local_properties, css_reads', () => {
 	};
 	const with_fallback = { name: '--d', fallback: '1px', sourceLine: 4 };
 	const with_empty_fallback = { name: '--e', fallback: '', sourceLine: 5 };
-	const registered = { name: '--f', syntax: '<color>', sourceLine: 6 };
+	const registered = { name: '--f', syntax: '<color>', sourceLine: 6, registered: true };
+	// a syntax with no registration no longer marks a hook (svelte-docinfo 0.23.0)
+	const syntax_only = { name: '--k', syntax: '<color>', sourceLine: 11 };
+	const not_inherited = {
+		name: '--l',
+		fallback: '4px',
+		sourceLine: 12,
+		registered: true,
+		notInherited: true
+	};
 	const bare = { name: '--g', sourceLine: 7 };
 	const nested = { name: '--h', fallback: '2px', sourceLine: 8, nestedInFallback: true };
 	const local = { name: '--i', fallback: '3px', sourceLine: 9, setLocally: true };
@@ -169,7 +179,9 @@ describe('css_hooks, css_local_properties, css_reads', () => {
 		bare,
 		nested,
 		local,
-		local_nested
+		local_nested,
+		syntax_only,
+		not_inherited
 	];
 	const declaration = create_declaration({
 		name: 'A',
@@ -177,8 +189,11 @@ describe('css_hooks, css_local_properties, css_reads', () => {
 		cssCustomProperties: css_custom_properties
 	});
 
+	// with no vocabulary, svelte-docinfo's split
+	const roles = declaration.to_css_custom_property_roles(null);
+
 	test('the hooks are the documented entries and the likely ones, in wire order', () => {
-		assert.deepEqual(declaration.css_hooks, [
+		assert.deepEqual(roles.hooks, [
 			documented,
 			documented_local,
 			documented_nested,
@@ -189,36 +204,47 @@ describe('css_hooks, css_local_properties, css_reads', () => {
 	});
 
 	test('the local properties are the undocumented ones the component sets', () => {
-		assert.deepEqual(declaration.css_local_properties, [local, local_nested]);
+		assert.deepEqual(roles.local, [local, local_nested]);
 	});
 
-	test('the reads are the rest: bare and nested reads', () => {
-		assert.deepEqual(declaration.css_reads, [bare, nested]);
+	test('the reads are the rest: bare, nested, unregistered, and not-inherited reads', () => {
+		assert.deepEqual(roles.reads, [bare, nested, syntax_only, not_inherited]);
 	});
 
 	test('every entry is in exactly one of the three', () => {
-		const all = [
-			...declaration.css_hooks,
-			...declaration.css_local_properties,
-			...declaration.css_reads
-		];
+		const { hooks, shared_hooks, local, tokens, reads } = roles;
+		assert.deepEqual(shared_hooks, []);
+		assert.deepEqual(tokens, []);
+		const all = [...hooks, ...local, ...reads];
 		assert.strictEqual(all.length, css_custom_properties.length);
 		assert.sameMembers(all, css_custom_properties);
 	});
 
 	test('absent on the wire, each is empty', () => {
 		const none = create_declaration({ name: 'A', kind: 'component' });
-		assert.deepEqual(none.css_hooks, []);
-		assert.deepEqual(none.css_local_properties, []);
-		assert.deepEqual(none.css_reads, []);
+		assert.deepEqual(none.to_css_custom_property_roles(null), {
+			hooks: [],
+			shared_hooks: [],
+			local: [],
+			tokens: [],
+			reads: []
+		});
 	});
 
 	test('has_field matches the hooks only, the entries that render with an anchor', () => {
-		assert.ok(declaration.has_field('--a'));
-		assert.ok(declaration.has_field('--d'));
-		assert.ok(!declaration.has_field('--g'));
-		assert.ok(!declaration.has_field('--h'));
-		assert.ok(!declaration.has_field('--i'));
+		assert.ok(declaration.has_field('--a', null));
+		assert.ok(declaration.has_field('--d', null));
+		assert.ok(!declaration.has_field('--g', null));
+		assert.ok(!declaration.has_field('--h', null));
+		assert.ok(!declaration.has_field('--i', null));
+		assert.ok(!declaration.has_field('--l', null));
+	});
+
+	test('has_field follows the vocabulary', () => {
+		const vocabulary = create_css_vocabulary(['--d'], []);
+		// a token is no hook, and an own bare read is one
+		assert.ok(!declaration.has_field('--d', vocabulary));
+		assert.ok(declaration.has_field('--g', vocabulary));
 	});
 });
 

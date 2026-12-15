@@ -1,7 +1,8 @@
 /**
  * Pure helpers behind `DeclarationDetail`: the token streams its signature
- * lines render, which parameters earn a row of their own, and the fragments
- * that address a declaration's fields.
+ * lines render, which parameters earn a row of their own, the fragments
+ * that address a declaration's fields, and how a component's CSS custom
+ * properties list.
  *
  * A signature is composed from the structured fields (`parameters`,
  * `returnType`, `genericParams`) instead of the flat `typeSignature`, so each
@@ -10,7 +11,9 @@
  * @module
  */
 
+import { escape_regexp } from '@fuzdev/fuz_util/regexp.ts';
 import type {
+	ComponentCssPropertyJsonInput,
 	ComponentPropJsonInput,
 	DeclarationModifier,
 	GenericParamJsonInput,
@@ -440,3 +443,30 @@ export const to_declaration_field_fragment = (
 	path.length > 0 && path.every((part) => FRAGMENT_PART_MATCHER.test(part))
 		? declaration_name + '.' + path.join('.')
 		: undefined;
+
+/**
+ * Sorts CSS custom properties by name, in a new array, for the lists of names
+ * `DeclarationDetail` renders, which the wire gives in source order.
+ */
+export const sort_css_properties_by_name = <T extends ComponentCssPropertyJsonInput>(
+	properties: ReadonlyArray<T>
+): Array<T> => [...properties].sort((a, b) => a.name.localeCompare(b.name));
+
+/**
+ * Whether a styling hook's row shows `name` inside the value it renders,
+ * its `fallback` or documented `default`, as `var(--b)` in
+ * `var(--a, var(--b))` does: a read nested there is already in view.
+ *
+ * @param hook - the hook whose row is checked
+ * @param name - a custom property's name, `--` included
+ */
+export const css_hook_value_names = (
+	hook: ComponentCssPropertyJsonInput,
+	name: string
+): boolean => {
+	const matcher = new RegExp(`var\\(\\s*${escape_regexp(name)}(?![\\w-])`);
+	return (
+		(hook.fallback !== undefined && matcher.test(hook.fallback)) ||
+		(hook.default !== undefined && matcher.test(hook.default))
+	);
+};

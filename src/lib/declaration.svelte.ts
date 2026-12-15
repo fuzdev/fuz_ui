@@ -10,14 +10,15 @@ import type {
 	ReturnPredicateJsonInput,
 	TypeJson
 } from 'svelte-docinfo/types.js';
-import {
-	generateImport,
-	getDisplayName,
-	isLikelyStylingHook
-} from 'svelte-docinfo/declaration-helpers.js';
+import { generateImport, getDisplayName } from 'svelte-docinfo/declaration-helpers.js';
 import { EMPTY_ARRAY } from '@fuzdev/fuz_util/array.ts';
 
 import type { Module } from './module.svelte.ts';
+import {
+	to_css_custom_property_roles,
+	type CssCustomPropertyRoles,
+	type CssVocabulary
+} from './css_vocabulary.ts';
 import { url_github_file } from '@fuzdev/fuz_util/package_helpers.ts';
 
 // The `virtual:svelte-docinfo` module is serialized with svelte-docinfo's
@@ -310,48 +311,23 @@ export class Declaration {
 	 * plus any its doc comment documents with `@cssprop` tags (`documented`),
 	 * the documented ones first. A documented entry carries the tag's `default`
 	 * beside the style's `fallback`. Most entries are design tokens;
-	 * `css_hooks`, `css_local_properties`, and `css_reads` split the list three
-	 * ways, each entry in exactly one. Present on `component` kind only.
+	 * `to_css_custom_property_roles` splits the list by role. Present on
+	 * `component` kind only.
 	 */
 	get css_custom_properties(): Array<ComponentCssPropertyJsonInput> | undefined {
 		return field(this.declaration_json, 'cssCustomProperties');
 	}
 
 	/**
-	 * The component's styling hooks, the custom properties a consumer sets to
-	 * style it: the documented ones, then those svelte-docinfo's
-	 * `isLikelyStylingHook` reads as hooks (read with a fallback or registered
-	 * with `@property`, not set by the component, not read only inside another
-	 * fallback).
+	 * The component's custom properties split by role (`to_css_custom_property_roles`),
+	 * each entry in exactly one group; all empty on a declaration with none.
+	 *
+	 * @param vocabulary - what sorts the names, usually `css_vocabulary_context`'s
 	 */
-	get css_hooks(): Array<ComponentCssPropertyJsonInput> {
-		return this.css_custom_properties?.filter(isLikelyStylingHook) ?? EMPTY_ARRAY;
-	}
-
-	/**
-	 * The undocumented custom properties the component both reads and sets
-	 * itself (`setLocally`): its own plumbing, or a hook with a declared
-	 * default, which only a value on the same element overrides. A documented
-	 * one is in `css_hooks`.
-	 */
-	get css_local_properties(): Array<ComponentCssPropertyJsonInput> {
-		return (
-			this.css_custom_properties?.filter(
-				(css_property) => css_property.setLocally && !css_property.documented
-			) ?? EMPTY_ARRAY
-		);
-	}
-
-	/**
-	 * The custom properties the component only reads, mostly design tokens:
-	 * every entry that is neither in `css_hooks` nor set by the component.
-	 */
-	get css_reads(): Array<ComponentCssPropertyJsonInput> {
-		return (
-			this.css_custom_properties?.filter(
-				(css_property) => !css_property.setLocally && !isLikelyStylingHook(css_property)
-			) ?? EMPTY_ARRAY
-		);
+	to_css_custom_property_roles(
+		vocabulary: CssVocabulary | null
+	): CssCustomPropertyRoles<ComponentCssPropertyJsonInput> {
+		return to_css_custom_property_roles(this.css_custom_properties ?? EMPTY_ARRAY, vocabulary);
 	}
 
 	/**
@@ -413,16 +389,21 @@ export class Declaration {
 
 	/**
 	 * Whether `name` is one of this declaration's members, props, or styling
-	 * hooks (`css_hooks`) — the fields `DeclarationDetail` always renders, each
-	 * under its `Declaration.field` anchor. A custom property the component
-	 * only reads, or sets itself undocumented, renders as a name in a list,
-	 * with no anchor.
+	 * hooks (the `hooks` of `to_css_custom_property_roles`) — the fields
+	 * `DeclarationDetail` always renders, each under its `Declaration.field`
+	 * anchor. Any other custom property renders as a name in a list, with no
+	 * anchor.
+	 *
+	 * @param vocabulary - what sorts custom property names, as `DeclarationDetail` sorts them
 	 */
-	has_field(name: string): boolean {
+	has_field(name: string, vocabulary: CssVocabulary | null): boolean {
 		return !!(
 			this.members?.some((member) => member.name === name) ||
 			this.props?.some((prop) => prop.name === name) ||
-			this.css_hooks.some((css_property) => css_property.name === name)
+			(name.startsWith('--') &&
+				this.to_css_custom_property_roles(vocabulary).hooks.some(
+					(css_property) => css_property.name === name
+				))
 		);
 	}
 

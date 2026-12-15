@@ -9,6 +9,7 @@
 	import type { Declaration } from './declaration.svelte.ts';
 	import type { Module } from './module.svelte.ts';
 	import { to_declaration_field_fragment } from './declaration_detail.ts';
+	import { css_vocabulary_context } from './css_vocabulary.ts';
 
 	const {
 		reference,
@@ -35,6 +36,7 @@
 		} = $props();
 
 	const get_library = library_context.get();
+	const css_vocabulary = css_vocabulary_context.get();
 	const library = $derived(get_library());
 
 	// Try to find as declaration first, then module
@@ -51,7 +53,8 @@
 		const owner = library.declaration_by_name.get(reference.slice(0, dot));
 		if (!owner) return undefined;
 		const field = reference.slice(dot + 1).replace(/\(\)$/, '');
-		return owner.has_field(field) && to_declaration_field_fragment(owner.name, field)
+		return owner.has_field(field, css_vocabulary) &&
+			to_declaration_field_fragment(owner.name, field)
 			? { owner, field }
 			: undefined;
 	});

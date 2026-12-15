@@ -202,11 +202,11 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	api_css_custom_properties: { en: 'CSS custom properties' },
 	/**
 	 * The note on inferred CSS custom properties: each value stands where its
-	 * markup renders (see `split_text`), `inferred` the chip and the others
+	 * markup renders (see `split_text`), `inferred` the chip and `cssprop_tag`
 	 * code.
 	 */
 	api_css_inferred_note: {
-		en: 'Properties marked {inferred} are found by their {var_fallback} fallback or {property_rule} rule, not documented with {cssprop_tag}.'
+		en: "Properties marked {inferred} are read from the component's styles, not documented with {cssprop_tag}."
 	},
 	/** The chip on a CSS custom property found without `@cssprop`. */
 	api_inferred: { en: 'inferred' },
@@ -222,9 +222,31 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	api_css_local_note: {
 		en: 'Properties marked {local} are set by the component itself, so a value from an ancestor is shadowed where the component sets it.'
 	},
+	/** The chip on a CSS custom property an `@property` rule registers. */
+	api_css_registered: { en: 'registered' },
 	/**
-	 * The label of the list of CSS custom properties a component only reads,
-	 * mostly design tokens.
+	 * The note on registered CSS custom properties: `registered` stands where
+	 * the chip renders and `property_rule` where the code does (see
+	 * `split_text`).
+	 */
+	api_css_registered_note: {
+		en: 'Properties marked {registered} are registered by an {property_rule} rule, which gives them a type and applies to the whole page.'
+	},
+	/**
+	 * The label of the list of a design system's shared style hooks a
+	 * component reads (`css_vocabulary_context`).
+	 */
+	api_css_shared_hooks: { en: 'shared hooks' },
+	/**
+	 * The label of the list of a design system's theme tokens a component
+	 * reads (`css_vocabulary_context`).
+	 */
+	api_css_tokens: { en: 'tokens' },
+	/**
+	 * The label of the list of CSS custom properties a component reads that
+	 * are neither hooks nor in the design system's vocabulary, like an own
+	 * name read only inside another read's fallback; every non-hook read
+	 * when `css_vocabulary_context` is `null`.
 	 */
 	api_css_reads: { en: 'reads' },
 	api_syntax: { en: 'syntax' },

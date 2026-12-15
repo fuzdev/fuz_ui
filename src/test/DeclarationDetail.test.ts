@@ -10,6 +10,7 @@ import type { Module } from '#lib/module.svelte.ts';
 import DeclarationDetailHarness from './DeclarationDetailHarness.svelte';
 import { mount_component, unmount_component } from './test_helpers.ts';
 import { fake_library } from './library_test_helpers.ts';
+import { create_css_vocabulary, type CssVocabulary } from '#lib/css_vocabulary.ts';
 
 let mounted: { instance: any; container: HTMLElement } | null = null;
 
@@ -26,7 +27,8 @@ afterEach(async () => {
 const mount_detail = (
 	json: Record<string, unknown>,
 	names: Array<string> = [],
-	depth?: number
+	depth?: number,
+	css_vocabulary?: CssVocabulary | null
 ): HTMLElement => {
 	const module = { path: 'A.svelte', library: { pkg_json: { name: 'pkg' } } };
 	const declaration = new Declaration(
@@ -36,7 +38,8 @@ const mount_detail = (
 	mounted = mount_component(DeclarationDetailHarness as any, {
 		declaration,
 		library: fake_library(names),
-		depth
+		depth,
+		css_vocabulary
 	});
 	flushSync();
 	return mounted.container;
@@ -606,8 +609,14 @@ describe('DeclarationDetail flat type links', () => {
 });
 
 describe('DeclarationDetail CSS custom properties', () => {
-	test('an all-inferred list shows no chips and no legend', () => {
-		const container = mount_detail({
+	// with no vocabulary, svelte-docinfo's inference from the reads alone
+	const mount_css_detail = (
+		json: Record<string, unknown>,
+		css_vocabulary: CssVocabulary | null = null
+	): HTMLElement => mount_detail(json, [], undefined, css_vocabulary);
+
+	test('an all-inferred list marks every row and explains the chip', () => {
+		const container = mount_css_detail({
 			name: 'A',
 			kind: 'component',
 			cssCustomProperties: [
@@ -616,12 +625,16 @@ describe('DeclarationDetail CSS custom properties', () => {
 			]
 		});
 		const section = find_css_section(container);
-		assert.strictEqual(section.querySelectorAll('.chip').length, 0);
-		assert.strictEqual(section.querySelector('p'), null);
+		const rows = Array.from(section.querySelectorAll(':scope > section'));
+		assert.deepEqual(
+			rows.map((row) => row.querySelector('.chip')?.textContent),
+			['inferred', 'inferred']
+		);
+		assert.include(section.querySelector(':scope > p')?.textContent, '@cssprop');
 	});
 
 	test('a mixed list marks the inferred entries and explains the chip', () => {
-		const container = mount_detail({
+		const container = mount_css_detail({
 			name: 'A',
 			kind: 'component',
 			cssCustomProperties: [
@@ -650,7 +663,7 @@ describe('DeclarationDetail CSS custom properties', () => {
 	};
 
 	test('hooks get rows, and the rest list by name as local or reads', () => {
-		const container = mount_detail({
+		const container = mount_css_detail({
 			name: 'A',
 			kind: 'component',
 			cssCustomProperties: [
@@ -679,7 +692,7 @@ describe('DeclarationDetail CSS custom properties', () => {
 	});
 
 	test('a local chip or list explains itself in a note', () => {
-		const container = mount_detail({
+		const container = mount_css_detail({
 			name: 'A',
 			kind: 'component',
 			cssCustomProperties: [{ name: '--a', fallback: '1px', sourceLine: 2, setLocally: true }]
@@ -697,8 +710,49 @@ describe('DeclarationDetail CSS custom properties', () => {
 		assert.deepEqual(to_name_list(section, 'local'), ['--a']);
 	});
 
+	test('a registered hook is marked and its note names the rule', () => {
+		const container = mount_css_detail({
+			name: 'A',
+			kind: 'component',
+			cssCustomProperties: [
+				{ name: '--a', syntax: '<color>', sourceLine: 2, documented: true, registered: true },
+				{ name: '--b', fallback: '1px', sourceLine: 3, registered: true, notInherited: true }
+			]
+		});
+		const section = find_css_section(container);
+		const rows = Array.from(section.querySelectorAll(':scope > section'));
+		assert.deepEqual(
+			rows.map((row) => Array.from(row.querySelectorAll('.chip')).map((chip) => chip.textContent)),
+			[['registered']]
+		);
+		const note = Array.from(section.querySelectorAll(':scope > p')).find((p) =>
+			p.textContent.includes('@property')
+		);
+		assert.ok(note, 'expected the registered note');
+		// registered `inherits: false`, a consumer's value never reaches it: a read
+		assert.deepEqual(to_name_list(section, 'reads'), ['--b']);
+	});
+
+	test('the lists sort by name and skip a nested read a hook row shows', () => {
+		const container = mount_css_detail({
+			name: 'A',
+			kind: 'component',
+			cssCustomProperties: [
+				{ name: '--z', fallback: 'var(--y)', sourceLine: 2 },
+				{ name: '--y', sourceLine: 2, nestedInFallback: true },
+				{ name: '--x_long', sourceLine: 3, nestedInFallback: true },
+				{ name: '--c', sourceLine: 4 },
+				{ name: '--b', sourceLine: 5, setLocally: true },
+				{ name: '--a', sourceLine: 6, setLocally: true }
+			]
+		});
+		const section = find_css_section(container);
+		assert.deepEqual(to_name_list(section, 'local'), ['--a', '--b']);
+		assert.deepEqual(to_name_list(section, 'reads'), ['--c', '--x_long']);
+	});
+
 	test('a component that only reads tokens lists them, with no rows and no notes', () => {
-		const container = mount_detail({
+		const container = mount_css_detail({
 			name: 'A',
 			kind: 'component',
 			cssCustomProperties: [
@@ -713,8 +767,36 @@ describe('DeclarationDetail CSS custom properties', () => {
 		assert.strictEqual(to_name_list(section, 'local'), undefined);
 	});
 
+	test('a vocabulary sorts its names out, and own bare reads become hooks', () => {
+		const container = mount_css_detail(
+			{
+				name: 'A',
+				kind: 'component',
+				cssCustomProperties: [
+					{ name: '--shared', fallback: '1px', sourceLine: 2 },
+					{ name: '--token_b', sourceLine: 3 },
+					{ name: '--token_a', sourceLine: 4 },
+					{ name: '--own', sourceLine: 5 },
+					{ name: '--own_nested', sourceLine: 6, nestedInFallback: true },
+					{ name: '--token_local', sourceLine: 7, setLocally: true },
+					{ name: '--shared_documented', sourceLine: 8, documented: true }
+				]
+			},
+			create_css_vocabulary(
+				['--token_a', '--token_b', '--token_local'],
+				['--shared', '--shared_documented']
+			)
+		);
+		const section = find_css_section(container);
+		assert.deepEqual(to_signatures(section), ['--own', '--shared_documented']);
+		assert.deepEqual(to_name_list(section, 'shared hooks'), ['--shared']);
+		assert.deepEqual(to_name_list(section, 'local'), ['--token_local']);
+		assert.deepEqual(to_name_list(section, 'tokens'), ['--token_a', '--token_b']);
+		assert.deepEqual(to_name_list(section, 'reads'), ['--own_nested']);
+	});
+
 	test('an empty list renders no section', () => {
-		const container = mount_detail({ name: 'A', kind: 'component', cssCustomProperties: [] });
+		const container = mount_css_detail({ name: 'A', kind: 'component', cssCustomProperties: [] });
 		const headings = Array.from(container.querySelectorAll('h4')).map((h) => h.textContent);
 		assert.notInclude(headings, 'CSS custom properties');
 	});

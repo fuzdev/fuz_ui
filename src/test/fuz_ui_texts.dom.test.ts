@@ -246,12 +246,12 @@ describe('fuz_ui_texts_context in DeclarationDetail', () => {
 		assert.ok(en_note);
 		assert.strictEqual(
 			en_note.textContent.replace(/\s+/g, ' ').trim(),
-			'Properties marked inferred are found by their var() fallback or @property rule, not documented with @cssprop.'
+			"Properties marked inferred are read from the component's styles, not documented with @cssprop."
 		);
 		assert.strictEqual(en_note.querySelector('.chip')?.textContent, 'inferred');
 		assert.deepEqual(
 			Array.from(en_note.querySelectorAll('code')).map((c) => c.textContent),
-			['var()', '@property', '@cssprop']
+			['@cssprop']
 		);
 		await unmount_component(mounted!.instance, mounted!.container);
 		mounted = null;
@@ -259,19 +259,18 @@ describe('fuz_ui_texts_context in DeclarationDetail', () => {
 		// a language that puts the slots in another order keeps each one's markup
 		const reordered: FuzUiTexts = {
 			...TEXTS_XX,
-			api_css_inferred_note: ({ inferred, var_fallback, property_rule, cssprop_tag }) =>
-				`${cssprop_tag} | ${property_rule} | ${var_fallback} | ${inferred}`
+			api_css_inferred_note: ({ inferred, cssprop_tag }) => `${cssprop_tag} | ${inferred}`
 		};
 		const xx = mount_css(reordered);
 		const xx_note = xx.querySelector('section > p');
 		assert.ok(xx_note);
 		assert.strictEqual(
 			xx_note.textContent.replace(/\s+/g, ' ').trim(),
-			'@cssprop | @property | var() | xx:api_inferred'
+			'@cssprop | xx:api_inferred'
 		);
 		assert.deepEqual(
 			Array.from(xx_note.querySelectorAll('code')).map((c) => c.textContent),
-			['@cssprop', '@property', 'var()']
+			['@cssprop']
 		);
 		assert.strictEqual(xx_note.querySelector('.chip')?.textContent, 'xx:api_inferred');
 	});

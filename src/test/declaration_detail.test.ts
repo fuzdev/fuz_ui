@@ -7,6 +7,7 @@ import type {
 } from 'svelte-docinfo/types.js';
 
 import {
+	css_hook_value_names,
 	member_is_class_constructor,
 	parameter_has_detail,
 	to_parameter_doc_name,
@@ -19,6 +20,7 @@ import {
 	to_member_signature_tokens,
 	to_parameter_signature_tokens,
 	to_prop_signature_tokens,
+	sort_css_properties_by_name,
 	type SignatureToken
 } from '#lib/declaration_detail.ts';
 
@@ -754,5 +756,51 @@ describe('to_declaration_field_fragment', () => {
 	];
 	test.each(cases)('%s', (_label, path, expected) => {
 		assert.strictEqual(to_declaration_field_fragment('A', ...path), expected);
+	});
+});
+
+describe('sort_css_properties_by_name', () => {
+	test('sorts by name into a new array', () => {
+		const properties = [
+			{ name: '--b', sourceLine: 1 },
+			{ name: '--a_2', sourceLine: 2 },
+			{ name: '--a', sourceLine: 3 }
+		];
+		const sorted = sort_css_properties_by_name(properties);
+		assert.deepEqual(
+			sorted.map((p) => p.name),
+			['--a', '--a_2', '--b']
+		);
+		assert.notStrictEqual(sorted, properties);
+		assert.strictEqual(properties[0]!.name, '--b');
+	});
+});
+
+describe('css_hook_value_names', () => {
+	const hook = (fallback?: string, default_value?: string) => ({
+		name: '--a',
+		sourceLine: 1,
+		fallback,
+		default: default_value
+	});
+
+	test('finds a read in the fallback', () => {
+		assert.ok(css_hook_value_names(hook('var(--b)'), '--b'));
+		assert.ok(css_hook_value_names(hook('var( --b , 1px)'), '--b'));
+		assert.ok(css_hook_value_names(hook('calc(var(--b) * 2)'), '--b'));
+	});
+
+	test('finds a read in the documented default', () => {
+		assert.ok(css_hook_value_names(hook(undefined, 'var(--b)'), '--b'));
+	});
+
+	test('a longer name is not a match', () => {
+		assert.ok(!css_hook_value_names(hook('var(--b_c)'), '--b'));
+		assert.ok(!css_hook_value_names(hook('var(--b-c)'), '--b'));
+	});
+
+	test('a name outside a read is not a match', () => {
+		assert.ok(!css_hook_value_names(hook('--b'), '--b'));
+		assert.ok(!css_hook_value_names(hook(), '--b'));
 	});
 });
