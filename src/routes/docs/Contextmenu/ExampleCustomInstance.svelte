@@ -20,8 +20,8 @@
 
 	let selected_color: 'f' | 'g' | 'j' | undefined = $state.raw();
 
-	// @fuz-classes color_f_50 color_g_50 color_j_50
-	const selected_color_class = $derived(selected_color ? `color_${selected_color}_50` : undefined);
+	// @fuz-classes color_f_60 color_g_60 color_j_60
+	const selected_color_class = $derived(selected_color ? `color_${selected_color}_60` : undefined);
 	// the `.palette_*` button rules are base styles, which ship with any `button`
 	const selected_palette_class = $derived(selected_color ? `palette_${selected_color}` : undefined);
 </script>
@@ -42,7 +42,7 @@
 								return { ok: true, close: false };
 							}}
 						>
-							<span class="color_f_50">option f</span>
+							<span class="color_f_60">option f</span>
 						</ContextmenuEntry>
 						<ContextmenuEntry
 							run={() => {
@@ -50,7 +50,7 @@
 								return { ok: true, close: false };
 							}}
 						>
-							<span class="color_g_50">option g</span>
+							<span class="color_g_60">option g</span>
 						</ContextmenuEntry>
 						<ContextmenuEntry
 							run={() => {
@@ -58,7 +58,7 @@
 								return { ok: true, close: false };
 							}}
 						>
-							<span class="color_j_50">option j</span>
+							<span class="color_j_60">option j</span>
 						</ContextmenuEntry>
 						<ContextmenuEntry
 							run={() => {

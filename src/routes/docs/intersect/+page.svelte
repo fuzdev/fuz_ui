@@ -308,7 +308,7 @@
 		border-bottom: none;
 	}
 	.demo-list li:global(.intersecting) {
-		color: var(--palette_f_50);
+		color: var(--palette_f_60);
 		background-color: oklch(0.83 0.06 var(--hue_f) / 0.15);
 	}
 </style>
