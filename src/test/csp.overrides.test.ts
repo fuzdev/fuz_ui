@@ -150,7 +150,7 @@ describe('precedence: replace_defaults → extend → overrides', () => {
 		assert.deepEqual(csp, { 'connect-src': ['self', B] });
 	});
 
-	test('overrides runs after extend even when extend would throw on `none`', () => {
+	test('overrides cannot rescue an extend on a `none` directive', () => {
 		// `overrides` cannot rescue an `extend` on a `'none'` directive — extend runs first.
 		assert.throws(
 			() =>

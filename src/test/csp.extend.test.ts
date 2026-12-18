@@ -147,27 +147,55 @@ describe('extend on `none` directives', () => {
 		);
 	});
 
-	test('error message points to replace_defaults/overrides as the opt-in path', () => {
+	test('error message points to overrides, naming the directive', () => {
 		assert.throws(
 			() =>
 				create_csp_directives({
 					extend: [{ 'default-src': [A] }]
 				}),
-			/replace_defaults.*default-src.*overrides/s
+			/overrides: \{ 'default-src': \[\.\.\.\] \}/
 		);
 	});
 
+	test('error message does not suggest replace_defaults', () => {
+		// `replace_defaults: {'default-src': [...]}` would drop every other library default
+		try {
+			create_csp_directives({ extend: [{ 'default-src': [A] }] });
+		} catch (err) {
+			assert.notInclude((err as Error).message, 'replace_defaults');
+			return;
+		}
+		assert.fail('should have thrown');
+	});
+
 	test('error message explains that overrides cannot rescue extend', () => {
-		// The pipeline order means an `overrides` entry runs *after* extend, so it cannot
-		// pre-empt the ['none'] check. The error message must explain this so users don't
-		// keep trying to use `overrides` to fix it.
+		// An `overrides` entry runs after extend, so it can't pre-empt the ['none'] check.
+		// The message says so, so nobody keeps adding one to fix it.
 		assert.throws(
 			() =>
 				create_csp_directives({
 					extend: [{ 'object-src': [A] }],
 					overrides: { 'object-src': null }
 				}),
-			/pipeline runs.*extend.*overrides.*cannot rescue/s
+			/extend runs before overrides/
+		);
+	});
+
+	test('extending [`none`] onto a [`none`] directive is a no-op', () => {
+		const csp = create_csp_directives({
+			extend: [{ 'object-src': ['none'] }]
+		});
+
+		assert.deepEqual(csp, create_csp_directives());
+	});
+
+	test('extending [`none`] with another source onto a [`none`] directive throws', () => {
+		assert.throws(
+			() =>
+				create_csp_directives({
+					extend: [{ 'object-src': ['none', A] }]
+				}),
+			/Cannot extend directive 'object-src'/
 		);
 	});
 
@@ -359,6 +387,18 @@ describe('extend with custom replace_defaults', () => {
 });
 
 describe('input immutability', () => {
+	test('mutating a layer array after the call does not change the output', () => {
+		const value = [A];
+
+		const csp = create_csp_directives({
+			extend: [{ 'connect-src': value }]
+		});
+
+		value.push(B);
+
+		assert.notInclude(csp['connect-src']! as Array<any>, B);
+	});
+
 	test('extending does not mutate the input layer object', () => {
 		const layer = { 'img-src': [A] };
 		const layer_snapshot = JSON.stringify(layer);

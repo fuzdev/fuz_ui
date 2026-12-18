@@ -1,63 +1,57 @@
 import type { Defined } from '@fuzdev/fuz_util/types.ts';
 
-// TODO schemas, but I may be moving to ArkType from Zod if precompilation looks good
+// TODO schemas with fuz_schema
 
 /**
- * Per-directive map of source arrays — accepted as `extend` layer entries.
- * Excludes directives like `'upgrade-insecure-requests'` (boolean) that can't be appended to.
+ * A map of sources per directive, the shape of an `extend` entry.
+ * Leaves out boolean directives like `upgrade-insecure-requests`, which can't be appended to.
  */
 export type CspDirectiveSourcesMap = {
 	[K in CspDirective as CspDirectives[K] extends ReadonlyArray<any> ? K : never]?: CspDirectives[K];
 };
 
 /**
- * Options for `create_csp_directives`.
- *
- * The pipeline runs in three stages:
- * 1. `replace_defaults` sets the starting state (defaults to `csp_directive_value_defaults`).
- * 2. `extend` appends sources per directive, layered left to right.
- * 3. `overrides` replaces or removes per-directive values as a final pass.
+ * Options for `create_csp_directives`, applied as three stages in order:
+ * 1. `replace_defaults` sets the starting state, `csp_directive_value_defaults` when omitted.
+ * 2. `extend` appends sources per directive, its entries applied left to right.
+ * 3. `overrides` replaces or removes directives as the last step.
  */
 export interface CreateCspDirectivesOptions {
 	/**
-	 * Starting values per directive — *wholesale replaces* the library defaults.
+	 * The starting value of each directive, replacing the library defaults.
 	 *
-	 * - Omitted: uses `csp_directive_value_defaults` (the curated library defaults).
-	 * - Provided: exactly the directives you list, nothing else inherited.
-	 *   Anything not listed is **absent** from the starting state — including security defaults
-	 *   like `default-src: 'none'`. To tweak a single directive while keeping the rest, use
-	 *   `extend` (to append) or `overrides` (to replace per-key) instead.
-	 * - `{}`: starts blank with no directives.
+	 * - Omitted: `csp_directive_value_defaults`.
+	 * - Given: exactly the directives listed. One not listed is **absent**, including
+	 *   security defaults like `default-src: ['none']`. To change one directive and keep
+	 *   the rest, use `extend` (append) or `overrides` (replace) instead.
+	 * - `{}`: no directives.
 	 *
-	 * `null` is not accepted (top-level or per-key) — omit the option to use library defaults,
-	 * pass `{}` to start blank, or use `overrides` to remove a specific directive.
-	 *
-	 * Per-key `undefined` is treated as omitted (no-op).
+	 * `null` throws, for the option and for any key in it: omit the option for the library
+	 * defaults, pass `{}` to start blank, or remove one directive with `overrides`.
+	 * A key set to `undefined` is skipped.
 	 */
-	replace_defaults?: Partial<typeof csp_directive_value_defaults>;
+	replace_defaults?: typeof csp_directive_value_defaults;
 
 	/**
-	 * Sources to append per directive, layered left to right.
-	 * Each entry is a partial map; values append to the result of `replace_defaults` and prior entries.
-	 * Values are deduplicated within and across layers.
+	 * Sources to append per directive. Entries apply left to right, each appending to the
+	 * result of `replace_defaults` and the entries before it, and a source listed twice
+	 * appears once.
 	 *
-	 * Only array-typed directives can be extended (boolean directives like `upgrade-insecure-requests`
-	 * are excluded by the type). Throws if any entry attempts to extend a directive whose current
-	 * value is `['none']` — use `replace_defaults` or `overrides` to opt into default-deny directives.
+	 * Only directives with array values can be extended: the type excludes boolean ones like
+	 * `upgrade-insecure-requests`. Adding sources to a directive whose value is `['none']`
+	 * throws. Put them in `overrides` instead, or start from your own `replace_defaults`.
 	 *
-	 * Per-key `undefined` is treated as omitted (no-op) — supports conditional patterns like
-	 * `{'connect-src': is_prod ? [API_URL] : undefined}`. Per-key `null` throws — `extend` only
-	 * appends; use `overrides: { 'X': null }` to remove a directive.
+	 * A key set to `undefined` is skipped, so `{'connect-src': is_prod ? [API_URL] : undefined}`
+	 * works. A key set to `null` throws: `extend` only appends, and `overrides: {'X': null}`
+	 * removes a directive.
 	 */
 	extend?: ReadonlyArray<CspDirectiveSourcesMap>;
 
 	/**
-	 * Final-pass per-directive overrides. Replaces the directive value or removes it entirely.
-	 * Pass `null` to remove a directive from the output.
+	 * Replaces or removes directives as the last step, so it wins over `replace_defaults`
+	 * and `extend`. `null` removes a directive from the output.
 	 *
-	 * Highest precedence — wins over `replace_defaults` and `extend`.
-	 *
-	 * Per-key `undefined` is treated as omitted (no-op) — distinct from `null`, which removes.
+	 * A key set to `undefined` is skipped, unlike `null`.
 	 */
 	overrides?: {
 		[K in CspDirective]?: CspDirectiveValue<K> | null;
@@ -65,26 +59,26 @@ export interface CreateCspDirectivesOptions {
 }
 
 /**
- * Builds a CSP directives map for use with SvelteKit's `csp.directives` option (passed to `sveltekit()`).
+ * Builds the directives for SvelteKit's `csp.directives` option, passed to `sveltekit()`.
+ * Rendering them to a header is SvelteKit's.
  *
- * Restrictive by default; opt into specific permissions via `extend` (append) or
- * `overrides` (replace). Designed to read as an audit log: every user-added source
- * is named at exactly one site in the source code. Library defaults are inherited
- * unless you opt out via `replace_defaults`.
+ * Restrictive by default: allow more with `extend` (append) or `overrides` (replace).
+ * A call reads as an audit log, since each source added is named on the directive it
+ * applies to and nothing spreads to other directives. The library defaults apply unless
+ * `replace_defaults` replaces them.
  *
- * Validation:
- * - Unknown directive keys throw.
- * - Extending a `['none']` directive throws (use `replace_defaults`/`overrides` to opt in).
- * - `null` for `replace_defaults` (top-level or per-key) throws — omit the option for library
- *   defaults, pass `{}` to start blank, or use `overrides` to remove a specific directive.
- * - `null` per-key in `extend` throws (use `overrides` for removal).
- * - `undefined` per-key is treated as omitted in all three stages.
- * - Non-object entries in `extend` (`null`, `undefined`, primitives) throw with a friendly error.
- * - Output is validated to ensure `'none'` never appears alongside other tokens,
- *   that no directive ends up with an empty array (use `['none']` to forbid all),
- *   and that every source array contains only strings.
+ * It checks its options and its result, and throws when:
+ * - a key isn't a known directive
+ * - `extend` names a directive whose value is `['none']`
+ * - `replace_defaults` is `null` or has a `null` value
+ * - `extend` has a `null` value, since removing is for `overrides`
+ * - an `extend` entry isn't an object
+ * - the result has `'none'` beside other sources, an empty array (use `['none']` to
+ *   forbid all), or a source that isn't a string
  *
- * Things like rendering to a string are out of scope and left to SvelteKit.
+ * A key set to `undefined` is skipped in all three options.
+ *
+ * @throws Error if the options or the result fail a check above
  */
 export const create_csp_directives = (options: CreateCspDirectivesOptions = {}): CspDirectives => {
 	const { replace_defaults = csp_directive_value_defaults, extend, overrides } = options;
@@ -146,12 +140,13 @@ export const create_csp_directives = (options: CreateCspDirectivesOptions = {}):
 				if (!value.length) return;
 				const current = directives[directive];
 				if (is_none(current)) {
+					// `['none']` onto `['none']` changes nothing
+					if (value.every((v) => v === 'none')) return;
 					throw new Error(
-						`Cannot extend directive '${directive}' while its current value is ['none']. ` +
-							`The pipeline runs replace_defaults → extend → overrides, so an \`overrides\` ` +
-							`entry for '${directive}' cannot rescue this — extend sees the ['none'] starting ` +
-							`value first. Opt in via \`replace_defaults: { '${directive}': [...] }\` or move ` +
-							`the sources into \`overrides: { '${directive}': [...] }\`.`
+						`Cannot extend directive '${directive}' while its value is ['none']. ` +
+							`Move its sources from extend into \`overrides: { '${directive}': [...] }\`. ` +
+							`An overrides entry beside this extend doesn't prevent the error, ` +
+							`because extend runs before overrides.`
 					);
 				}
 				if (current === undefined) {
@@ -176,7 +171,8 @@ export const create_csp_directives = (options: CreateCspDirectivesOptions = {}):
 		});
 	}
 
-	// Stage 4: output validation — empty arrays and mixed `'none'` are invalid CSP.
+	// Stage 4: check the result. An empty array blocks everything and `'none'` beside other
+	// sources blocks nothing, so each says something other than what it looks like.
 	for (const [key, value] of Object.entries(directives)) {
 		if (typeof value === 'boolean') continue;
 		if (!Array.isArray(value)) {
@@ -283,14 +279,13 @@ export const COLOR_SCHEME_SCRIPT = `
 export const COLOR_SCHEME_SCRIPT_HASH = 'sha256-CkhymyixntvSTuePGizI3BFtnRFlWWg95YBmBOCFxfY=';
 
 /**
- * The library CSP directive defaults — directives enabled out of the box.
- * Prioritizes safety but loosens around media and styles, relying on defense-in-depth.
- * WASM compile is allowed (`'wasm-unsafe-eval'` on `script-src` and `worker-src`); `eval` is not.
+ * The library defaults: the directives set when `replace_defaults` is omitted.
+ * Safety comes first. Media and styles are looser, relying on the other directives for
+ * defense in depth. WASM compilation is allowed (`'wasm-unsafe-eval'` on `script-src` and
+ * `worker-src`) and `eval` is not.
  *
- * Directives not listed here (`report-to`, `require-trusted-types-for`, `trusted-types`,
- * `sandbox`) are intentionally absent by default — opt in via `replace_defaults` or `overrides`.
- *
- * Customizable via `CreateCspDirectivesOptions.replace_defaults`.
+ * `report-to`, `require-trusted-types-for`, `trusted-types`, and `sandbox` have no default,
+ * on purpose. Set one with `extend`, `overrides`, or your own `replace_defaults`.
  */
 export const csp_directive_value_defaults: Partial<{
 	[K in CspDirective]: CspDirectiveValue<K>;
@@ -323,15 +318,20 @@ export const csp_directive_value_defaults: Partial<{
 
 export interface CspDirectiveSpec {
 	name: CspDirective;
+	/** The directives a browser reads in this one's place when it's absent, nearest first. */
 	fallback: Array<CspDirective> | null;
+	/** The directives that fall back to this one. */
 	fallback_of: Array<CspDirective> | null;
 }
 
 /**
- * Static data descriptors for the CSP directives.
- * Fuz excludes deprecated directives, so those are intentionally omitted,
- * but any newer missing directives are bugs.
+ * Data about each CSP directive: its name and its fallbacks in both directions.
+ * Deprecated directives are left out on purpose. A newer one that's missing is a bug.
  *
+ * The fallbacks of `frame-src`, `worker-src`, and the `-elem` and `-attr` directives follow
+ * the fallback lists in the CSP Level 3 editor's draft.
+ *
+ * @see https://w3c.github.io/webappsec-csp/#directive-fallback-list
  * @see https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy
  */
 export const csp_directive_specs: Array<CspDirectiveSpec> = [
@@ -351,6 +351,7 @@ export const csp_directive_specs: Array<CspDirectiveSpec> = [
 			'manifest-src',
 			'child-src',
 			'connect-src',
+			'frame-src',
 			'worker-src',
 			'object-src'
 		]
@@ -417,7 +418,7 @@ export const csp_directive_specs: Array<CspDirectiveSpec> = [
 	},
 	{
 		name: 'frame-src',
-		fallback: ['child-src'],
+		fallback: ['child-src', 'default-src'],
 		fallback_of: null
 	},
 	{

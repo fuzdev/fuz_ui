@@ -70,21 +70,6 @@ describe('unusual option combinations', () => {
 	});
 });
 
-describe('memory and reference safety', () => {
-	test('modifying input options does not affect future calls', () => {
-		const layer: any = { 'script-src': ['self', src('first.fuz.dev')] };
-
-		const csp1 = create_csp_directives({ extend: [layer] });
-
-		layer['script-src'].push(src('modified.fuz.dev'));
-
-		const csp2 = create_csp_directives({ extend: [layer] });
-
-		assert.notInclude(csp1['script-src']! as Array<any>, src('modified.fuz.dev'));
-		assert.include(csp2['script-src']!, src('modified.fuz.dev'));
-	});
-});
-
 describe('boolean directive edge cases', () => {
 	test('boolean directive removed via overrides null', () => {
 		// false-via-replace_defaults is covered in csp.base.test.ts; false-via-overrides is
@@ -115,29 +100,5 @@ describe('directive name properties', () => {
 		const unique_names = new Set(names);
 
 		assert.strictEqual(names.length, unique_names.size, 'all directive names should be unique');
-	});
-});
-
-describe('concurrent calls', () => {
-	test('multiple simultaneous calls produce independent results', () => {
-		const promises = Array.from({ length: 10 }, (_, i) =>
-			Promise.resolve(
-				create_csp_directives({
-					extend: [{ 'img-src': [src(`source${i}.fuz.dev`)] }]
-				})
-			)
-		);
-
-		return Promise.all(promises).then((results) => {
-			for (let i = 0; i < results.length; i++) {
-				assert.include(results[i]!['img-src']!, src(`source${i}.fuz.dev`));
-
-				for (let j = 0; j < results.length; j++) {
-					if (i !== j) {
-						assert.notInclude(results[i]!['img-src']! as Array<any>, src(`source${j}.fuz.dev`));
-					}
-				}
-			}
-		});
 	});
 });

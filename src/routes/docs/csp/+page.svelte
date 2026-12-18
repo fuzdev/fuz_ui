@@ -5,13 +5,34 @@
 	import { tome_get_by_slug } from '#lib/tome.ts';
 	import TomeContent from '#lib/TomeContent.svelte';
 	import MdnLink from '#lib/MdnLink.svelte';
-	import { csp_directive_specs } from '#lib/csp.ts';
+	import {
+		COLOR_SCHEME_SCRIPT_HASH,
+		csp_directive_specs,
+		csp_directive_value_defaults
+	} from '#lib/csp.ts';
 	import TomeSectionHeader from '#lib/TomeSectionHeader.svelte';
 	import TomeSection from '#lib/TomeSection.svelte';
 	import DeclarationLink from '#lib/DeclarationLink.svelte';
 
 	const TOME_SLUG = 'csp';
 	const tome = tome_get_by_slug(TOME_SLUG);
+
+	// the hash is long, so the table shows the name of the constant that holds it
+	const to_default_text = (value: ReadonlyArray<string> | boolean): string =>
+		typeof value === 'boolean'
+			? String(value)
+			: value
+					.map((v) => (v === COLOR_SCHEME_SCRIPT_HASH ? 'COLOR_SCHEME_SCRIPT_HASH' : v))
+					.join(', ');
+
+	const defaults = Object.entries(csp_directive_value_defaults).map(([name, value]) => ({
+		name,
+		text: to_default_text(value)
+	}));
+
+	const without_default = csp_directive_specs
+		.filter((spec) => !(spec.name in csp_directive_value_defaults))
+		.map((spec) => spec.name);
 </script>
 
 <!-- eslint-disable svelte/no-useless-mustaches -->
@@ -19,45 +40,40 @@
 <TomeContent {tome}>
 	<section>
 		<p>
-			Fuz supports <a href="https://svelte.dev/docs/kit/configuration#csp">SvelteKit's config</a>
-			for
-			<MdnLink
-				path="https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/ContentSecurityPolicy"
-			>
-				Content Security Policies
-			</MdnLink>
-			with the <DeclarationLink name="create_csp_directives" /> helper. Fuz also provides related
-			helpers, types, and CSP data.
+			<DeclarationLink name="create_csp_directives" /> builds the directives for
+			<a href="https://svelte.dev/docs/kit/configuration#csp">SvelteKit's CSP config</a>: a
+			<MdnLink path="Web/HTTP/Guides/CSP">Content Security Policy</MdnLink> that is restrictive by
+			default. The module also exports the CSP types and data about each directive.
 		</p>
 		<p>
-			The API is designed to read as an audit log: every user-added source is named at exactly one
-			site in the source code. There's no implicit promotion of sources across directives. If you
-			want a domain on <code>script-src</code>, you write <code>script-src</code>. Library defaults
-			are inherited unless you opt out via <code>replace_defaults</code>.
+			A call reads as an audit log: each source you add is named on the directive it applies to, and
+			nothing spreads to other directives. A domain is on <code>script-src</code> only if you write
+			<code>script-src</code>. The library defaults apply unless you replace them with
+			<code>replace_defaults</code>.
 		</p>
 		<p>Example usage:</p>
 		<Code
 			lang="ts"
 			content={`import {create_csp_directives, type CspDirectives} from '@fuzdev/fuz_ui/csp.js';
 
-// Default CSP — restrictive defaults from \`csp_directive_value_defaults\`.
+// The library defaults, \`csp_directive_value_defaults\`.
 const csp = create_csp_directives();
 // Use in vite.config.ts:
 // sveltekit({csp: {directives: csp}})
 
-// Layer in your own sources per directive:
+// Add your own sources per directive:
 const csp_with_sources = create_csp_directives({
   extend: [
     {
       'img-src': ['https://*.my.domain/'],
       'connect-src': ['https://api.my.domain/'],
-      // Putting a source on script-src requires naming script-src here.
+      // A source reaches script-src only if script-src is named here.
       'script-src': ['https://cdn.my.domain/'],
     },
   ],
 });
 
-// Compose multiple "shared lib" objects (e.g. a vendor's directive map plus your own):
+// Combine a shared map with your own:
 import {csp_directives_of_fuzdev} from '@fuzdev/fuz_ui/csp_of_fuzdev.js';
 const csp_composed = create_csp_directives({
   extend: [
@@ -66,27 +82,27 @@ const csp_composed = create_csp_directives({
   ],
 });
 
-// Replace a directive wholesale via the final-pass \`overrides\`:
+// Replace or remove a directive with \`overrides\`:
 const csp_replaced = create_csp_directives({
   extend: [{'connect-src': ['https://api.my.domain/']}],
   overrides: {
-    // Wins over extend; \`null\` removes a directive entirely.
+    // Wins over \`extend\`; \`null\` removes the directive.
     'frame-src': ['none'],
-    'report-to': null,
+    'manifest-src': null,
   },
 });
 
-// Start from your own defaults instead of the library defaults:
+// Start from your own defaults:
 const csp_custom_defaults = create_csp_directives({
   replace_defaults: {
     'default-src': ['none'],
     'script-src': ['self'],
     'connect-src': ['self', 'https://api.my.domain/'],
   },
-  // \`extend\` and \`overrides\` still layer on top.
+  // \`extend\` and \`overrides\` still apply.
 });
 
-// Start blank — fully declarative, no library defaults at all:
+// Start blank, with no library defaults:
 const csp_blank = create_csp_directives({
   replace_defaults: {},
   overrides: {
@@ -99,28 +115,27 @@ const csp_blank = create_csp_directives({
 
 	<TomeSection>
 		<TomeSectionHeader text="Pipeline" />
-		<p>Three stages run in order, and each is independent. Use the one that matches your intent.</p>
+		<p>Three stages run in order, and each is optional.</p>
 		<ol>
 			<li>
 				<strong>
 					<DeclarationLink name="CreateCspDirectivesOptions" />
 					<code>replace_defaults</code>
 				</strong>
-				— the starting state. Omitted, it's <DeclarationLink name="csp_directive_value_defaults" />.
-				Provided, it <em>replaces the library defaults wholesale</em>: exactly the directives you
-				list, nothing inherited. <code>{'{}'}</code> starts blank; <code>null</code> throws (avoid
-				the null/undefined footgun where a conditional silently disables defaults).
+				sets the starting state. Omitted, the start is
+				<DeclarationLink name="csp_directive_value_defaults" />. Given, it
+				<em>replaces the library defaults</em>: the start is exactly the directives you list.
+				<code>{'{}'}</code> starts blank. <code>null</code> throws, so a conditional can't drop the
+				defaults by accident.
 			</li>
 			<li>
-				<strong><code>extend</code></strong> — sources to append per directive, layered left to
-				right. Values append (and deduplicate) to the result of <code>replace_defaults</code> and
-				prior entries. Boolean directives (e.g. <code>upgrade-insecure-requests</code>) are excluded
-				by the type. Only array-typed directives can be extended. Compose multiple shared maps in
-				one array.
+				<strong><code>extend</code></strong> appends sources per directive. Its entries apply left
+				to right, and a source listed twice appears once. Only directives with array values can be
+				extended: the type excludes boolean ones like <code>upgrade-insecure-requests</code>.
 			</li>
 			<li>
-				<strong><code>overrides</code></strong> — final-pass per-directive replace or remove.
-				Highest precedence. Pass <code>null</code> to drop a directive from the output entirely.
+				<strong><code>overrides</code></strong> replaces or removes a directive as the last step, so
+				it wins over the other two. <code>null</code> removes the directive from the output.
 			</li>
 		</ol>
 	</TomeSection>
@@ -128,8 +143,8 @@ const csp_blank = create_csp_directives({
 	<TomeSection>
 		<TomeSectionHeader text="Adding sources via extend" />
 		<p>
-			<code>extend</code> is the common path: take a starting state and add per-directive sources.
-			Sources land only on the directives you name. There's no cross-directive promotion.
+			<code>extend</code> is the common path. It adds sources to the directives you name and to no
+			others.
 		</p>
 		<Code
 			lang="ts"
@@ -143,8 +158,7 @@ const csp_blank = create_csp_directives({
 });`}
 		/>
 		<p>
-			Multiple entries compose left to right, deduplicating across layers. Useful for combining a
-			"shared lib" object with app-specific extras:
+			One array can hold several entries, which combines a shared map with an app's own sources:
 		</p>
 		<Code
 			lang="ts"
@@ -161,39 +175,38 @@ create_csp_directives({
 });`}
 		/>
 		<p>
-			Default-deny directives (those whose default value is <code>['none']</code>, including
-			<code>default-src</code>, <code>object-src</code>, <code>base-uri</code>,
-			<code>script-src-attr</code>, and <code>child-src</code>) cannot be extended. Attempting to
-			<code>extend</code> them throws. Opting in must go through <code>replace_defaults</code> or
-			<code>overrides</code> so the opt-in is visible at the call site. Note that
-			<code>overrides</code> cannot rescue an <code>extend</code> for a default-deny directive in
-			the same call: extend runs first and throws before <code>overrides</code> would replace the
-			value. Move the sources into <code>overrides</code> directly, or opt in via
-			<code>replace_defaults</code> and then extend.
+			A directive whose value is <code>['none']</code> can't be extended: <code>extend</code>
+			throws. In the library defaults these are <code>default-src</code>,
+			<code>script-src-attr</code>, <code>child-src</code>, <code>object-src</code>, and
+			<code>base-uri</code>. Put the sources in <code>overrides</code> instead, so allowing anything
+			on one of these is visible at the call site. An <code>overrides</code> entry for the same
+			directive doesn't prevent the throw, because <code>extend</code> runs first. A directive set
+			in your own <code>replace_defaults</code> can be extended, but that option replaces every
+			library default.
 		</p>
 	</TomeSection>
 
 	<TomeSection>
 		<TomeSectionHeader text="Replacing values via overrides" />
 		<p>
-			The final-pass <code>overrides</code> option replaces a directive's value or removes it
-			entirely. Highest precedence. Wins over <code>replace_defaults</code> and <code>extend</code>.
+			<code>overrides</code> runs last. It replaces a directive's value or removes the directive,
+			and wins over <code>replace_defaults</code> and <code>extend</code>.
 		</p>
 		<Code
 			lang="ts"
 			content={`create_csp_directives({
   extend: [{'connect-src': ['https://api.fuz.dev/']}],
   overrides: {
-    // Wholesale replace — drops the connect-src extend output above.
+    // Replaces the value, dropping what \`extend\` added above.
     'connect-src': ['self'],
 
-    // Remove a directive entirely from the output.
-    'report-to': null,
+    // Removes the directive, so manifests fall back to default-src.
+    'manifest-src': null,
 
-    // Set a default-deny directive's value explicitly.
-    'object-src': ['none'],
+    // Sets a directive that defaults to ['none'].
+    'base-uri': ['self'],
 
-    // Boolean directives are supported.
+    // Boolean directives work too.
     'upgrade-insecure-requests': false,
   },
 });`}
@@ -203,15 +216,15 @@ create_csp_directives({
 	<TomeSection>
 		<TomeSectionHeader text="Custom defaults via replace_defaults" />
 		<p>
-			<code>replace_defaults</code> sets the starting state. The default is the library's curated
-			<DeclarationLink name="csp_directive_value_defaults" />. To use your own foundation, pass a
-			complete map. <strong>Anything you don't list is absent from the starting state</strong>,
-			including security defaults like <code>default-src: ['none']</code>. Use <code>extend</code>
-			and <code>overrides</code> for per-directive tweaks while keeping the library defaults.
+			<code>replace_defaults</code> sets the starting state, which is otherwise
+			<DeclarationLink name="csp_directive_value_defaults" />. Pass a complete map:
+			<strong>a directive you don't list is absent</strong>, including security defaults like
+			<code>default-src: ['none']</code>. To change a few directives and keep the rest, use
+			<code>extend</code> and <code>overrides</code> instead.
 		</p>
 		<Code
 			lang="ts"
-			content={`// Fully declarative — no library defaults at all.
+			content={`// Only these directives, with no library defaults.
 const csp = create_csp_directives({
   replace_defaults: {
     'default-src': ['none'],
@@ -225,65 +238,91 @@ const csp = create_csp_directives({
 //   'connect-src': ['self'],
 // });
 
-// Same shape as a hand-written directives map — still gets input and output validation.
+// A hand-written map, still validated on the way in and out.
 create_csp_directives({replace_defaults: {}, overrides: {/* ... */}});`}
 		/>
 		<p>
-			Use <code>overrides</code> for tweaks (replace one directive while keeping the library
-			defaults), and <code>replace_defaults</code> for full ownership of the starting state.
-			<code>null</code> is rejected (top-level or per-key). Omit the option for library defaults,
-			pass <code>{'{}'}</code> to start blank, or use <code>overrides</code> to remove a specific
-			directive.
+			<code>null</code> throws, for the option and for any key in it. Omit the option for the
+			library defaults, pass <code>{'{}'}</code> to start blank, or remove one directive with
+			<code>overrides</code>.
+		</p>
+	</TomeSection>
+
+	<TomeSection>
+		<TomeSectionHeader text="Defaults" />
+		<p>
+			<DeclarationLink name="csp_directive_value_defaults" /> is the starting state unless
+			<code>replace_defaults</code> replaces it. Scripts load from the same origin only, with WASM
+			compilation allowed and <code>eval</code> not. Inline styles are allowed.
+			<DeclarationLink name="COLOR_SCHEME_SCRIPT_HASH" /> admits the inline script that sets the
+			color scheme before first paint.
+		</p>
+		<table>
+			<thead>
+				<tr>
+					<th>directive</th>
+					<th>default</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each defaults as item (item.name)}
+					<tr>
+						<td>{item.name}</td>
+						<td>{item.text}</td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+		<p>
+			These have no default, so they're absent unless you set them:
+			{#each without_default as name, i (name)}
+				{#if i > 0},{/if}<code>{name}</code>
+			{/each}.
 		</p>
 	</TomeSection>
 
 	<TomeSection>
 		<TomeSectionHeader text="Validation" />
 		<p>
-			<DeclarationLink name="create_csp_directives" /> validates inputs and outputs at build time.
-			Misconfigurations throw rather than producing a silently broken policy.
+			<DeclarationLink name="create_csp_directives" /> validates its options and its result at build
+			time, and throws on a mistake instead of returning a broken policy.
 		</p>
 		<ul>
 			<li>
-				Unknown directive keys in any of <code>replace_defaults</code>, <code>extend</code>, or
-				<code>overrides</code> throw with the offending name.
+				An unknown directive name in <code>replace_defaults</code>, <code>extend</code>, or
+				<code>overrides</code> throws, and the error names it.
 			</li>
 			<li>
-				Extending a directive whose current value is <code>['none']</code> throws. Opt in via
-				<code>replace_defaults</code> or <code>overrides</code> instead.
+				Extending a directive whose value is <code>['none']</code> throws. Put its sources in
+				<code>overrides</code> instead.
 			</li>
 			<li>
-				<code>null</code> for <code>replace_defaults</code> (top-level or per-key) throws. Omit the
-				option for library defaults, pass <code>{'{}'}</code> to start blank, or use
-				<code>overrides</code> to remove a specific directive.
+				<code>null</code> for <code>replace_defaults</code>, or for a key in it, throws.
 			</li>
 			<li>
-				<code>null</code> per-key in <code>extend</code> throws with a pointer to
-				<code>overrides</code>. <code>extend</code> only appends, so removal lives on
-				<code>overrides</code>.
+				<code>null</code> for a key in <code>extend</code> throws, and the error points to
+				<code>overrides</code>: <code>extend</code> only appends, and <code>overrides</code>
+				removes.
 			</li>
 			<li>
-				<code>undefined</code> per-key in any of the three stages is treated as omitted (no-op).
-				This lets conditional patterns like
-				<code>{"{'connect-src': is_prod ? [API_URL] : undefined}"}</code> work naturally.
+				<code>undefined</code> for a key in any of the three is skipped, so a conditional like
+				<code>{"{'connect-src': is_prod ? [API_URL] : undefined}"}</code> works.
 			</li>
 			<li>
-				Non-object entries in <code>extend</code> (e.g. <code>extend: [undefined]</code>) throw a
-				library error pointing at the option, instead of a cryptic native <code>TypeError</code>.
+				An <code>extend</code> entry that isn't an object, like <code>extend: [undefined]</code>,
+				throws an error that names the option.
 			</li>
 			<li>
-				The output is validated to ensure <code>'none'</code> never appears alongside other tokens
-				(an invalid CSP that browsers reject).
+				A result with <code>'none'</code> beside other sources throws. A browser ignores
+				<code>'none'</code> there, so the directive would allow those sources.
 			</li>
 			<li>
-				The output is validated to ensure no directive ends up with an empty array. Use
-				<code>['none']</code> to forbid all sources, or omit the directive entirely. Empty arrays
-				can be silently dropped or fall back to <code>default-src</code>, widening the policy.
+				A result with an empty array throws. A directive with no sources blocks everything, so say
+				that with <code>['none']</code>, or omit the directive.
 			</li>
 			<li>
-				Source arrays are validated to contain only strings. Non-string elements (slipped through
-				via <code>as any</code>) would render as <code>undefined</code> or
-				<code>[object Object]</code> in the emitted header.
+				A source that isn't a string throws. One can get in through <code>as any</code>, and would
+				render as <code>undefined</code> or <code>[object Object]</code> in the header.
 			</li>
 		</ul>
 	</TomeSection>
@@ -292,9 +331,9 @@ create_csp_directives({replace_defaults: {}, overrides: {/* ... */}});`}
 		<TomeSectionHeader text="Directive specs" />
 		<p>
 			<!-- TODO component for the `code` here to reference declaration -->
-			The exported <DeclarationLink name="csp_directive_specs" /> has JSON data about the
-			<MdnLink path="Web/HTTP/Reference/Headers/Content-Security-Policy">CSP directives</MdnLink>.
-			Fuz omits deprecated directives.
+			<DeclarationLink name="csp_directive_specs" /> lists each
+			<MdnLink path="Web/HTTP/Reference/Headers/Content-Security-Policy">CSP directive</MdnLink>
+			with its fallbacks. Deprecated directives are left out.
 		</p>
 		<table>
 			<thead>
@@ -317,7 +356,7 @@ create_csp_directives({replace_defaults: {}, overrides: {/* ... */}});`}
 	</TomeSection>
 	<aside>
 		For more, see the
-		<GithubLink path="fuzdev/fuz_ui/blob/main/src/lib/csp.ts">source code</GithubLink> and tests in
-		<GithubLink path="fuzdev/fuz_ui/tree/main/src/test">src/test/csp.*.test.ts</GithubLink>.
+		<GithubLink path="fuzdev/fuz_ui/blob/main/src/lib/csp.ts">source code</GithubLink> and the tests
+		in <GithubLink path="fuzdev/fuz_ui/tree/main/src/test">src/test/csp.*.test.ts</GithubLink>.
 	</aside>
 </TomeContent>

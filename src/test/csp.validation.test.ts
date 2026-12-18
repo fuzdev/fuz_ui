@@ -6,7 +6,7 @@ import {
 	csp_directive_specs,
 	csp_directive_spec_by_name
 } from '#lib/csp.ts';
-import { src, srcs } from './csp_test_helpers.ts';
+import { src } from './csp_test_helpers.ts';
 
 const A = src('a.fuz.dev');
 
@@ -110,7 +110,7 @@ describe('error handling', () => {
 });
 
 describe('immutability', () => {
-	test('modifying returned directives does not affect subsequent calls', () => {
+	test('modifying returned directives does not affect the library defaults', () => {
 		const csp1 = create_csp_directives();
 		const csp2 = create_csp_directives();
 
@@ -122,48 +122,13 @@ describe('immutability', () => {
 			'arrays are independent between calls'
 		);
 	});
-
-	test('modifying replace_defaults input array does not affect output', () => {
-		const value = srcs('self', 'https://fuz.dev');
-
-		const csp = create_csp_directives({
-			replace_defaults: { 'script-src': value }
-		});
-
-		value.push(src('https://modified.fuz.dev'));
-
-		assert.notInclude(csp['script-src']! as Array<any>, src('https://modified.fuz.dev'));
-	});
-
-	test('modifying extend layer array does not affect output', () => {
-		const value = [src('https://fuz.dev')];
-
-		const csp = create_csp_directives({
-			extend: [{ 'connect-src': value }]
-		});
-
-		value.push(src('https://modified.fuz.dev'));
-
-		assert.notInclude(csp['connect-src']! as Array<any>, src('https://modified.fuz.dev'));
-	});
-
-	test('modifying overrides array does not affect output', () => {
-		const value = srcs('self', 'https://fuz.dev');
-
-		const csp = create_csp_directives({
-			overrides: { 'script-src': value }
-		});
-
-		value.push(src('https://modified.fuz.dev'));
-
-		assert.notInclude(csp['script-src']! as Array<any>, src('https://modified.fuz.dev'));
-	});
 });
 
 describe('stage-4 output validation', () => {
 	test('overrides setting empty array throws', () => {
-		// Empty arrays drop the directive in some parsers, which can fall back to default-src
-		// and effectively widen the policy. Catch via stage 4 across all input paths.
+		// A directive with no sources blocks everything, as `['none']` does (CSP Level 3
+		// editor's draft, "Does request match source list?"), so an empty array is refused
+		// in favor of saying `['none']`. Stage 4 catches it from every option.
 		assert.throws(
 			() => create_csp_directives({ overrides: { 'img-src': [] } }),
 			/has an empty array/

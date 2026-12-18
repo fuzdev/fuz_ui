@@ -3,8 +3,8 @@ import { test, assert, describe } from 'vitest';
 import { csp_directive_specs, csp_directive_spec_by_name, type CspDirective } from '#lib/csp.ts';
 
 // `csp_directive_specs` is consumed by the fuz_ui docs page (src/routes/docs/csp/+page.svelte).
-// These tests protect that public metadata: structural soundness and absence of cycles.
-// Per-directive fallback chains are inert data — pinned in the source itself, not duplicated here.
+// These tests protect that public metadata: structural soundness, absence of cycles, and
+// agreement with the spec's fallback lists for the directives it gives one.
 
 describe('directive spec fallback relationships', () => {
 	test('all fallback references point to valid directives', () => {
@@ -63,6 +63,32 @@ describe('directive spec fallback relationships', () => {
 			}
 		}
 	});
+});
+
+describe('fallbacks match the spec', () => {
+	// CSP Level 3 editor's draft, "Get fetch directive fallback list", less each list's
+	// first entry, which is the directive itself:
+	// https://w3c.github.io/webappsec-csp/#directive-fallback-list
+	const SPEC_FALLBACKS: Array<[CspDirective, Array<CspDirective>]> = [
+		['script-src-elem', ['script-src', 'default-src']],
+		['script-src-attr', ['script-src', 'default-src']],
+		['style-src-elem', ['style-src', 'default-src']],
+		['style-src-attr', ['style-src', 'default-src']],
+		['worker-src', ['child-src', 'script-src', 'default-src']],
+		['connect-src', ['default-src']],
+		['manifest-src', ['default-src']],
+		['object-src', ['default-src']],
+		['frame-src', ['child-src', 'default-src']],
+		['media-src', ['default-src']],
+		['font-src', ['default-src']],
+		['img-src', ['default-src']]
+	];
+
+	for (const [name, fallback] of SPEC_FALLBACKS) {
+		test(`${name} falls back to ${fallback.join(', then ')}`, () => {
+			assert.deepEqual(csp_directive_spec_by_name.get(name)?.fallback, fallback);
+		});
+	}
 });
 
 describe('no circular fallback chains', () => {

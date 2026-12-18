@@ -1,27 +1,23 @@
-import type { CspDirectives } from './csp.ts';
+import type { CspDirectiveSourcesMap } from './csp.ts';
 
 /**
- * Per-directive sources that allow full interop between fuzdev/sister sites
- * (`*.fuz.dev`) — loading assets and APIs from each other,
- * and iframing in both directions.
+ * Sources that let the `*.fuz.dev` sites work together: each can load the others'
+ * assets, call their APIs, and frame them or be framed by them.
  *
- * Pass into `create_csp_directives({extend: [csp_directives_of_fuzdev]})`.
- * Intended for sites within the ecosystem; external apps usually want a
- * narrower, hand-written allow-list.
+ * Pass it to `create_csp_directives({extend: [csp_directives_of_fuzdev]})`. It's for
+ * sites in the ecosystem. Another app usually wants a narrower list of its own.
  *
- * Deliberately scoped — `script-src`, `style-src`, `worker-src`, etc. are not
- * granted, even between sister sites. Add at the call site if a specific page
- * needs them.
+ * It grants no `script-src`, `style-src`, or `worker-src`, even between these sites.
+ * A page that needs one adds it at its call site.
  */
-export const csp_directives_of_fuzdev: Partial<CspDirectives> = {
+export const csp_directives_of_fuzdev: CspDirectiveSourcesMap = {
 	'img-src': ['https://*.fuz.dev/'],
 	'media-src': ['https://*.fuz.dev/'],
 	'font-src': ['https://*.fuz.dev/'],
 	'connect-src': ['https://*.fuz.dev/'],
 	'frame-src': ['https://*.fuz.dev/'],
 	'frame-ancestors': ['https://*.fuz.dev/']
-	// `child-src` is intentionally omitted — it defaults to `['none']`, and `extend` cannot
-	// append to a `'none'`-valued directive. Including it here would break the common
-	// `create_csp_directives({extend: [csp_directives_of_fuzdev]})` call. `frame-src` is its
-	// fallback target anyway, so direct opt-in via `frame-src` is the supported path.
+	// No `child-src`: it defaults to `['none']`, which `extend` can't append to, so naming it
+	// here would make `create_csp_directives({extend: [csp_directives_of_fuzdev]})` throw.
+	// `frame-src` is set above, and a browser reads `child-src` only when that's absent.
 };

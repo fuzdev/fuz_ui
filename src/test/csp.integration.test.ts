@@ -149,7 +149,7 @@ describe('common pitfalls and gotchas', () => {
 		assert.deepEqual(csp['script-src'], ['none']);
 	});
 
-	test('directives static replacement removes default COLOR_SCHEME_SCRIPT_HASH', () => {
+	test('overriding script-src drops the default COLOR_SCHEME_SCRIPT_HASH', () => {
 		const csp = create_csp_directives({
 			overrides: {
 				'script-src': ['self'] // Forgot the hash
