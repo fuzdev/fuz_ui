@@ -341,6 +341,8 @@ mdz itself (`Mdz`, `MdzRoot`, `MdzStream`, the preprocessor) lives in `@fuzdev/m
 
 - `projects.ts` - ecosystem project metadata behind `ProjectLinks`
   (`ProjectItem`, `project_items`)
+- `stack_logos.ts` - each Fuz stack page piece's icon and name color
+  (`stack_icons`, `to_stack_color_class`), for pages that list the stack
 - `sparkline.ts` - pure geometry behind `Sparkline`: polyline points, thinned
   alpha-gradient stops, end-dot position
 - `contextmenu_state.svelte.ts` - context menu state management
