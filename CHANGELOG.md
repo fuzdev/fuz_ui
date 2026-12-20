@@ -1,5 +1,34 @@
 # @fuzdev/fuz_ui
 
+## 0.244.0
+
+### Minor Changes
+
+- feat: `DeclarationDetail` sorts a component's CSS custom properties by a design system's vocabulary ([b1f5b1a](https://github.com/fuzdev/fuz_ui/commit/b1f5b1a))
+  
+  - `css_vocabulary_context` (new `css_vocabulary.ts`) holds a `CssVocabulary` that classifies a name as a `token` or a `shared_hook`, defaulting to fuz_css's `default_variables` and `style_hooks`; `create_css_vocabulary` builds one for another design system, and `null` keeps svelte-docinfo's inference from the reads
+  - the section lists shared hooks and tokens apart from the component's own names, which get hook rows even when read bare; every list sorts by name and skips a nested read a hook row's fallback already shows
+  - every undocumented hook row is marked `inferred`, not only beside documented ones, and a hook an `@property` rule registers is marked `registered`
+  - new texts `api_css_shared_hooks`, `api_css_tokens`, `api_css_registered`, and `api_css_registered_note`; `api_css_inferred_note` has new wording and only the `inferred` and `cssprop_tag` slots
+  
+  break: `Declaration`'s `css_hooks`, `css_local_properties`, and `css_reads` become the method `to_css_custom_property_roles(vocabulary)`, and `has_field` takes the vocabulary as its second argument
+  
+  deps: svelte-docinfo 0.23.0 for the API docs; an undocumented property counts as a hook by its `@property` registration, not its `syntax`, and never when registered `inherits: false`
+- feat: add `stack_logos.ts`, each Fuz stack piece's icon and name color, keyed by the stack page's names ([16d0634](https://github.com/fuzdev/fuz_ui/commit/16d0634))
+  
+  - `stack_icons` maps a piece to its logo, or a glyph for one without
+  - `to_stack_color_class` gives a piece's name color from `project_items`, and its own for zervo (pink), fuz_forge (red), and corpora (brown), which `ProjectLinks` doesn't list
+
+### Patch Changes
+
+- fix: `csp.ts` gives `frame-src` its full fallback, `create_csp_directives` words its `['none']` error safely, and `csp_directives_of_fuzdev` is typed as an `extend` entry ([faa5f12](https://github.com/fuzdev/fuz_ui/commit/faa5f12))
+  
+  - `csp_directive_specs` lists `default-src` after `child-src` in `frame-src`'s `fallback`, and `frame-src` in `default-src`'s `fallback_of`, following the CSP Level 3 fallback lists
+  - extending a directive whose value is `['none']` throws an error that points to `overrides` alone; it used to suggest `replace_defaults: {'x': [...]}`, which drops every other library default
+  - extending `['none']` onto a directive that is already `['none']` is a no-op, where it threw
+  - `csp_directives_of_fuzdev` is a `CspDirectiveSourcesMap`, the type `extend` takes, where it was a `Partial<CspDirectives>`
+- fix: text colored at fuz_css's stop 50, under AA contrast in light themes, moves to stop 60 - the `error` and `help` alert statuses (`--negative_60`, `--palette_b_60`, which also color the alert's icon and border) and the project names in `projects.ts` (`color_X_60`) ([aa44e95](https://github.com/fuzdev/fuz_ui/commit/aa44e95))
+
 ## 0.243.0
 
 ### Minor Changes
