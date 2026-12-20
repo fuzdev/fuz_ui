@@ -1,6 +1,7 @@
 /**
- * Runs `fn` in an `$effect`, passing `true` as the `skip` argument for the first `count` runs.
- * Calls `fn` even when skipping so callers can read any dependent signals.
+ * Runs `fn` in an `$effect`, passing how many times the effect has run, counted from `initial`,
+ * so the first run gets `initial + 1`. A caller that skips a run reads the signals it depends
+ * on before returning, so the effect keeps tracking them.
  */
 export const effect_with_count = (fn: (count: number) => void, initial = 0): void => {
 	let count = initial;
