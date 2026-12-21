@@ -122,12 +122,8 @@ interface ClippingAncestor {
 	clips_y: boolean;
 }
 
-/**
- * Whether `element`'s ancestors past it can't clip it: it's `fixed`, or in
- * the top layer. A browser that doesn't know the selectors has no top layer.
- */
-const escapes_ancestors = (element: Element, position: string): boolean => {
-	if (position === 'fixed') return true;
+/** Whether `element` is in the top layer. A browser that doesn't know the selectors has none. */
+const is_in_top_layer = (element: Element): boolean => {
 	try {
 		return element.matches(':modal, :popover-open');
 	} catch {
@@ -135,20 +131,74 @@ const escapes_ancestors = (element: Element, position: string): boolean => {
 	}
 };
 
-/** The ancestors of `anchor` that clip it, nearest first. */
+/** The properties that make an element the containing block of all its descendants, unless `none`. */
+const CONTAINING_PROPERTIES = [
+	'transform',
+	'translate',
+	'rotate',
+	'scale',
+	'perspective',
+	'filter',
+	'backdrop-filter'
+];
+
+const will_change = (style: CSSStyleDeclaration): Array<string> =>
+	style.getPropertyValue('will-change').split(/,\s*/);
+
+/**
+ * Whether an element of `style` is the containing block of the `absolute` and
+ * `fixed` descendants it's nearest to, whatever its own `position`: from
+ * CSS Transforms, Filter Effects, Containment, and Will Change, the editor's
+ * drafts (https://drafts.csswg.org/css-position-3/#def-cb lists where).
+ */
+const contains_fixed = (style: CSSStyleDeclaration): boolean =>
+	CONTAINING_PROPERTIES.some((property) => {
+		const value = style.getPropertyValue(property);
+		return !!value && value !== 'none';
+	}) ||
+	style.getPropertyValue('transform-style') === 'preserve-3d' ||
+	/paint|layout|strict|content/.test(style.getPropertyValue('contain')) ||
+	// these turn containment on without `contain` computing to it
+	/auto|hidden/.test(style.getPropertyValue('content-visibility')) ||
+	will_change(style).some(
+		(property) =>
+			property === 'contain' ||
+			property === 'content-visibility' ||
+			property === 'transform-style' ||
+			CONTAINING_PROPERTIES.includes(property)
+	);
+
+/**
+ * The ancestors of `anchor` that clip it, nearest first: those on its
+ * containing block chain. An `absolute` or `fixed` element escapes the
+ * ancestors short of its containing block, whatever their `overflow`.
+ */
 const to_clipping_ancestors = (anchor: Element): Array<ClippingAncestor> => {
 	const found: Array<ClippingAncestor> = [];
-	if (escapes_ancestors(anchor, getComputedStyle(anchor).position)) return found;
+	if (is_in_top_layer(anchor)) return found;
+	let position = getComputedStyle(anchor).position;
 	for (
 		let element = anchor.parentElement;
 		element && element !== document.body && element !== document.documentElement;
 		element = element.parentElement
 	) {
 		const style = getComputedStyle(element);
-		const clips_x = style.overflowX !== 'visible';
-		const clips_y = style.overflowY !== 'visible';
-		if (clips_x || clips_y) found.push({ element, clips_x, clips_y });
-		if (escapes_ancestors(element, style.position)) break;
+		// no box, so it neither clips nor contains
+		if (style.display === 'contents') continue;
+		const on_chain =
+			(position !== 'absolute' && position !== 'fixed') ||
+			(position === 'absolute' &&
+				(style.position !== 'static' || will_change(style).includes('position'))) ||
+			contains_fixed(style);
+		if (on_chain) {
+			// `overflow` doesn't apply to an inline box
+			const clips = style.display !== 'inline';
+			const clips_x = clips && style.overflowX !== 'visible';
+			const clips_y = clips && style.overflowY !== 'visible';
+			if (clips_x || clips_y) found.push({ element, clips_x, clips_y });
+			position = style.position;
+		}
+		if (is_in_top_layer(element)) break;
 	}
 	return found;
 };
@@ -165,6 +215,16 @@ const to_clip_box = ({ element, clips_x, clips_y }: ClippingAncestor): BoxEdges 
 		right: clips_x ? left + element.clientWidth : Infinity
 	};
 };
+
+/**
+ * Whether content placed by `place_at_anchor` is hidden because its anchor is
+ * out of view or gone, or because what it's inside is. For what acts on the content being shown, like a
+ * listener for Escape.
+ *
+ * @param element - the element `place_at_anchor` is attached to
+ */
+export const anchored_is_out_of_view = (element: HTMLElement | null | undefined): boolean =>
+	!!element && getComputedStyle(element).visibility === 'hidden';
 
 /** A used margin in pixels; `auto` and what jsdom leaves unset count as none. */
 const to_pixels = (value: string): number => parseFloat(value) || 0;

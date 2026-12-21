@@ -19,4 +19,6 @@
 	x
 </button>
 <!-- an attribute of the element's own after the spread wins -->
-<button type="button" class="own" {...tooltip(text, { label: true })} aria-label="mine">x</button>
+<button type="button" class="own" {...tooltip(text_fn ?? text, { label: true })} aria-label="mine">
+	x
+</button>

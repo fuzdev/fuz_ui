@@ -323,6 +323,52 @@ describe('place_at_anchor', () => {
 			assert.strictEqual(content.style.visibility, 'hidden');
 		});
 
+		test.each(['inline', 'contents'])('an ancestor of `display: %s` clips nothing', (display) => {
+			const wrapper = create_scroller();
+			wrapper.append(anchor);
+			wrapper.style.display = display;
+
+			place();
+			assert.strictEqual(content.style.visibility, '');
+		});
+
+		test('an absolute anchor is clipped only from its containing block up', () => {
+			const outer = document.createElement('div');
+			outer.style.position = 'relative';
+			document.body.append(outer);
+			cleanups.push(() => outer.remove());
+			const scroller = create_scroller();
+			outer.append(scroller);
+			scroller.append(anchor);
+			anchor.style.position = 'absolute';
+			stub_rect(scroller, { top: 0, left: 0, width: 800, height: 100 });
+
+			place();
+			assert.strictEqual(content.style.visibility, '', 'the static scroller is escaped');
+			assert.strictEqual(content.style.top, '320px');
+		});
+
+		test.each([
+			['position', 'relative'],
+			['transform', 'translateX(1px)'],
+			['contain', 'paint'],
+			['will-change', 'opacity, transform'],
+			['will-change', 'position'],
+			['transform-style', 'preserve-3d'],
+			['content-visibility', 'auto']
+		])('an ancestor with `%s: %s` clips an absolute anchor', (property, value) => {
+			const scroller = create_scroller();
+			scroller.append(anchor);
+			scroller.style.setProperty(property, value);
+			anchor.style.position = 'absolute';
+			stub_rect(scroller, { top: 0, left: 0, width: 800, height: 100 });
+			Object.defineProperty(scroller, 'clientWidth', { configurable: true, value: 800 });
+			Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 100 });
+
+			place();
+			assert.strictEqual(content.style.visibility, 'hidden');
+		});
+
 		test('a fixed anchor is clipped by no ancestor', () => {
 			const scroller = create_scroller();
 			scroller.append(anchor);

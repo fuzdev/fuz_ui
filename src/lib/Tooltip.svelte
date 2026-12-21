@@ -8,7 +8,7 @@
 	 * own for content with formatting: `children` in place of `text`, never
 	 * anything to interact with, since a tooltip takes no focus. It stays in
 	 * the document while hidden, so the trigger's `aria-describedby` (or
-	 * `aria-labelledby`) always has its target, the server render included.
+	 * `aria-labelledby`), written once the two attach, always has its target.
 	 *
 	 * It sits against the trigger wherever it renders, so put it where it does
 	 * no harm: inside the same modal `<dialog>` as the trigger, where it has

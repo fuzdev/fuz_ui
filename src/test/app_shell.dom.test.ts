@@ -21,6 +21,7 @@ import AppShell from '#lib/AppShell.svelte';
 import { SidebarState } from '#lib/sidebar_state.svelte.ts';
 import { Popover } from '#lib/popover.svelte.ts';
 import { stub_match_media, type MatchMediaStub } from './match_media_test_helpers.ts';
+import { stub_rect } from './placement_test_helpers.ts';
 
 vi.mock('$app/navigation', () => ({ afterNavigate: vi.fn() }));
 
@@ -170,6 +171,8 @@ describe('AppShell Escape', () => {
 		const popover = new Popover();
 		const content = document.createElement('div');
 		shell.link.after(content);
+		// jsdom lays nothing out, and a popover with its trigger out of view leaves Escape alone
+		stub_rect(shell.link, { top: 100, left: 20, width: 40, height: 20 });
 		const detach_trigger = popover.trigger(shell.link);
 		const detach_content = popover.content(content);
 		cleanups.push(() => {

@@ -3,6 +3,8 @@ import { EMPTY_OBJECT } from '@fuzdev/fuz_util/object.ts';
 import type { Attachment } from 'svelte/attachments';
 import type { ComponentProps, Snippet } from 'svelte';
 
+import { insert_in_layer } from './top_layer.ts';
+
 import {
 	contextmenu_open,
 	type ContextmenuOpenOptions,
@@ -382,7 +384,7 @@ export const contextmenu_popover_attachment =
 		if (!el.showPopover) return;
 		const host = contextmenu_resolve_popover_host(contextmenu.target);
 		// reparent before showing - moving a shown popover would hide it
-		if (host) host.appendChild(el);
+		if (host) insert_in_layer(host, el);
 		// guard the reactive re-run when the `contextmenu` prop changes identity -
 		// `showPopover()` throws on an already-shown popover
 		if (!el.matches(':popover-open')) el.showPopover();
@@ -393,6 +395,8 @@ export const contextmenu_popover_attachment =
 		host.addEventListener('close', onclose);
 		return () => {
 			host.removeEventListener('close', onclose);
+			// moved out of the block that rendered it, whose removal misses it
+			el.remove();
 		};
 	};
 

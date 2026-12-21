@@ -9,7 +9,7 @@
  */
 
 import { describe, test, assert, vi, beforeEach, afterEach } from 'vitest';
-import { flushSync } from 'svelte';
+import { flushSync, untrack } from 'svelte';
 
 import { Popover } from '#lib/popover.svelte.ts';
 import type { Position } from '#lib/position_helpers.ts';
@@ -37,13 +37,6 @@ const create_test_elements = (): TestElements => {
 	stub_rect(trigger, { top: 300, left: 400, width: 40, height: 20 });
 	stub_size(content, 100, 50);
 	return { container, trigger, content };
-};
-
-/** Dispatches a click on `document` with the given node as `event.target`. */
-const dispatch_outside_click = (target: Node = document.body): void => {
-	const event = new Event('click', { bubbles: true, cancelable: true });
-	Object.defineProperty(event, 'target', { value: target });
-	document.dispatchEvent(event);
 };
 
 /** Asserts a single inline style property value. */
@@ -135,6 +128,27 @@ describe('Popover', () => {
 			assert.strictEqual(popover.visible, false);
 			popover.toggle(false);
 			assert.strictEqual(popover.visible, false);
+		});
+
+		test('an effect that calls one is not rerun by another', () => {
+			let runs = 0;
+			const cleanup = $effect.root(() => {
+				$effect(() => {
+					runs++;
+					popover.toggle();
+				});
+			});
+			try {
+				attach(popover.trigger(els.trigger));
+				flushSync();
+				assert.isTrue(popover.visible);
+				popover.hide();
+				flushSync();
+				assert.isFalse(popover.visible);
+				assert.strictEqual(runs, 1);
+			} finally {
+				cleanup();
+			}
 		});
 
 		test('does not throw without attached elements', () => {
@@ -357,50 +371,127 @@ describe('Popover', () => {
 	// --- outside click ---
 
 	describe('outside click', () => {
+		beforeEach(() => {
+			vi.useFakeTimers();
+			attach(popover.trigger(els.trigger));
+		});
+
+		afterEach(() => {
+			vi.useRealTimers();
+		});
+
+		const press_pointer = (target: Element): void => {
+			target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+		};
+
+		/** A click, with the `detail` of zero that a keyboard's has unless given, and what waits for it. */
+		const click_only = (target: Element, detail = 0): void => {
+			target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail }));
+			vi.advanceTimersByTime(1);
+		};
+
+		/** Clicks `target` as a pointer does, pressing `pressed`. */
+		const click = (target: Element, pressed = target): void => {
+			press_pointer(pressed);
+			click_only(target, 1);
+		};
+
+		/** Shows the popover, its listeners added: Svelte's `on` defers those for pointer events. */
+		const open = (): void => {
+			attach(popover.content(els.content));
+			popover.show();
+			flushSync();
+		};
+
+		const append_button = (): HTMLButtonElement => {
+			const button = document.createElement('button');
+			document.body.append(button);
+			cleanups.push(() => button.remove());
+			return button;
+		};
+
 		test('hides popover when clicking outside', () => {
-			attach(popover.trigger(els.trigger));
-			attach(popover.content(els.content));
-
-			popover.show();
-			dispatch_outside_click();
-
-			assert.strictEqual(popover.visible, false);
+			open();
+			click(document.body);
+			assert.isFalse(popover.visible);
 		});
 
-		test('clicking trigger or content does not dismiss', () => {
-			attach(popover.trigger(els.trigger));
-			attach(popover.content(els.content));
-			popover.show();
-
-			dispatch_outside_click(els.content);
-			assert.strictEqual(popover.visible, true);
-
-			dispatch_outside_click(els.trigger);
-			assert.strictEqual(popover.visible, true);
-		});
-
-		test('clicking deeply nested content child does not dismiss', () => {
-			attach(popover.trigger(els.trigger));
-			attach(popover.content(els.content));
-
-			const wrapper = document.createElement('div');
+		test('clicking the trigger or the content, however deep, is not outside', () => {
 			const nested = document.createElement('em');
-			wrapper.appendChild(nested);
-			els.content.appendChild(wrapper);
+			els.content.appendChild(document.createElement('div')).append(nested);
+			open();
+			click(els.content);
+			assert.isTrue(popover.visible);
+			click(nested);
+			assert.isTrue(popover.visible);
+			click(els.trigger);
+			assert.isFalse(popover.visible, 'toggled by the trigger, once');
+		});
 
-			popover.show();
-			dispatch_outside_click(nested);
-			assert.strictEqual(popover.visible, true);
+		test('a click a listener swallows still hides it, like the trigger of another', () => {
+			const other = new Popover();
+			const button = append_button();
+			attach(other.trigger(button));
+			open();
+			click(button);
+			assert.isFalse(popover.visible);
+			assert.isTrue(other.visible);
+			other.hide();
+		});
+
+		test('a click on content that it removes is inside', () => {
+			const item = document.createElement('button');
+			els.content.append(item);
+			item.addEventListener('click', () => item.remove());
+			open();
+			click(item);
+			assert.isTrue(popover.visible);
+		});
+
+		test('a press inside that ends outside, like a drag, leaves it open', () => {
+			open();
+			click(document.body, els.content);
+			assert.isTrue(popover.visible);
+			click(document.body);
+			assert.isFalse(popover.visible, 'the next click counts');
+		});
+
+		test("a press inside that came to no click doesn't hold back the keyboard's", () => {
+			open();
+			press_pointer(els.content);
+			click_only(document.body);
+			assert.isFalse(popover.visible);
+		});
+
+		test('an `onclick` elsewhere can show it, open already or not', () => {
+			const button = append_button();
+			button.addEventListener('click', () => popover.show());
+			attach(popover.content(els.content));
+			click(button);
+			assert.isTrue(popover.visible);
+			click(button);
+			assert.isTrue(popover.visible);
+			click(document.body);
+			assert.isFalse(popover.visible);
+		});
+
+		test('an `onclick` elsewhere can toggle it', () => {
+			const button = append_button();
+			button.addEventListener('click', () => popover.toggle());
+			attach(popover.content(els.content));
+			click(button);
+			assert.isTrue(popover.visible);
+			click(button);
+			assert.isFalse(popover.visible);
 		});
 
 		test('outside click does not dismiss when content element is missing', () => {
 			// only the trigger attached: the listener is registered, but its guard
 			// requires both elements
-			attach(popover.trigger(els.trigger));
 			popover.show();
-
-			dispatch_outside_click();
-			assert.strictEqual(popover.visible, true);
+			flushSync();
+			click(document.body);
+			assert.isTrue(popover.visible);
 		});
 	});
 
@@ -634,6 +725,34 @@ describe('Popover', () => {
 				assert.strictEqual(document.activeElement, els.trigger);
 			});
 
+			test('one out of view is passed over', async () => {
+				const other = add_popover();
+				attach(popover.trigger(els.trigger));
+				attach(popover.content(els.content));
+				popover.show();
+				other.popover.show();
+				stub_rect(other.els.trigger, { top: -100, left: 400, width: 40, height: 20 });
+				await next_frame();
+
+				press('Escape');
+				assert.isTrue(other.popover.visible);
+				assert.isFalse(popover.visible);
+				assert.isFalse(press('Escape').defaultPrevented, 'left for what is in view');
+			});
+
+			test('one nested in another that is out of view is passed over too', async () => {
+				attach(popover.trigger(els.trigger));
+				attach(popover.content(els.content));
+				popover.show();
+				const inner = add_popover(els.content);
+				inner.popover.show();
+				stub_rect(els.trigger, { top: -100, left: 400, width: 40, height: 20 });
+				await next_frame();
+				assert.strictEqual(els.content.style.visibility, 'hidden');
+				assert.isFalse(press('Escape').defaultPrevented);
+				assert.isTrue(inner.popover.visible);
+			});
+
 			test('a popover whose content tore down leaves Escape to the older one', () => {
 				attach(popover.trigger(els.trigger));
 				attach(popover.content(els.content));
@@ -693,17 +812,64 @@ describe('Popover', () => {
 	// --- class management ---
 
 	describe('cleanup', () => {
-		test('trigger cleanup removes click handler', () => {
+		test('trigger cleanup removes the click handler and hides it', async () => {
 			const trigger_cleanup = popover.trigger(els.trigger);
 
 			els.trigger.click();
 			assert.strictEqual(popover.visible, true);
 
 			trigger_cleanup?.();
+			await Promise.resolve();
+			assert.strictEqual(popover.visible, false, 'nothing left to sit against');
 
 			// click no longer toggles
 			els.trigger.click();
-			assert.strictEqual(popover.visible, true);
+			assert.strictEqual(popover.visible, false);
+		});
+
+		test('a trigger that takes the place of another leaves it open', async () => {
+			const first_cleanup = popover.trigger(els.trigger);
+			popover.show();
+			first_cleanup?.();
+			const second_cleanup = popover.trigger(document.createElement('button'));
+			await Promise.resolve();
+			assert.strictEqual(popover.visible, true, 'the old one detached first');
+
+			attach(popover.trigger(els.trigger));
+			second_cleanup?.();
+			await Promise.resolve();
+			assert.strictEqual(popover.visible, true, 'the new one attached first');
+		});
+
+		test('a trigger that takes the place of another names the content', () => {
+			const first_cleanup = popover.trigger(els.trigger);
+			attach(popover.content(els.content));
+			popover.show();
+			first_cleanup?.();
+			const replacement = document.createElement('button');
+			attach(popover.trigger(replacement));
+			assert.ok(replacement.id);
+			assert.strictEqual(els.content.getAttribute('aria-labelledby'), replacement.id);
+		});
+
+		test('content rendered only while visible leaves the trigger collapsed', () => {
+			attach(popover.trigger(els.trigger));
+			// as `{#if popover.visible}` does: the teardown runs from the change itself
+			attach(
+				$effect.root(() => {
+					$effect(() => {
+						if (!popover.visible) return undefined;
+						return untrack(() => popover.content(els.content)) ?? undefined;
+					});
+				})
+			);
+			popover.show();
+			flushSync();
+			assert.strictEqual(els.trigger.getAttribute('aria-expanded'), 'true');
+			popover.hide();
+			flushSync();
+			assert.strictEqual(els.trigger.getAttribute('aria-expanded'), 'false');
+			assert.isFalse(els.trigger.hasAttribute('aria-controls'));
 		});
 
 		test('content cleanup hides the popover, with nothing left to show', () => {
@@ -716,7 +882,7 @@ describe('Popover', () => {
 			assert.strictEqual(els.trigger.getAttribute('aria-expanded'), 'false');
 		});
 
-		test('a stale content cleanup leaves the newer content shown', () => {
+		test('a stale content cleanup leaves the newer content shown', async () => {
 			const replacement = document.createElement('div');
 			document.body.append(replacement);
 			cleanups.push(() => replacement.remove());
@@ -727,7 +893,8 @@ describe('Popover', () => {
 
 			stale_cleanup?.();
 			assert.strictEqual(popover.visible, true);
-			dispatch_outside_click();
+			document.body.click();
+			await new Promise((resolve) => setTimeout(resolve));
 			assert.strictEqual(popover.visible, false, 'still listening');
 		});
 	});

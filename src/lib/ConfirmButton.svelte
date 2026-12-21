@@ -21,6 +21,7 @@
 	 * an icon-only trigger and a description of one with a `label` or
 	 * `children`, whose content names it; and on the confirm button, as
 	 * "confirm" and the title. The trigger's hides while the popover is open.
+	 * An `aria-label` of your own names the trigger in place of the title.
 	 *
 	 * @example
 	 * ```svelte
@@ -175,11 +176,13 @@
 		{#if popover_content_prop}
 			{@render popover_content_prop(popover, () => confirm(popover))}
 		{:else}
+			{@const confirm_tooltip = tooltip(confirm_title, { label: !popover_button_content })}
 			<button
 				type="button"
 				onclick={() => confirm(popover)}
-				{...tooltip(confirm_title, { label: !popover_button_content })}
+				{...confirm_tooltip}
 				{...popover_button_attrs}
+				aria-label={popover_button_attrs?.['aria-label'] ?? confirm_tooltip['aria-label']}
 				class={[
 					'palette_c background-color:var(--paper_100)',
 					{ icon_button: !popover_button_content },
@@ -198,11 +201,23 @@
 </PopoverButton>
 
 {#snippet button_default(popover: Popover)}
+	<!-- `aria-label` comes again after the props, which can hold it undefined -->
 	<!-- the content names a trigger with any; the tooltip is out of the way of an open popover -->
 	{@const trigger_tooltip = title
-		? tooltip(title, { label: !children && label === undefined, disabled: popover.visible })
+		? tooltip(title, {
+				label: !children && label === undefined,
+				get disabled() {
+					return popover.visible;
+				}
+			})
 		: undefined}
-	<PendingButton {pending} {...rest} {...trigger_tooltip} {@attach popover.trigger}>
+	<PendingButton
+		{pending}
+		{...trigger_tooltip}
+		{...rest}
+		aria-label={rest['aria-label'] ?? trigger_tooltip?.['aria-label']}
+		{@attach popover.trigger}
+	>
 		{#if children}
 			{@render children(popover, () => confirm(popover))}
 		{:else if label !== undefined}

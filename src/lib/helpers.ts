@@ -40,3 +40,12 @@ export const dedent_continuation_lines = (text: string): string => {
 	const width = prefix?.length ?? 0;
 	return lines.map((line, i) => (i === 0 ? line : line.trim() ? line.slice(width) : '')).join('\n');
 };
+
+/**
+ * Creates an id for an element made in the browser. Not for one the server
+ * renders too, which takes `$props.id()` so the two match.
+ *
+ * @param prefix - what the id names, like `tooltip`
+ */
+export const create_client_id = (prefix: string): string =>
+	`${prefix}-${Math.random().toString(36).substring(2)}`;

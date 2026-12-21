@@ -32,6 +32,9 @@
 		 * names it. Defaults to the `copy_to_clipboard` text.
 		 */
 		title?: string | undefined;
+		/**
+		 * How long the button shows that it copied, or failed to, in milliseconds.
+		 */
 		copied_display_duration?: number;
 		allow_copying_empty_string?: boolean;
 		/**
@@ -44,6 +47,8 @@
 
 	const get_texts = fuz_ui_texts_context.get();
 	const texts = $derived(get_texts());
+
+	const tooltip_props = $derived(tooltip(title ?? texts.copy_to_clipboard(), { label: !children }));
 
 	// These are for visual feedback
 	let copied = $state.raw(false);
@@ -62,22 +67,23 @@
 			copied = true;
 		} catch (_err) {
 			failed = true;
-			return;
 		}
 
 		// Reset after display duration
 		copy_timeout = setTimeout(() => {
 			copied = false;
+			failed = false;
 		}, copied_display_duration);
 
-		oncopy?.(text, e);
+		if (copied) oncopy?.(text, e);
 	};
 </script>
 
 <button
 	type="button"
-	{...tooltip(title ?? texts.copy_to_clipboard(), { label: !children })}
+	{...tooltip_props}
 	{...rest}
+	aria-label={rest['aria-label'] ?? tooltip_props['aria-label']}
 	class={[
 		'copy-to-clipboard',
 		rest.class,

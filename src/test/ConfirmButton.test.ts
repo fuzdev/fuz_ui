@@ -309,6 +309,16 @@ describe('ConfirmButton', () => {
 		assert.isFalse(trigger.hasAttribute('aria-label'));
 	});
 
+	test("an aria-label of the trigger's own wins over the title", () => {
+		const { trigger } = mount_confirm({ label: undefined, 'aria-label': 'mine' });
+		assert.equal(trigger.getAttribute('aria-label'), 'mine');
+	});
+
+	test('an aria-label passed as undefined leaves the title as the name', () => {
+		const { trigger } = mount_confirm({ label: undefined, 'aria-label': undefined });
+		assert.equal(trigger.getAttribute('aria-label'), 'delete item');
+	});
+
 	test('the title shows as a tooltip on the trigger, out of the way while the popover is open', () => {
 		const { trigger } = mount_confirm();
 		const shown = (): Array<string | null> =>

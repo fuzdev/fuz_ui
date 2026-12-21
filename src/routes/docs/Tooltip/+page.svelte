@@ -106,14 +106,17 @@
 				A mouse or pen resting on the element shows it after a delay, <code>delay</code> in the
 				options, half a second unless set.
 			</li>
-			<li>Focus from the keyboard shows it at once.</li>
+			<li>
+				Focus from the keyboard shows it at once. Focus from a press shows none, a text field's
+				included, and neither does focus an Escape hands back, as when a dialog closes.
+			</li>
 			<li>
 				It stays for as long as the pointer is on the element or on the tooltip itself, or the focus
 				is on the element. There is no timeout.
 			</li>
 			<li>
-				Escape hides it without moving the pointer or the focus, and closes nothing around it: a
-				popover or dialog it sits in stays open.
+				Escape hides it without moving the pointer or the focus. A dialog it sits in stays open for
+				the next Escape, and a popover closes along with it.
 			</li>
 			<li>Pressing or activating the element hides it.</li>
 			<li>

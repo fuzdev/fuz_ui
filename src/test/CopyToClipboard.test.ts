@@ -1,0 +1,69 @@
+// @vitest-environment jsdom
+
+/**
+ * Tests for how `CopyToClipboard` shows what its last copy came to.
+ *
+ * @module
+ */
+
+import { describe, test, assert, vi, beforeEach, afterEach } from 'vitest';
+import { flushSync } from 'svelte';
+
+import CopyToClipboard from '#lib/CopyToClipboard.svelte';
+import { mount_component, unmount_component } from './test_helpers.ts';
+
+describe('CopyToClipboard', () => {
+	let mounted: ReturnType<typeof mount_component> | undefined;
+	let write_text: ReturnType<typeof vi.fn<(text: string) => Promise<void>>>;
+
+	beforeEach(() => {
+		vi.useFakeTimers();
+		write_text = vi.fn(() => Promise.resolve());
+		vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText: write_text } });
+		// jsdom has no Web Animations, which the icon's transition plays through
+		Element.prototype.animate ??= () => ({ cancel: () => {}, finished: Promise.resolve() }) as any;
+	});
+
+	afterEach(async () => {
+		if (mounted) await unmount_component(mounted.instance, mounted.container);
+		mounted = undefined;
+		vi.useRealTimers();
+		vi.unstubAllGlobals();
+	});
+
+	const copy = async (oncopy: () => void): Promise<HTMLButtonElement> => {
+		mounted = mount_component(CopyToClipboard, {
+			text: 'hi',
+			copied_display_duration: 500,
+			oncopy
+		});
+		flushSync();
+		const button = mounted.container.querySelector('button');
+		assert.ok(button);
+		button.click();
+		await vi.advanceTimersByTimeAsync(0);
+		flushSync();
+		return button;
+	};
+
+	test('shows a copy for its duration', async () => {
+		const oncopy = vi.fn();
+		const button = await copy(oncopy);
+		assert.isTrue(button.classList.contains('copied'));
+		assert.strictEqual(oncopy.mock.calls.length, 1);
+		await vi.advanceTimersByTimeAsync(500);
+		flushSync();
+		assert.isFalse(button.classList.contains('copied'));
+	});
+
+	test('shows a failure for its duration, with no `oncopy`', async () => {
+		write_text.mockRejectedValue(new Error('denied'));
+		const oncopy = vi.fn();
+		const button = await copy(oncopy);
+		assert.isTrue(button.classList.contains('failed'));
+		assert.strictEqual(oncopy.mock.calls.length, 0);
+		await vi.advanceTimersByTimeAsync(500);
+		flushSync();
+		assert.isFalse(button.classList.contains('failed'));
+	});
+});

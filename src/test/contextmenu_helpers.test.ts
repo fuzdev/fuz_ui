@@ -959,6 +959,25 @@ describe('contextmenu_popover_attachment', () => {
 		dialog.remove();
 	});
 
+	test('cleanup takes the menu out of the dialog, which its own block no longer can', () => {
+		const dialog = document.createElement('dialog');
+		document.body.appendChild(dialog);
+		const target = document.createElement('div');
+		dialog.appendChild(target);
+		vi.spyOn(target, 'closest').mockReturnValue(dialog);
+		contextmenu.open([], 0, 0, target);
+		el.showPopover = vi.fn();
+
+		const cleanup = contextmenu_popover_attachment(contextmenu)(el);
+		assert.strictEqual(el.parentNode, dialog);
+		assert.strictEqual(dialog.lastElementChild, target, 'the last element is still the last');
+		assert.ok(cleanup);
+		cleanup();
+		assert.isFalse(el.isConnected);
+
+		dialog.remove();
+	});
+
 	test('cleanup unsubscribes from the host dialog close event', () => {
 		const dialog = document.createElement('dialog');
 		document.body.appendChild(dialog);

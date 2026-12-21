@@ -173,12 +173,15 @@ the SvelteKit runtime.
   `disabled`, a read-only `visible` changed through `show`/`hide`/`toggle`,
   and the `trigger` and `content` attachments (attached as they are, with
   no params); the content is held against the trigger by `place_at_anchor`;
-  closes on an outside click or Escape (only the newest visible one, and
-  never past a `:modal` it isn't inside, preventing the default so
-  `AppShell`'s overlay stays open), and wires
-  `aria-expanded`/`aria-controls` on the trigger and `role="dialog"` +
-  `aria-labelledby` on the content. Its trigger listener swallows clicks,
-  and detaching the content hides it
+  closes on an outside click (judged in the capture phase, so one a listener
+  swallows counts, and acted on after the click, so another element's
+  `onclick` can `show` or `toggle` it; a press that starts inside doesn't
+  count) or Escape (only the newest one in view, and never past a `:modal`
+  it isn't inside, preventing the default so `AppShell`'s overlay stays
+  open), and wires `aria-expanded`/`aria-controls` on the trigger and
+  `role="dialog"` + `aria-labelledby` on the content. Its trigger listener swallows clicks,
+  and detaching the content, or the trigger with no other in its place,
+  hides it
 - `PopoverButton` - a `Popover` with a button (or a `button` snippet as a
   custom trigger), its own or one passed as `popover`; it sets `position`,
   `align`, and `disabled` on the popover from its props in one effect; it
@@ -194,21 +197,25 @@ the SvelteKit runtime.
   `title` is what's being confirmed, shown as a `tooltip` and not the
   browser's: the name of an icon-only trigger, a description of one with a
   `label` or `children` (whose content names it), and the confirm button's
-  with "confirm" before it
+  with "confirm" before it. An `aria-label` passed to it wins over the title
 - `tooltip_state.svelte.ts` - `tooltip(text, options?)`, props to spread on
   any element for a tooltip of text (`<button {...tooltip('copy')}>`; a
   string, or a function to change it in place), and `TooltipState` beneath
   it, with `trigger` and `content` attachments. Shows after `delay` on
-  mouse or pen hover and at once on keyboard focus (`:focus-visible`), not
-  from a touch; stays while the pointer is on the trigger or the tooltip,
-  or the focus is on the trigger, with no timeout; Escape (a capture
-  listener that prevents the default, so a `Popover`, `AppShell` overlay,
-  or `<dialog>` around it stays open) and pressing the trigger hide it. One
-  shows at a time page-wide, and the next skips its delay just after one
-  hides. `tooltip` puts the text on the element as `aria-description`, or
-  as `aria-label` with `label` (the form for an icon-only button in place
-  of a `title`), so it's in the server render, and mounts its surface when
-  the pointer or the focus first arrives, hidden from assistive technology.
+  mouse or pen hover and at once on keyboard focus (`:focus-visible`, unless
+  the last input was a press or an Escape, so not on a click into a text
+  field or on focus a closing dialog returns), not from a touch; stays while
+  the pointer is on the trigger or the tooltip, or the focus is on the
+  trigger, with no timeout; Escape (a capture listener that prevents the
+  default, so an `AppShell` overlay or `<dialog>` around it stays open,
+  except inside a popover, which closes on the same key) and pressing the
+  trigger hide it. One shows at a time page-wide, and the next skips its
+  delay just after one hides. `tooltip` puts the text on the element as
+  `aria-description`, or as `aria-label` with `label` (the form for an
+  icon-only button in place of a `title`), through a getter on the props, so
+  it's in the server render, follows text from a function, and gives way to
+  an attribute spread after it, and mounts its surface when the pointer or
+  the focus first arrives, hidden from assistive technology.
   A `TooltipState` with a `Tooltip` of your own references the content
   instead (`aria-describedby`, or `aria-labelledby` with `label`)
 - `Tooltip` - a tooltip's surface, a `<span role="tooltip">` whose `margin`
@@ -217,7 +224,7 @@ the SvelteKit runtime.
   document while hidden so the ARIA reference always resolves, inside the
   trigger's modal `<dialog>` when it has one. `tooltip` mounts its own, in
   `document.body`, moving it on show into the trigger's `<dialog>` or
-  popover
+  popover, ahead of the last element there so that one stays `:last-child`
 - `Contextmenu*` - context menu system (Root, Menu, Entry, LinkEntry, TextEntry,
   CopyEntry, ToggleEntry, Submenu, Separator, Icon); `ContextmenuMenu` is the
   open-menu surface shared by the two roots, which own gesture detection, and
@@ -395,6 +402,10 @@ mdz itself (`Mdz`, `MdzRoot`, `MdzStream`, the preprocessor) lives in `@fuzdev/m
   viewport coordinates: `to_anchored_edges`, `to_anchored_placement`
   (which fits through `position_flip_to_fit` and `edges_slide_to_fit`),
   `to_available_size`, and `box_intersect`
+- `top_layer.ts` - for surfaces in the top layer: `to_enclosing_layer`,
+  `insert_in_layer` (ahead of the layer's last element, so that one stays
+  `:last-child`), and `modal_excludes`, whether Escape belongs to an open
+  modal; behind `Popover`, `TooltipState`, and the contextmenu
 - `sparkline.ts` - pure geometry behind `Sparkline`: polyline points, thinned
   alpha-gradient stops, end-dot position
 - `contextmenu_state.svelte.ts` - context menu state management

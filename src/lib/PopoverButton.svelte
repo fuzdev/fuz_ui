@@ -60,7 +60,7 @@
 	 */
 
 	import type { SvelteHTMLElements } from 'svelte/elements';
-	import { untrack, type Snippet } from 'svelte';
+	import type { Snippet } from 'svelte';
 	import { scale } from 'svelte/transition';
 	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
 
@@ -113,18 +113,12 @@
 		disabled: popover.disabled
 	};
 
-	// the props reach the popover here; the writes are untracked, so what
-	// setting `disabled` reads of the popover doesn't rerun it
+	// the props reach the popover here
 	$effect.pre(() => {
-		const next_position = position ?? defaults.position;
-		const next_align = align ?? defaults.align;
+		popover.position = position ?? defaults.position;
+		popover.align = align ?? defaults.align;
 		// a disabled button can't open it, and closes it if open
-		const next_disabled = !!rest.disabled || defaults.disabled;
-		untrack(() => {
-			popover.position = next_position;
-			popover.align = next_align;
-			popover.disabled = next_disabled;
-		});
+		popover.disabled = !!rest.disabled || defaults.disabled;
 	});
 </script>
 

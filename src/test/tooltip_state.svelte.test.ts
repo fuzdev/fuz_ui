@@ -90,6 +90,7 @@ describe('TooltipState', () => {
 		vi.useFakeTimers();
 		now += 60_000;
 		vi.setSystemTime(now);
+		press('Tab'); // the last input, whatever the test before ended on
 		els = create_test_elements();
 		state = new TooltipState();
 		cleanups = [];
@@ -161,6 +162,23 @@ describe('TooltipState', () => {
 				// disabling hides it
 				'false right end 0 true'
 			]);
+		});
+
+		test('an effect that shows it is not rerun by hiding it', () => {
+			let runs = 0;
+			const cleanup = $effect.root(() => {
+				$effect(() => {
+					runs++;
+					state.show();
+				});
+			});
+			cleanups.push(cleanup);
+			flushSync();
+			assert.isTrue(state.visible);
+			state.hide();
+			flushSync();
+			assert.isFalse(state.visible);
+			assert.strictEqual(runs, 1);
 		});
 
 		test('showing and hiding do not rerun the attachments', () => {
@@ -333,6 +351,25 @@ describe('TooltipState', () => {
 			assert.isFalse(state.visible);
 		});
 
+		test('focus that a press brings shows nothing, even where it would be visible', () => {
+			attach_both();
+			pointer(document.body, 'pointerdown');
+			els.trigger.focus();
+			assert.isFalse(state.visible, 'like a text field clicked into');
+
+			els.trigger.blur();
+			press('Tab');
+			els.trigger.focus();
+			assert.isTrue(state.visible);
+		});
+
+		test('focus that Escape returns shows nothing', () => {
+			attach_both();
+			press('Escape');
+			els.trigger.focus();
+			assert.isFalse(state.visible, 'like the opener of a dialog it closed');
+		});
+
 		test('blur keeps it while the pointer is on the trigger, until that leaves', () => {
 			attach_both();
 			pointer(els.trigger, 'pointerenter');
@@ -457,6 +494,7 @@ describe('TooltipState', () => {
 			assert.isFalse(state.visible);
 
 			els.trigger.blur();
+			press('Tab');
 			els.trigger.focus();
 			assert.isTrue(state.visible);
 		});
@@ -486,15 +524,17 @@ describe('TooltipState', () => {
 			assert.isFalse(press('Escape').defaultPrevented);
 		});
 
-		test('closes before a popover around it, which stays open', () => {
+		test('goes on to close a popover around it', () => {
 			const popover = new Popover();
 			const popover_content = document.createElement('div');
+			popover_content.setAttribute('popover', 'manual'); // jsdom has no Popover API to set it for
 			document.body.append(popover_content);
 			cleanups.push(() => {
 				popover.hide();
 				popover_content.remove();
 			});
 			const popover_trigger = document.createElement('button');
+			stub_rect(popover_trigger, { top: 300, left: 400, width: 40, height: 20 });
 			document.body.append(popover_trigger);
 			cleanups.push(() => popover_trigger.remove());
 			attach(popover.trigger(popover_trigger));
@@ -504,12 +544,19 @@ describe('TooltipState', () => {
 			attach_both();
 			els.trigger.focus();
 
-			press('Escape', els.trigger);
+			const event = press('Escape', els.trigger);
 			assert.isFalse(state.visible);
-			assert.isTrue(popover.visible);
-
-			press('Escape', els.trigger);
 			assert.isFalse(popover.visible);
+			assert.isTrue(event.defaultPrevented, 'the popover took it, so no layer past it does');
+		});
+
+		test('is left alone while the trigger is out of view', () => {
+			attach_both();
+			stub_rect(els.trigger, { top: -100, left: 400, width: 40, height: 20 });
+			state.show();
+			assert.strictEqual(els.content.style.visibility, 'hidden');
+			assert.isFalse(press('Escape').defaultPrevented);
+			assert.isTrue(state.visible);
 		});
 
 		describe('with a modal open', () => {
@@ -539,6 +586,22 @@ describe('TooltipState', () => {
 
 			test('a tooltip inside the modal closes first', () => {
 				dialog.append(els.trigger);
+				attach_both();
+				state.show();
+				const event = press('Escape', els.trigger);
+				assert.isFalse(state.visible);
+				assert.isTrue(event.defaultPrevented);
+			});
+
+			test('with a second modal over the first, a tooltip in it closes first', () => {
+				const second = document.createElement('dialog');
+				document.body.append(second);
+				cleanups.push(() => second.remove());
+				second.append(els.trigger);
+				// `document.querySelector` finds the first one, underneath
+				const { closest } = els.trigger;
+				els.trigger.closest = ((s: string) =>
+					s === ':modal' ? second : closest.call(els.trigger, s)) as Element['closest'];
 				attach_both();
 				state.show();
 				const event = press('Escape', els.trigger);
@@ -815,6 +878,7 @@ describe('tooltip', () => {
 		vi.useFakeTimers();
 		now += 60_000;
 		vi.setSystemTime(now);
+		press('Tab'); // the last input, whatever the test before ended on
 		trigger = document.createElement('button');
 		document.body.append(trigger);
 		stub_rect(trigger, { top: 300, left: 400, width: 40, height: 20 });
@@ -830,8 +894,19 @@ describe('tooltip', () => {
 
 	/** Does what spreading the props on `node` does: sets the attributes and runs the attachment. */
 	const spread = (props: TooltipProps, node: HTMLElement = trigger): (() => void) => {
-		for (const [name, value] of Object.entries(props)) node.setAttribute(name, value as string);
-		const stops: Array<() => void> = [];
+		const stops: Array<() => void> = [
+			$effect.root(() => {
+				$effect(() => {
+					for (const [name, value] of Object.entries(props)) {
+						if (value) {
+							node.setAttribute(name, value as string);
+						} else {
+							node.removeAttribute(name);
+						}
+					}
+				});
+			})
+		];
 		for (const key of Object.getOwnPropertySymbols(props)) {
 			const cleanup = props[key]!(node);
 			if (cleanup) stops.push(cleanup);
@@ -860,8 +935,12 @@ describe('tooltip', () => {
 			assert.deepStrictEqual(Object.entries(props), [['aria-label', 'copy']]);
 		});
 
-		test('carry the first text of a function', () => {
-			assert.strictEqual(tooltip(() => 'now')['aria-description'], 'now');
+		test('carry the text of a function as it is when read', () => {
+			let text = 'now';
+			const props = tooltip(() => text);
+			assert.strictEqual(props['aria-description'], 'now');
+			text = 'later';
+			assert.strictEqual(props['aria-description'], 'later');
 		});
 
 		test('an empty string gives no props', () => {
@@ -984,6 +1063,31 @@ describe('tooltip', () => {
 		assert.strictEqual(surface.parentElement, popover);
 	});
 
+	test('the last element of a dialog or popover is still its last', () => {
+		const popover = document.createElement('div');
+		popover.setAttribute('popover', 'manual');
+		const last = document.createElement('p');
+		document.body.append(popover);
+		cleanups.push(() => popover.remove());
+		popover.append(trigger, last);
+		spread(tooltip('copy'));
+
+		trigger.focus();
+		flushSync();
+		const surface = find_surface();
+		assert.ok(surface);
+		assert.strictEqual(surface.parentElement, popover);
+		assert.strictEqual(popover.lastElementChild, last);
+
+		// the content changes between two showings, leaving the surface at the end
+		trigger.blur();
+		last.remove();
+		trigger.focus();
+		flushSync();
+		assert.strictEqual(surface.parentElement, popover);
+		assert.strictEqual(popover.lastElementChild, trigger);
+	});
+
 	test('shown again outside the dialog, it moves back to the body', () => {
 		const dialog = document.createElement('dialog');
 		document.body.append(dialog);
@@ -1036,10 +1140,41 @@ describe('tooltip', () => {
 		assert.strictEqual(trigger.getAttribute('aria-description'), 'copy', 'the text stays');
 	});
 
+	test('a `disabled` getter is followed in place', () => {
+		let open = $state(false);
+		const props = tooltip('copy', {
+			get disabled() {
+				return open;
+			}
+		});
+		spread(props);
+		trigger.focus();
+		flushSync();
+		const surface = find_surface();
+		assert.ok(surface);
+		assert.isFalse(surface.hidden);
+
+		open = true;
+		flushSync();
+		assert.isTrue(surface.hidden);
+		trigger.blur();
+		trigger.focus();
+		flushSync();
+		assert.isTrue(surface.hidden);
+
+		open = false;
+		flushSync();
+		trigger.blur();
+		trigger.focus();
+		flushSync();
+		assert.isFalse(surface.hidden);
+		assert.strictEqual(find_surface(), surface, 'the same surface throughout');
+	});
+
 	test('a function returning no text gives no attribute and no tooltip, until it has some', () => {
 		let text = $state('');
 		const props = tooltip(() => text, { delay: 0 });
-		assert.deepStrictEqual(Object.entries(props), [], 'nothing for the server render');
+		assert.isUndefined(props['aria-description'], 'nothing for the server render');
 		spread(props);
 		assert.isFalse(trigger.hasAttribute('aria-description'));
 		hover();
@@ -1074,6 +1209,7 @@ describe('tooltip, spread in a component', () => {
 		vi.useFakeTimers();
 		now += 60_000;
 		vi.setSystemTime(now);
+		press('Tab'); // the last input, whatever the test before ended on
 	});
 
 	afterEach(() => {
@@ -1152,6 +1288,66 @@ describe('tooltip, spread in a component', () => {
 		flushSync();
 		assert.strictEqual(button.getAttribute('aria-description'), 'two');
 		assert.deepStrictEqual(shown_texts(), ['two']);
+	});
+
+	test('text from a function stays current when the spread is evaluated again', () => {
+		let text = $state('one');
+		const props = $state({ text_fn: () => text, label: false });
+		mounted = mount_component(TooltipPropsHarness, props);
+		flushSync();
+		const button = find_button();
+		text = 'two';
+		flushSync();
+		assert.strictEqual(button.getAttribute('aria-description'), 'two');
+
+		// the spread's first text is `one` again, which Svelte sees no change in
+		text = 'one';
+		props.text_fn = () => text;
+		flushSync();
+		assert.strictEqual(button.getAttribute('aria-description'), 'one');
+		text = 'three';
+		flushSync();
+		assert.strictEqual(button.getAttribute('aria-description'), 'three', 'still its own');
+	});
+
+	test("an attribute of the element's own wins, even one that starts as the same text", () => {
+		let text = $state('mine');
+		mounted = mount_component(TooltipPropsHarness, { text_fn: () => text });
+		flushSync();
+		const own = mounted.container.querySelector('button.own');
+		assert.ok(own);
+		assert.strictEqual(own.getAttribute('aria-label'), 'mine');
+		text = 'theirs';
+		flushSync();
+		assert.strictEqual(own.getAttribute('aria-label'), 'mine');
+	});
+
+	test('switching `label` leaves one attribute, over text that started empty', () => {
+		let text = $state('');
+		const props = $state({ text_fn: () => text, label: true });
+		mounted = mount_component(TooltipPropsHarness, props);
+		flushSync();
+		const button = find_button();
+		text = 'filled in';
+		flushSync();
+		assert.strictEqual(button.getAttribute('aria-label'), 'filled in');
+		props.label = false;
+		flushSync();
+		assert.isFalse(button.hasAttribute('aria-label'));
+		assert.strictEqual(button.getAttribute('aria-description'), 'filled in');
+	});
+
+	test('shown and torn down in one flush, it takes no Escape', () => {
+		const props = $state({ text: 'copy' });
+		mounted = mount_component(TooltipPropsHarness, props);
+		flushSync();
+		const button = find_button();
+		stub_rect(button, { top: 300, left: 400, width: 40, height: 20 });
+		props.text = 'copied';
+		button.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+		flushSync();
+		assert.deepStrictEqual(shown_texts(), []);
+		assert.isFalse(press('Escape').defaultPrevented);
 	});
 
 	test('unmounting removes the surface', () => {

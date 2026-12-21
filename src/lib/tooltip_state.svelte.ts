@@ -9,9 +9,11 @@
  * hover or focus (https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus):
  *
  * - It shows after `delay` when a mouse or pen enters the trigger, and at
- *   once when the trigger takes focus from the keyboard (`:focus-visible`,
- *   which a text field matches however it took focus). A touch shows none
- *   otherwise: a tap acts, and a long press belongs to the context menu.
+ *   once when the trigger takes the keyboard's focus (`:focus-visible`), but
+ *   not when a press or an Escape brought the focus there: a click into a
+ *   text field shows none, nor does a closing dialog handing the focus back.
+ *   A touch shows none: a tap acts, and a long press belongs to the context
+ *   menu.
  * - It stays while the pointer is over the trigger or the tooltip itself, or
  *   the focus is on the trigger, with no timeout, and hides when both have
  *   left. The pointer has `TOOLTIP_HIDE_DELAY` to cross the gap between them.
@@ -46,12 +48,13 @@
  * editor's draft).
  *
  * The Escape listener is on `document` in the capture phase, so it runs
- * before a `Popover`'s, and it prevents the default, which an enclosing
- * layer skips: a `Popover` or `AppShell`'s overlay stays open, and a modal
+ * before a `Popover`'s. Inside a popover, one Escape hides the tooltip and
+ * goes on to close the popover. Anywhere else it prevents the default, which
+ * an enclosing layer skips: `AppShell`'s overlay stays open, and a modal
  * `<dialog>` too, since a canceled `keydown` is no close request (HTML's
- * "close requests", from the living standard). An Escape another listener
- * already prevented is left alone, and so is one while a modal the trigger
- * isn't inside is open.
+ * "close requests", from the living standard). It leaves alone an Escape
+ * another listener already prevented, one while a modal the trigger isn't
+ * inside is open, and one while the tooltip is out of view with its trigger.
  *
  * The content is held against the trigger by `place_at_anchor`: in the top
  * layer, above the trigger unless that side has no room, with the content
@@ -91,7 +94,9 @@ import { createAttachmentKey, type Attachment } from 'svelte/attachments';
 import { on } from 'svelte/events';
 
 import type { CardinalPosition, Alignment } from './position_helpers.ts';
-import { place_at_anchor } from './anchor_placement.ts';
+import { anchored_is_out_of_view, place_at_anchor } from './anchor_placement.ts';
+import { create_client_id } from './helpers.ts';
+import { insert_in_layer, modal_excludes, to_enclosing_layer } from './top_layer.ts';
 import Tooltip from './Tooltip.svelte';
 
 /**
@@ -119,13 +124,18 @@ let visible_tooltip: TooltipState | null = null;
 let last_hidden_at = -Infinity;
 
 /**
- * The states `tooltip` made, whose trigger carries the text as an attribute
- * where others reference the content, and whose content moves on show to
- * wherever its trigger can reach it.
+ * Whether the last input on the page was a press or an Escape. Focus that
+ * follows one shows no tooltip, `:focus-visible` or not: a press puts it in
+ * a text field, and an Escape returns it to what opened the layer it closed.
  */
-const made_by_tooltip: WeakSet<TooltipState> = new WeakSet();
+let focus_is_quiet = false;
 
-const create_client_id = (): string => Math.random().toString(36).substring(2);
+// from the start, and not a first trigger's attaching: the press that mounts
+// the trigger comes before it
+if (typeof window !== 'undefined') {
+	window.addEventListener('keydown', (event) => (focus_is_quiet = event.key === 'Escape'), true);
+	window.addEventListener('pointerdown', () => (focus_is_quiet = true), true);
+}
 
 /** Whether the focus `element` has is one the browser would show: the keyboard's. */
 const focus_is_visible = (element: Element): boolean => {
@@ -141,7 +151,7 @@ const to_tokens = (element: Element, attribute: string): Array<string> =>
 	(element.getAttribute(attribute) ?? '').split(/\s+/).filter(Boolean);
 
 /**
- * Options for a `TooltipState`.
+ * Options for `tooltip`, and most of those for a `TooltipState`.
  */
 export interface TooltipOptions {
 	/**
@@ -171,10 +181,27 @@ export interface TooltipOptions {
 	 */
 	label?: boolean | undefined;
 	/**
-	 * Whether the tooltip can't show.
+	 * Whether the tooltip can't show. `tooltip` follows a getter here,
+	 * `{get disabled() { return open; }}`, in place, where a plain value that
+	 * changes has the spread evaluated again.
 	 * @default false
 	 */
 	disabled?: boolean | undefined;
+}
+
+/**
+ * Options for a `TooltipState`.
+ */
+export interface TooltipStateOptions extends TooltipOptions {
+	/**
+	 * Whether the trigger carries the text itself, as `tooltip` writes it, and
+	 * the content is a copy for the eye alone. Then the trigger gets no ARIA
+	 * reference to the content, and the content moves on show to where the
+	 * pointer can reach it: the dialog or popover the trigger is in, or
+	 * `document.body`.
+	 * @default false
+	 */
+	text_on_trigger?: boolean | undefined;
 }
 
 /**
@@ -196,6 +223,13 @@ export class TooltipState {
 	}
 
 	/**
+	 * `visible` for the logic here, which doesn't read the state: an effect that
+	 * calls `show` or `hide` would rerun on the change, and a teardown gets the
+	 * state's old value.
+	 */
+	#shown = false;
+
+	/**
 	 * The side of the trigger the tooltip sits on; it takes the opposite side
 	 * when this one has no room. Like `align`, setting it moves a visible
 	 * tooltip on the next frame.
@@ -215,6 +249,9 @@ export class TooltipState {
 	 */
 	readonly label: boolean;
 
+	/** Whether the trigger carries the text itself, and the content is only a copy. */
+	readonly #text_on_trigger: boolean;
+
 	#disabled: boolean = $state.raw()!;
 	/** Whether the tooltip can't show; setting it hides a visible one. */
 	get disabled(): boolean {
@@ -232,7 +269,7 @@ export class TooltipState {
 	#hover_trigger = false;
 	/** The pointer is over the content. */
 	#hover_content = false;
-	/** The trigger has the keyboard's focus, since it last took it. */
+	/** The trigger has focus that shows the tooltip, since it last took it. */
 	#focused = false;
 
 	#show_timer: ReturnType<typeof setTimeout> | undefined;
@@ -243,12 +280,13 @@ export class TooltipState {
 	/** What the trigger carries for the content: the element, the attribute, and the id in it. */
 	#link: { trigger: Element; attribute: string; id: string } | null = null;
 
-	constructor(options?: TooltipOptions) {
+	constructor(options?: TooltipStateOptions) {
 		this.position = options?.position ?? 'top';
 		this.align = options?.align ?? 'center';
 		this.delay = options?.delay ?? TOOLTIP_DELAY_DEFAULT;
 		this.label = options?.label ?? false;
 		this.#disabled = options?.disabled ?? false;
+		this.#text_on_trigger = options?.text_on_trigger ?? false;
 	}
 
 	/**
@@ -259,9 +297,10 @@ export class TooltipState {
 	 */
 	show(): void {
 		this.#clear_timers();
-		if (this.#visible || this.#disabled) return;
+		if (this.#shown || untrack(() => this.#disabled)) return;
 		if (visible_tooltip && visible_tooltip !== this) visible_tooltip.hide();
 		visible_tooltip = this;
+		this.#shown = true;
 		this.#visible = true;
 		this.#open_content();
 		this.#escape_cleanup = on(
@@ -269,10 +308,12 @@ export class TooltipState {
 			'keydown',
 			(event) => {
 				if (event.key !== 'Escape' || event.defaultPrevented) return;
-				// a modal the trigger isn't inside owns Escape (its close request)
-				const modal = document.querySelector(':modal');
-				if (modal && !(this.#trigger_element && modal.contains(this.#trigger_element))) return;
-				event.preventDefault();
+				// out of view with its trigger, so the key is for something else
+				if (anchored_is_out_of_view(this.#content_element)) return;
+				if (modal_excludes(this.#trigger_element)) return;
+				// a popover the trigger is in closes on the same key
+				const layer = to_enclosing_layer(this.#trigger_element);
+				if (!layer?.hasAttribute('popover')) event.preventDefault();
 				this.hide();
 			},
 			{ capture: true }
@@ -292,7 +333,8 @@ export class TooltipState {
 		this.#hover_trigger = false;
 		this.#hover_content = false;
 		this.#focused = false;
-		if (!this.#visible) return;
+		if (!this.#shown) return;
+		this.#shown = false;
 		this.#visible = false;
 		if (visible_tooltip === this) visible_tooltip = null;
 		last_hidden_at = Date.now();
@@ -335,7 +377,8 @@ export class TooltipState {
 				{ capture: true }
 			),
 			on(element, 'focusin', (event) => {
-				if (this.#focused || !focus_is_visible(event.target as Element)) return;
+				if (this.#focused || focus_is_quiet) return;
+				if (!focus_is_visible(event.target as Element)) return;
 				this.#focused = true;
 				this.show();
 			}),
@@ -368,7 +411,7 @@ export class TooltipState {
 		if (this.#content_element && this.#content_element !== node) this.#close_content();
 		this.#content_element = node;
 		if (!node.hasAttribute('role')) node.setAttribute('role', 'tooltip');
-		if (!node.id) node.id = `tooltip-${create_client_id()}`;
+		if (!node.id) node.id = create_client_id('tooltip');
 		this.#link_trigger();
 		const cleanups = [
 			on(node, 'pointerenter', (event) => {
@@ -382,15 +425,14 @@ export class TooltipState {
 				this.#schedule_hide();
 			})
 		];
-		// untracked, so showing and hiding don't rerun the attachment
-		if (untrack(() => this.#visible)) this.#open_content();
+		if (this.#shown) this.#open_content();
 		return () => {
 			for (const cleanup of cleanups) cleanup();
 			// a newer content node owns the state now
 			if (this.#content_element !== node) return;
 			// with nothing left to show: a visible state without content would still
 			// take the next Escape, and keep other tooltips from their delay
-			if (this.#visible) this.hide();
+			if (this.#shown) this.hide();
 			this.#unlink_trigger();
 			this.#content_element = null;
 		};
@@ -407,7 +449,7 @@ export class TooltipState {
 	#schedule_show(): void {
 		clearTimeout(this.#hide_timer);
 		this.#hide_timer = undefined;
-		if (this.#visible || this.#disabled || this.#show_timer !== undefined) return;
+		if (this.#shown || this.#disabled || this.#show_timer !== undefined) return;
 		const warm = visible_tooltip !== null || Date.now() - last_hidden_at < TOOLTIP_WARM_DURATION;
 		if (warm || this.delay <= 0) {
 			this.show();
@@ -423,7 +465,7 @@ export class TooltipState {
 	#schedule_hide(): void {
 		clearTimeout(this.#show_timer);
 		this.#show_timer = undefined;
-		if (!this.#visible) return;
+		if (!this.#shown) return;
 		clearTimeout(this.#hide_timer);
 		this.#hide_timer = setTimeout(() => {
 			this.#hide_timer = undefined;
@@ -434,13 +476,13 @@ export class TooltipState {
 	#open_content(): void {
 		const node = this.#content_element;
 		if (!node || this.#stop_placing) return;
-		if (made_by_tooltip.has(this)) {
-			// inside the trigger's modal dialog or popover, when it has one: outside a
-			// modal the content is inert, so the pointer couldn't rest on it, and
-			// outside a popover a click on it would be an outside click
-			const host = this.#trigger_element?.closest('dialog, [popover]') ?? document.body;
-			// moved before it shows: moving a shown popover hides it
-			if (node.parentNode !== host) host.appendChild(node);
+		if (this.#text_on_trigger) {
+			const layer = to_enclosing_layer(this.#trigger_element);
+			if (layer) {
+				insert_in_layer(layer, node);
+			} else if (node.parentNode !== document.body) {
+				document.body.append(node);
+			}
 		}
 		this.#stop_placing =
 			place_at_anchor(() => ({
@@ -463,13 +505,12 @@ export class TooltipState {
 	/**
 	 * Adds the content's id to the trigger's `aria-describedby`, or
 	 * `aria-labelledby` with `label`, beside any ids already there, once both
-	 * elements are attached. A state `tooltip` made adds none: its trigger
-	 * has the text itself.
+	 * elements are attached. With `text_on_trigger` there's none to add.
 	 */
 	#link_trigger(): void {
 		const trigger = this.#trigger_element;
 		const content = this.#content_element;
-		if (!trigger || !content || made_by_tooltip.has(this)) return;
+		if (!trigger || !content || this.#text_on_trigger) return;
 		const attribute = this.label ? 'aria-labelledby' : 'aria-describedby';
 		const id = content.id;
 		const link = this.#link;
@@ -500,9 +541,9 @@ export class TooltipState {
  */
 export interface TooltipProps {
 	/** The text, with `label`: the element's name. */
-	'aria-label'?: string;
+	'aria-label'?: string | undefined;
 	/** The text, without `label`: a description of the element. */
-	'aria-description'?: string;
+	'aria-description'?: string | undefined;
 	[attachment_key: symbol]: Attachment<HTMLElement | SVGElement>;
 }
 
@@ -520,9 +561,9 @@ export interface TooltipProps {
  * The spread is evaluated again, hiding a visible tooltip, when state its
  * arguments read changes. Pass the text as a function to change it in place.
  * Spread it before an `aria-label` or `aria-description` of your own for
- * that one to win. Empty text gives no tooltip: no props at all for an empty
- * string, and from a function, no attribute and nothing shown while it
- * returns one.
+ * that one to win, over text from a function too. Empty text gives no
+ * tooltip: no props at all for an empty string, and from a function, no
+ * attribute and nothing shown while it returns one.
  *
  * @param content - the tooltip's text, or a function returning it
  * @param options - where it sits, its delay, and whether it names the element
@@ -533,17 +574,17 @@ export const tooltip = (
 ): TooltipProps => {
 	if (content === '') return {};
 	const attribute = options?.label ? 'aria-label' : 'aria-description';
-	const to_text = typeof content === 'function' ? content : null;
-	// untracked, so text from a function doesn't have the spread evaluated again
-	const initial_text = to_text ? untrack(to_text) : (content as string);
+	const text_changes = typeof content === 'function';
+	const to_text = text_changes ? content : () => content;
 	const props: TooltipProps = {
 		[createAttachmentKey()]: (node) => {
-			const state = new TooltipState(options);
-			made_by_tooltip.add(state);
+			// untracked, so a getter in the options doesn't rerun the attachment
+			const state = untrack(() => new TooltipState({ ...options, text_on_trigger: true }));
 			let surface: Record<string, unknown> | undefined;
 			const mount_surface = (event: Event): void => {
-				// nothing that can't show it: a touch, or a disabled tooltip
+				// nothing that can't show it: a touch, quiet focus, or a disabled tooltip
 				if (surface || state.disabled) return;
+				if (event.type === 'focusin' && focus_is_quiet) return;
 				if (event instanceof PointerEvent && event.pointerType === 'touch') return;
 				// untracked, so nothing the mount reads reruns what called it
 				surface = untrack(() =>
@@ -554,7 +595,7 @@ export const tooltip = (
 							// the element has the text, so this copy is for the eye alone
 							'aria-hidden': 'true',
 							get text() {
-								return to_text ? to_text() : (content as string);
+								return to_text();
 							}
 						}
 					})
@@ -566,19 +607,13 @@ export const tooltip = (
 				on(node as HTMLElement, 'focusin', mount_surface)
 			];
 			const detach = state.trigger(node);
-			// text from a function changes in place, on the element too, and with
-			// none there's no tooltip
-			if (to_text) {
+			// with no text there's no tooltip, which text from a function can come to,
+			// and a `disabled` getter is followed the same way
+			if (text_changes || (options && 'disabled' in options)) {
 				cleanups.push(
 					$effect.root(() => {
 						$effect(() => {
-							const text = to_text();
-							if (text) {
-								node.setAttribute(attribute, text);
-							} else {
-								node.removeAttribute(attribute);
-							}
-							untrack(() => (state.disabled = !text || !!options?.disabled));
+							state.disabled = !to_text() || !!options?.disabled;
 						});
 					})
 				);
@@ -590,7 +625,13 @@ export const tooltip = (
 			};
 		}
 	};
-	// in the markup, so a server render carries it
-	if (initial_text) props[attribute] = initial_text;
+	// A getter, so the spread reads the text and writes it again when it changes,
+	// after the call that made these props, which isn't evaluated again and keeps
+	// its attachment. In the markup, so a server render carries it.
+	Object.defineProperty(props, attribute, {
+		enumerable: true,
+		configurable: true, // Svelte redefines it when it merges props for a component
+		get: () => to_text() || undefined
+	});
 	return props;
 };
