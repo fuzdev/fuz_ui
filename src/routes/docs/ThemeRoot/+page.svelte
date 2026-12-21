@@ -272,9 +272,9 @@
 		/>
 		<aside>
 			Importing <code>@fuzdev/fuz_css/style.css</code> or <code>theme.css</code> alongside
-			<code>virtual:fuz.css</code> ships both layers twice - the generated CSS already contains
-			them. Those full stylesheets are for utility-only mode, which also sets
-			<code>base_css: null</code> and <code>variables: null</code> on the plugin.
+			<code>virtual:fuz.css</code> ships that layer twice (the generated CSS already contains it)
+			unless the plugin's <code>imported</code> option names it. Importing both full stylesheets is
+			utility-only mode, which sets <code>imported: 'all'</code> on the plugin.
 		</aside>
 		<p>
 			<DeclarationLink name="ThemeRoot" /> can be customized with the nonreactive prop

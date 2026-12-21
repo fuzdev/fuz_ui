@@ -1,5 +1,8 @@
-import { color_schemes, type ColorSchemePreference } from '@fuzdev/fuz_css/theme.ts';
-import { parse_theme, type Theme } from '@fuzdev/fuz_css/variable.ts';
+import {
+	parse_color_scheme_preference,
+	type ColorSchemePreference
+} from '@fuzdev/fuz_css/theme.ts';
+import { parse_theme, to_wire_theme, type Theme } from '@fuzdev/fuz_css/variable.ts';
 import { default_themes } from '@fuzdev/fuz_css/themes.ts';
 import { BROWSER } from 'esm-env';
 
@@ -34,7 +37,7 @@ export class ThemeState {
 		const theme = options?.theme ?? default_themes[0]!;
 		const color_scheme = options?.color_scheme ?? 'auto';
 		const contrast = options?.contrast ?? 'default';
-		if (parse_color_scheme(color_scheme) === null) {
+		if (parse_color_scheme_preference(color_scheme) === null) {
 			throw Error('unknown color scheme: ' + color_scheme);
 		}
 		if (parse_contrast(contrast) === null) {
@@ -87,7 +90,8 @@ export const save_color_scheme = (
 export const load_color_scheme = (
 	fallback: ColorSchemePreference = 'auto',
 	key = COLOR_SCHEME_STORAGE_KEY
-): ColorSchemePreference => load_from_storage(key, false, parse_color_scheme) ?? fallback;
+): ColorSchemePreference =>
+	load_from_storage(key, false, parse_color_scheme_preference) ?? fallback;
 
 export const save_contrast = (
 	contrast: ContrastPreference | null,
@@ -104,9 +108,9 @@ export const load_contrast = (
 /**
  * Saves a theme to storage: a theme in the `themes` registry by its name, and
  * any other theme whole, trimmed to its authored fields (`name`, `summary`,
- * `scheme`, `variables`). Saving by name means a later load takes the
- * registry's current version, and a theme sharing a registry theme's name
- * saves as that registry theme.
+ * `scheme`, `variables`) by `to_wire_theme`. Saving by name means a later
+ * load takes the registry's current version, and a theme sharing a registry
+ * theme's name saves as that registry theme.
  *
  * @param theme - the theme to save, or `null` to remove the saved one
  * @param themes - the app's theme registry
@@ -125,7 +129,7 @@ export const save_theme = (
  */
 const to_saved_theme = (theme: Theme, themes: Array<Theme>): SavedTheme => {
 	if (themes.some((t) => t.name === theme.name)) return theme.name;
-	return trim_theme(theme);
+	return to_wire_theme(theme);
 };
 
 /**
@@ -162,23 +166,8 @@ export const parse_saved_theme = (value: unknown, themes: Array<Theme>): Theme |
 	}
 	if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
 	const { name } = value as Record<string, unknown>;
-	return themes.find((t) => t.name === name) ?? parse_theme(trim_theme(value as Theme));
+	return themes.find((t) => t.name === name) ?? parse_theme(to_wire_theme(value as Theme));
 };
-
-/**
- * Copies a theme's authored fields, dropping anything else it carries.
- */
-const trim_theme = (theme: Theme): Theme => {
-	const trimmed: Record<string, unknown> = { name: theme.name };
-	if (theme.summary !== undefined) trimmed.summary = theme.summary;
-	if (theme.scheme !== undefined) trimmed.scheme = theme.scheme;
-	trimmed.variables = theme.variables;
-	return trimmed as Theme;
-};
-
-// TODO move to fuz_css
-const parse_color_scheme = (value: unknown): ColorSchemePreference | null =>
-	color_schemes.includes(value as any) ? (value as ColorSchemePreference) : null;
 
 const parse_contrast = (value: unknown): ContrastPreference | null =>
 	contrast_preferences.includes(value as any) ? (value as ContrastPreference) : null;

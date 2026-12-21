@@ -8,10 +8,13 @@ import { ledger_theme } from '@fuzdev/fuz_css/themes/ledger.ts';
 import type { Theme } from '@fuzdev/fuz_css/variable.ts';
 
 import {
+	COLOR_SCHEME_STORAGE_KEY,
 	CONTRAST_STORAGE_KEY,
+	load_color_scheme,
 	load_contrast,
 	load_theme,
 	parse_saved_theme,
+	save_color_scheme,
 	save_contrast,
 	save_theme,
 	sync_color_scheme,
@@ -135,6 +138,25 @@ describe('parse_saved_theme', () => {
 	test('reads the given registry', () => {
 		assert.equal(parse_saved_theme('custom', [custom_theme]), custom_theme);
 		assert.equal(parse_saved_theme('custom', default_themes), null);
+	});
+});
+
+describe('color scheme', () => {
+	test('round-trips through storage, defaulting when unset or unknown', () => {
+		assert.equal(load_color_scheme(), 'auto');
+		save_color_scheme('dark');
+		assert.equal(load_color_scheme(), 'dark');
+		localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, 'dim');
+		assert.equal(load_color_scheme(), 'auto');
+		assert.equal(load_color_scheme('light'), 'light');
+	});
+
+	test('ThemeState defaults and rejects an unknown color scheme', () => {
+		assert.equal(new ThemeState().color_scheme, 'auto');
+		assert.throws(
+			() => new ThemeState({ color_scheme: 'dim' as any }),
+			/unknown color scheme: dim/
+		);
 	});
 });
 

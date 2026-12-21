@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { color_schemes, type ColorSchemePreference } from '@fuzdev/fuz_css/theme.ts';
+	import { color_scheme_preferences, type ColorSchemePreference } from '@fuzdev/fuz_css/theme.ts';
 	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
@@ -24,7 +24,7 @@
 
 <RadioMenu
 	{...rest}
-	options={color_schemes}
+	options={color_scheme_preferences}
 	bind:value={value.color_scheme}
 	label={(color_scheme) => texts[`color_scheme_${color_scheme}` as const]()}
 	title={(color_scheme, selected) => {

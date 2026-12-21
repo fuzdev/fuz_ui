@@ -149,9 +149,13 @@
 		// reference because a custom theme may share its name
 		if (theme === default_themes[0] && !modifier) return null;
 		if (resolve_theme) {
-			// the resolver takes the picked theme, whose stance the composition keeps
+			// the resolver takes the picked theme, whose stance the composition keeps,
+			// and the composed theme renders with the picked theme's mirror
 			const resolved = resolve_theme(theme);
-			return render_theme_style(compose_contrast(resolved.theme, modifier), resolved) || null;
+			return (
+				render_theme_style({ ...resolved, theme: compose_contrast(resolved.theme, modifier) }) ||
+				null
+			);
 		}
 		// a stanced theme the app didn't ship, like a custom one restored from
 		// storage, renders without its mirror rather than throwing on saved data
