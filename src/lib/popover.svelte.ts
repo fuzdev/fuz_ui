@@ -17,7 +17,8 @@
  * one layer. One that's out of view with its trigger is passed over. It
  * prevents the default so an enclosing layer (an `AppShell` overlay) stays
  * open; an already-prevented Escape is left alone. A tooltip showing inside
- * the content hides on the same Escape. While a modal (`:modal`) is open, a
+ * the content hides on the same Escape, and a contextmenu open over it takes
+ * the key first, so the popover closes on the next. While a modal (`:modal`) is open, a
  * popover outside it leaves Escape to the modal; a popover inside the modal
  * still closes first.
  *

@@ -227,7 +227,9 @@ the SvelteKit runtime.
   popover, ahead of the last element there so that one stays `:last-child`
 - `Contextmenu*` - context menu system (Root, Menu, Entry, LinkEntry, TextEntry,
   CopyEntry, ToggleEntry, Submenu, Separator, Icon); `ContextmenuMenu` is the
-  open-menu surface shared by the two roots, which own gesture detection, and
+  open-menu surface shared by the two roots, which own gesture detection
+  (its keys are taken in the capture phase, so Escape closes the menu and
+  leaves a popover it opened over for the next), and
   `ContextmenuIcon` renders the shared `icon` prop (string, `SvgData`, or
   snippet). `ContextmenuCopyEntry` writes with no await before the write
   unless given `load_content`, keeping the click's user activation;

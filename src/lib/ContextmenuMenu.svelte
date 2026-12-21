@@ -100,9 +100,11 @@ detection, i.e. how the menu opens. Holds no gesture state of its own; the
 	const keydown = $derived(contextmenu_create_keydown_handler(keyboard_handlers));
 </script>
 
+<!-- the keys in the capture phase, so an open menu takes them ahead of what it opened over: Escape
+	closes the menu and leaves a popover, a tooltip, or an overlay for the next one -->
 <svelte:window
 	onmousedown={!contextmenu.opened ? undefined : mousedown}
-	onkeydown={!contextmenu.opened ? undefined : keydown}
+	onkeydowncapture={!contextmenu.opened ? undefined : keydown}
 	onmouseupcapture={(e) => open_guard.track_mouseup(e)}
 />
 

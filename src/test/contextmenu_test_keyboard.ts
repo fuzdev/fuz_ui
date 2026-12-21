@@ -5,6 +5,8 @@
 
 import { describe, test, assert, afterEach, vi } from 'vitest';
 import { unmount_component, create_keyboard_event, set_event_target } from './test_helpers.ts';
+import { stub_rect } from './placement_test_helpers.ts';
+import { Popover } from '#lib/popover.svelte.ts';
 import { mount_contextmenu_root, type SharedTestOptions } from './contextmenu_test_helpers.ts';
 
 export const create_shared_keyboard_tests = (
@@ -79,6 +81,32 @@ export const create_shared_keyboard_tests = (
 			window.dispatchEvent(event);
 
 			assert.strictEqual(contextmenu.opened, false);
+		});
+
+		test('Escape closes the menu ahead of a popover it opened over', () => {
+			mounted = mount_contextmenu_root(Component);
+			const { container, contextmenu } = mounted;
+
+			const popover = new Popover();
+			const trigger = document.createElement('button');
+			const content = document.createElement('div');
+			container.append(trigger, content);
+			stub_rect(trigger, { top: 300, left: 400, width: 40, height: 20 });
+			const detach_trigger = popover.trigger(trigger);
+			const detach_content = popover.content(content);
+			popover.show();
+			contextmenu.open([], 100, 200);
+
+			// from inside the popover, so the event reaches `document`, where it listens
+			content.dispatchEvent(create_keyboard_event('Escape'));
+			assert.isFalse(contextmenu.opened);
+			assert.isTrue(popover.visible, 'left for the next Escape');
+
+			content.dispatchEvent(create_keyboard_event('Escape'));
+			assert.isFalse(popover.visible);
+
+			detach_content?.();
+			detach_trigger?.();
 		});
 
 		test('keyboard events on editable elements are ignored', () => {
