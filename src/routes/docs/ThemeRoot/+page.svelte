@@ -315,11 +315,11 @@ theme_state.contrast; // '${theme_state.contrast}'`}
 	<TomeSection>
 		<TomeSectionHeader text="More details" />
 		<p>
-			<DeclarationLink name="ThemeRoot" /> initializes the system's theme support. Without it, the
-			page will not reflect the user's system <code>color-scheme</code>. By default,
-			<DeclarationLink name="ThemeRoot" /> applies the base theme to the root of the page via
-			<code>create_theme_setup_script</code>. It uses JS to add the <code>.dark</code> CSS class to
-			the <code>:root</code> element.
+			<DeclarationLink name="ThemeRoot" /> applies the color scheme to the page: when it mounts and
+			whenever the setting changes, <code>sync_color_scheme</code> puts the <code>.dark</code> or
+			<code>.light</code> class on the <code>:root</code> element, resolving <code>auto</code> from
+			the OS preference, and <code>save_color_scheme</code> saves a changed setting to
+			<code>localStorage</code>. A root with neither class follows the OS preference in plain CSS.
 		</p>
 		<p>
 			This strategy enables color scheme and theme support with minimal CSS and optimal performance
@@ -329,12 +329,17 @@ theme_state.contrast; // '${theme_state.contrast}'`}
 			performance costs. Scoped theming to one part of the page is planned.
 		</p>
 		<p>
-			The theme setup script interacts with <code>sync_color_scheme</code> to save the user's
-			preference to <code>localStorage</code>. See also <DeclarationLink name="ColorSchemeInput" />.
+			<DeclarationLink name="ThemeRoot" /> runs after the page loads, so a saved color scheme would
+			flash in. To prevent that, an app puts the inline script
+			<DeclarationLink name="COLOR_SCHEME_SCRIPT" /> in its <code>app.html</code>, which reads the
+			saved setting and sets the class before the first paint; the default CSP admits it by
+			<DeclarationLink name="COLOR_SCHEME_SCRIPT_HASH" />. The script only prevents the flash:
+			without it, <DeclarationLink name="ThemeRoot" /> still applies the color scheme when it
+			mounts. See also <DeclarationLink name="ColorSchemeInput" />.
 		</p>
 		<p>
-			The setup script avoids flash-on-load due to color scheme, but currently themes flash in after
-			loading. We'll try to fix this when the system stabilizes.
+			A saved theme or contrast that differs from the fallback still flashes in after loading. We'll
+			try to fix this when the system stabilizes.
 		</p>
 	</TomeSection>
 </TomeContent>

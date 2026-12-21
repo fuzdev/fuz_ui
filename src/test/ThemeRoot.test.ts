@@ -9,18 +9,27 @@ import { ledger_theme } from '@fuzdev/fuz_css/themes/ledger.ts';
 import { phosphor_theme } from '@fuzdev/fuz_css/themes/phosphor.ts';
 import { resolve_theme_stance } from '@fuzdev/fuz_css/theme_stance.ts';
 
-import { CONTRAST_STORAGE_KEY, THEME_STORAGE_KEY, ThemeState } from '#lib/theme_state.svelte.ts';
+import {
+	COLOR_SCHEME_STORAGE_KEY,
+	CONTRAST_STORAGE_KEY,
+	THEME_STORAGE_KEY,
+	ThemeState
+} from '#lib/theme_state.svelte.ts';
 import ThemeRootHarness from './ThemeRootHarness.svelte';
 import { mount_component, unmount_component } from './test_helpers.ts';
+import { stub_match_media, type MatchMediaStub } from './match_media_test_helpers.ts';
 
 // a variable in phosphor's stance mirror that phosphor itself doesn't set,
 // so it renders only when the theme is resolved
 const MIRROR_ONLY_VARIABLE = '--palette_lightness_00:';
 
 let mounted: { instance: any; container: HTMLElement } | null = null;
+let media: MatchMediaStub;
 
 beforeEach(() => {
 	localStorage.clear();
+	document.documentElement.className = '';
+	media = stub_match_media();
 });
 
 afterEach(async () => {
@@ -29,6 +38,7 @@ afterEach(async () => {
 		mounted = null;
 	}
 	vi.restoreAllMocks();
+	vi.unstubAllGlobals();
 });
 
 const mount_root = (props: Record<string, any> = {}): HTMLElement => {
@@ -103,6 +113,30 @@ describe('ThemeRoot', () => {
 		assert.include(style, '--hue_accent: 200');
 		assert.include(style, 'color-scheme: dark');
 		assert.notInclude(style, MIRROR_ONLY_VARIABLE);
+	});
+
+	test('the color scheme applies on mount without saving', () => {
+		mount_root({ theme_state: new ThemeState({ color_scheme: 'dark' }) });
+		assert.ok(document.documentElement.classList.contains('dark'));
+		assert.ok(!document.documentElement.classList.contains('light'));
+		assert.equal(localStorage.getItem(COLOR_SCHEME_STORAGE_KEY), null);
+	});
+
+	test('the auto color scheme follows the OS on mount', () => {
+		media.set_matches(true);
+		mount_root({ theme_state: new ThemeState({ color_scheme: 'auto' }) });
+		assert.ok(document.documentElement.classList.contains('dark'));
+		assert.equal(localStorage.getItem(COLOR_SCHEME_STORAGE_KEY), null);
+	});
+
+	test('a changed color scheme applies and saves', () => {
+		const theme_state = new ThemeState({ color_scheme: 'dark' });
+		mount_root({ theme_state });
+		theme_state.color_scheme = 'light';
+		flushSync();
+		assert.ok(document.documentElement.classList.contains('light'));
+		assert.ok(!document.documentElement.classList.contains('dark'));
+		assert.equal(localStorage.getItem(COLOR_SCHEME_STORAGE_KEY), 'light');
 	});
 
 	test('contrast composes over the picked theme, the default one included', () => {

@@ -156,11 +156,12 @@
 	});
 	const theme_style_html = $derived(style ? `<style>${style}</style>` : null);
 
-	effect_with_count((count) => {
-		const v = theme_state.color_scheme;
-		if (count === 1) return;
-		sync_color_scheme(v);
+	// syncs on mount too, so an app without the inline no-flash script still
+	// renders the state's scheme rather than the OS preference
+	$effect(() => {
+		sync_color_scheme(theme_state.color_scheme);
 	});
+	// saves only on change, so mounting writes nothing to storage
 	effect_with_count((count) => {
 		const v = theme_state.color_scheme;
 		if (count === 1) return;
