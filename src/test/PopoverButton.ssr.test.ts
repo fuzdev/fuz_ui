@@ -2,8 +2,7 @@
  * Server-render tests for `PopoverButton`: its markup inside a `<p>` survives
  * the HTML parser, which closes an open paragraph at a block start tag (a
  * `<div>`, say) and would leave hydration mismatched. The popover's content
- * renders only while open, so on the server only the container and the
- * button matter.
+ * renders only while open, so on the server only the button matters.
  *
  * @module
  */
@@ -75,12 +74,19 @@ const children = createRawSnippet(() => ({ render: () => '<span>open</span>' }))
 
 test('PopoverButton renders nothing that closes a <p>', () => {
 	const { body } = render(PopoverButton, { props: { popover_content, children } });
-	assert.include(body, 'popover-button');
+	assert.include(body, '<button');
 	assert_safe_in_paragraph(body);
+});
+
+test('PopoverButton renders the button alone, with no wrapper', () => {
+	const { body } = render(PopoverButton, { props: { popover_content, children } });
+	// Svelte's hydration comments aside
+	const markup = body.replace(/<!--.*?-->/g, '').trim();
+	assert.match(markup, /^<button[^>]*><span>open<\/span><\/button>$/);
 });
 
 test('ConfirmButton renders nothing that closes a <p>', () => {
 	const { body } = render(ConfirmButton, { props: { onconfirm: () => {}, label: 'delete' } });
-	assert.include(body, 'popover-button');
+	assert.include(body, '<button');
 	assert_safe_in_paragraph(body);
 });

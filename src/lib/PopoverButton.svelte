@@ -2,10 +2,12 @@
 	/**
 	 * Button + popover composition for the common toggle-on-click pattern.
 	 *
-	 * Wraps a `Popover` instance with a `<button>`, a positioned content area,
-	 * and scale transitions. The container is an inline-flex `<span>`, sized
-	 * to the button and safe inside a `<p>` (the content renders only while
-	 * open, so the parser never meets it). Spreads extra props onto
+	 * Composes a `Popover` instance with a `<button>`, a positioned content
+	 * area, and scale transitions. It renders the button and, while open, the
+	 * content beside it, with no wrapper: the content is in the top layer,
+	 * held against the button, so it takes no room in the layout and no
+	 * ancestor clips it. It's safe inside a `<p>` (the content renders only
+	 * while open, so the parser never meets it). Spreads extra props onto
 	 * the button element, which takes no `onclick`: `Popover.trigger`
 	 * swallows its clicks.
 	 * Pass `popover_content` for the popover body, and either `children` for
@@ -14,7 +16,8 @@
 	 * `position`, `align`, and `disable_outside_click` default to `Popover`'s:
 	 * below the trigger, centered, or above it and aligned to fit when that has no room.
 	 * The content takes its own width, wrapping at `--distance_md` or the
-	 * viewport less a margin (a class in `popover_attrs` overrides both).
+	 * viewport less a margin, and none of the browser's popover style (a class
+	 * in `popover_attrs` overrides each): its surface is `popover_content`'s.
 	 *
 	 * @example
 	 * ```svelte
@@ -67,7 +70,6 @@
 		popover_class,
 		popover_attrs,
 		popover_content,
-		popover_container_attrs,
 		button,
 		children,
 		...rest
@@ -84,7 +86,6 @@
 		popover_class?: string | undefined;
 		popover_attrs?: SvelteHTMLElements['div'] | undefined;
 		popover_content: Snippet<[popover: Popover]>;
-		popover_container_attrs?: SvelteHTMLElements['span'] | undefined;
 	} & (
 			| {
 					/** The default button's content; this or `button` is required */
@@ -129,47 +130,42 @@
 	});
 </script>
 
-<span
-	{...popover_container_attrs}
-	class={['popover-button relative', popover_container_attrs?.class]}
-	{@attach popover.container}
->
-	{#if button}
-		{@render button(popover)}
-	{:else}
-		<button type="button" {@attach popover.trigger()} {...rest}>
-			{@render children?.(popover)}
-		</button>
-	{/if}
+{#if button}
+	{@render button(popover)}
+{:else}
+	<button type="button" {@attach popover.trigger()} {...rest}>
+		{@render children?.(popover)}
+	</button>
+{/if}
 
-	{#if popover.visible}
-		<div
-			{@attach popover.content()}
-			in:scale={{ duration: 80 }}
-			out:scale={{ duration: 200 }}
-			{...popover_attrs}
-			class={['popover-content', popover_attrs?.class]}
-		>
-			{@render popover_content(popover)}
-		</div>
-	{/if}
-</span>
+{#if popover.visible}
+	<div
+		{@attach popover.content()}
+		in:scale={{ duration: 80 }}
+		out:scale={{ duration: 200 }}
+		{...popover_attrs}
+		class={['popover-content', popover_attrs?.class]}
+	>
+		{@render popover_content(popover)}
+	</div>
+{/if}
 
 <style>
-	/* inline, so the container is the button's size and the popover positions
-		against the button rather than the row; in fuz_css's `fuz.components`
-		layer, below `fuz.utilities`, so a class in `popover_container_attrs`
-		(`display:flex`) still sets `display`. The statement first: a layer's
-		place is fixed where its name first appears, and this sheet may load
-		before fuz_css's */
+	/* defaults, in fuz_css's `fuz.components` layer, below `fuz.utilities`, so
+		a class in `popover_attrs` (`padding:var(--space_md)`) still wins. The
+		statement first: a layer's place is fixed where its name first appears,
+		and this sheet may load before fuz_css's */
 	@layer fuz.base, fuz.components, fuz.preferences, fuz.theme, fuz.utilities;
 	@layer fuz.components {
-		:where(.popover-button) {
-			display: inline-flex;
-		}
-		/* its own width, not the button's: an absolute box shrinks to fit the
-			containing block, so text would wrap at every word */
 		:where(.popover-content) {
+			/* the browser's `[popover]` style, undone: `popover_content` brings the surface */
+			border: none;
+			padding: 0;
+			overflow: visible;
+			color: inherit;
+			background: none;
+			/* its own width, not what's left of the viewport beside it, where
+				text would wrap rather than the content take another alignment */
 			width: max-content;
 			max-width: min(var(--distance_md), calc(100vw - 2 * var(--space_md)));
 		}

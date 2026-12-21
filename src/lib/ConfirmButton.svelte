@@ -109,7 +109,6 @@
 		disable_outside_click,
 		popover_class,
 		popover_attrs,
-		popover_container_attrs,
 		popover_content: popover_content_prop,
 		popover_button_content,
 		button: button_prop,
@@ -121,13 +120,7 @@
 	}: OmitStrict<SvelteHTMLElements['button'], 'children' | 'onclick' | 'popover'> &
 		Pick<
 			ComponentProps<typeof PopoverButton>,
-			| 'popover'
-			| 'position'
-			| 'align'
-			| 'disable_outside_click'
-			| 'popover_class'
-			| 'popover_attrs'
-			| 'popover_container_attrs'
+			'popover' | 'position' | 'align' | 'disable_outside_click' | 'popover_class' | 'popover_attrs'
 		> &
 		ConfirmButtonTriggerContent &
 		ConfirmButtonPopoverContent & {
@@ -166,7 +159,6 @@
 	{disable_outside_click}
 	{popover_class}
 	{popover_attrs}
-	{popover_container_attrs}
 	disabled={rest.disabled || pending}
 	button={button_prop ?? button_default}
 >

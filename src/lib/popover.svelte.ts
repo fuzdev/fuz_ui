@@ -1,9 +1,9 @@
 /**
- * Popover state class with trigger, content, and container attachments.
+ * Popover state class with trigger and content attachments.
  *
  * `Popover` manages visibility, positioning, outside-click and Escape
- * dismissal, and ARIA attributes. The `trigger`, `content`, and `container`
- * attachments wire up the DOM via Svelte's `{@attach}` directive.
+ * dismissal, and ARIA attributes. The `trigger` and `content` attachments
+ * wire up the DOM via Svelte's `{@attach}` directive.
  *
  * While visible, the trigger carries `aria-expanded="true"` and
  * `aria-controls` naming the content (cleared on hide, when the content
@@ -19,12 +19,19 @@
  * a modal (`:modal`) is open, a popover outside it leaves Escape to the modal;
  * a popover inside the modal still closes first.
  *
- * The content opens at `position`, unless that side would cut it off — past
- * the viewport or an ancestor that clips overflow, like the last row of a
- * scrolling table — and the opposite side has room: then it opens there.
- * Likewise, when its alignment would push it out sideways, it takes the
- * first of `start`, `end`, and `center` that fits. Both are decided once,
- * when the content attaches.
+ * The content is held against the trigger by `place_at_anchor`: in the top
+ * layer, as a `popover="manual"`, so it paints over everything else and no
+ * ancestor's `overflow` clips it, and following the trigger while open. It
+ * sits at `position`, unless that side would put it past the viewport and
+ * the opposite side has room: then it sits there. Likewise, when its
+ * alignment would push it out sideways, it takes the first of `start`,
+ * `end`, and `center` that fits, or slides along its side into view when
+ * none does. Nothing limits its height: content that can outgrow the
+ * viewport needs a `max-height` and an `overflow` of its own, since it's
+ * `fixed` and the page doesn't scroll to it. Render it beside the trigger, so it's
+ * inside whatever modal `<dialog>` the trigger is in, and reset the
+ * browser's `[popover]` style on it (see `anchor_placement.ts`), as
+ * `PopoverButton` does.
  *
  * For the common button + popover pattern, see `PopoverButton`.
  *
@@ -36,16 +43,24 @@
  * 	const popover = new Popover();
  * </script>
  *
- * <div class="relative" {@attach popover.container}>
- * 	<button type="button" {@attach popover.trigger({position: 'bottom', align: 'center'})}>
- * 		toggle
- * 	</button>
- * 	{#if popover.visible}
- * 		<div {@attach popover.content({position: 'bottom', align: 'center'})}>
- * 			<button type="button" onclick={() => popover.hide()}>close</button>
- * 		</div>
- * 	{/if}
- * </div>
+ * <button type="button" {@attach popover.trigger({position: 'bottom', align: 'center'})}>
+ * 	toggle
+ * </button>
+ * {#if popover.visible}
+ * 	<div class="popover" {@attach popover.content()}>
+ * 		<button type="button" onclick={() => popover.hide()}>close</button>
+ * 	</div>
+ * {/if}
+ *
+ * <style>
+ * 	.popover {
+ * 		border: none;
+ * 		padding: var(--space_md);
+ * 		overflow: visible;
+ * 		color: inherit;
+ * 		background-color: var(--shade_00);
+ * 	}
+ * </style>
  * ```
  *
  * @example
@@ -72,86 +87,10 @@ import type { Attachment } from 'svelte/attachments';
 import { on } from 'svelte/events';
 import { swallow } from '@fuzdev/fuz_util/dom.ts';
 
-import {
-	type Position,
-	type Alignment,
-	type BoxEdges,
-	generate_position_styles,
-	position_flip_to_fit,
-	align_shift_to_fit
-} from './position_helpers.ts';
+import type { Position, Alignment } from './position_helpers.ts';
+import { place_at_anchor } from './anchor_placement.ts';
 
 const create_client_id = (): string => Math.random().toString(36).substring(2);
-
-/**
- * The visible area around `node`: the viewport, narrowed on each axis by
- * every ancestor whose overflow on that axis isn't `visible`, up to the
- * first that's fixed or in the top layer (a modal `<dialog>`), which the
- * ancestors past it don't clip.
- */
-const to_visible_bounds = (node: HTMLElement): BoxEdges => {
-	const bounds = { top: 0, left: 0, bottom: window.innerHeight, right: window.innerWidth };
-	for (let el = node.parentElement; el && el !== document.body; el = el.parentElement) {
-		const style = getComputedStyle(el);
-		const clips_y = style.overflowY !== 'visible';
-		const clips_x = style.overflowX !== 'visible';
-		if (clips_y || clips_x) {
-			const rect = el.getBoundingClientRect();
-			if (clips_y) {
-				const top = rect.top + el.clientTop;
-				bounds.top = Math.max(bounds.top, top);
-				bounds.bottom = Math.min(bounds.bottom, top + el.clientHeight);
-			}
-			if (clips_x) {
-				const left = rect.left + el.clientLeft;
-				bounds.left = Math.max(bounds.left, left);
-				bounds.right = Math.min(bounds.right, left + el.clientWidth);
-			}
-		}
-		if (style.position === 'fixed' || el.matches(':modal, :popover-open')) break;
-	}
-	return bounds;
-};
-
-/**
- * The position and alignment `node` should take: `position`, or its opposite
- * when `node` overflows the visible area there and fits on the other side,
- * and `align`, or another alignment when `node` overflows sideways. Measures
- * the content with the `offset*` properties, which ignore transforms, so an
- * intro transition's scale and the centering translate don't skew it (the
- * anchor's rect still counts an ancestor's transform). Assumes the
- * container is positioned, so it's the content's `offsetParent`.
- */
-const to_fitted_placement = (
-	node: HTMLElement,
-	position: Position,
-	align: Alignment
-): { position: Position; align: Alignment } => {
-	if (position === 'center' || position === 'overlay') return { position, align };
-	const anchor_element = node.offsetParent;
-	if (!(anchor_element instanceof HTMLElement)) return { position, align };
-	const anchor_rect = anchor_element.getBoundingClientRect();
-	const anchor: BoxEdges = {
-		top: anchor_rect.top,
-		right: anchor_rect.right,
-		bottom: anchor_rect.bottom,
-		left: anchor_rect.left
-	};
-	// `offsetTop`/`offsetLeft` count from the anchor's padding edge
-	const top = anchor.top + anchor_element.clientTop + node.offsetTop;
-	const left = anchor.left + anchor_element.clientLeft + node.offsetLeft;
-	const content: BoxEdges = {
-		top,
-		left,
-		bottom: top + node.offsetHeight,
-		right: left + node.offsetWidth
-	};
-	const bounds = to_visible_bounds(node);
-	return {
-		position: position_flip_to_fit(position, content, anchor, bounds),
-		align: align_shift_to_fit(position, align, content, anchor, bounds)
-	};
-};
 
 /**
  * The popovers listening for Escape, oldest first — only the last one handles
@@ -159,11 +98,6 @@ const to_fitted_placement = (
  * hide or content teardown.
  */
 const escape_stack: Array<Popover> = [];
-
-// TODO refactor to use the builtin Popover API, but needs to use absolute positioning still because the anchor API isn't supported enough yet
-// https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/popover
-// https://developer.mozilla.org/en-US/docs/Web/API/Popover_API
-// https://caniuse.com/css-anchor-positioning
 
 /**
  * Parameters for configuring the popover.
@@ -190,9 +124,7 @@ export interface PopoverParameters {
 /**
  * Parameters for the popover content attachment.
  */
-export interface PopoverContentParameters extends PopoverParameters {
-	// the container reference is managed internally through the `container` attachment
-}
+export interface PopoverContentParameters extends PopoverParameters {}
 
 /**
  * Class that manages state and provides actions for popovers.
@@ -203,7 +135,7 @@ export class Popover {
 
 	/**
 	 * Requested position of the popover relative to its trigger; the content
-	 * opens on the opposite side when this one has no room.
+	 * sits on the opposite side when this one has no room.
 	 */
 	position: Position = $state.raw('bottom');
 
@@ -230,9 +162,6 @@ export class Popover {
 
 	/** Reference to the content element. */
 	#content_element: HTMLElement | null = null;
-
-	/** Reference to the container element. */
-	#container_element: HTMLElement | null = null;
 
 	/** Onshow callback. */
 	#onshow: (() => void) | undefined = undefined;
@@ -265,8 +194,7 @@ export class Popover {
 					this.#content_element &&
 					this.#trigger_element &&
 					!this.#content_element.contains(target) &&
-					!this.#trigger_element.contains(target) &&
-					(!this.#container_element || !this.#container_element.contains(target))
+					!this.#trigger_element.contains(target)
 				) {
 					this.hide();
 				}
@@ -449,19 +377,6 @@ export class Popover {
 	}
 
 	/**
-	 * Attachment for the container element.
-	 */
-	container: Attachment<HTMLElement> = (node) => {
-		this.#container_element = node;
-
-		return () => {
-			if (this.#container_element === node) {
-				this.#container_element = null;
-			}
-		};
-	};
-
-	/**
 	 * Attachment factory for the trigger element that shows/hides the popover.
 	 */
 	trigger = (params?: PopoverParameters): Attachment<HTMLElement> => {
@@ -490,7 +405,8 @@ export class Popover {
 	};
 
 	/**
-	 * Attachment factory for the popover content element.
+	 * Attachment factory for the popover content element, which it shows in
+	 * the top layer and holds against the trigger.
 	 */
 	content = (params?: PopoverContentParameters): Attachment<HTMLElement> => {
 		return (node) => {
@@ -504,38 +420,13 @@ export class Popover {
 				node.classList.add(this.popover_class);
 			}
 
-			node.style.position = 'absolute';
-			node.style.zIndex = '10';
-
-			const update_node_position = (position: Position, align: Alignment) => {
-				const styles = generate_position_styles(position, align, this.offset);
-
-				const position_props = [
-					'top',
-					'bottom',
-					'left',
-					'right',
-					'transform',
-					'transform-origin',
-					'width',
-					'height'
-				];
-				for (const prop of position_props) {
-					node.style.removeProperty(prop);
-				}
-
-				for (const key in styles) {
-					node.style.setProperty(key, styles[key]!);
-				}
-			};
-
-			update_node_position(this.position, this.align);
-			// opens on the other side when its own would cut it off, as on the last row
-			// of a scrolling table, and aligns to fit sideways; decided once, at open
-			const fitted = to_fitted_placement(node, this.position, this.align);
-			if (fitted.position !== this.position || fitted.align !== this.align) {
-				update_node_position(fitted.position, fitted.align);
-			}
+			// the trigger is read on every frame, so one that attaches later is picked up
+			const stop_placing = place_at_anchor(() => ({
+				anchor: this.#trigger_element,
+				position: this.position,
+				align: this.align,
+				offset: this.offset
+			}))(node);
 			this.#manage_outside_click();
 			this.#manage_escape();
 
@@ -546,6 +437,8 @@ export class Popover {
 			this.#update_trigger_aria_attributes();
 
 			return () => {
+				stop_placing?.();
+
 				if (this.popover_class) {
 					node.classList.remove(this.popover_class);
 				}

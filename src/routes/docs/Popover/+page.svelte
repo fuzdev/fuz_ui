@@ -9,6 +9,8 @@
 	import PopoverButton from '#lib/PopoverButton.svelte';
 	import ConfirmButton from '#lib/ConfirmButton.svelte';
 	import { Popover } from '#lib/popover.svelte.ts';
+	import { place_at_anchor } from '#lib/anchor_placement.ts';
+	import TomeLink from '#lib/TomeLink.svelte';
 	import { icon_checkmark } from '#lib/icons.ts';
 	import type { Position, Alignment } from '#lib/position_helpers.ts';
 	import { tome_get_by_slug } from '#lib/tome.ts';
@@ -25,7 +27,7 @@
 	// the PopoverButton demo's own, so picking a position or alignment can open it
 	const button_popover = new Popover();
 
-	// the radios sit outside the PopoverButton's container, so a pick would
+	// the radios sit outside the popover and its button, so a pick would
 	// be an outside click that closes the popover: stop it reaching the
 	// document listener, then open
 	const show_on_pick = (e: MouseEvent): void => {
@@ -33,13 +35,15 @@
 		button_popover.show();
 	};
 
-	// layout only: never shown, so no listeners, and no trigger
-	const layout_sets = (['center', 'end'] as const).map((align) => ({
-		align,
-		popovers: (['top', 'right', 'bottom', 'left'] as const).map(
-			(position) => new Popover({ position, align, offset: 'var(--space_xs)' })
-		)
-	}));
+	// placement alone: four elements held against one anchor, per alignment
+	const placement_positions = ['top', 'right', 'bottom', 'left'] as const;
+	const placement_sets: Array<{ align: Alignment; anchor: HTMLElement | undefined }> = $state([
+		{ align: 'center', anchor: undefined },
+		{ align: 'end', anchor: undefined }
+	]);
+	let show_placements = $state(true);
+
+	const own_popover = new Popover({ position: 'right', align: 'start', offset: 'var(--space_xs)' });
 
 	let confirmed_count = $state(0);
 
@@ -59,10 +63,15 @@
 <TomeContent {tome}>
 	<section>
 		<p>
-			<DeclarationLink name="Popover" /> is a state class whose attachments position content beside
-			a trigger, close it on an outside click or Escape, and wire the ARIA between them.
+			<DeclarationLink name="Popover" /> is a state class whose attachments hold content against a
+			trigger, close it on an outside click or Escape, and wire the ARIA between them.
 			<DeclarationLink name="PopoverButton" /> composes it with a button, and
 			<DeclarationLink name="ConfirmButton" /> puts a confirm step in front of an action.
+		</p>
+		<p>
+			The content opens in the browser's top layer, so it paints over everything else and no
+			scrolling or clipping ancestor cuts it off. For text about an element that shows on hover and
+			focus, see <TomeLink slug="Tooltip" />.
 		</p>
 	</section>
 	<TomeSection>
@@ -91,6 +100,9 @@
 		<p>
 			<code>position</code> places the popover against its button, and <code>align</code> lines it
 			up along that side. Both default to <DeclarationLink name="Popover" />'s: below, centered.
+			When that side would put it past the viewport it takes the other, and another alignment when
+			its own would. Content too wide for any alignment, as on a narrow screen, slides along its
+			side to stay in view.
 		</p>
 		<Code
 			content={`<PopoverButton position="${position}" align="${align}">
@@ -199,42 +211,98 @@
 	<TomeSection>
 		<TomeSectionHeader text="The Popover class" />
 		<p>
-			To build your own, attach a <DeclarationLink name="Popover" />'s <code>content</code> to an
-			element inside a positioned one, and it lays out against that element. Its
-			<code>trigger</code> and <code>container</code> attachments add the behavior: opening, closing
-			on an outside click or Escape, and the ARIA.
+			To build your own, attach a <DeclarationLink name="Popover" />'s <code>trigger</code> to the
+			element that opens it and its <code>content</code> to the content, rendered beside the trigger
+			while <code>popover.visible</code>. The attachments add the behavior: opening, placement,
+			closing on an outside click or Escape, and the ARIA.
+		</p>
+		<p>
+			The content element becomes a <code>popover="manual"</code>, so the browser's popover style
+			applies to it: a border, padding, and the canvas colors. Reset what you don't set.
+		</p>
+		<Code
+			lang="ts"
+			content={`const popover = new Popover({position: 'right', align: 'start', offset: 'var(--space_xs)'});`}
+		/>
+		<Code
+			content={`<button type="button" {@attach popover.trigger()}>open</button>
+{#if popover.visible}
+	<div class="own-popover pane p_md" {@attach popover.content()}>
+		<button type="button" onclick={() => popover.hide()}>close</button>
+	</div>
+{/if}
+
+<style>
+	.own-popover {
+		border: none;
+		overflow: visible;
+		color: inherit;
+	}
+</style>`}
+		/>
+		<button type="button" {@attach own_popover.trigger()}>open</button>
+		{#if own_popover.visible}
+			<div class="placed pane p_md" {@attach own_popover.content()}>
+				<button type="button" onclick={() => own_popover.hide()}>close</button>
+			</div>
+		{/if}
+	</TomeSection>
+	<TomeSection>
+		<TomeSectionHeader text="place_at_anchor" />
+		<p>
+			The placement beneath <DeclarationLink name="Popover" /> is
+			<DeclarationLink name="place_at_anchor" />, an attachment for anything of your own that sits
+			against another element, with no trigger and no dismissal. It shows its element in the top
+			layer and holds it against the anchor on every frame, through a scroll, a resize, or a change
+			of layout, and hides it once the anchor is out of view.
 		</p>
 		<p>
 			Here are four on one element, once with the default <code>align</code>, centered, and once
 			with <code>align: 'end'</code>, which lines each up with the element's far edge.
 		</p>
 		<Code
-			lang="ts"
-			content={`const popovers = ['top', 'right', 'bottom', 'left'].map(
-	(position) => new Popover({position, align: 'end', offset: 'var(--space_xs)'})
-);`}
+			content={`<div class="pane p_lg" bind:this={anchor}>align: end</div>
+{#each ['top', 'right', 'bottom', 'left'] as position}
+	<div
+		class="placed pane p_xs"
+		{@attach place_at_anchor(() => ({anchor, position, align: 'end', offset: 'var(--space_xs)'}))}
+	>
+		{position}
+	</div>
+{/each}`}
 		/>
-		<Code
-			content={`<div class="relative pane p_lg">
-	align: end
-	{#each popovers as popover}
-		<div class="pane p_xs" {@attach popover.content()}>{popover.position}</div>
-	{/each}
-</div>`}
-		/>
+		<label class="row gap_xs">
+			<input type="checkbox" bind:checked={show_placements} /> show the placements
+		</label>
 		<!-- side by side, with room on every side, so each position shows -->
 		<div class="display:flex justify-content:space-evenly py_xl5">
-			{#each layout_sets as { align, popovers } (align)}
-				<div class="relative pane p_lg">
-					align: {align}
-					{#each popovers as popover (popover)}
-						<!-- `role="none"`: shown for its layout, not a dialog -->
-						<div class="pane p_xs" role="none" {@attach popover.content()}>
-							{popover.position}
+			{#each placement_sets as set (set.align)}
+				<div class="pane p_lg" bind:this={set.anchor}>align: {set.align}</div>
+				{#if show_placements}
+					{#each placement_positions as position (position)}
+						<div
+							class="placed pane p_xs"
+							{@attach place_at_anchor(() => ({
+								anchor: set.anchor,
+								position,
+								align: set.align,
+								offset: 'var(--space_xs)'
+							}))}
+						>
+							{position}
 						</div>
 					{/each}
-				</div>
+				{/if}
 			{/each}
 		</div>
 	</TomeSection>
 </TomeContent>
+
+<style>
+	/* the browser's `[popover]` style, undone: `pane` and the padding class set the rest */
+	.placed {
+		border: none;
+		overflow: visible;
+		color: inherit;
+	}
+</style>

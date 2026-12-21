@@ -8,6 +8,7 @@ import LibrarySummary from './LibrarySummary/+page.svelte';
 import Details from './Details/+page.svelte';
 import Dialog from './Dialog/+page.svelte';
 import Teleport from './Teleport/+page.svelte';
+import Tooltip from './Tooltip/+page.svelte';
 import Alert from './Alert/+page.svelte';
 import AppShell from './AppShell/+page.svelte';
 import Docs from './Docs/+page.svelte';
@@ -234,9 +235,9 @@ export const tomes: Array<Tome> = [
 		slug: 'Popover',
 		category: 'components',
 		Component: Popover,
-		related_tomes: ['PendingButton'],
-		related_modules: ['popover.svelte.ts', 'position_helpers.ts'],
-		related_declarations: ['Popover', 'PopoverButton', 'ConfirmButton']
+		related_tomes: ['PendingButton', 'Tooltip'],
+		related_modules: ['popover.svelte.ts', 'anchor_placement.ts', 'position_helpers.ts'],
+		related_declarations: ['Popover', 'PopoverButton', 'ConfirmButton', 'place_at_anchor']
 	},
 	{
 		slug: 'Redirect',
@@ -258,7 +259,7 @@ export const tomes: Array<Tome> = [
 		slug: 'Svg',
 		category: 'components',
 		Component: Svg,
-		related_tomes: ['logos'],
+		related_tomes: ['logos', 'Tooltip'],
 		related_modules: ['svg.ts'],
 		related_declarations: ['Svg', 'Icon']
 	},
@@ -277,6 +278,14 @@ export const tomes: Array<Tome> = [
 		related_tomes: [],
 		related_modules: [],
 		related_declarations: ['Teleport']
+	},
+	{
+		slug: 'Tooltip',
+		category: 'components',
+		Component: Tooltip,
+		related_tomes: ['Popover'],
+		related_modules: ['tooltip_state.svelte.ts', 'anchor_placement.ts', 'position_helpers.ts'],
+		related_declarations: ['tooltip', 'TooltipState', 'Tooltip']
 	},
 	{
 		slug: 'ThemeRoot',

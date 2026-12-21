@@ -10,6 +10,15 @@ import PopoverButtonHarness from './PopoverButtonHarness.svelte';
 import { Popover } from '#lib/popover.svelte.ts';
 import { icon_checkmark } from '#lib/icons.ts';
 import { mount_component, unmount_component, create_mouse_event } from './test_helpers.ts';
+import { stub_rect, next_frame } from './placement_test_helpers.ts';
+
+/**
+ * Gives a trigger a 40x20 box in the middle of the viewport. jsdom lays
+ * nothing out, so the popover's content has no size: it sits at the point
+ * its position and alignment name.
+ */
+const stub_trigger_rect = (trigger: HTMLElement): void =>
+	stub_rect(trigger, { top: 300, left: 400, width: 40, height: 20 });
 
 // jsdom has no Web Animations, and the popover's transition calls `animate`:
 // a stub that finishes at once
@@ -53,6 +62,7 @@ const mount_confirm = (
 	flushSync();
 	const trigger = mounted.container.querySelector('button');
 	assert(trigger instanceof HTMLButtonElement);
+	stub_trigger_rect(trigger);
 	return { container: mounted.container, trigger, onconfirm };
 };
 
@@ -89,20 +99,20 @@ describe('ConfirmButton', () => {
 		click(trigger);
 		const content = container.querySelector('[role="dialog"]');
 		assert(content instanceof HTMLElement);
-		assert.equal(content.style.top, '100%');
-		assert.equal(content.style.left, '50%');
+		assert.equal(content.style.top, '320px');
+		assert.equal(content.style.left, '420px');
 	});
 
 	test('position and align pass through to the popover', () => {
-		const { container, trigger } = mount_confirm({ position: 'left', align: 'start' });
+		const { container, trigger } = mount_confirm({ position: 'right', align: 'start' });
 		click(trigger);
 		const content = container.querySelector('[role="dialog"]');
 		assert(content instanceof HTMLElement);
-		assert.equal(content.style.right, '100%');
-		assert.equal(content.style.top, '0px');
+		assert.equal(content.style.left, '440px');
+		assert.equal(content.style.top, '300px');
 	});
 
-	test('a position change repositions an open popover, and unset falls back to the default', () => {
+	test('a position change repositions an open popover, and unset falls back to the default', async () => {
 		let setters!: { set_position: (v: string | undefined) => void };
 		mounted = mount_component(ConfirmButtonHarness as any, {
 			onconfirm: () => {},
@@ -114,21 +124,24 @@ describe('ConfirmButton', () => {
 		flushSync();
 		const trigger = mounted.container.querySelector('button');
 		assert(trigger instanceof HTMLButtonElement);
+		stub_trigger_rect(trigger);
 		click(trigger);
 		const content = () => {
 			const el = mounted!.container.querySelector('[role="dialog"]');
 			assert(el instanceof HTMLElement);
 			return el;
 		};
-		assert.equal(content().style.right, '100%');
+		assert.equal(content().style.left, '400px');
 
 		setters.set_position('right');
 		flushSync();
-		assert.equal(content().style.left, '100%');
+		await next_frame();
+		assert.equal(content().style.left, '440px');
 
 		setters.set_position(undefined);
 		flushSync();
-		assert.equal(content().style.top, '100%', 'back to below');
+		await next_frame();
+		assert.equal(content().style.top, '320px', 'back to below');
 	});
 
 	test('a custom trigger attaching with no params still gets the position', () => {
@@ -136,23 +149,25 @@ describe('ConfirmButton', () => {
 		flushSync();
 		const trigger = mounted.container.querySelector('button');
 		assert(trigger instanceof HTMLButtonElement);
+		stub_trigger_rect(trigger);
 		click(trigger);
 		const content = mounted.container.querySelector('[role="dialog"]');
 		assert(content instanceof HTMLElement);
-		assert.equal(content.style.left, '100%');
+		assert.equal(content.style.left, '440px');
 	});
 
 	test('a passed popover is the one the button drives, keeping its own settings', () => {
 		const popover = new Popover({ position: 'top' });
 		mounted = mount_component(PopoverButtonHarness as any, { popover });
 		flushSync();
+		const trigger = mounted.container.querySelector('button');
+		assert(trigger instanceof HTMLButtonElement);
+		stub_trigger_rect(trigger);
 		popover.show();
 		flushSync();
 		const content = mounted.container.querySelector('[role="dialog"]');
 		assert(content instanceof HTMLElement, 'showing it from outside opens it');
-		assert.equal(content.style.bottom, '100%', 'its own position stands with no prop');
-		const trigger = mounted.container.querySelector('button');
-		assert(trigger instanceof HTMLButtonElement);
+		assert.equal(content.style.top, '300px', 'its own position stands with no prop');
 		click(trigger);
 		assert.notOk(popover.visible, 'the trigger toggles the same instance');
 	});

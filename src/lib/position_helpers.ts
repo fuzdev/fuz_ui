@@ -1,5 +1,9 @@
 /**
- * CSS position calculation helpers for popovers and floating UI elements.
+ * Pure geometry for content placed against an anchor, like a popover or a
+ * tooltip: where it sits for a position and alignment, and the position,
+ * alignment, and slide that keep it in view. Everything is in viewport coordinates and
+ * touches no DOM; `place_at_anchor` in `anchor_placement.ts` applies it to
+ * elements.
  *
  * @module
  */
@@ -7,96 +11,20 @@
 import { UnreachableError } from '@fuzdev/fuz_util/error.ts';
 
 /**
- * Basic position options for UI elements (cardinal directions).
+ * The sides of an anchor that content can sit on.
  */
 export type CardinalPosition = 'left' | 'right' | 'top' | 'bottom';
 
 /**
- * Extended position options including overlay and center.
+ * Where content sits against its anchor: on a side, centered over it
+ * (`center`), or covering its box (`overlay`).
  */
 export type Position = CardinalPosition | 'overlay' | 'center';
 
 /**
- * Alignment options for positioned elements.
+ * How content lines up along the side of the anchor it sits on.
  */
 export type Alignment = 'start' | 'center' | 'end';
-
-/**
- * Generates CSS positioning styles for UI elements.
- *
- * @param offset - distance from the position (CSS value)
- * @throws UnreachableError if `position` is not a known `Position` value
- */
-export const generate_position_styles = (
-	position: Position = 'center',
-	align: Alignment = 'center',
-	offset = '0'
-): Record<string, string> => {
-	const styles: Record<string, string> = {
-		position: 'absolute',
-		'z-index': '10'
-	};
-
-	// Check if there's an offset to apply
-	const has_offset = offset !== '0';
-
-	// Set transform-origin based on position for proper animation direction
-	switch (position) {
-		case 'left':
-			styles.right = has_offset ? `calc(100% + ${offset})` : '100%';
-			styles.left = 'auto';
-			styles.transform = '';
-			styles.top = align === 'center' ? '50%' : align === 'start' ? '0' : 'auto';
-			styles.bottom = align === 'end' ? '0' : 'auto';
-			styles['transform-origin'] = 'right';
-			if (align === 'center') styles.transform = 'translateY(-50%)';
-			break;
-		case 'right':
-			styles.left = has_offset ? `calc(100% + ${offset})` : '100%';
-			styles.right = 'auto';
-			styles.transform = '';
-			styles.top = align === 'center' ? '50%' : align === 'start' ? '0' : 'auto';
-			styles.bottom = align === 'end' ? '0' : 'auto';
-			styles['transform-origin'] = 'left';
-			if (align === 'center') styles.transform = 'translateY(-50%)';
-			break;
-		case 'top':
-			styles.bottom = has_offset ? `calc(100% + ${offset})` : '100%';
-			styles.top = 'auto';
-			styles.transform = '';
-			styles.left = align === 'center' ? '50%' : align === 'start' ? '0' : 'auto';
-			styles.right = align === 'end' ? '0' : 'auto';
-			styles['transform-origin'] = 'bottom';
-			if (align === 'center') styles.transform = 'translateX(-50%)';
-			break;
-		case 'bottom':
-			styles.top = has_offset ? `calc(100% + ${offset})` : '100%';
-			styles.bottom = 'auto';
-			styles.transform = '';
-			styles.left = align === 'center' ? '50%' : align === 'start' ? '0' : 'auto';
-			styles.right = align === 'end' ? '0' : 'auto';
-			styles['transform-origin'] = 'top';
-			if (align === 'center') styles.transform = 'translateX(-50%)';
-			break;
-		case 'center':
-			styles.top = '50%';
-			styles.left = '50%';
-			styles.transform = 'translate(-50%, -50%)';
-			styles['transform-origin'] = 'center';
-			break;
-		case 'overlay':
-			styles.top = '0';
-			styles.left = '0';
-			styles.width = '100%';
-			styles.height = '100%';
-			styles['transform-origin'] = 'center';
-			break;
-		default:
-			throw new UnreachableError(position);
-	}
-
-	return styles;
-};
 
 /**
  * A box's edges in viewport coordinates, as `getBoundingClientRect` reports them.
@@ -209,4 +137,163 @@ export const align_shift_to_fit = (
 		if (fits(candidate)) return candidate;
 	}
 	return align;
+};
+
+/**
+ * Where content of a size sits against its anchor, in viewport coordinates.
+ * A cardinal `position` puts it on that side of the anchor, `offset` away,
+ * and `align` lines it up along that side. `center` centers it over the
+ * anchor and `overlay` gives it the anchor's own box; both ignore `align`
+ * and `offset`, and `overlay` ignores the size too.
+ *
+ * @param anchor - the edges of the element the content is placed against
+ * @param width - the content's width, untransformed
+ * @param height - the content's height, untransformed
+ * @param offset - the gap between the anchor and the content, in pixels
+ * @throws UnreachableError if `position` is not a known `Position` value
+ */
+export const to_anchored_edges = (
+	position: Position,
+	align: Alignment,
+	anchor: BoxEdges,
+	width: number,
+	height: number,
+	offset = 0
+): BoxEdges => {
+	const to_aligned = (anchor_start: number, anchor_end: number, size: number): number =>
+		align === 'start'
+			? anchor_start
+			: align === 'end'
+				? anchor_end - size
+				: (anchor_start + anchor_end - size) / 2;
+	let top: number;
+	let left: number;
+	switch (position) {
+		case 'bottom':
+			top = anchor.bottom + offset;
+			left = to_aligned(anchor.left, anchor.right, width);
+			break;
+		case 'top':
+			top = anchor.top - offset - height;
+			left = to_aligned(anchor.left, anchor.right, width);
+			break;
+		case 'right':
+			left = anchor.right + offset;
+			top = to_aligned(anchor.top, anchor.bottom, height);
+			break;
+		case 'left':
+			left = anchor.left - offset - width;
+			top = to_aligned(anchor.top, anchor.bottom, height);
+			break;
+		case 'center':
+			top = (anchor.top + anchor.bottom - height) / 2;
+			left = (anchor.left + anchor.right - width) / 2;
+			break;
+		case 'overlay':
+			return { top: anchor.top, right: anchor.right, bottom: anchor.bottom, left: anchor.left };
+		default:
+			throw new UnreachableError(position);
+	}
+	return { top, right: left + width, bottom: top + height, left };
+};
+
+/**
+ * Content's place against its anchor: the position and alignment it took,
+ * and its edges there.
+ */
+export interface AnchoredPlacement {
+	/** The requested position, or its opposite when that one didn't fit. */
+	position: Position;
+	/** The requested alignment, or the first that fit. */
+	align: Alignment;
+	/**
+	 * The content's edges at `position` and `align`, in viewport coordinates,
+	 * slid along that side where no alignment fit.
+	 */
+	edges: BoxEdges;
+}
+
+/**
+ * Slides content along the side of the anchor it sits on, just far enough to
+ * stay inside `bounds`: sideways for `top` and `bottom`, up or down for
+ * `left` and `right`. Content larger than `bounds` on that axis keeps its
+ * left or top edge at the bounds', so where it starts stays in view. The
+ * non-cardinal positions keep their edges.
+ *
+ * It never moves content toward or away from the anchor, so the content
+ * doesn't come to cover it.
+ *
+ * @param position - the side of the anchor the content sits on
+ * @param edges - the content's edges at `position`
+ * @param bounds - the area the content should stay inside, like the viewport
+ */
+export const edges_slide_to_fit = (
+	position: Position,
+	edges: BoxEdges,
+	bounds: BoxEdges
+): BoxEdges => {
+	if (position === 'center' || position === 'overlay') return edges;
+	const horizontal = position === 'top' || position === 'bottom';
+	const start = horizontal ? edges.left : edges.top;
+	const end = horizontal ? edges.right : edges.bottom;
+	const bounds_start = horizontal ? bounds.left : bounds.top;
+	const bounds_end = horizontal ? bounds.right : bounds.bottom;
+	// the end first, then the start, so content too large for the bounds keeps its start
+	const slid = Math.max(bounds_start, Math.min(start, bounds_end - (end - start)));
+	if (slid === start) return edges;
+	const delta = slid - start;
+	return horizontal
+		? { top: edges.top, right: edges.right + delta, bottom: edges.bottom, left: slid }
+		: { top: slid, right: edges.right, bottom: edges.bottom + delta, left: edges.left };
+};
+
+/**
+ * Places content against its anchor so it stays in view: at `position`, or
+ * the opposite side when it would overflow `bounds` there
+ * (`position_flip_to_fit`), and at `align`, or another alignment when it
+ * would overflow sideways (`align_shift_to_fit`). Content that no alignment
+ * fits slides along its side into `bounds` (`edges_slide_to_fit`).
+ *
+ * @param anchor - the edges of the element the content is placed against
+ * @param width - the content's width, untransformed
+ * @param height - the content's height, untransformed
+ * @param offset - the gap between the anchor and the content, in pixels
+ * @param bounds - the area the content should stay inside, like the viewport
+ */
+export const to_anchored_placement = (
+	position: Position,
+	align: Alignment,
+	anchor: BoxEdges,
+	width: number,
+	height: number,
+	offset: number,
+	bounds: BoxEdges
+): AnchoredPlacement => {
+	const requested = to_anchored_edges(position, align, anchor, width, height, offset);
+	const fitted_position = position_flip_to_fit(position, requested, anchor, bounds);
+	const fitted_align = align_shift_to_fit(fitted_position, align, requested, anchor, bounds);
+	const fitted =
+		fitted_position === position && fitted_align === align
+			? requested
+			: to_anchored_edges(fitted_position, fitted_align, anchor, width, height, offset);
+	return {
+		position: fitted_position,
+		align: fitted_align,
+		edges: edges_slide_to_fit(fitted_position, fitted, bounds)
+	};
+};
+
+/**
+ * The part of `box` inside every one of `clips`, or `null` when none of it is.
+ * A box that only touches a clip's edge counts as outside it.
+ */
+export const box_intersect = (box: BoxEdges, clips: ReadonlyArray<BoxEdges>): BoxEdges | null => {
+	let { top, right, bottom, left } = box;
+	for (const clip of clips) {
+		top = Math.max(top, clip.top);
+		right = Math.min(right, clip.right);
+		bottom = Math.min(bottom, clip.bottom);
+		left = Math.max(left, clip.left);
+	}
+	return bottom > top && right > left ? { top, right, bottom, left } : null;
 };

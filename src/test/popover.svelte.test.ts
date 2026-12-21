@@ -2,6 +2,8 @@
 
 /**
  * Tests for the `Popover` state class — visibility, attachments, outside click, and ARIA.
+ * Placement itself is tested in `anchor_placement.test.ts`; these check the
+ * content is held against the trigger.
  *
  * @module
  */
@@ -9,7 +11,8 @@
 import { describe, test, assert, vi, beforeEach, afterEach } from 'vitest';
 
 import { Popover } from '#lib/popover.svelte.ts';
-import type { Position, Alignment } from '#lib/position_helpers.ts';
+import type { Position } from '#lib/position_helpers.ts';
+import { stub_rect, stub_size, next_frame } from './placement_test_helpers.ts';
 
 // --- test helpers ---
 
@@ -19,13 +22,19 @@ interface TestElements {
 	content: HTMLElement;
 }
 
-/** Creates a container with trigger and content children appended to `document.body`. */
+/**
+ * Creates a wrapper with trigger and content children appended to
+ * `document.body`: a 40x20 trigger in the middle of the viewport and 100x50
+ * content, since jsdom lays nothing out.
+ */
 const create_test_elements = (): TestElements => {
 	const container = document.createElement('div');
 	const trigger = document.createElement('button');
 	const content = document.createElement('div');
 	container.append(trigger, content);
 	document.body.appendChild(container);
+	stub_rect(trigger, { top: 300, left: 400, width: 40, height: 20 });
+	stub_size(content, 100, 50);
 	return { container, trigger, content };
 };
 
@@ -43,13 +52,6 @@ const assert_style = (el: HTMLElement, prop: string, expected: string): void => 
 		expected,
 		`style '${prop}' should be '${expected}'`
 	);
-};
-
-/** Asserts multiple inline style properties. */
-const assert_styles = (el: HTMLElement, expected: Record<string, string>): void => {
-	for (const [prop, value] of Object.entries(expected)) {
-		assert_style(el, prop, value);
-	}
 };
 
 describe('Popover', () => {
@@ -297,23 +299,20 @@ describe('Popover', () => {
 	// --- content attachment ---
 
 	describe('content attachment', () => {
-		test('sets position:absolute and z-index:10', () => {
+		test('sets position:fixed and z-index:10', () => {
 			attach(popover.content()(els.content));
 
-			assert.strictEqual(els.content.style.position, 'absolute');
+			assert.strictEqual(els.content.style.position, 'fixed');
 			assert.strictEqual(els.content.style.zIndex, '10');
 		});
 
-		test('applies position styles to the DOM', () => {
+		test('places the content against the trigger', () => {
+			attach(popover.trigger()(els.trigger));
 			attach(popover.content({ position: 'bottom', align: 'start', offset: '15px' })(els.content));
 
-			assert_styles(els.content, {
-				top: 'calc(100% + 15px)',
-				bottom: 'auto',
-				left: '0px',
-				right: 'auto',
-				'transform-origin': 'top'
-			});
+			assert_style(els.content, 'top', '335px');
+			assert_style(els.content, 'left', '400px');
+			assert_style(els.content, 'transform-origin', 'top');
 		});
 
 		test('adds popover_class and removes on cleanup', () => {
@@ -345,250 +344,62 @@ describe('Popover', () => {
 		});
 	});
 
-	// --- container attachment ---
-
-	describe('container attachment', () => {
-		test('clicking inside container does not close popover', () => {
-			attach(popover.container(els.container));
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content()(els.content));
-
-			popover.show();
-			dispatch_outside_click(els.container);
-			assert.strictEqual(popover.visible, true);
-		});
-	});
-
 	// --- positioning ---
 
 	describe('positioning', () => {
-		// generate_position_styles is exhaustively tested in position_helpers.test.ts;
-		// these verify the content attachment correctly applies those styles to the DOM
-
-		// jsdom normalizes '0' to '0px' for CSS length properties
-		const CARDINAL_CASES: Array<{
-			position: Position;
-			align: Alignment;
-			expected: Record<string, string>;
-		}> = [
-			// left
-			{
-				position: 'left',
-				align: 'start',
-				expected: {
-					right: '100%',
-					left: 'auto',
-					top: '0px',
-					bottom: 'auto',
-					transform: '',
-					'transform-origin': 'right'
-				}
-			},
-			{
-				position: 'left',
-				align: 'center',
-				expected: {
-					right: '100%',
-					left: 'auto',
-					top: '50%',
-					bottom: 'auto',
-					transform: 'translateY(-50%)',
-					'transform-origin': 'right'
-				}
-			},
-			{
-				position: 'left',
-				align: 'end',
-				expected: {
-					right: '100%',
-					left: 'auto',
-					top: 'auto',
-					bottom: '0px',
-					transform: '',
-					'transform-origin': 'right'
-				}
-			},
-			// right
-			{
-				position: 'right',
-				align: 'start',
-				expected: {
-					left: '100%',
-					right: 'auto',
-					top: '0px',
-					bottom: 'auto',
-					transform: '',
-					'transform-origin': 'left'
-				}
-			},
-			{
-				position: 'right',
-				align: 'center',
-				expected: {
-					left: '100%',
-					right: 'auto',
-					top: '50%',
-					bottom: 'auto',
-					transform: 'translateY(-50%)',
-					'transform-origin': 'left'
-				}
-			},
-			{
-				position: 'right',
-				align: 'end',
-				expected: {
-					left: '100%',
-					right: 'auto',
-					top: 'auto',
-					bottom: '0px',
-					transform: '',
-					'transform-origin': 'left'
-				}
-			},
-			// top
-			{
-				position: 'top',
-				align: 'start',
-				expected: {
-					bottom: '100%',
-					top: 'auto',
-					left: '0px',
-					right: 'auto',
-					transform: '',
-					'transform-origin': 'bottom'
-				}
-			},
-			{
-				position: 'top',
-				align: 'center',
-				expected: {
-					bottom: '100%',
-					top: 'auto',
-					left: '50%',
-					right: 'auto',
-					transform: 'translateX(-50%)',
-					'transform-origin': 'bottom'
-				}
-			},
-			{
-				position: 'top',
-				align: 'end',
-				expected: {
-					bottom: '100%',
-					top: 'auto',
-					left: 'auto',
-					right: '0px',
-					transform: '',
-					'transform-origin': 'bottom'
-				}
-			},
-			// bottom
-			{
-				position: 'bottom',
-				align: 'start',
-				expected: {
-					top: '100%',
-					bottom: 'auto',
-					left: '0px',
-					right: 'auto',
-					transform: '',
-					'transform-origin': 'top'
-				}
-			},
-			{
-				position: 'bottom',
-				align: 'center',
-				expected: {
-					top: '100%',
-					bottom: 'auto',
-					left: '50%',
-					right: 'auto',
-					transform: 'translateX(-50%)',
-					'transform-origin': 'top'
-				}
-			},
-			{
-				position: 'bottom',
-				align: 'end',
-				expected: {
-					top: '100%',
-					bottom: 'auto',
-					left: 'auto',
-					right: '0px',
-					transform: '',
-					'transform-origin': 'top'
-				}
-			}
+		const CASES: Array<{ position: Position; top: string; left: string }> = [
+			{ position: 'bottom', top: '320px', left: '370px' },
+			{ position: 'top', top: '250px', left: '370px' },
+			{ position: 'right', top: '285px', left: '440px' },
+			{ position: 'left', top: '285px', left: '300px' },
+			{ position: 'center', top: '285px', left: '370px' }
 		];
 
-		test.each(CARDINAL_CASES)(
-			'$position/$align applies correct styles',
-			({ position, align, expected }) => {
-				attach(popover.content({ position, align })(els.content));
-				assert_styles(els.content, expected);
-			}
-		);
-
-		test('center ignores alignment and offset', () => {
-			attach(popover.content({ position: 'center', align: 'start', offset: '10px' })(els.content));
-			assert_styles(els.content, {
-				top: '50%',
-				left: '50%',
-				transform: 'translate(-50%, -50%)',
-				'transform-origin': 'center'
-			});
+		test.each(CASES)('$position sits against the trigger', ({ position, top, left }) => {
+			attach(popover.trigger()(els.trigger));
+			attach(popover.content({ position })(els.content));
+			assert_style(els.content, 'top', top);
+			assert_style(els.content, 'left', left);
 		});
 
-		test('overlay ignores alignment and offset', () => {
-			attach(popover.content({ position: 'overlay', align: 'end', offset: '10px' })(els.content));
-			assert_styles(els.content, {
-				top: '0px',
-				left: '0px',
-				width: '100%',
-				height: '100%',
-				'transform-origin': 'center'
-			});
+		test("overlay takes the trigger's box", () => {
+			attach(popover.trigger()(els.trigger));
+			attach(popover.content({ position: 'overlay' })(els.content));
+			assert_style(els.content, 'top', '300px');
+			assert_style(els.content, 'left', '400px');
+			assert_style(els.content, 'width', '40px');
+			assert_style(els.content, 'height', '20px');
 		});
 
-		test('offset produces calc expression for each cardinal direction', () => {
-			const offset_cases: Array<{ position: Position; prop: string }> = [
-				{ position: 'left', prop: 'right' },
-				{ position: 'right', prop: 'left' },
-				{ position: 'top', prop: 'bottom' },
-				{ position: 'bottom', prop: 'top' }
-			];
-			for (const { position, prop } of offset_cases) {
-				attach(popover.content({ position, align: 'start', offset: '10px' })(els.content));
-				assert_style(els.content, prop, 'calc(100% + 10px)');
-				detach_last();
-			}
-		});
-
-		test('dynamic position update reapplies styles', () => {
-			popover = new Popover({ position: 'bottom', align: 'center', offset: '0' });
+		test('the content is hidden until a trigger attaches, then sits against it', async () => {
 			attach(popover.content()(els.content));
-			assert_style(els.content, 'top', '100%');
-			assert_style(els.content, 'left', '50%');
+			assert_style(els.content, 'visibility', 'hidden');
 
-			// attachments read at attach time — recreate after update
-			detach_last();
+			attach(popover.trigger()(els.trigger));
+			await next_frame();
+			assert_style(els.content, 'visibility', '');
+			assert_style(els.content, 'top', '320px');
+		});
+
+		test('an update repositions attached content on the next frame', async () => {
+			attach(popover.trigger()(els.trigger));
+			attach(popover.content()(els.content));
+			assert_style(els.content, 'top', '320px');
+
 			popover.update({ position: 'right', align: 'start', offset: '15px' });
-			attach(popover.content()(els.content));
-			assert_style(els.content, 'left', 'calc(100% + 15px)');
-			assert_style(els.content, 'top', '0px');
+			await next_frame();
+			assert_style(els.content, 'left', '455px');
+			assert_style(els.content, 'top', '300px');
 		});
 
-		test('multiple sequential updates', () => {
-			popover = new Popover({ position: 'bottom', align: 'center' });
-			attach(popover.content()(els.content));
-			detach_last();
+		test('content cleanup stops the placement', async () => {
+			attach(popover.trigger()(els.trigger));
+			const content_cleanup = popover.content()(els.content);
+			content_cleanup?.();
 
-			popover.update({ position: 'top', align: 'end', offset: '5px' });
-			attach(popover.content()(els.content));
-			assert_style(els.content, 'bottom', 'calc(100% + 5px)');
-			assert_style(els.content, 'right', '0px');
-			assert_style(els.content, 'top', 'auto');
-			assert_style(els.content, 'left', 'auto');
+			stub_rect(els.trigger, { top: 100, left: 100, width: 40, height: 20 });
+			await next_frame();
+			assert_style(els.content, 'top', '320px');
 		});
 	});
 

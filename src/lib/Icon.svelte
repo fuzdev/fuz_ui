@@ -15,7 +15,8 @@
 	 * Decorative by default (`aria-hidden`), since the text beside it says what
 	 * it means; pass `label` (or `aria-label`) when the icon stands alone outside
 	 * a button. An `icon_button` is sized for a `Svg`, which fills it; name an
-	 * icon-only button with its `title`, the icon decorative.
+	 * icon-only button with its `title`, or with `tooltip` and its `label`
+	 * option, the icon decorative.
 	 *
 	 * @module
 	 */
