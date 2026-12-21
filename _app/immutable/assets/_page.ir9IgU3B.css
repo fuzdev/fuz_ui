@@ -1,0 +1,1 @@
+@layer fuz.base;@layer fuz.components{:where(.popover-content.svelte-1hx2w9c){color:inherit;width:max-content;max-width:min(var(--distance_md), calc(100vw - 2 * var(--space_md)));background:0 0;border:none;margin:0;padding:0;overflow:visible}}@layer fuz.preferences,fuz.theme,fuz.utilities;.placed.svelte-1ueeymu{margin:var(--space_xs);color:inherit;border:none;overflow:visible}

@@ -1,0 +1,1 @@
+import{At as e,G as t,L as n,W as r,ht as i,jt as a}from"../chunks/DC5vXTKl.js";import{n as o}from"../chunks/DX0I8B4E.js";import{t as s}from"../chunks/BTimN5MV.js";function c(c,l){a(l,!0);let u=o(`Breadcrumb`);s(c,{get tome(){return u},children:(e,a)=>{var o=t(),s=i(o);n(s,()=>l.children),r(e,o)},$$slots:{default:!0}}),e()}export{c as component};

@@ -1,1 +1,0 @@
-export{t as component}from"../chunks/CE8HWfhQ.js";
