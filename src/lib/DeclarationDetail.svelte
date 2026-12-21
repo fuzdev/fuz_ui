@@ -904,6 +904,10 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 		padding: 0;
 		background: transparent;
 		font-weight: inherit;
+		text-decoration: var(--link_decoration);
+	}
+	.declaration-signature :global(a.chip:hover) {
+		text-decoration: var(--link_decoration_hover);
 	}
 	.signature-block {
 		display: block;
