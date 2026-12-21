@@ -1,17 +1,17 @@
 import { color_schemes, type ColorSchemePreference } from '@fuzdev/fuz_css/theme.ts';
 import { parse_theme, type Theme } from '@fuzdev/fuz_css/variable.ts';
-import { default_themes, type ContrastModifiers } from '@fuzdev/fuz_css/themes.ts';
+import { default_themes } from '@fuzdev/fuz_css/themes.ts';
 import { BROWSER } from 'esm-env';
 
 import { create_context } from './context_helpers.ts';
 import { load_from_storage, save_to_storage } from './storage.ts';
 
 /**
- * A contrast setting: `default` for the theme's own contrast, or the fuz_css
- * contrast modifier composed over it. An OS preference for more contrast
- * (`prefers-contrast`) renders at least `high` under either.
+ * A contrast setting: `default` for the theme's own contrast, or `high` for
+ * fuz_css' `high_contrast_theme` composed over it. An OS preference for more
+ * contrast (`prefers-contrast`) renders at least `high` under either.
  */
-export type ContrastPreference = 'default' | keyof ContrastModifiers;
+export type ContrastPreference = 'default' | 'high';
 
 /** The contrast settings in picker order. */
 export const contrast_preferences: Array<ContrastPreference> = ['default', 'high'];

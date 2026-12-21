@@ -1,5 +1,16 @@
 <script lang="ts" module>
+	import type { Theme } from '@fuzdev/fuz_css/variable.ts';
+	import { high_contrast_theme } from '@fuzdev/fuz_css/themes/high_contrast.ts';
+
+	import type { ContrastPreference } from './theme_state.svelte.ts';
+
 	let mounted = false;
+
+	// the theme each contrast preference composes over the picked one,
+	// so a new preference is a type error until it names its theme
+	const contrast_modifier_themes: Record<Exclude<ContrastPreference, 'default'>, Theme> = {
+		high: high_contrast_theme
+	};
 </script>
 
 <script lang="ts">
@@ -10,8 +21,7 @@
 		to_theme_stance,
 		type ResolvedTheme
 	} from '@fuzdev/fuz_css/theme.ts';
-	import type { Theme } from '@fuzdev/fuz_css/variable.ts';
-	import { contrast_modifiers, default_themes } from '@fuzdev/fuz_css/themes.ts';
+	import { default_themes } from '@fuzdev/fuz_css/themes.ts';
 	import { DEV } from 'esm-env';
 
 	import {
@@ -134,7 +144,7 @@
 
 	const style = $derived.by(() => {
 		const { theme, contrast } = theme_state;
-		const modifier = contrast === 'default' ? null : contrast_modifiers[contrast];
+		const modifier = contrast === 'default' ? null : contrast_modifier_themes[contrast];
 		// the bundled CSS already renders the registry's default theme, compared by
 		// reference because a custom theme may share its name
 		if (theme === default_themes[0] && !modifier) return null;
