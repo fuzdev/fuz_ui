@@ -45,20 +45,15 @@ Fuz uses [fuz_css](https://github.com/fuzdev/fuz_css), a semantic-first CSS
 framework and design system. Import modules at their full paths:
 
 ```ts
-// fuz_css has one main plain CSS stylesheet:
-import '@fuzdev/fuz_css/style.css';
-
-// and import a fuz_css theme:
-import '@fuzdev/fuz_css/theme.css'; // or bring your own
-
-// the fuz_css Vite plugin exposes the generated utility classes as a virtual module:
+// the fuz_css Vite plugin generates the theme, base styles, and utility classes your code uses,
+// once it's in your Vite config - see https://css.fuz.dev/docs/setup
 import 'virtual:fuz.css';
 
 // then import Fuz Svelte components:
 import ThemeRoot from '@fuzdev/fuz_ui/ThemeRoot.svelte';
 
 // and Fuz TypeScript modules:
-import { type Theme, theme_state_context } from '@fuzdev/fuz_ui/theme_state.svelte.ts';
+import { theme_state_context } from '@fuzdev/fuz_ui/theme_state.svelte.ts';
 ```
 
 See [the library](https://ui.fuz.dev/docs) for more.
