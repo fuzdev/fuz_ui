@@ -215,7 +215,7 @@
 			loads as that registry theme.
 		</p>
 		<Code
-			content={`<ThemeRoot themes={[DEFAULT_THEME, ledger_theme, my_theme]}>
+			content={`<ThemeRoot themes={[...default_themes, my_theme]}>
 	{@render children()}
 </ThemeRoot>`}
 		/>

@@ -1,6 +1,6 @@
 import { color_schemes, type ColorSchemePreference } from '@fuzdev/fuz_css/theme.ts';
 import { parse_theme, type Theme } from '@fuzdev/fuz_css/variable.ts';
-import { default_themes, DEFAULT_THEME, type ContrastModifiers } from '@fuzdev/fuz_css/themes.ts';
+import { default_themes, type ContrastModifiers } from '@fuzdev/fuz_css/themes.ts';
 import { BROWSER } from 'esm-env';
 
 import { create_context } from './context_helpers.ts';
@@ -136,7 +136,7 @@ type SavedTheme = string | Theme;
  */
 export const load_theme = (
 	themes: Array<Theme> = default_themes,
-	fallback: Theme = themes[0] ?? DEFAULT_THEME,
+	fallback: Theme = themes[0] ?? default_themes[0]!,
 	key = THEME_STORAGE_KEY
 ): Theme => load_from_storage(key, true, (value) => parse_saved_theme(value, themes)) ?? fallback;
 

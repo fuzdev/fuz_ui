@@ -11,7 +11,7 @@
 		type ResolvedTheme
 	} from '@fuzdev/fuz_css/theme.ts';
 	import type { Theme } from '@fuzdev/fuz_css/variable.ts';
-	import { contrast_modifiers, DEFAULT_THEME, default_themes } from '@fuzdev/fuz_css/themes.ts';
+	import { contrast_modifiers, default_themes } from '@fuzdev/fuz_css/themes.ts';
 	import { DEV } from 'esm-env';
 
 	import {
@@ -68,7 +68,8 @@
 		resolve_theme?: (theme: Theme) => ResolvedTheme;
 		/**
 		 * The theme used when storage holds none. When absent, `load_theme` falls
-		 * back to the first of `themes`, or `DEFAULT_THEME` when `themes` is empty.
+		 * back to the first of `themes`, or the first of `default_themes` when `themes`
+		 * is empty.
 		 */
 		theme_fallback?: Theme | undefined;
 		/**
@@ -134,9 +135,9 @@
 	const style = $derived.by(() => {
 		const { theme, contrast } = theme_state;
 		const modifier = contrast === 'default' ? null : contrast_modifiers[contrast];
-		// the bundled CSS already renders the default theme, compared by reference
-		// because a custom theme may share its name
-		if (theme === DEFAULT_THEME && !modifier) return null;
+		// the bundled CSS already renders the registry's default theme, compared by
+		// reference because a custom theme may share its name
+		if (theme === default_themes[0] && !modifier) return null;
 		if (resolve_theme) {
 			// the resolver takes the picked theme, whose stance the composition keeps
 			const resolved = resolve_theme(theme);

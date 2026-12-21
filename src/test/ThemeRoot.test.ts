@@ -4,7 +4,7 @@
 import { describe, test, assert, vi, afterEach, beforeEach } from 'vitest';
 import { flushSync } from 'svelte';
 import { fromStore, writable } from 'svelte/store';
-import { DEFAULT_THEME, default_themes } from '@fuzdev/fuz_css/themes.ts';
+import { default_themes } from '@fuzdev/fuz_css/themes.ts';
 import { ledger_theme } from '@fuzdev/fuz_css/themes/ledger.ts';
 import { phosphor_theme } from '@fuzdev/fuz_css/themes/phosphor.ts';
 import { resolve_theme_stance } from '@fuzdev/fuz_css/theme_stance.ts';
@@ -22,6 +22,8 @@ import { stub_match_media, type MatchMediaStub } from './match_media_test_helper
 // a variable in phosphor's stance mirror that phosphor itself doesn't set,
 // so it renders only when the theme is resolved
 const MIRROR_ONLY_VARIABLE = '--palette_lightness_00:';
+
+const default_theme = default_themes[0]!;
 
 let mounted: { instance: any; container: HTMLElement } | null = null;
 let media: MatchMediaStub;
@@ -64,7 +66,7 @@ describe('ThemeRoot', () => {
 
 	test('a stanced registry theme without a resolver throws', () => {
 		assert.throws(
-			() => mount_root({ themes: [DEFAULT_THEME, phosphor_theme] }),
+			() => mount_root({ themes: [default_theme, phosphor_theme] }),
 			/"phosphor" in `themes`.*resolve_theme/
 		);
 	});
@@ -80,7 +82,7 @@ describe('ThemeRoot', () => {
 		localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify('phosphor'));
 		const style = get_style(
 			mount_root({
-				themes: [DEFAULT_THEME, phosphor_theme],
+				themes: [default_theme, phosphor_theme],
 				resolve_theme: resolve_theme_stance
 			})
 		);
@@ -169,7 +171,7 @@ describe('ThemeRoot', () => {
 
 	test('a new themes array does not re-save an unchanged theme', () => {
 		const save_theme = vi.fn();
-		const theme_state = new ThemeState({ theme: DEFAULT_THEME, color_scheme: 'auto' });
+		const theme_state = new ThemeState({ theme: default_theme, color_scheme: 'auto' });
 		const themes = writable(default_themes);
 		const themes_ref = fromStore(themes);
 		mount_root({
@@ -186,7 +188,7 @@ describe('ThemeRoot', () => {
 		themes.set([...default_themes]);
 		flushSync();
 		assert.equal(save_theme.mock.calls.length, 1);
-		theme_state.theme = DEFAULT_THEME;
+		theme_state.theme = default_theme;
 		flushSync();
 		assert.equal(save_theme.mock.calls.length, 2);
 		assert.notEqual(

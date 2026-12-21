@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, test, assert, beforeEach } from 'vitest';
-import { default_themes, DEFAULT_THEME } from '@fuzdev/fuz_css/themes.ts';
+import { default_themes } from '@fuzdev/fuz_css/themes.ts';
 import { ledger_theme } from '@fuzdev/fuz_css/themes/ledger.ts';
 import type { Theme } from '@fuzdev/fuz_css/variable.ts';
 
@@ -16,6 +16,8 @@ import {
 	THEME_STORAGE_KEY,
 	ThemeState
 } from '#lib/theme_state.svelte.ts';
+
+const default_theme = default_themes[0]!;
 
 const custom_theme: Theme = {
 	name: 'custom',
@@ -65,7 +67,7 @@ describe('save_theme', () => {
 	});
 
 	test('membership follows the given registry', () => {
-		save_theme(custom_theme, [DEFAULT_THEME, custom_theme]);
+		save_theme(custom_theme, [default_theme, custom_theme]);
 		assert.equal(read_saved(), 'custom');
 	});
 });
@@ -87,7 +89,7 @@ describe('load_theme', () => {
 
 	test('a saved name not in the registry falls back', () => {
 		write_saved('ledger');
-		assert.equal(load_theme([DEFAULT_THEME]), DEFAULT_THEME);
+		assert.equal(load_theme([default_theme]), default_theme);
 	});
 
 	test('an object named like a registry theme loads the registry theme', () => {
@@ -102,19 +104,19 @@ describe('load_theme', () => {
 
 	test('an object that does not parse falls back', () => {
 		write_saved({ name: 'bad', variables: 'nope' });
-		assert.equal(load_theme(), DEFAULT_THEME);
+		assert.equal(load_theme(), default_theme);
 		write_saved({ name: 'bad', variables: [{ name: 'not a name!', base: '1' }] });
-		assert.equal(load_theme(), DEFAULT_THEME);
+		assert.equal(load_theme(), default_theme);
 		write_saved({ variables: [] });
-		assert.equal(load_theme(), DEFAULT_THEME);
+		assert.equal(load_theme(), default_theme);
 	});
 
 	test('malformed storage falls back', () => {
 		localStorage.setItem(THEME_STORAGE_KEY, '{not json');
-		assert.equal(load_theme(), DEFAULT_THEME);
+		assert.equal(load_theme(), default_theme);
 		for (const value of [null, 1, true, [], ['ledger']]) {
 			write_saved(value);
-			assert.equal(load_theme(), DEFAULT_THEME);
+			assert.equal(load_theme(), default_theme);
 		}
 	});
 
