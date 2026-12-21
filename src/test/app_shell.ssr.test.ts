@@ -328,10 +328,11 @@ describe('AppShell markup', () => {
 		assert.include(get_tag(body, 'app-shell'), '--sidebar_width: 16rem');
 	});
 
-	test('toggle has a static accessible name and a dynamic title', () => {
+	test('toggle has a static accessible name and a dynamic description, its tooltip', () => {
 		const toggle = get_tag(render_shell().body, 'app-shell-toggle');
 		assert.include(toggle, 'aria-label="sidebar"');
-		assert.include(toggle, 'title="hide sidebar"');
+		assert.include(toggle, 'aria-description="hide sidebar"');
+		assert.notInclude(toggle, ' title=');
 		assert.notInclude(toggle, 'aria-keyshortcuts');
 	});
 
@@ -339,7 +340,7 @@ describe('AppShell markup', () => {
 		const { body } = render(AppShell, { props: { children, sidebar, keyboard_shortcut: 'b' } });
 		const toggle = get_tag(body, 'app-shell-toggle');
 		assert.include(toggle, 'aria-keyshortcuts="b"');
-		assert.include(toggle, 'title="hide sidebar [b]"');
+		assert.include(toggle, 'aria-description="hide sidebar [b]"');
 		assert.include(toggle, 'aria-label="sidebar"');
 	});
 

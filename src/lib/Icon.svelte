@@ -16,7 +16,7 @@
 	 * it means; pass `label` (or `aria-label`) when the icon stands alone outside
 	 * a button. An `icon_button` is sized for a `Svg`, which fills it; name an
 	 * icon-only button with its `title`, or with `tooltip` and its `label`
-	 * option, the icon decorative.
+	 * option (never both), the icon decorative.
 	 *
 	 * @module
 	 */

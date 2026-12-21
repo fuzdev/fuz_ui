@@ -9,6 +9,7 @@
  */
 
 import { describe, test, assert, vi, beforeEach, afterEach } from 'vitest';
+import { flushSync } from 'svelte';
 
 import { Popover } from '#lib/popover.svelte.ts';
 import type { Position } from '#lib/position_helpers.ts';
@@ -89,107 +90,51 @@ describe('Popover', () => {
 			assert.strictEqual(popover.visible, false);
 			assert.strictEqual(popover.position, 'bottom');
 			assert.strictEqual(popover.align, 'center');
-			assert.strictEqual(popover.offset, '0');
-			assert.strictEqual(popover.disable_outside_click, false);
-			assert.strictEqual(popover.popover_class, '');
+			assert.strictEqual(popover.disabled, false);
 		});
 
-		test('accepts custom parameters including callbacks', () => {
-			const onshow = vi.fn();
-			const onhide = vi.fn();
-			popover = new Popover({
-				position: 'top',
-				align: 'start',
-				offset: '16px',
-				disable_outside_click: true,
-				popover_class: 'custom',
-				onshow,
-				onhide
-			});
-
+		test('takes options', () => {
+			popover = new Popover({ position: 'top', align: 'start', disabled: true });
 			assert.strictEqual(popover.position, 'top');
 			assert.strictEqual(popover.align, 'start');
-			assert.strictEqual(popover.offset, '16px');
-			assert.strictEqual(popover.disable_outside_click, true);
-			assert.strictEqual(popover.popover_class, 'custom');
-
-			// verify callbacks by triggering them
-			popover.show();
-			assert.strictEqual(onshow.mock.calls.length, 1);
-			popover.hide();
-			assert.strictEqual(onhide.mock.calls.length, 1);
+			assert.strictEqual(popover.disabled, true);
 		});
 	});
 
 	// --- visibility ---
 
 	describe('show/hide/toggle', () => {
-		test('show sets visible and calls onshow (idempotent)', () => {
-			const onshow = vi.fn();
-			popover = new Popover({ onshow });
-
+		test('show sets visible, and a repeat no-ops', () => {
 			popover.show();
 			assert.strictEqual(popover.visible, true);
-			assert.strictEqual(onshow.mock.calls.length, 1);
-
-			popover.show(); // no-op
-			assert.strictEqual(onshow.mock.calls.length, 1);
+			popover.show();
+			assert.strictEqual(popover.visible, true);
 		});
 
-		test('hide clears visible and calls onhide (idempotent)', () => {
-			const onhide = vi.fn();
-			popover = new Popover({ onhide });
+		test('hide clears visible, and a repeat no-ops', () => {
 			popover.show();
-
 			popover.hide();
 			assert.strictEqual(popover.visible, false);
-			assert.strictEqual(onhide.mock.calls.length, 1);
-
-			popover.hide(); // no-op
-			assert.strictEqual(onhide.mock.calls.length, 1);
+			popover.hide();
+			assert.strictEqual(popover.visible, false);
 		});
 
 		test('toggle flips visibility', () => {
-			const onshow = vi.fn();
-			const onhide = vi.fn();
-			popover = new Popover({ onshow, onhide });
-
 			popover.toggle();
 			assert.strictEqual(popover.visible, true);
-			assert.strictEqual(onshow.mock.calls.length, 1);
-
 			popover.toggle();
 			assert.strictEqual(popover.visible, false);
-			assert.strictEqual(onhide.mock.calls.length, 1);
 		});
 
 		test('toggle with explicit boolean forces state', () => {
 			popover.toggle(true);
 			assert.strictEqual(popover.visible, true);
-
-			popover.toggle(true); // already visible — no-op via show()
+			popover.toggle(true);
 			assert.strictEqual(popover.visible, true);
-
 			popover.toggle(false);
 			assert.strictEqual(popover.visible, false);
-
-			popover.toggle(false); // already hidden — no-op via hide()
+			popover.toggle(false);
 			assert.strictEqual(popover.visible, false);
-		});
-
-		test('callbacks fire in order across cycles', () => {
-			const events: Array<string> = [];
-			popover = new Popover({
-				onshow: () => events.push('show'),
-				onhide: () => events.push('hide')
-			});
-
-			popover.show();
-			popover.hide();
-			popover.show();
-			popover.hide();
-
-			assert.deepStrictEqual(events, ['show', 'hide', 'show', 'hide']);
 		});
 
 		test('does not throw without attached elements', () => {
@@ -201,64 +146,71 @@ describe('Popover', () => {
 		});
 	});
 
-	// --- update ---
+	// --- settings ---
 
-	describe('update', () => {
-		test('replaces all configuration fields', () => {
-			popover = new Popover({ position: 'left', align: 'end', popover_class: 'old' });
-			const onshow = vi.fn();
-			const onhide = vi.fn();
-
-			popover.update({
-				position: 'right',
-				align: 'start',
-				offset: '20px',
-				disable_outside_click: true,
-				popover_class: 'new',
-				onshow,
-				onhide
-			});
-
-			assert.strictEqual(popover.position, 'right');
-			assert.strictEqual(popover.align, 'start');
-			assert.strictEqual(popover.offset, '20px');
-			assert.strictEqual(popover.disable_outside_click, true);
-			assert.strictEqual(popover.popover_class, 'new');
-
-			popover.show();
-			assert.strictEqual(onshow.mock.calls.length, 1);
-			popover.hide();
-			assert.strictEqual(onhide.mock.calls.length, 1);
-		});
-
-		test('partial update preserves unspecified fields', () => {
-			popover = new Popover({ position: 'left', align: 'end', offset: '10px' });
-			popover.update({ position: 'right' });
-
-			assert.strictEqual(popover.position, 'right');
-			assert.strictEqual(popover.align, 'end');
-			assert.strictEqual(popover.offset, '10px');
-		});
-
-		test('empty update is a no-op', () => {
-			popover = new Popover({ position: 'top', align: 'start', offset: '5px' });
-			popover.update({});
-
-			assert.strictEqual(popover.position, 'top');
-			assert.strictEqual(popover.align, 'start');
-			assert.strictEqual(popover.offset, '5px');
-		});
-
+	describe('settings', () => {
 		test('disabled hides an open popover and blocks show until cleared', () => {
-			popover = new Popover();
 			popover.show();
-			popover.update({ disabled: true });
+			popover.disabled = true;
 			assert.isFalse(popover.visible);
 			popover.show();
 			assert.isFalse(popover.visible, 'show no-ops while disabled');
-			popover.update({ disabled: false });
+			popover.disabled = false;
 			popover.show();
 			assert.isTrue(popover.visible);
+		});
+
+		test('visible and the settings rerun what reads them', () => {
+			const seen: Array<string> = [];
+			const stop = $effect.root(() => {
+				$effect(() => {
+					seen.push(`${popover.visible} ${popover.position} ${popover.align} ${popover.disabled}`);
+				});
+			});
+			cleanups.push(stop);
+			flushSync();
+			const changes: Array<() => void> = [
+				() => popover.show(),
+				() => (popover.position = 'right'),
+				() => (popover.align = 'end'),
+				() => (popover.disabled = true)
+			];
+			for (const change of changes) {
+				change();
+				flushSync();
+			}
+			assert.deepStrictEqual(seen, [
+				'false bottom center false',
+				'true bottom center false',
+				'true right center false',
+				'true right end false',
+				// disabling hides it
+				'false right end true'
+			]);
+		});
+
+		test('showing and hiding do not rerun the attachments', () => {
+			let trigger_runs = 0;
+			let content_runs = 0;
+			const stop = $effect.root(() => {
+				$effect(() => {
+					trigger_runs++;
+					return popover.trigger(els.trigger);
+				});
+				$effect(() => {
+					content_runs++;
+					return popover.content(els.content);
+				});
+			});
+			cleanups.push(stop);
+			flushSync();
+			popover.show();
+			flushSync();
+			popover.position = 'top';
+			popover.hide();
+			flushSync();
+			assert.strictEqual(trigger_runs, 1);
+			assert.strictEqual(content_runs, 1);
 		});
 	});
 
@@ -266,7 +218,7 @@ describe('Popover', () => {
 
 	describe('trigger attachment', () => {
 		test('click toggles visibility', () => {
-			attach(popover.trigger()(els.trigger));
+			attach(popover.trigger(els.trigger));
 
 			els.trigger.click();
 			assert.strictEqual(popover.visible, true);
@@ -275,16 +227,9 @@ describe('Popover', () => {
 			assert.strictEqual(popover.visible, false);
 		});
 
-		test('forwards parameters to popover', () => {
-			attach(popover.trigger({ position: 'right', align: 'start' })(els.trigger));
-
-			assert.strictEqual(popover.position, 'right');
-			assert.strictEqual(popover.align, 'start');
-		});
-
 		test('sets aria-expanded reflecting visibility', () => {
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content()(els.content));
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
 
 			assert.strictEqual(els.trigger.getAttribute('aria-expanded'), 'false');
 
@@ -300,44 +245,38 @@ describe('Popover', () => {
 
 	describe('content attachment', () => {
 		test('sets position:fixed and z-index:10', () => {
-			attach(popover.content()(els.content));
+			attach(popover.content(els.content));
 
 			assert.strictEqual(els.content.style.position, 'fixed');
 			assert.strictEqual(els.content.style.zIndex, '10');
 		});
 
 		test('places the content against the trigger', () => {
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content({ position: 'bottom', align: 'start', offset: '15px' })(els.content));
+			popover = new Popover({ position: 'bottom', align: 'start' });
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
 
-			assert_style(els.content, 'top', '335px');
+			assert_style(els.content, 'top', '320px');
 			assert_style(els.content, 'left', '400px');
 			assert_style(els.content, 'transform-origin', 'top');
 		});
 
-		test('adds popover_class and removes on cleanup', () => {
-			attach(popover.content({ popover_class: 'my-popover' })(els.content));
-			assert.ok(els.content.classList.contains('my-popover'));
-
-			detach_last();
-			assert.ok(!els.content.classList.contains('my-popover'));
-		});
-
 		test('sets role="dialog" by default', () => {
-			attach(popover.content()(els.content));
+			attach(popover.content(els.content));
 			assert.strictEqual(els.content.getAttribute('role'), 'dialog');
 		});
 
 		test('preserves existing role attribute', () => {
 			els.content.setAttribute('role', 'menu');
-			attach(popover.content()(els.content));
+			attach(popover.content(els.content));
 			assert.strictEqual(els.content.getAttribute('role'), 'menu');
 		});
 
 		test('z-index applied for every position type', () => {
 			const positions: Array<Position> = ['left', 'right', 'top', 'bottom', 'center', 'overlay'];
 			for (const position of positions) {
-				attach(popover.content({ position })(els.content));
+				popover.position = position;
+				attach(popover.content(els.content));
 				assert.strictEqual(els.content.style.zIndex, '10', `z-index for '${position}'`);
 				detach_last();
 			}
@@ -356,15 +295,17 @@ describe('Popover', () => {
 		];
 
 		test.each(CASES)('$position sits against the trigger', ({ position, top, left }) => {
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content({ position })(els.content));
+			popover.position = position;
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
 			assert_style(els.content, 'top', top);
 			assert_style(els.content, 'left', left);
 		});
 
 		test("overlay takes the trigger's box", () => {
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content({ position: 'overlay' })(els.content));
+			popover.position = 'overlay';
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
 			assert_style(els.content, 'top', '300px');
 			assert_style(els.content, 'left', '400px');
 			assert_style(els.content, 'width', '40px');
@@ -372,29 +313,39 @@ describe('Popover', () => {
 		});
 
 		test('the content is hidden until a trigger attaches, then sits against it', async () => {
-			attach(popover.content()(els.content));
+			attach(popover.content(els.content));
 			assert_style(els.content, 'visibility', 'hidden');
 
-			attach(popover.trigger()(els.trigger));
+			attach(popover.trigger(els.trigger));
 			await next_frame();
 			assert_style(els.content, 'visibility', '');
 			assert_style(els.content, 'top', '320px');
 		});
 
-		test('an update repositions attached content on the next frame', async () => {
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content()(els.content));
+		test('a setting repositions attached content on the next frame', async () => {
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
 			assert_style(els.content, 'top', '320px');
 
-			popover.update({ position: 'right', align: 'start', offset: '15px' });
+			popover.position = 'right';
+			popover.align = 'start';
 			await next_frame();
-			assert_style(els.content, 'left', '455px');
+			assert_style(els.content, 'left', '440px');
 			assert_style(els.content, 'top', '300px');
 		});
 
+		test("the content's margin is the gap from the trigger", () => {
+			els.content.style.margin = '15px';
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
+			// `top` places the margin box, so the content itself starts its margin below
+			assert_style(els.content, 'top', '320px');
+			assert_style(els.content, '--anchor_available_height', `${768 - 320 - 30}px`);
+		});
+
 		test('content cleanup stops the placement', async () => {
-			attach(popover.trigger()(els.trigger));
-			const content_cleanup = popover.content()(els.content);
+			attach(popover.trigger(els.trigger));
+			const content_cleanup = popover.content(els.content);
 			content_cleanup?.();
 
 			stub_rect(els.trigger, { top: 100, left: 100, width: 40, height: 20 });
@@ -407,34 +358,18 @@ describe('Popover', () => {
 
 	describe('outside click', () => {
 		test('hides popover when clicking outside', () => {
-			const onhide = vi.fn();
-			popover = new Popover({ onhide });
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content()(els.content));
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
 
 			popover.show();
 			dispatch_outside_click();
 
 			assert.strictEqual(popover.visible, false);
-			assert.strictEqual(onhide.mock.calls.length, 1);
-		});
-
-		test('does not hide when disable_outside_click is true', () => {
-			const onhide = vi.fn();
-			popover = new Popover({ disable_outside_click: true, onhide });
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content()(els.content));
-
-			popover.show();
-			dispatch_outside_click();
-
-			assert.strictEqual(popover.visible, true);
-			assert.strictEqual(onhide.mock.calls.length, 0);
 		});
 
 		test('clicking trigger or content does not dismiss', () => {
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content()(els.content));
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
 			popover.show();
 
 			dispatch_outside_click(els.content);
@@ -445,8 +380,8 @@ describe('Popover', () => {
 		});
 
 		test('clicking deeply nested content child does not dismiss', () => {
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content()(els.content));
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
 
 			const wrapper = document.createElement('div');
 			const nested = document.createElement('em');
@@ -458,31 +393,10 @@ describe('Popover', () => {
 			assert.strictEqual(popover.visible, true);
 		});
 
-		test('toggling disable_outside_click dynamically', () => {
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content()(els.content));
-
-			// default: outside click dismisses
-			popover.show();
-			dispatch_outside_click();
-			assert.strictEqual(popover.visible, false);
-
-			// disable outside click
-			popover.update({ disable_outside_click: true });
-			popover.show();
-			dispatch_outside_click();
-			assert.strictEqual(popover.visible, true);
-
-			// re-enable
-			popover.update({ disable_outside_click: false });
-			dispatch_outside_click();
-			assert.strictEqual(popover.visible, false);
-		});
-
 		test('outside click does not dismiss when content element is missing', () => {
-			// only trigger attached — #manage_outside_click registers the handler,
-			// but the click guard requires both #content_element and #trigger_element
-			attach(popover.trigger()(els.trigger));
+			// only the trigger attached: the listener is registered, but its guard
+			// requires both elements
+			attach(popover.trigger(els.trigger));
 			popover.show();
 
 			dispatch_outside_click();
@@ -494,8 +408,8 @@ describe('Popover', () => {
 
 	describe('ARIA', () => {
 		test('establishes aria-controls relationship on show', () => {
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content()(els.content));
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
 
 			// aria-controls is established when show() calls #update_trigger_aria_attributes
 			popover.show();
@@ -505,8 +419,8 @@ describe('Popover', () => {
 		});
 
 		test('aria-expanded tracks visibility', () => {
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content()(els.content));
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
 
 			assert.strictEqual(els.trigger.getAttribute('aria-expanded'), 'false');
 
@@ -518,8 +432,8 @@ describe('Popover', () => {
 		});
 
 		test('aria-controls clears on hide', () => {
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content()(els.content));
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
 
 			popover.show();
 			popover.hide();
@@ -528,19 +442,19 @@ describe('Popover', () => {
 
 		test('aria-controls is set when content mounts after show', () => {
 			// the usual `{#if popover.visible}` shape: content renders after `show()`
-			attach(popover.trigger()(els.trigger));
+			attach(popover.trigger(els.trigger));
 			popover.show();
 			assert.isFalse(els.trigger.hasAttribute('aria-controls'));
 
-			attach(popover.content()(els.content));
+			attach(popover.content(els.content));
 			assert.ok(els.content.id, 'content should have an id');
 			assert.strictEqual(els.trigger.getAttribute('aria-controls'), els.content.id);
 		});
 
 		test('aria-controls clears when the content unmounts', () => {
-			attach(popover.trigger()(els.trigger));
+			attach(popover.trigger(els.trigger));
 			popover.show();
-			const content_cleanup = popover.content()(els.content);
+			const content_cleanup = popover.content(els.content);
 			assert.ok(els.trigger.hasAttribute('aria-controls'));
 
 			content_cleanup?.();
@@ -549,8 +463,8 @@ describe('Popover', () => {
 
 		test('content-before-trigger attachment order still establishes ARIA', () => {
 			// attach content first, then trigger
-			attach(popover.content()(els.content));
-			attach(popover.trigger()(els.trigger));
+			attach(popover.content(els.content));
+			attach(popover.trigger(els.trigger));
 
 			assert.strictEqual(els.trigger.getAttribute('aria-expanded'), 'false');
 			assert.strictEqual(els.content.getAttribute('aria-labelledby'), els.trigger.id);
@@ -560,8 +474,8 @@ describe('Popover', () => {
 		});
 
 		test('the content is labelled by the trigger', () => {
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content()(els.content));
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
 
 			assert.ok(els.trigger.id, 'trigger should have an id');
 			assert.strictEqual(els.content.getAttribute('aria-labelledby'), els.trigger.id);
@@ -569,8 +483,8 @@ describe('Popover', () => {
 
 		test('content with its own name keeps it', () => {
 			els.content.setAttribute('aria-label', 'own name');
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content()(els.content));
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
 
 			assert.isFalse(els.content.hasAttribute('aria-labelledby'));
 		});
@@ -587,8 +501,8 @@ describe('Popover', () => {
 		};
 
 		test('hides a visible popover and prevents the default', () => {
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content()(els.content));
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
 			popover.show();
 
 			const event = press('Escape');
@@ -597,7 +511,7 @@ describe('Popover', () => {
 		});
 
 		test('ignores other keys', () => {
-			attach(popover.trigger()(els.trigger));
+			attach(popover.trigger(els.trigger));
 			popover.show();
 
 			press('Enter');
@@ -605,7 +519,7 @@ describe('Popover', () => {
 		});
 
 		test('leaves an Escape another listener already handled', () => {
-			attach(popover.trigger()(els.trigger));
+			attach(popover.trigger(els.trigger));
 			popover.show();
 			const handled = (e: KeyboardEvent): void => e.preventDefault();
 			els.container.addEventListener('keydown', handled);
@@ -616,7 +530,7 @@ describe('Popover', () => {
 		});
 
 		test('listens only while visible', () => {
-			attach(popover.trigger()(els.trigger));
+			attach(popover.trigger(els.trigger));
 			popover.show();
 			popover.hide();
 			const event = press('Escape');
@@ -631,8 +545,8 @@ describe('Popover', () => {
 		test('returns focus to the trigger when focus was in the content', () => {
 			const inner = document.createElement('button');
 			els.content.append(inner);
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content()(els.content));
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
 			popover.show();
 			inner.focus();
 
@@ -644,8 +558,8 @@ describe('Popover', () => {
 			const outside = document.createElement('button');
 			document.body.append(outside);
 			cleanups.push(() => outside.remove());
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content()(els.content));
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
 			popover.show();
 			outside.focus();
 
@@ -654,9 +568,9 @@ describe('Popover', () => {
 		});
 
 		test('the content unmounting removes the listener', () => {
-			attach(popover.trigger()(els.trigger));
+			attach(popover.trigger(els.trigger));
 			popover.show();
-			const content_cleanup = popover.content()(els.content);
+			const content_cleanup = popover.content(els.content);
 			content_cleanup?.();
 
 			const event = press('Escape');
@@ -665,10 +579,10 @@ describe('Popover', () => {
 		test('a stale content teardown keeps the current listener', () => {
 			const replacement = document.createElement('div');
 			els.container.append(replacement);
-			attach(popover.trigger()(els.trigger));
-			const stale_cleanup = popover.content()(els.content);
+			attach(popover.trigger(els.trigger));
+			const stale_cleanup = popover.content(els.content);
 			popover.show();
-			attach(popover.content()(replacement));
+			attach(popover.content(replacement));
 
 			stale_cleanup?.();
 			const event = press('Escape');
@@ -694,15 +608,15 @@ describe('Popover', () => {
 			const add_popover = (parent?: HTMLElement): { popover: Popover; els: TestElements } => {
 				const other = { popover: new Popover(), els: create_test_elements() };
 				if (parent) parent.append(other.els.container);
-				attach(other.popover.trigger()(other.els.trigger));
-				attach(other.popover.content()(other.els.content));
+				attach(other.popover.trigger(other.els.trigger));
+				attach(other.popover.content(other.els.content));
 				others.push(other);
 				return other;
 			};
 
 			test('only the newest closes, innermost first when nested', () => {
-				attach(popover.trigger()(els.trigger));
-				attach(popover.content()(els.content));
+				attach(popover.trigger(els.trigger));
+				attach(popover.content(els.content));
 				popover.show();
 				const inner = add_popover(els.content);
 				inner.popover.show();
@@ -721,13 +635,13 @@ describe('Popover', () => {
 			});
 
 			test('a popover whose content tore down leaves Escape to the older one', () => {
-				attach(popover.trigger()(els.trigger));
-				attach(popover.content()(els.content));
+				attach(popover.trigger(els.trigger));
+				attach(popover.content(els.content));
 				popover.show();
 				const other = { popover: new Popover(), els: create_test_elements() };
 				others.push(other);
-				attach(other.popover.trigger()(other.els.trigger));
-				const other_content_cleanup = other.popover.content()(other.els.content);
+				attach(other.popover.trigger(other.els.trigger));
+				const other_content_cleanup = other.popover.content(other.els.content);
 				other.popover.show();
 
 				other_content_cleanup?.();
@@ -754,8 +668,8 @@ describe('Popover', () => {
 			});
 
 			test('a popover outside the modal leaves Escape to it', () => {
-				attach(popover.trigger()(els.trigger));
-				attach(popover.content()(els.content));
+				attach(popover.trigger(els.trigger));
+				attach(popover.content(els.content));
 				popover.show();
 
 				const event = press('Escape', dialog);
@@ -765,8 +679,8 @@ describe('Popover', () => {
 
 			test('a popover inside the modal still closes first', () => {
 				dialog.append(els.container);
-				attach(popover.trigger()(els.trigger));
-				attach(popover.content()(els.content));
+				attach(popover.trigger(els.trigger));
+				attach(popover.content(els.content));
 				popover.show();
 
 				const event = press('Escape', els.content);
@@ -778,31 +692,9 @@ describe('Popover', () => {
 
 	// --- class management ---
 
-	describe('class management', () => {
-		test('update swaps popover_class on content element', () => {
-			popover = new Popover({ popover_class: 'initial' });
-			attach(popover.content()(els.content));
-			assert.ok(els.content.classList.contains('initial'));
-
-			popover.update({ popover_class: 'updated' });
-			assert.ok(!els.content.classList.contains('initial'));
-			assert.ok(els.content.classList.contains('updated'));
-		});
-
-		test('update to empty string removes class', () => {
-			popover = new Popover({ popover_class: 'to-remove' });
-			attach(popover.content()(els.content));
-
-			popover.update({ popover_class: '' });
-			assert.ok(!els.content.classList.contains('to-remove'));
-		});
-	});
-
-	// --- cleanup ---
-
 	describe('cleanup', () => {
 		test('trigger cleanup removes click handler', () => {
-			const trigger_cleanup = popover.trigger()(els.trigger);
+			const trigger_cleanup = popover.trigger(els.trigger);
 
 			els.trigger.click();
 			assert.strictEqual(popover.visible, true);
@@ -814,41 +706,51 @@ describe('Popover', () => {
 			assert.strictEqual(popover.visible, true);
 		});
 
-		test('content cleanup removes document click listener', () => {
-			attach(popover.trigger()(els.trigger));
-			const content_cleanup = popover.content()(els.content);
+		test('content cleanup hides the popover, with nothing left to show', () => {
+			attach(popover.trigger(els.trigger));
+			const content_cleanup = popover.content(els.content);
 
 			popover.show();
 			content_cleanup?.();
+			assert.strictEqual(popover.visible, false);
+			assert.strictEqual(els.trigger.getAttribute('aria-expanded'), 'false');
+		});
 
-			// outside click no longer hides
-			dispatch_outside_click();
+		test('a stale content cleanup leaves the newer content shown', () => {
+			const replacement = document.createElement('div');
+			document.body.append(replacement);
+			cleanups.push(() => replacement.remove());
+			attach(popover.trigger(els.trigger));
+			const stale_cleanup = popover.content(els.content);
+			attach(popover.content(replacement));
+			popover.show();
+
+			stale_cleanup?.();
 			assert.strictEqual(popover.visible, true);
+			dispatch_outside_click();
+			assert.strictEqual(popover.visible, false, 'still listening');
 		});
 	});
 
 	// --- edge cases ---
 
 	describe('edge cases', () => {
-		test('rapid toggle cycles count correctly', () => {
-			const onshow = vi.fn();
-			const onhide = vi.fn();
-			popover = new Popover({ onshow, onhide });
-			attach(popover.trigger()(els.trigger));
+		test('rapid toggle cycles end where they should', () => {
+			attach(popover.trigger(els.trigger));
 
 			for (let i = 0; i < 10; i++) {
 				els.trigger.click();
 			}
-
-			// 10 clicks from hidden = even count → back to hidden
+			// an even count from hidden is back to hidden
 			assert.strictEqual(popover.visible, false);
-			assert.strictEqual(onshow.mock.calls.length, 5);
-			assert.strictEqual(onhide.mock.calls.length, 5);
+
+			els.trigger.click();
+			assert.strictEqual(popover.visible, true);
 		});
 
 		test('DOM sibling manipulation does not break state', () => {
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content()(els.content));
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
 			popover.show();
 
 			const sibling = document.createElement('div');
@@ -861,7 +763,7 @@ describe('Popover', () => {
 		});
 
 		test('element removal does not throw', () => {
-			attach(popover.trigger()(els.trigger));
+			attach(popover.trigger(els.trigger));
 			popover.show();
 			els.trigger.remove();
 			assert.doesNotThrow(() => popover.hide());
@@ -869,14 +771,14 @@ describe('Popover', () => {
 
 		test('state preserved across attachment recreation', () => {
 			popover = new Popover({ position: 'top', align: 'start' });
-			let cleanup = popover.trigger()(els.trigger);
+			let cleanup = popover.trigger(els.trigger);
 
 			els.trigger.click();
 			assert.strictEqual(popover.visible, true);
 
 			// recreate attachment (simulates reactive re-mount)
 			cleanup?.();
-			cleanup = popover.trigger()(els.trigger);
+			cleanup = popover.trigger(els.trigger);
 			attach(cleanup);
 
 			assert.strictEqual(popover.visible, true);
@@ -888,10 +790,10 @@ describe('Popover', () => {
 			const els2 = create_test_elements();
 			const popover2 = new Popover();
 
-			attach(popover.trigger()(els.trigger));
-			attach(popover.content()(els.content));
-			attach(popover2.trigger()(els2.trigger));
-			attach(popover2.content()(els2.content));
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
+			attach(popover2.trigger(els2.trigger));
+			attach(popover2.content(els2.content));
 
 			popover.show();
 			assert.strictEqual(popover.visible, true);

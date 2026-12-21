@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, test, assert, vi, afterEach, beforeAll, afterAll } from 'vitest';
-import { flushSync } from 'svelte';
+import { flushSync, createRawSnippet } from 'svelte';
 
 import ConfirmButton from '#lib/ConfirmButton.svelte';
 import ConfirmButtonHarness from './ConfirmButtonHarness.svelte';
@@ -10,7 +10,7 @@ import PopoverButtonHarness from './PopoverButtonHarness.svelte';
 import { Popover } from '#lib/popover.svelte.ts';
 import { icon_checkmark } from '#lib/icons.ts';
 import { mount_component, unmount_component, create_mouse_event } from './test_helpers.ts';
-import { stub_rect, next_frame } from './placement_test_helpers.ts';
+import { stub_rect, stub_matches, next_frame } from './placement_test_helpers.ts';
 
 /**
  * Gives a trigger a 40x20 box in the middle of the viewport. jsdom lays
@@ -71,15 +71,18 @@ const click = (button: HTMLButtonElement): void => {
 	flushSync();
 };
 
-/** The popover's confirm button, found by its title. */
+/** The popover's confirm button, found by the name its tooltip gives it. */
 const find_confirm = (container: HTMLElement): HTMLButtonElement | null =>
-	container.querySelector('button[title="confirm delete item"]');
+	container.querySelector('button[aria-label="confirm delete item"]');
 
 describe('ConfirmButton', () => {
 	test('renders the label in the trigger, with the trigger props', () => {
 		const { trigger } = mount_confirm();
 		assert.equal(trigger.textContent.trim(), 'delete');
-		assert.equal(trigger.title, 'delete item');
+		// the label names it, so the title describes it, as a tooltip and not the browser's
+		assert.equal(trigger.getAttribute('aria-description'), 'delete item');
+		assert.isFalse(trigger.hasAttribute('aria-label'));
+		assert.isFalse(trigger.hasAttribute('title'));
 		assert.equal(trigger.getAttribute('aria-expanded'), 'false');
 	});
 
@@ -88,7 +91,7 @@ describe('ConfirmButton', () => {
 		click(trigger);
 		assert.equal(trigger.getAttribute('aria-expanded'), 'true');
 		const confirm = find_confirm(container);
-		assert.ok(confirm, 'the confirm button titles itself from the trigger');
+		assert.ok(confirm, 'the confirm button names itself from the title');
 		click(confirm);
 		assert.equal(onconfirm.mock.calls.length, 1);
 		assert.equal(trigger.getAttribute('aria-expanded'), 'false');
@@ -180,7 +183,7 @@ describe('ConfirmButton', () => {
 		});
 		assert.equal(trigger.querySelector('svg')?.getAttribute('aria-label'), icon_checkmark.label);
 		click(trigger);
-		const confirm = container.querySelector('button[title="confirm"]');
+		const confirm = container.querySelector('button[aria-label="confirm"]');
 		assert.ok(confirm);
 		assert.equal(confirm.querySelector('svg')?.getAttribute('aria-label'), icon_checkmark.label);
 	});
@@ -215,10 +218,10 @@ describe('ConfirmButton', () => {
 		assert.equal(trigger.getAttribute('aria-expanded'), 'true');
 	});
 
-	test('without a title the confirm button is titled confirm', () => {
+	test('without a title the confirm button is named confirm', () => {
 		const { container, trigger } = mount_confirm({ title: undefined });
 		click(trigger);
-		assert.ok(container.querySelector('button[title="confirm"]'));
+		assert.ok(container.querySelector('button[aria-label="confirm"]'));
 	});
 
 	test('pending, the trigger is aria-disabled, enabled, and does not open', () => {
@@ -292,10 +295,56 @@ describe('ConfirmButton', () => {
 		const svg = trigger.querySelector('svg');
 		assert.ok(svg);
 		assert.equal(svg.getAttribute('aria-hidden'), 'true');
-		assert.equal(trigger.title, 'delete item');
+		assert.equal(trigger.getAttribute('aria-label'), 'delete item');
+		assert.isFalse(trigger.hasAttribute('aria-description'));
+		assert.isFalse(trigger.hasAttribute('title'));
 	});
 
-	test('the confirm button is named by its title, its icon decorative', () => {
+	test('with children and a title, the content names the trigger and the title describes it', () => {
+		const { trigger } = mount_confirm({
+			label: undefined,
+			children: createRawSnippet(() => ({ render: () => '<span>remove all</span>' }))
+		});
+		assert.equal(trigger.getAttribute('aria-description'), 'delete item');
+		assert.isFalse(trigger.hasAttribute('aria-label'));
+	});
+
+	test('the title shows as a tooltip on the trigger, out of the way while the popover is open', () => {
+		const { trigger } = mount_confirm();
+		const shown = (): Array<string | null> =>
+			[...document.querySelectorAll<HTMLElement>('[role="tooltip"]')]
+				.filter((surface) => !surface.hidden)
+				.map((surface) => surface.textContent);
+		const focus_by_keyboard = (): void => {
+			trigger.blur();
+			stub_matches(trigger, ':focus-visible', () => true);
+			trigger.focus();
+			flushSync();
+		};
+		focus_by_keyboard();
+		assert.deepStrictEqual(shown(), ['delete item']);
+
+		click(trigger);
+		assert.deepStrictEqual(shown(), [], 'hidden when the popover opens');
+		focus_by_keyboard();
+		assert.deepStrictEqual(shown(), [], 'and kept away while it is open');
+
+		click(trigger);
+		focus_by_keyboard();
+		assert.deepStrictEqual(shown(), ['delete item'], 'back once it closes');
+	});
+
+	test('with popover_button_content, that names the confirm button and the title describes it', () => {
+		const { container, trigger } = mount_confirm({
+			popover_button_content: createRawSnippet(() => ({ render: () => '<span>yes, delete</span>' }))
+		});
+		click(trigger);
+		const confirm = container.querySelector('button[aria-description="confirm delete item"]');
+		assert.ok(confirm);
+		assert.isFalse(confirm.hasAttribute('aria-label'));
+	});
+
+	test('the confirm button is named by its tooltip, its icon decorative', () => {
 		const { container, trigger } = mount_confirm();
 		click(trigger);
 		const confirm = find_confirm(container);

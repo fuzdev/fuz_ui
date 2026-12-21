@@ -43,7 +43,9 @@
 	]);
 	let show_placements = $state(true);
 
-	const own_popover = new Popover({ position: 'right', align: 'start', offset: 'var(--space_xs)' });
+	const own_popover = new Popover({ position: 'right', align: 'start' });
+
+	const long_list = Array.from({ length: 60 }, (_, i) => `item ${i + 1}`);
 
 	let confirmed_count = $state(0);
 
@@ -100,9 +102,8 @@
 		<p>
 			<code>position</code> places the popover against its button, and <code>align</code> lines it
 			up along that side. Both default to <DeclarationLink name="Popover" />'s: below, centered.
-			When that side would put it past the viewport it takes the other, and another alignment when
-			its own would. Content too wide for any alignment, as on a narrow screen, slides along its
-			side to stay in view.
+			When that side has no room it takes the other, and near an edge of the viewport it slides
+			along its side to stay in view.
 		</p>
 		<Code
 			content={`<PopoverButton position="${position}" align="${align}">
@@ -158,6 +159,11 @@
 	</TomeSection>
 	<TomeSection>
 		<TomeSectionHeader text="ConfirmButton" />
+		<p>
+			<code>title</code> says what's being confirmed. It shows as a <TomeLink slug="Tooltip" /> on
+			the trigger, which it names when the trigger is only an icon, and on the confirm button, after
+			"confirm".
+		</p>
 		<Code
 			content={`<ConfirmButton
 	onconfirm={() => confirmed_count++}
@@ -218,34 +224,61 @@
 		</p>
 		<p>
 			The content element becomes a <code>popover="manual"</code>, so the browser's popover style
-			applies to it: a border, padding, and the canvas colors. Reset what you don't set.
+			applies to it: a border, padding, and the canvas colors. Reset what you don't set. Its
+			<code>margin</code> is the gap it keeps from the trigger, and from the viewport's edges.
 		</p>
+		<Code lang="ts" content={`const popover = new Popover({position: 'right', align: 'start'});`} />
 		<Code
-			lang="ts"
-			content={`const popover = new Popover({position: 'right', align: 'start', offset: 'var(--space_xs)'});`}
-		/>
-		<Code
-			content={`<button type="button" {@attach popover.trigger()}>open</button>
+			content={`<button type="button" {@attach popover.trigger}>open</button>
 {#if popover.visible}
-	<div class="own-popover pane p_md" {@attach popover.content()}>
+	<div class="own-popover pane p_md" {@attach popover.content}>
 		<button type="button" onclick={() => popover.hide()}>close</button>
 	</div>
 {/if}
 
 <style>
 	.own-popover {
+		margin: var(--space_xs);
 		border: none;
 		overflow: visible;
 		color: inherit;
 	}
 </style>`}
 		/>
-		<button type="button" {@attach own_popover.trigger()}>open</button>
+		<button type="button" {@attach own_popover.trigger}>open</button>
 		{#if own_popover.visible}
-			<div class="placed pane p_md" {@attach own_popover.content()}>
+			<div class="placed pane p_md" {@attach own_popover.content}>
 				<button type="button" onclick={() => own_popover.hide()}>close</button>
 			</div>
 		{/if}
+	</TomeSection>
+	<TomeSection>
+		<TomeSectionHeader text="Content that outgrows the viewport" />
+		<p>
+			Nothing limits the content's size, and the page doesn't scroll to it. The room it has on its
+			side is published on the content element as <code>--anchor_available_height</code> and
+			<code>--anchor_available_width</code>, which the surface inside inherits: give it a
+			<code>max-height</code> of the first and an <code>overflow</code>. Content held to the room on
+			its side takes the other side when that one has more.
+		</p>
+		<Code
+			content={`<PopoverButton>
+	a long list
+	{#snippet popover_content()}
+		<ul class="pane p_md overflow:auto" style:max-height="var(--anchor_available_height)">
+			{#each items as item}<li>{item}</li>{/each}
+		</ul>
+	{/snippet}
+</PopoverButton>`}
+		/>
+		<PopoverButton>
+			a long list
+			{#snippet popover_content()}
+				<ul class="pane p_md overflow:auto" style:max-height="var(--anchor_available_height)">
+					{#each long_list as item (item)}<li>{item}</li>{/each}
+				</ul>
+			{/snippet}
+		</PopoverButton>
 	</TomeSection>
 	<TomeSection>
 		<TomeSectionHeader text="place_at_anchor" />
@@ -254,18 +287,21 @@
 			<DeclarationLink name="place_at_anchor" />, an attachment for anything of your own that sits
 			against another element, with no trigger and no dismissal. It shows its element in the top
 			layer and holds it against the anchor on every frame, through a scroll, a resize, or a change
-			of layout, and hides it once the anchor is out of view.
+			of layout, and hides it once the anchor is out of view. It places as CSS anchor positioning
+			does: the element's own <code>margin</code> is the space it keeps, from the anchor and from
+			the viewport's edges.
 		</p>
 		<p>
 			Here are four on one element, once with the default <code>align</code>, centered, and once
-			with <code>align: 'end'</code>, which lines each up with the element's far edge.
+			with <code>align: 'end'</code>, which lines each up with the element's far edge, its margin in
+			from it.
 		</p>
 		<Code
 			content={`<div class="pane p_lg" bind:this={anchor}>align: end</div>
 {#each ['top', 'right', 'bottom', 'left'] as position}
 	<div
 		class="placed pane p_xs"
-		{@attach place_at_anchor(() => ({anchor, position, align: 'end', offset: 'var(--space_xs)'}))}
+		{@attach place_at_anchor(() => ({anchor, position, align: 'end'}))}
 	>
 		{position}
 	</div>
@@ -285,8 +321,7 @@
 							{@attach place_at_anchor(() => ({
 								anchor: set.anchor,
 								position,
-								align: set.align,
-								offset: 'var(--space_xs)'
+								align: set.align
 							}))}
 						>
 							{position}
@@ -299,8 +334,10 @@
 </TomeContent>
 
 <style>
-	/* the browser's `[popover]` style, undone: `pane` and the padding class set the rest */
+	/* its gap from the anchor, and the browser's `[popover]` style, undone: `pane`
+		and the padding class set the rest */
 	.placed {
+		margin: var(--space_xs);
 		border: none;
 		overflow: visible;
 		color: inherit;

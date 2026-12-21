@@ -170,8 +170,8 @@ describe('AppShell Escape', () => {
 		const popover = new Popover();
 		const content = document.createElement('div');
 		shell.link.after(content);
-		const detach_trigger = popover.trigger()(shell.link);
-		const detach_content = popover.content()(content);
+		const detach_trigger = popover.trigger(shell.link);
+		const detach_content = popover.content(content);
 		cleanups.push(() => {
 			detach_content?.();
 			detach_trigger?.();

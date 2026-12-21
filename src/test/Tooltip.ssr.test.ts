@@ -1,7 +1,7 @@
 /**
- * Server-render tests for `Tooltip`: it renders hidden, with its role and an
- * id for the trigger's ARIA reference, as a `<span>` that an open `<p>`
- * survives.
+ * Server-render tests for `Tooltip`, which renders hidden, with its role and
+ * an id for the trigger's ARIA reference, as a `<span>` that an open `<p>`
+ * survives, and for the `tooltip` props, whose text is in the markup.
  *
  * @module
  */
@@ -12,6 +12,7 @@ import { render } from 'svelte/server';
 
 import Tooltip from '#lib/Tooltip.svelte';
 import { TooltipState } from '#lib/tooltip_state.svelte.ts';
+import TooltipPropsHarness from './TooltipPropsHarness.svelte';
 
 /** The rendered markup without Svelte's hydration comments. */
 const render_tooltip = (props: Record<string, unknown>): string =>
@@ -44,4 +45,24 @@ test('keeps an id and classes of its own', () => {
 test('renders only a span, which an open <p> survives', () => {
 	const markup = render_tooltip({ text: 'copy' });
 	assert.deepStrictEqual(markup.match(/<[a-z]+/g), ['<span']);
+});
+
+test('the tooltip props render the text on the element, and nothing of the attachment', () => {
+	const described = render(TooltipPropsHarness, { props: { text: 'saves the draft' } }).body;
+	assert.match(described, /<button[^>]*class="spread"[^>]*aria-description="saves the draft"/);
+	assert.notMatch(described, /Symbol|\[object|role="tooltip"/);
+
+	const named = render(TooltipPropsHarness, { props: { text: 'copy', label: true } }).body;
+	assert.match(named, /<button[^>]*class="spread"[^>]*aria-label="copy"/);
+	assert.notMatch(named, /aria-description/);
+});
+
+test('the tooltip props render the first text of a function', () => {
+	const markup = render(TooltipPropsHarness, { props: { text_fn: () => 'from a function' } }).body;
+	assert.match(markup, /aria-description="from a function"/);
+});
+
+test("an attribute of the element's own after the spread wins", () => {
+	const markup = render(TooltipPropsHarness, { props: { text: 'copy' } }).body;
+	assert.match(markup, /<button[^>]*class="own"[^>]*aria-label="mine"/);
 });

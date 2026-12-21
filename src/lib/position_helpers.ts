@@ -1,9 +1,16 @@
 /**
  * Pure geometry for content placed against an anchor, like a popover or a
- * tooltip: where it sits for a position and alignment, and the position,
- * alignment, and slide that keep it in view. Everything is in viewport coordinates and
- * touches no DOM; `place_at_anchor` in `anchor_placement.ts` applies it to
- * elements.
+ * tooltip: where it sits for a position and alignment, the side and the
+ * slide that keep it in view, and the room it has there. Everything is in
+ * viewport coordinates and touches no DOM; `place_at_anchor` in
+ * `anchor_placement.ts` applies it to elements.
+ *
+ * It follows CSS anchor positioning where the two overlap
+ * (https://drafts.csswg.org/css-anchor-position-1/, the editor's draft):
+ * content takes the other side when its own has no room, as with
+ * `position-try-fallbacks: flip-block`, and slides along its side to stay in
+ * view, which is that draft's default for content that overflows its
+ * containing block.
  *
  * @module
  */
@@ -37,16 +44,28 @@ export interface BoxEdges {
 }
 
 /**
+ * How close content comes to the edge of its side, in pixels, before it
+ * counts as out of room there. Content sized to the room on its side reaches
+ * that edge exactly, give or take the rounding of its measured size, and may
+ * have more room on the other side.
+ */
+const FIT_SLACK = 1;
+
+/**
  * Flips a cardinal position to the opposite side of its anchor when the
- * content, as placed at `position`, overflows `bounds` on that side and
- * would fit entirely on the other, keeping the same gap. Content that fits
- * neither side takes the side with more room. Content that fits, and the
+ * content, as placed at `position`, is out of room on that side and would fit
+ * entirely on the other, keeping the same gap. Content that fits neither
+ * side takes the side with more room. Content that fits, and the
  * non-cardinal positions, keep `position`.
+ *
+ * Out of room means past the edge of `bounds` or reaching it: content
+ * limited to the room on its side (see `to_available_size`) never passes
+ * that edge, and still belongs on the other side when that one fits it.
  *
  * @param position - where the content was placed
  * @param content - the content's edges at `position`, untransformed
  * @param anchor - the edges of the element the content is positioned against
- * @param bounds - the visible area: the viewport within each clipping ancestor
+ * @param bounds - the area the content should stay inside, like the viewport
  */
 export const position_flip_to_fit = (
 	position: Position,
@@ -56,7 +75,7 @@ export const position_flip_to_fit = (
 ): Position => {
 	switch (position) {
 		case 'bottom': {
-			if (content.bottom <= bounds.bottom) return position;
+			if (content.bottom <= bounds.bottom - FIT_SLACK) return position;
 			const gap = content.top - anchor.bottom;
 			const flipped_top = anchor.top - gap - (content.bottom - content.top);
 			return flipped_top >= bounds.top || anchor.top - bounds.top > bounds.bottom - anchor.bottom
@@ -64,7 +83,7 @@ export const position_flip_to_fit = (
 				: position;
 		}
 		case 'top': {
-			if (content.top >= bounds.top) return position;
+			if (content.top >= bounds.top + FIT_SLACK) return position;
 			const gap = anchor.top - content.bottom;
 			const flipped_bottom = anchor.bottom + gap + (content.bottom - content.top);
 			return flipped_bottom <= bounds.bottom ||
@@ -73,7 +92,7 @@ export const position_flip_to_fit = (
 				: position;
 		}
 		case 'right': {
-			if (content.right <= bounds.right) return position;
+			if (content.right <= bounds.right - FIT_SLACK) return position;
 			const gap = content.left - anchor.right;
 			const flipped_left = anchor.left - gap - (content.right - content.left);
 			return flipped_left >= bounds.left || anchor.left - bounds.left > bounds.right - anchor.right
@@ -81,7 +100,7 @@ export const position_flip_to_fit = (
 				: position;
 		}
 		case 'left': {
-			if (content.left >= bounds.left) return position;
+			if (content.left >= bounds.left + FIT_SLACK) return position;
 			const gap = anchor.left - content.right;
 			const flipped_right = anchor.right + gap + (content.right - content.left);
 			return flipped_right <= bounds.right ||
@@ -96,122 +115,6 @@ export const position_flip_to_fit = (
 			throw new UnreachableError(position);
 	}
 };
-
-/**
- * Shifts a cardinal position's alignment when the content, as aligned at
- * `align`, overflows `bounds` across that position's axis (sideways for
- * `top` and `bottom`): the first of `align`, `start`, `end`, and `center`
- * that fits. Content that fits no alignment, and the non-cardinal positions,
- * keep `align`.
- *
- * @param position - where the content is placed
- * @param align - the content's alignment along its anchor's edge
- * @param content - the content's edges, untransformed; only its size is read
- * @param anchor - the edges of the element the content is positioned against
- * @param bounds - the visible area: the viewport within each clipping ancestor
- */
-export const align_shift_to_fit = (
-	position: Position,
-	align: Alignment,
-	content: BoxEdges,
-	anchor: BoxEdges,
-	bounds: BoxEdges
-): Alignment => {
-	if (position === 'center' || position === 'overlay') return align;
-	const horizontal = position === 'top' || position === 'bottom';
-	const size = horizontal ? content.right - content.left : content.bottom - content.top;
-	const anchor_start = horizontal ? anchor.left : anchor.top;
-	const anchor_end = horizontal ? anchor.right : anchor.bottom;
-	const bounds_start = horizontal ? bounds.left : bounds.top;
-	const bounds_end = horizontal ? bounds.right : bounds.bottom;
-	const fits = (candidate: Alignment): boolean => {
-		const start =
-			candidate === 'start'
-				? anchor_start
-				: candidate === 'end'
-					? anchor_end - size
-					: (anchor_start + anchor_end - size) / 2;
-		return start >= bounds_start && start + size <= bounds_end;
-	};
-	for (const candidate of [align, 'start', 'end', 'center'] as const) {
-		if (fits(candidate)) return candidate;
-	}
-	return align;
-};
-
-/**
- * Where content of a size sits against its anchor, in viewport coordinates.
- * A cardinal `position` puts it on that side of the anchor, `offset` away,
- * and `align` lines it up along that side. `center` centers it over the
- * anchor and `overlay` gives it the anchor's own box; both ignore `align`
- * and `offset`, and `overlay` ignores the size too.
- *
- * @param anchor - the edges of the element the content is placed against
- * @param width - the content's width, untransformed
- * @param height - the content's height, untransformed
- * @param offset - the gap between the anchor and the content, in pixels
- * @throws UnreachableError if `position` is not a known `Position` value
- */
-export const to_anchored_edges = (
-	position: Position,
-	align: Alignment,
-	anchor: BoxEdges,
-	width: number,
-	height: number,
-	offset = 0
-): BoxEdges => {
-	const to_aligned = (anchor_start: number, anchor_end: number, size: number): number =>
-		align === 'start'
-			? anchor_start
-			: align === 'end'
-				? anchor_end - size
-				: (anchor_start + anchor_end - size) / 2;
-	let top: number;
-	let left: number;
-	switch (position) {
-		case 'bottom':
-			top = anchor.bottom + offset;
-			left = to_aligned(anchor.left, anchor.right, width);
-			break;
-		case 'top':
-			top = anchor.top - offset - height;
-			left = to_aligned(anchor.left, anchor.right, width);
-			break;
-		case 'right':
-			left = anchor.right + offset;
-			top = to_aligned(anchor.top, anchor.bottom, height);
-			break;
-		case 'left':
-			left = anchor.left - offset - width;
-			top = to_aligned(anchor.top, anchor.bottom, height);
-			break;
-		case 'center':
-			top = (anchor.top + anchor.bottom - height) / 2;
-			left = (anchor.left + anchor.right - width) / 2;
-			break;
-		case 'overlay':
-			return { top: anchor.top, right: anchor.right, bottom: anchor.bottom, left: anchor.left };
-		default:
-			throw new UnreachableError(position);
-	}
-	return { top, right: left + width, bottom: top + height, left };
-};
-
-/**
- * Content's place against its anchor: the position and alignment it took,
- * and its edges there.
- */
-export interface AnchoredPlacement {
-	/** The requested position, or its opposite when that one didn't fit. */
-	position: Position;
-	/** The requested alignment, or the first that fit. */
-	align: Alignment;
-	/**
-	 * The content's edges at `position` and `align`, in viewport coordinates,
-	 * slid along that side where no alignment fit.
-	 */
-	edges: BoxEdges;
-}
 
 /**
  * Slides content along the side of the anchor it sits on, just far enough to
@@ -248,16 +151,86 @@ export const edges_slide_to_fit = (
 };
 
 /**
- * Places content against its anchor so it stays in view: at `position`, or
- * the opposite side when it would overflow `bounds` there
- * (`position_flip_to_fit`), and at `align`, or another alignment when it
- * would overflow sideways (`align_shift_to_fit`). Content that no alignment
- * fits slides along its side into `bounds` (`edges_slide_to_fit`).
+ * Where content of a size sits against its anchor, in viewport coordinates.
+ * A cardinal `position` puts it flush against that side of the anchor, and
+ * `align` lines it up along that side. `center` centers it over the anchor
+ * and `overlay` gives it the anchor's own box; both ignore `align`, and
+ * `overlay` ignores the size too.
+ *
+ * A gap between the two is the caller's: pass the size of the content with
+ * its margins, as `place_at_anchor` does.
  *
  * @param anchor - the edges of the element the content is placed against
  * @param width - the content's width, untransformed
  * @param height - the content's height, untransformed
- * @param offset - the gap between the anchor and the content, in pixels
+ * @throws UnreachableError if `position` is not a known `Position` value
+ */
+export const to_anchored_edges = (
+	position: Position,
+	align: Alignment,
+	anchor: BoxEdges,
+	width: number,
+	height: number
+): BoxEdges => {
+	const to_aligned = (anchor_start: number, anchor_end: number, size: number): number =>
+		align === 'start'
+			? anchor_start
+			: align === 'end'
+				? anchor_end - size
+				: (anchor_start + anchor_end - size) / 2;
+	let top: number;
+	let left: number;
+	switch (position) {
+		case 'bottom':
+			top = anchor.bottom;
+			left = to_aligned(anchor.left, anchor.right, width);
+			break;
+		case 'top':
+			top = anchor.top - height;
+			left = to_aligned(anchor.left, anchor.right, width);
+			break;
+		case 'right':
+			left = anchor.right;
+			top = to_aligned(anchor.top, anchor.bottom, height);
+			break;
+		case 'left':
+			left = anchor.left - width;
+			top = to_aligned(anchor.top, anchor.bottom, height);
+			break;
+		case 'center':
+			top = (anchor.top + anchor.bottom - height) / 2;
+			left = (anchor.left + anchor.right - width) / 2;
+			break;
+		case 'overlay':
+			return { top: anchor.top, right: anchor.right, bottom: anchor.bottom, left: anchor.left };
+		default:
+			throw new UnreachableError(position);
+	}
+	return { top, right: left + width, bottom: top + height, left };
+};
+
+/**
+ * Content's place against its anchor: the side it took, and its edges there.
+ */
+export interface AnchoredPlacement {
+	/** The requested position, or its opposite when that one had no room. */
+	position: Position;
+	/**
+	 * The content's edges at `position`, in viewport coordinates, slid along
+	 * that side where its alignment would put it out of view.
+	 */
+	edges: BoxEdges;
+}
+
+/**
+ * Places content against its anchor so it stays in view: at `position`, or
+ * the opposite side when it has no room there (`position_flip_to_fit`), and
+ * at `align`, slid along that side as far as it takes to stay inside
+ * `bounds` (`edges_slide_to_fit`).
+ *
+ * @param anchor - the edges of the element the content is placed against
+ * @param width - the content's width, untransformed
+ * @param height - the content's height, untransformed
  * @param bounds - the area the content should stay inside, like the viewport
  */
 export const to_anchored_placement = (
@@ -266,21 +239,61 @@ export const to_anchored_placement = (
 	anchor: BoxEdges,
 	width: number,
 	height: number,
-	offset: number,
 	bounds: BoxEdges
 ): AnchoredPlacement => {
-	const requested = to_anchored_edges(position, align, anchor, width, height, offset);
+	const requested = to_anchored_edges(position, align, anchor, width, height);
 	const fitted_position = position_flip_to_fit(position, requested, anchor, bounds);
-	const fitted_align = align_shift_to_fit(fitted_position, align, requested, anchor, bounds);
 	const fitted =
-		fitted_position === position && fitted_align === align
+		fitted_position === position
 			? requested
-			: to_anchored_edges(fitted_position, fitted_align, anchor, width, height, offset);
+			: to_anchored_edges(fitted_position, align, anchor, width, height);
 	return {
 		position: fitted_position,
-		align: fitted_align,
 		edges: edges_slide_to_fit(fitted_position, fitted, bounds)
 	};
+};
+
+/**
+ * The room content has at `position`: from the anchor's edge on that side to
+ * the edge of `bounds`, and the full extent of `bounds` along that side,
+ * since content slides to stay inside it. The non-cardinal positions have
+ * all of `bounds`. Neither size is negative.
+ *
+ * For limiting content to what fits, as `place_at_anchor` offers through its
+ * custom properties.
+ *
+ * @param position - the side of the anchor the content sits on
+ * @param anchor - the edges of the element the content is placed against
+ * @param bounds - the area the content should stay inside, like the viewport
+ * @throws UnreachableError if `position` is not a known `Position` value
+ */
+export const to_available_size = (
+	position: Position,
+	anchor: BoxEdges,
+	bounds: BoxEdges
+): { width: number; height: number } => {
+	let width = bounds.right - bounds.left;
+	let height = bounds.bottom - bounds.top;
+	switch (position) {
+		case 'bottom':
+			height = bounds.bottom - anchor.bottom;
+			break;
+		case 'top':
+			height = anchor.top - bounds.top;
+			break;
+		case 'right':
+			width = bounds.right - anchor.right;
+			break;
+		case 'left':
+			width = anchor.left - bounds.left;
+			break;
+		case 'center':
+		case 'overlay':
+			break;
+		default:
+			throw new UnreachableError(position);
+	}
+	return { width: Math.max(0, width), height: Math.max(0, height) };
 };
 
 /**

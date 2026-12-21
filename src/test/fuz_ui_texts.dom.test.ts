@@ -66,7 +66,7 @@ const switch_locale = (container: HTMLElement): void => {
 
 /** The text each probe reads, in render order. */
 const read = (container: HTMLElement): Array<string | null> => [
-	container.querySelector('.copy-to-clipboard')?.getAttribute('title') ?? null,
+	container.querySelector('.copy-to-clipboard')?.getAttribute('aria-label') ?? null,
 	container.querySelector('.hashlink')?.getAttribute('aria-label') ?? null,
 	container.querySelector('.hue-input .preview')?.textContent?.trim() ?? null,
 	container.querySelector('input[type="range"]')?.getAttribute('aria-label') ?? null,

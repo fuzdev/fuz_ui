@@ -7,6 +7,7 @@
 	import { icon_checkmark, icon_copy } from './icons.ts';
 	import Svg from './Svg.svelte';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
+	import { tooltip } from './tooltip_state.svelte.ts';
 
 	// TODO @many should this have the Button suffix?
 
@@ -21,9 +22,16 @@
 		onclick,
 		disabled: disabled_prop,
 		children,
+		title,
 		...rest
-	}: OmitStrict<SvelteHTMLElements['button'], 'children'> & {
+	}: OmitStrict<SvelteHTMLElements['button'], 'children' | 'title'> & {
 		text: string | null;
+		/**
+		 * The button's tooltip (see `tooltip`), not the browser's: its name
+		 * without `children`, a description of it with them, whose content
+		 * names it. Defaults to the `copy_to_clipboard` text.
+		 */
+		title?: string | undefined;
 		copied_display_duration?: number;
 		allow_copying_empty_string?: boolean;
 		/**
@@ -68,7 +76,7 @@
 
 <button
 	type="button"
-	title={texts.copy_to_clipboard()}
+	{...tooltip(title ?? texts.copy_to_clipboard(), { label: !children })}
 	{...rest}
 	class={[
 		'copy-to-clipboard',

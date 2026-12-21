@@ -11,7 +11,7 @@
 	import Svg from '#lib/Svg.svelte';
 	import { TooltipState, tooltip } from '#lib/tooltip_state.svelte.ts';
 	import { icon_copy, icon_paste, icon_edit, icon_refresh, icon_download } from '#lib/icons.ts';
-	import type { Position, Alignment } from '#lib/position_helpers.ts';
+	import type { CardinalPosition, Alignment } from '#lib/position_helpers.ts';
 	import { tome_get_by_slug } from '#lib/tome.ts';
 
 	const TOME_SLUG = 'Tooltip';
@@ -25,7 +25,7 @@
 		{ icon: icon_download, name: 'download' }
 	];
 
-	const positions: Array<Position> = ['top', 'right', 'bottom', 'left'];
+	const positions: Array<CardinalPosition> = ['top', 'right', 'bottom', 'left'];
 	const alignments: Array<Alignment> = ['start', 'center', 'end'];
 
 	// the radios bind its settings, and a pick moves a shown tooltip
@@ -50,59 +50,46 @@
 			<TomeLink slug="Popover" />.
 		</p>
 		<p>
-			<DeclarationLink name="tooltip" /> is an attachment that gives any element a tooltip from a
-			string. Beneath it are <DeclarationLink name="TooltipState" />, which you can hold yourself,
-			and the <DeclarationLink name="Tooltip" /> component, its surface.
+			<DeclarationLink name="tooltip" /> gives any element a tooltip from a string, as props to
+			spread on it. Beneath it are <DeclarationLink name="TooltipState" />, which you can hold
+			yourself, and the <DeclarationLink name="Tooltip" /> component, its surface.
 		</p>
 		<Code lang="ts" content={`import {tooltip} from '@fuzdev/fuz_ui/tooltip_state.svelte.ts';`} />
 	</section>
 	<TomeSection>
-		<TomeSectionHeader text="The tooltip attachment" />
+		<TomeSectionHeader text="The tooltip props" />
 		<p>Hover the button, or move to it with Tab.</p>
 		<Code
-			content={`<button type="button" {@attach tooltip('saves the draft to this browser')}>
+			content={`<button type="button" {...tooltip('saves the draft to this browser')}>
 	save
 </button>`}
 		/>
-		<button type="button" {@attach tooltip('saves the draft to this browser')}>save</button>
+		<button type="button" {...tooltip('saves the draft to this browser')}>save</button>
 		<p>
-			The tooltip describes its element: a screen reader reads it after the element's name, through
-			<MdnLink path="Web/Accessibility/ARIA/Reference/Attributes/aria-describedby" />. It works on
-			any element, though only one that takes focus offers its tooltip to the keyboard.
+			The props carry the text as the element's
+			<MdnLink path="Web/Accessibility/ARIA/Reference/Attributes/aria-description" />, which a
+			screen reader reads after the element's name, and the attachment that shows it. The text is in
+			the markup, so a server render has it. The tooltip works on any element, though only one that
+			takes focus offers its tooltip to the keyboard.
 		</p>
 	</TomeSection>
 	<TomeSection>
 		<TomeSectionHeader text="Naming an icon button" />
 		<p>
 			An icon-only button has no text, so its tooltip is its name. Pass <code>label</code>, and the
-			tooltip names the button, through
-			<MdnLink path="Web/Accessibility/ARIA/Reference/Attributes/aria-labelledby" />, where
-			otherwise it would only describe it. It takes the place of a <code>title</code>, which shows
-			the browser's own tooltip, and only to a mouse.
-		</p>
-		<p>
-			The attachment runs in the browser, so a server-rendered button has no name until it does.
-			Keep an <code>aria-label</code> with the same text on the button: it names the button until
-			then, and where scripts don't run, and the tooltip takes its place once attached.
+			text becomes the button's
+			<MdnLink path="Web/Accessibility/ARIA/Reference/Attributes/aria-label" /> where otherwise it
+			would only describe it. It takes the place of a <code>title</code>, which shows the browser's
+			own tooltip, and only to a mouse.
 		</p>
 		<Code
-			content={`<button
-	type="button"
-	class="icon_button plain"
-	aria-label="copy"
-	{@attach tooltip('copy', {label: true})}
->
+			content={`<button type="button" class="icon_button plain" {...tooltip('copy', {label: true})}>
 	<Svg data={icon_copy} />
 </button>`}
 		/>
 		<div class="row gap_xs">
 			{#each tools as tool (tool.name)}
-				<button
-					type="button"
-					class="icon_button plain"
-					aria-label={tool.name}
-					{@attach tooltip(tool.name, { label: true })}
-				>
+				<button type="button" class="icon_button plain" {...tooltip(tool.name, { label: true })}>
 					<Svg data={tool.icon} />
 				</button>
 			{/each}
@@ -141,24 +128,22 @@
 			way and leaves in the tab order.
 		</p>
 		<Code
-			content={`<button type="button" aria-disabled="true" {@attach tooltip('nothing to delete yet')}>
+			content={`<button type="button" aria-disabled="true" {...tooltip('nothing to delete yet')}>
 	delete
 </button>`}
 		/>
-		<button type="button" aria-disabled="true" {@attach tooltip('nothing to delete yet')}>
-			delete
-		</button>
+		<button type="button" aria-disabled="true" {...tooltip('nothing to delete yet')}>delete</button>
 	</TomeSection>
 	<TomeSection>
 		<TomeSectionHeader text="Position and align" />
 		<p>
 			<code>position</code> is the side of the element the tooltip sits on, above unless set, and
-			<code>align</code> lines it up along that side. When that side would put it past the viewport
-			it takes the other, and another alignment when its own would. It sits in the browser's top
-			layer, so no scrolling or clipping ancestor cuts it off, and it follows its element.
+			<code>align</code> lines it up along that side. When that side has no room it takes the other,
+			and near an edge it slides along its side to stay in view. It sits in the browser's top layer,
+			so no scrolling or clipping ancestor cuts it off, and it follows its element.
 		</p>
 		<Code
-			content={`<button type="button" {@attach tooltip('a tooltip', {position: '${placed_tooltip.position}', align: '${placed_tooltip.align}'})}>
+			content={`<button type="button" {...tooltip('a tooltip', {position: '${placed_tooltip.position}', align: '${placed_tooltip.align}'})}>
 	hover or focus
 </button>`}
 		/>
@@ -224,24 +209,29 @@ const save_tooltip = new TooltipState({position: 'right'});`}
 			save the draft <kbd>ctrl</kbd> <kbd>s</kbd>
 		</Tooltip>
 		<p>
-			The <DeclarationLink name="Tooltip" /> stays in the document while hidden, which is what the
-			element's ARIA reference points at, and it sits against the trigger wherever it renders.
-			Render it inside the same dialog as its trigger, when there is one. The state also has
-			<code>show</code> and <code>hide</code>, and <code>visible</code> to read.
+			Here the element references the content, through
+			<MdnLink path="Web/Accessibility/ARIA/Reference/Attributes/aria-describedby" />, or
+			<MdnLink path="Web/Accessibility/ARIA/Reference/Attributes/aria-labelledby" /> with
+			<code>label</code>, so the <DeclarationLink name="Tooltip" /> stays in the document while
+			hidden. It sits against the trigger wherever it renders: render it inside the same dialog as
+			its trigger, when there is one. Its <code>margin</code> is its gap from the trigger, which a
+			class changes. The state also has <code>show</code> and <code>hide</code>, and
+			<code>visible</code> to read.
 		</p>
 	</TomeSection>
 	<TomeSection>
 		<TomeSectionHeader text="Text that changes" />
 		<p>
-			The attachment runs again when state its arguments read changes, which hides a tooltip that is
-			showing. Pass the text as a function to change it in place.
+			The spread is evaluated again when state its arguments read changes, which hides a tooltip
+			that is showing. Pass the text as a function to change it in place, on the element and in the
+			tooltip.
 		</p>
 		<Code
-			content={`<button type="button" {@attach tooltip(() => \`on this page for \${seconds} seconds\`)}>
+			content={`<button type="button" {...tooltip(() => \`on this page for \${seconds} seconds\`)}>
 	how long?
 </button>`}
 		/>
-		<button type="button" {@attach tooltip(() => `on this page for ${seconds} seconds`)}>
+		<button type="button" {...tooltip(() => `on this page for ${seconds} seconds`)}>
 			how long?
 		</button>
 	</TomeSection>

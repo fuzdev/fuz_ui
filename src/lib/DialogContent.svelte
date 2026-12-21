@@ -113,7 +113,7 @@
 		class: 'sized_sm plain icon_button',
 		style: 'position: absolute; top: 0; right: 0;',
 		onclick: dialog.close,
-		title: texts.close(),
+		// its name alone: a `title` with the same text is read out a second time
 		'aria-label': texts.close()
 	} satisfies SvelteHTMLElements['button']);
 </script>

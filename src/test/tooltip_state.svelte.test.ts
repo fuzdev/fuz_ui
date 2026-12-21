@@ -16,10 +16,12 @@ import {
 	TOOLTIP_DELAY_DEFAULT,
 	TOOLTIP_HIDE_DELAY,
 	TOOLTIP_WARM_DURATION,
-	TOOLTIP_OFFSET_DEFAULT
+	type TooltipProps
 } from '#lib/tooltip_state.svelte.ts';
 import { Popover } from '#lib/popover.svelte.ts';
 import { stub_rect, stub_size, stub_matches } from './placement_test_helpers.ts';
+import { mount_component, unmount_component } from './test_helpers.ts';
+import TooltipPropsHarness from './TooltipPropsHarness.svelte';
 
 interface TestElements {
 	trigger: HTMLButtonElement;
@@ -106,7 +108,6 @@ describe('TooltipState', () => {
 			assert.isFalse(state.visible);
 			assert.strictEqual(state.position, 'top');
 			assert.strictEqual(state.align, 'center');
-			assert.strictEqual(state.offset, TOOLTIP_OFFSET_DEFAULT);
 			assert.strictEqual(state.delay, TOOLTIP_DELAY_DEFAULT);
 			assert.isFalse(state.label);
 			assert.isFalse(state.disabled);
@@ -116,14 +117,12 @@ describe('TooltipState', () => {
 			state = new TooltipState({
 				position: 'right',
 				align: 'start',
-				offset: '8px',
 				delay: 100,
 				label: true,
 				disabled: true
 			});
 			assert.strictEqual(state.position, 'right');
 			assert.strictEqual(state.align, 'start');
-			assert.strictEqual(state.offset, '8px');
 			assert.strictEqual(state.delay, 100);
 			assert.isTrue(state.label);
 			assert.isTrue(state.disabled);
@@ -136,7 +135,7 @@ describe('TooltipState', () => {
 			const stop = $effect.root(() => {
 				$effect(() => {
 					seen.push(
-						`${state.visible} ${state.position} ${state.align} ${state.offset} ${state.delay} ${state.disabled}`
+						`${state.visible} ${state.position} ${state.align} ${state.delay} ${state.disabled}`
 					);
 				});
 			});
@@ -146,7 +145,6 @@ describe('TooltipState', () => {
 				() => state.show(),
 				() => (state.position = 'right'),
 				() => (state.align = 'end'),
-				() => (state.offset = '8px'),
 				() => (state.delay = 0),
 				() => (state.disabled = true)
 			];
@@ -155,14 +153,13 @@ describe('TooltipState', () => {
 				flushSync();
 			}
 			assert.deepStrictEqual(seen, [
-				`false top center ${TOOLTIP_OFFSET_DEFAULT} ${TOOLTIP_DELAY_DEFAULT} false`,
-				`true top center ${TOOLTIP_OFFSET_DEFAULT} ${TOOLTIP_DELAY_DEFAULT} false`,
-				`true right center ${TOOLTIP_OFFSET_DEFAULT} ${TOOLTIP_DELAY_DEFAULT} false`,
-				`true right end ${TOOLTIP_OFFSET_DEFAULT} ${TOOLTIP_DELAY_DEFAULT} false`,
-				`true right end 8px ${TOOLTIP_DELAY_DEFAULT} false`,
-				'true right end 8px 0 false',
+				`false top center ${TOOLTIP_DELAY_DEFAULT} false`,
+				`true top center ${TOOLTIP_DELAY_DEFAULT} false`,
+				`true right center ${TOOLTIP_DELAY_DEFAULT} false`,
+				`true right end ${TOOLTIP_DELAY_DEFAULT} false`,
+				'true right end 0 false',
 				// disabling hides it
-				'false right end 8px 0 true'
+				'false right end 0 true'
 			]);
 		});
 
@@ -500,8 +497,8 @@ describe('TooltipState', () => {
 			const popover_trigger = document.createElement('button');
 			document.body.append(popover_trigger);
 			cleanups.push(() => popover_trigger.remove());
-			attach(popover.trigger()(popover_trigger));
-			attach(popover.content()(popover_content));
+			attach(popover.trigger(popover_trigger));
+			attach(popover.content(popover_content));
 			popover.show();
 			popover_content.append(els.trigger);
 			attach_both();
@@ -683,11 +680,10 @@ describe('TooltipState', () => {
 
 	describe('placement', () => {
 		test('shown, the content sits above the trigger', () => {
-			state = new TooltipState({ offset: '4px' });
 			attach_both();
 			state.show();
 			assert.strictEqual(els.content.style.position, 'fixed');
-			assert.strictEqual(els.content.style.top, '246px');
+			assert.strictEqual(els.content.style.top, '250px');
 			assert.strictEqual(els.content.style.left, '370px');
 		});
 
@@ -697,7 +693,6 @@ describe('TooltipState', () => {
 		});
 
 		test('content attached while visible is placed', () => {
-			state = new TooltipState({ offset: '0' });
 			attach(state.trigger(els.trigger));
 			state.show();
 			attach(state.content(els.content));
@@ -705,7 +700,6 @@ describe('TooltipState', () => {
 		});
 
 		test('hiding stops following the trigger', () => {
-			state = new TooltipState({ offset: '0' });
 			attach_both();
 			state.show();
 			state.hide();
@@ -790,7 +784,6 @@ describe('TooltipState', () => {
 			document.body.append(replacement);
 			cleanups.push(() => replacement.remove());
 			stub_size(replacement, 100, 50);
-			state = new TooltipState({ offset: '0' });
 			attach_both();
 			state.show();
 			assert.strictEqual(els.content.style.top, '250px');
@@ -812,9 +805,10 @@ describe('tooltip', () => {
 	let trigger: HTMLButtonElement;
 	let cleanups: Array<() => void>;
 
+	/** The surface `tooltip` mounted for the trigger, once it has: the last one in the document. */
 	const find_surface = (): HTMLElement | null => {
-		const id = trigger.getAttribute('aria-describedby') ?? trigger.getAttribute('aria-labelledby');
-		return id ? document.getElementById(id) : null;
+		const surfaces = document.querySelectorAll<HTMLElement>('[role="tooltip"]');
+		return surfaces[surfaces.length - 1] ?? null;
 	};
 
 	beforeEach(() => {
@@ -834,37 +828,97 @@ describe('tooltip', () => {
 		vi.useRealTimers();
 	});
 
-	const attach = (attachment: ReturnType<typeof tooltip>, node: HTMLElement = trigger): void => {
-		const cleanup = attachment(node);
-		if (cleanup) cleanups.push(cleanup);
+	/** Does what spreading the props on `node` does: sets the attributes and runs the attachment. */
+	const spread = (props: TooltipProps, node: HTMLElement = trigger): (() => void) => {
+		for (const [name, value] of Object.entries(props)) node.setAttribute(name, value as string);
+		const stops: Array<() => void> = [];
+		for (const key of Object.getOwnPropertySymbols(props)) {
+			const cleanup = props[key]!(node);
+			if (cleanup) stops.push(cleanup);
+		}
 		flushSync();
+		const stop = (): void => {
+			for (const s of stops.splice(0)) s();
+		};
+		cleanups.push(stop);
+		return stop;
 	};
 
-	test('mounts a hidden tooltip with the text, which describes the element', () => {
-		attach(tooltip('saves the draft'));
-		const surface = find_surface();
-		assert.ok(surface);
-		assert.strictEqual(surface.getAttribute('role'), 'tooltip');
-		assert.strictEqual(surface.textContent, 'saves the draft');
-		assert.isTrue(surface.hidden);
-		assert.strictEqual(surface.parentElement, document.body);
-		assert.strictEqual(trigger.getAttribute('aria-describedby'), surface.id);
+	const hover = (): void => {
+		trigger.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+	};
+
+	describe('the props', () => {
+		test('carry the text as the description, and one attachment', () => {
+			const props = tooltip('saves the draft');
+			assert.deepStrictEqual(Object.entries(props), [['aria-description', 'saves the draft']]);
+			assert.strictEqual(Object.getOwnPropertySymbols(props).length, 1);
+		});
+
+		test('with label, carry the text as the name', () => {
+			const props = tooltip('copy', { label: true });
+			assert.deepStrictEqual(Object.entries(props), [['aria-label', 'copy']]);
+		});
+
+		test('carry the first text of a function', () => {
+			assert.strictEqual(tooltip(() => 'now')['aria-description'], 'now');
+		});
+
+		test('an empty string gives no props', () => {
+			const props = tooltip('');
+			assert.deepStrictEqual(Object.entries(props), []);
+			assert.strictEqual(Object.getOwnPropertySymbols(props).length, 0);
+		});
+
+		test('each call has its own attachment key', () => {
+			const [a] = Object.getOwnPropertySymbols(tooltip('a'));
+			const [b] = Object.getOwnPropertySymbols(tooltip('a'));
+			assert.notStrictEqual(a, b);
+		});
 	});
 
-	test('with label, the tooltip names the element', () => {
-		attach(tooltip('copy', { label: true }));
-		const surface = find_surface();
-		assert.ok(surface);
-		assert.strictEqual(trigger.getAttribute('aria-labelledby'), surface.id);
+	test('mounts nothing until the pointer or the focus arrives', () => {
+		spread(tooltip('saves the draft'));
+		assert.isNull(find_surface());
 		assert.isFalse(trigger.hasAttribute('aria-describedby'));
 	});
 
-	test('focus shows it and blur hides it', () => {
-		attach(tooltip('copy'));
+	test('the pointer arriving mounts the surface, hidden until the delay', () => {
+		spread(tooltip('saves the draft', { delay: 100 }));
+		hover();
+		flushSync();
 		const surface = find_surface();
 		assert.ok(surface);
+		assert.strictEqual(surface.textContent, 'saves the draft');
+		assert.strictEqual(surface.parentElement, document.body);
+		assert.isTrue(surface.hidden);
+
+		vi.advanceTimersByTime(99);
+		flushSync();
+		assert.isTrue(surface.hidden);
+		vi.advanceTimersByTime(1);
+		flushSync();
+		assert.isFalse(surface.hidden);
+		assert.strictEqual(surface.style.position, 'fixed');
+	});
+
+	test('the surface is hidden from assistive technology, and the trigger references nothing', () => {
+		spread(tooltip('saves the draft'));
 		trigger.focus();
 		flushSync();
+		const surface = find_surface();
+		assert.ok(surface);
+		assert.strictEqual(surface.getAttribute('aria-hidden'), 'true');
+		assert.isFalse(trigger.hasAttribute('aria-describedby'));
+		assert.isFalse(trigger.hasAttribute('aria-labelledby'));
+	});
+
+	test('focus shows it and blur hides it', () => {
+		spread(tooltip('copy'));
+		trigger.focus();
+		flushSync();
+		const surface = find_surface();
+		assert.ok(surface);
 		assert.isFalse(surface.hidden);
 		assert.strictEqual(surface.style.position, 'fixed');
 
@@ -873,29 +927,30 @@ describe('tooltip', () => {
 		assert.isTrue(surface.hidden);
 	});
 
-	test('hover shows it after the delay option', () => {
-		attach(tooltip('copy', { delay: 100 }));
-		const surface = find_surface();
-		assert.ok(surface);
-		trigger.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
-		vi.advanceTimersByTime(99);
+	test('mounts one surface, however often the pointer returns', () => {
+		spread(tooltip('copy', { delay: 0 }));
+		hover();
 		flushSync();
-		assert.isTrue(surface.hidden);
-		vi.advanceTimersByTime(1);
+		trigger.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+		vi.advanceTimersByTime(TOOLTIP_HIDE_DELAY);
+		hover();
 		flushSync();
-		assert.isFalse(surface.hidden);
+		assert.strictEqual(document.querySelectorAll('[role="tooltip"]').length, 1);
 	});
 
-	test('text from a function changes in place', () => {
+	test('text from a function changes in place, on the element and the surface', () => {
 		let text = $state('one reaction');
-		attach(tooltip(() => text));
+		spread(tooltip(() => text));
+		assert.strictEqual(trigger.getAttribute('aria-description'), 'one reaction');
+		trigger.focus();
+		flushSync();
 		const surface = find_surface();
 		assert.ok(surface);
 		assert.strictEqual(surface.textContent, 'one reaction');
-		trigger.focus();
 
 		text = 'two reactions';
 		flushSync();
+		assert.strictEqual(trigger.getAttribute('aria-description'), 'two reactions');
 		assert.strictEqual(surface.textContent, 'two reactions');
 		assert.isFalse(surface.hidden, 'still shown');
 	});
@@ -905,12 +960,12 @@ describe('tooltip', () => {
 		document.body.append(dialog);
 		cleanups.push(() => dialog.remove());
 		dialog.append(trigger);
-		attach(tooltip('copy'));
-		const surface = find_surface();
-		assert.ok(surface);
-		assert.strictEqual(surface.parentElement, document.body);
+		spread(tooltip('copy'));
 
 		trigger.focus();
+		flushSync();
+		const surface = find_surface();
+		assert.ok(surface);
 		assert.strictEqual(surface.parentElement, dialog);
 	});
 
@@ -920,11 +975,12 @@ describe('tooltip', () => {
 		document.body.append(popover);
 		cleanups.push(() => popover.remove());
 		popover.append(trigger);
-		attach(tooltip('copy'));
-		const surface = find_surface();
-		assert.ok(surface);
+		spread(tooltip('copy'));
 
 		trigger.focus();
+		flushSync();
+		const surface = find_surface();
+		assert.ok(surface);
 		assert.strictEqual(surface.parentElement, popover);
 	});
 
@@ -933,27 +989,180 @@ describe('tooltip', () => {
 		document.body.append(dialog);
 		cleanups.push(() => dialog.remove());
 		dialog.append(trigger);
-		attach(tooltip('copy'));
+		spread(tooltip('copy'));
+		trigger.focus();
+		flushSync();
 		const surface = find_surface();
 		assert.ok(surface);
-		trigger.focus();
 		assert.strictEqual(surface.parentElement, dialog);
 
 		trigger.blur();
 		document.body.append(trigger);
 		trigger.focus();
+		flushSync();
 		assert.strictEqual(surface.parentElement, document.body);
 	});
 
-	test('cleanup removes the tooltip and the reference', () => {
-		const cleanup = tooltip('copy')(trigger);
+	test('cleanup removes the surface and stops listening, leaving the text on the element', () => {
+		const stop = spread(tooltip('copy'));
+		trigger.focus();
 		flushSync();
 		const surface = find_surface();
 		assert.ok(surface);
 
-		cleanup?.();
+		stop();
 		flushSync();
 		assert.isFalse(surface.isConnected);
-		assert.isFalse(trigger.hasAttribute('aria-describedby'));
+		assert.strictEqual(trigger.getAttribute('aria-description'), 'copy');
+		trigger.blur();
+		trigger.focus();
+		flushSync();
+		assert.isNull(find_surface());
+	});
+
+	test('a touch mounts nothing', () => {
+		spread(tooltip('copy'));
+		trigger.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'touch' }));
+		flushSync();
+		assert.isNull(find_surface());
+	});
+
+	test('disabled, it mounts nothing', () => {
+		spread(tooltip('copy', { disabled: true }));
+		hover();
+		trigger.focus();
+		flushSync();
+		assert.isNull(find_surface());
+		assert.strictEqual(trigger.getAttribute('aria-description'), 'copy', 'the text stays');
+	});
+
+	test('a function returning no text gives no attribute and no tooltip, until it has some', () => {
+		let text = $state('');
+		const props = tooltip(() => text, { delay: 0 });
+		assert.deepStrictEqual(Object.entries(props), [], 'nothing for the server render');
+		spread(props);
+		assert.isFalse(trigger.hasAttribute('aria-description'));
+		hover();
+		flushSync();
+		assert.isNull(find_surface());
+
+		text = 'now there is';
+		flushSync();
+		assert.strictEqual(trigger.getAttribute('aria-description'), 'now there is');
+		hover();
+		flushSync();
+		const surface = find_surface();
+		assert.ok(surface);
+		assert.isFalse(surface.hidden);
+
+		text = '';
+		flushSync();
+		assert.isFalse(trigger.hasAttribute('aria-description'));
+		assert.isTrue(surface.hidden, 'hidden once the text is gone');
+	});
+
+	test('cleanup before any surface is mounted is fine', () => {
+		const stop = spread(tooltip(() => 'copy'));
+		assert.doesNotThrow(stop);
+	});
+});
+
+describe('tooltip, spread in a component', () => {
+	let mounted: ReturnType<typeof mount_component> | undefined;
+
+	beforeEach(() => {
+		vi.useFakeTimers();
+		now += 60_000;
+		vi.setSystemTime(now);
+	});
+
+	afterEach(() => {
+		if (mounted) unmount_component(mounted.instance, mounted.container);
+		mounted = undefined;
+		flushSync();
+		vi.useRealTimers();
+	});
+
+	const find_button = (): HTMLButtonElement => {
+		const button = mounted!.container.querySelector<HTMLButtonElement>('button.spread');
+		assert.ok(button);
+		return button;
+	};
+
+	const hover = (button: HTMLElement): void => {
+		button.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+		flushSync();
+	};
+
+	const shown_texts = (): Array<string | null> =>
+		[...document.querySelectorAll<HTMLElement>('[role="tooltip"]')]
+			.filter((surface) => !surface.hidden)
+			.map((surface) => surface.textContent);
+
+	test('the element gets the text and shows the tooltip', () => {
+		mounted = mount_component(TooltipPropsHarness, { text: 'copy' });
+		flushSync();
+		const button = find_button();
+		assert.strictEqual(button.getAttribute('aria-description'), 'copy');
+		hover(button);
+		assert.deepStrictEqual(shown_texts(), ['copy']);
+	});
+
+	test('text that changes replaces the tooltip, with none left behind', () => {
+		const props = $state({ text: 'copy' });
+		mounted = mount_component(TooltipPropsHarness, props);
+		flushSync();
+		const button = find_button();
+		hover(button);
+		assert.deepStrictEqual(shown_texts(), ['copy']);
+
+		props.text = 'copied';
+		flushSync();
+		assert.strictEqual(button.getAttribute('aria-description'), 'copied');
+		assert.deepStrictEqual(shown_texts(), [], 'the old one is hidden with its attachment');
+		assert.strictEqual(document.querySelectorAll('[role="tooltip"]').length, 0);
+
+		hover(button);
+		assert.deepStrictEqual(shown_texts(), ['copied']);
+	});
+
+	test('another attribute of the element changing leaves the tooltip shown', () => {
+		const props = $state({ text: 'copy', on: false });
+		mounted = mount_component(TooltipPropsHarness, props);
+		flushSync();
+		const button = find_button();
+		hover(button);
+		assert.deepStrictEqual(shown_texts(), ['copy']);
+
+		props.on = true;
+		flushSync();
+		assert.strictEqual(button.dataset.on, 'true');
+		assert.deepStrictEqual(shown_texts(), ['copy'], 'the attachment was not run again');
+	});
+
+	test('text from a function changes in place, still shown', () => {
+		let text = $state('one');
+		mounted = mount_component(TooltipPropsHarness, { text_fn: () => text });
+		flushSync();
+		const button = find_button();
+		hover(button);
+		assert.deepStrictEqual(shown_texts(), ['one']);
+
+		text = 'two';
+		flushSync();
+		assert.strictEqual(button.getAttribute('aria-description'), 'two');
+		assert.deepStrictEqual(shown_texts(), ['two']);
+	});
+
+	test('unmounting removes the surface', () => {
+		mounted = mount_component(TooltipPropsHarness, { text: 'copy' });
+		flushSync();
+		hover(find_button());
+		assert.strictEqual(document.querySelectorAll('[role="tooltip"]').length, 1);
+
+		unmount_component(mounted.instance, mounted.container);
+		mounted = undefined;
+		flushSync();
+		assert.strictEqual(document.querySelectorAll('[role="tooltip"]').length, 0);
 	});
 });

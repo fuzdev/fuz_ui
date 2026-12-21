@@ -1,7 +1,7 @@
 /**
  * Tests for the pure placement geometry: `to_anchored_edges`,
- * `to_anchored_placement`, `position_flip_to_fit`, `align_shift_to_fit`,
- * `edges_slide_to_fit`, and `box_intersect`.
+ * `to_anchored_placement`, `position_flip_to_fit`, `edges_slide_to_fit`,
+ * `to_available_size`, and `box_intersect`.
  *
  * @module
  */
@@ -12,8 +12,8 @@ import {
 	to_anchored_edges,
 	to_anchored_placement,
 	position_flip_to_fit,
-	align_shift_to_fit,
 	edges_slide_to_fit,
+	to_available_size,
 	box_intersect,
 	type Position,
 	type Alignment,
@@ -54,29 +54,21 @@ describe('to_anchored_edges', () => {
 		});
 	});
 
-	test('the offset moves the content away from the anchor on its side', () => {
-		assert.strictEqual(to_anchored_edges('bottom', 'center', anchor, width, height, 8).top, 328);
-		assert.strictEqual(to_anchored_edges('top', 'center', anchor, width, height, 8).bottom, 292);
-		assert.strictEqual(to_anchored_edges('right', 'center', anchor, width, height, 8).left, 448);
-		assert.strictEqual(to_anchored_edges('left', 'center', anchor, width, height, 8).right, 392);
+	test('sits flush against the anchor: a gap is the margin in the size passed', () => {
+		assert.strictEqual(to_anchored_edges('bottom', 'center', anchor, width, height).top, 320);
+		assert.strictEqual(to_anchored_edges('top', 'center', anchor, width, height).bottom, 300);
+		assert.strictEqual(to_anchored_edges('right', 'center', anchor, width, height).left, 440);
+		assert.strictEqual(to_anchored_edges('left', 'center', anchor, width, height).right, 400);
 	});
 
-	test('the offset leaves the alignment alone', () => {
-		assert.strictEqual(to_anchored_edges('bottom', 'start', anchor, width, height, 8).left, 400);
-		assert.strictEqual(to_anchored_edges('right', 'end', anchor, width, height, 8).bottom, 320);
-	});
-
-	test('center sits over the anchor, ignoring alignment and offset', () => {
+	test('center sits over the anchor, ignoring alignment', () => {
 		const expected: BoxEdges = { top: 285, bottom: 335, left: 370, right: 470 };
 		assert.deepStrictEqual(to_anchored_edges('center', 'center', anchor, width, height), expected);
-		assert.deepStrictEqual(
-			to_anchored_edges('center', 'start', anchor, width, height, 8),
-			expected
-		);
+		assert.deepStrictEqual(to_anchored_edges('center', 'start', anchor, width, height), expected);
 	});
 
-	test("overlay takes the anchor's box, ignoring the size, alignment, and offset", () => {
-		assert.deepStrictEqual(to_anchored_edges('overlay', 'end', anchor, width, height, 8), anchor);
+	test("overlay takes the anchor's box, ignoring the size and alignment", () => {
+		assert.deepStrictEqual(to_anchored_edges('overlay', 'end', anchor, width, height), anchor);
 	});
 
 	test('throws on an unknown position', () => {
@@ -89,55 +81,97 @@ describe('to_anchored_placement', () => {
 
 	test('keeps a position and alignment that fit', () => {
 		const anchor: BoxEdges = { top: 300, right: 440, bottom: 320, left: 400 };
-		const placement = to_anchored_placement('bottom', 'center', anchor, 100, 50, 4, bounds);
+		const placement = to_anchored_placement('bottom', 'center', anchor, 100, 50, bounds);
 		assert.strictEqual(placement.position, 'bottom');
-		assert.strictEqual(placement.align, 'center');
-		assert.deepStrictEqual(placement.edges, { top: 324, bottom: 374, left: 370, right: 470 });
+		assert.deepStrictEqual(placement.edges, { top: 320, bottom: 370, left: 370, right: 470 });
 	});
 
-	test('flips to the other side, keeping the offset', () => {
+	test('flips to the other side', () => {
 		const low: BoxEdges = { top: 560, right: 440, bottom: 580, left: 400 };
-		const placement = to_anchored_placement('bottom', 'center', low, 100, 50, 4, bounds);
+		const placement = to_anchored_placement('bottom', 'center', low, 100, 50, bounds);
 		assert.strictEqual(placement.position, 'top');
-		assert.strictEqual(placement.edges.bottom, 556);
-		assert.strictEqual(placement.edges.top, 506);
+		assert.strictEqual(placement.edges.bottom, 560);
+		assert.strictEqual(placement.edges.top, 510);
 	});
 
-	test('shifts the alignment near an edge', () => {
+	test('slides near an edge, only as far as it takes', () => {
 		const near_left: BoxEdges = { top: 300, right: 50, bottom: 320, left: 10 };
-		const placement = to_anchored_placement('bottom', 'center', near_left, 100, 50, 0, bounds);
-		assert.strictEqual(placement.align, 'start');
+		const placement = to_anchored_placement('bottom', 'center', near_left, 100, 50, bounds);
+		// centered it would start at -20
+		assert.strictEqual(placement.edges.left, 0);
+		assert.strictEqual(placement.edges.right, 100);
+	});
+
+	test('keeps an alignment that fits, with no slide', () => {
+		const near_left: BoxEdges = { top: 300, right: 50, bottom: 320, left: 10 };
+		const placement = to_anchored_placement('bottom', 'start', near_left, 100, 50, bounds);
 		assert.strictEqual(placement.edges.left, 10);
 	});
 
-	test('flips and shifts together', () => {
+	test('flips and slides together', () => {
 		const corner: BoxEdges = { top: 560, right: 790, bottom: 580, left: 750 };
-		const placement = to_anchored_placement('bottom', 'center', corner, 100, 50, 0, bounds);
+		const placement = to_anchored_placement('bottom', 'center', corner, 100, 50, bounds);
 		assert.strictEqual(placement.position, 'top');
-		assert.strictEqual(placement.align, 'end');
-		assert.deepStrictEqual(placement.edges, { top: 510, bottom: 560, left: 690, right: 790 });
+		assert.deepStrictEqual(placement.edges, { top: 510, bottom: 560, left: 700, right: 800 });
 	});
 
-	test('slides content that fits no alignment into the bounds', () => {
-		// a narrow viewport, and content too wide for start, end, or center
+	test('slides wide content on a narrow viewport into the bounds', () => {
 		const narrow: BoxEdges = { top: 0, right: 360, bottom: 700, left: 0 };
 		const anchor: BoxEdges = { top: 300, right: 290, bottom: 340, left: 250 };
-		const placement = to_anchored_placement('bottom', 'center', anchor, 320, 100, 4, narrow);
+		const placement = to_anchored_placement('bottom', 'center', anchor, 320, 100, narrow);
 		assert.strictEqual(placement.position, 'bottom');
-		assert.strictEqual(placement.align, 'center');
-		assert.deepStrictEqual(placement.edges, { top: 344, bottom: 444, left: 40, right: 360 });
+		assert.deepStrictEqual(placement.edges, { top: 340, bottom: 440, left: 40, right: 360 });
+	});
+
+	test('content sized to the room on its side takes the other when that fits it', () => {
+		// 180 tall, exactly the room below; above has 400
+		const anchor: BoxEdges = { top: 400, right: 440, bottom: 420, left: 400 };
+		const placement = to_anchored_placement('bottom', 'center', anchor, 100, 180, bounds);
+		assert.strictEqual(placement.position, 'top');
+	});
+
+	test('content sized to the room on its side stays when the other has less', () => {
+		// 400 tall, exactly the room below; above has 180
+		const anchor: BoxEdges = { top: 180, right: 440, bottom: 200, left: 400 };
+		const placement = to_anchored_placement('bottom', 'center', anchor, 100, 400, bounds);
+		assert.strictEqual(placement.position, 'bottom');
 	});
 
 	test('center and overlay are placed as asked', () => {
 		const anchor: BoxEdges = { top: 0, right: 40, bottom: 20, left: 0 };
 		assert.strictEqual(
-			to_anchored_placement('center', 'center', anchor, 100, 50, 0, bounds).position,
+			to_anchored_placement('center', 'center', anchor, 100, 50, bounds).position,
 			'center'
 		);
 		assert.deepStrictEqual(
-			to_anchored_placement('overlay', 'center', anchor, 100, 50, 0, bounds).edges,
+			to_anchored_placement('overlay', 'center', anchor, 100, 50, bounds).edges,
 			anchor
 		);
+	});
+});
+
+describe('to_available_size', () => {
+	const bounds: BoxEdges = { top: 0, right: 800, bottom: 600, left: 0 };
+	const anchor: BoxEdges = { top: 300, right: 440, bottom: 320, left: 400 };
+
+	test.each([
+		{ position: 'bottom', width: 800, height: 280 },
+		{ position: 'top', width: 800, height: 300 },
+		{ position: 'right', width: 360, height: 600 },
+		{ position: 'left', width: 400, height: 600 },
+		{ position: 'center', width: 800, height: 600 },
+		{ position: 'overlay', width: 800, height: 600 }
+	] as const)('$position', ({ position, width, height }) => {
+		assert.deepStrictEqual(to_available_size(position, anchor, bounds), { width, height });
+	});
+
+	test('an anchor past the bounds leaves no room, never less', () => {
+		const below: BoxEdges = { top: 700, right: 440, bottom: 720, left: 400 };
+		assert.strictEqual(to_available_size('bottom', below, bounds).height, 0);
+	});
+
+	test('throws on an unknown position', () => {
+		assert.throws(() => to_available_size('nowhere' as Position, anchor, bounds));
 	});
 });
 
@@ -295,48 +329,18 @@ describe('position_flip_to_fit', () => {
 		assert.strictEqual(position_flip_to_fit('left', left_content, at_left, bounds), 'right');
 	});
 
+	test('content that reaches the edge of its side counts as out of room there', () => {
+		// 100 tall with a 4px gap, ending exactly at the bounds' bottom
+		const reaching: BoxEdges = { ...anchor, top: 456, bottom: 496 };
+		assert.strictEqual(position_flip_to_fit('bottom', below(reaching), reaching, bounds), 'top');
+		// a pixel short of it, it fits
+		const short: BoxEdges = { ...anchor, top: 455, bottom: 495 };
+		assert.strictEqual(position_flip_to_fit('bottom', below(short), short, bounds), 'bottom');
+	});
+
 	test('leaves center and overlay alone', () => {
 		const outside: BoxEdges = { top: -100, bottom: 900, left: -100, right: 900 };
 		assert.strictEqual(position_flip_to_fit('center', outside, anchor, bounds), 'center');
 		assert.strictEqual(position_flip_to_fit('overlay', outside, anchor, bounds), 'overlay');
-	});
-});
-
-describe('align_shift_to_fit', () => {
-	const bounds: BoxEdges = { top: 0, right: 800, bottom: 600, left: 0 };
-	// 320px wide content; only its size is read
-	const content: BoxEdges = { top: 0, right: 320, bottom: 64, left: 0 };
-
-	test('keeps an alignment that fits', () => {
-		const anchor: BoxEdges = { top: 300, right: 420, bottom: 340, left: 380 };
-		assert.strictEqual(align_shift_to_fit('bottom', 'center', content, anchor, bounds), 'center');
-	});
-
-	test('shifts a centered popover near the left edge to start', () => {
-		const anchor: BoxEdges = { top: 300, right: 60, bottom: 340, left: 10 };
-		assert.strictEqual(align_shift_to_fit('bottom', 'center', content, anchor, bounds), 'start');
-	});
-
-	test('shifts a centered popover near the right edge to end', () => {
-		const anchor: BoxEdges = { top: 300, right: 790, bottom: 340, left: 740 };
-		assert.strictEqual(align_shift_to_fit('top', 'center', content, anchor, bounds), 'end');
-	});
-
-	test('shifts along the vertical axis for left and right', () => {
-		const tall: BoxEdges = { top: 0, right: 100, bottom: 300, left: 0 };
-		const anchor: BoxEdges = { top: 560, right: 420, bottom: 590, left: 380 };
-		assert.strictEqual(align_shift_to_fit('left', 'center', tall, anchor, bounds), 'end');
-	});
-
-	test('keeps the alignment when nothing fits', () => {
-		const wide: BoxEdges = { top: 0, right: 900, bottom: 64, left: 0 };
-		const anchor: BoxEdges = { top: 300, right: 420, bottom: 340, left: 380 };
-		assert.strictEqual(align_shift_to_fit('bottom', 'center', wide, anchor, bounds), 'center');
-	});
-
-	test('leaves center and overlay alone', () => {
-		const anchor: BoxEdges = { top: 300, right: 60, bottom: 340, left: 10 };
-		assert.strictEqual(align_shift_to_fit('center', 'center', content, anchor, bounds), 'center');
-		assert.strictEqual(align_shift_to_fit('overlay', 'end', content, anchor, bounds), 'end');
 	});
 });

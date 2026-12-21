@@ -4,7 +4,7 @@
 	 * `TooltipState` shows it, then in the top layer against the state's
 	 * trigger.
 	 *
-	 * For a string, the `tooltip` attachment mounts one for you. Render your
+	 * For a string, `tooltip` mounts one for you. Render your
 	 * own for content with formatting: `children` in place of `text`, never
 	 * anything to interact with, since a tooltip takes no focus. It stays in
 	 * the document while hidden, so the trigger's `aria-describedby` (or
@@ -15,9 +15,10 @@
 	 * one, and not where a sibling selector counts it (after it, the trigger
 	 * is no longer a `:last-child`). It's a `<span>`, safe inside a `<p>`.
 	 *
-	 * Its surface is fuz_css's `pane` at a small size. The defaults sit in the
-	 * `fuz.components` layer, so a class overrides each, and other props go to
-	 * the `<span>`.
+	 * Its surface is fuz_css's `pane` at a small size, with a `margin` that is
+	 * its gap from the trigger and from the viewport's edges (see
+	 * `anchor_placement.ts`). The defaults sit in the `fuz.components` layer,
+	 * so a class overrides each, and other props go to the `<span>`.
 	 *
 	 * @example
 	 * ```svelte
@@ -25,8 +26,6 @@
 	 * <button type="button" {@attach save_tooltip.trigger}>save</button>
 	 * <Tooltip tooltip={save_tooltip}>save the draft <kbd>ctrl</kbd> <kbd>s</kbd></Tooltip>
 	 * ```
-	 *
-	 * @cssprop --tooltip_offset - the gap between the trigger and the tooltip, unless the state's `offset` is set
 	 *
 	 * @module
 	 */
@@ -73,6 +72,8 @@
 	@layer fuz.base, fuz.components, fuz.preferences, fuz.theme, fuz.utilities;
 	@layer fuz.components {
 		:where(.tooltip) {
+			/* its gap from the trigger and the viewport's edges */
+			margin: var(--space_xs2);
 			/* the browser's `[popover]` style, undone */
 			border: none;
 			overflow: visible;

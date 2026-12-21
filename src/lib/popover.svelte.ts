@@ -1,37 +1,37 @@
 /**
  * Popover state class with trigger and content attachments.
  *
- * `Popover` manages visibility, positioning, outside-click and Escape
- * dismissal, and ARIA attributes. The `trigger` and `content` attachments
- * wire up the DOM via Svelte's `{@attach}` directive.
+ * `Popover` manages visibility, placement, outside-click and Escape
+ * dismissal, and ARIA attributes. Its `trigger` and `content` attachments
+ * wire up the two elements via Svelte's `{@attach}` directive.
  *
  * While visible, the trigger carries `aria-expanded="true"` and
  * `aria-controls` naming the content (cleared on hide, when the content
- * usually leaves the DOM), and the content — `role="dialog"` unless it sets
- * its own role — is `aria-labelledby` the trigger unless it carries its own
- * name. Escape hides the popover while it's visible, returning focus to the
- * trigger when focus was inside the content. The listener is on `document`,
- * so it runs before `window` listeners, and it prevents the default — so an
- * enclosing layer that skips handled Escapes, like `AppShell`'s narrow
- * overlay, stays open, and only the popover closes. An Escape another
- * listener already prevented is left alone. With several popovers visible,
- * only the newest handles Escape, so nested ones close innermost first. While
+ * element typically leaves the DOM). The content gets `role="dialog"` unless
+ * it already has a role, and is named by the trigger (`aria-labelledby`)
+ * unless it already has a name.
+ *
+ * Escape closes a visible popover and, when focus was inside the content,
+ * returns it to the trigger. Each visible popover listens on `document` in
+ * the bubble phase and only the newest handles the key, so one Escape closes
+ * one layer. It prevents the default so enclosing layers (an `AppShell` overlay,
+ * a contextmenu) stay open; an already-prevented Escape is left alone. While
  * a modal (`:modal`) is open, a popover outside it leaves Escape to the modal;
  * a popover inside the modal still closes first.
  *
  * The content is held against the trigger by `place_at_anchor`: in the top
  * layer, as a `popover="manual"`, so it paints over everything else and no
  * ancestor's `overflow` clips it, and following the trigger while open. It
- * sits at `position`, unless that side would put it past the viewport and
- * the opposite side has room: then it sits there. Likewise, when its
- * alignment would push it out sideways, it takes the first of `start`,
- * `end`, and `center` that fits, or slides along its side into view when
- * none does. Nothing limits its height: content that can outgrow the
- * viewport needs a `max-height` and an `overflow` of its own, since it's
- * `fixed` and the page doesn't scroll to it. Render it beside the trigger, so it's
- * inside whatever modal `<dialog>` the trigger is in, and reset the
- * browser's `[popover]` style on it (see `anchor_placement.ts`), as
- * `PopoverButton` does.
+ * sits at `position`, unless that side has no room and the opposite side
+ * does: then it sits there. It lines up at `align`, and slides along its
+ * side as far as it takes to stay in the viewport.
+ *
+ * The content element's own CSS does the rest, as `anchor_placement.ts`
+ * describes: its `margin` is the gap from the trigger and from the
+ * viewport's edges, the browser's `[popover]` style applies to it unless
+ * reset, and content that can outgrow the viewport takes a `max-height` of
+ * `var(--anchor_available_height)` with an `overflow`. Render it beside the
+ * trigger, so it's inside whatever modal `<dialog>` the trigger is in.
  *
  * For the common button + popover pattern, see `PopoverButton`.
  *
@@ -40,20 +40,19 @@
  * <script lang="ts">
  * 	import {Popover} from '@fuzdev/fuz_ui/popover.svelte.ts';
  *
- * 	const popover = new Popover();
+ * 	const popover = new Popover({position: 'right', align: 'start'});
  * </script>
  *
- * <button type="button" {@attach popover.trigger({position: 'bottom', align: 'center'})}>
- * 	toggle
- * </button>
+ * <button type="button" {@attach popover.trigger}>toggle</button>
  * {#if popover.visible}
- * 	<div class="popover" {@attach popover.content()}>
+ * 	<div class="popover" {@attach popover.content}>
  * 		<button type="button" onclick={() => popover.hide()}>close</button>
  * 	</div>
  * {/if}
  *
  * <style>
  * 	.popover {
+ * 		margin: var(--space_xs);
  * 		border: none;
  * 		padding: var(--space_md);
  * 		overflow: visible;
@@ -63,26 +62,10 @@
  * </style>
  * ```
  *
- * @example
- * ```ts
- * // programmatic control with callbacks
- * const popover = new Popover({
- * 	position: 'right',
- * 	align: 'start',
- * 	offset: '8px',
- * 	disable_outside_click: true,
- * 	onshow: () => console.log('opened'),
- * 	onhide: () => console.log('closed'),
- * });
- *
- * popover.show();
- * popover.toggle();
- * popover.hide();
- * ```
- *
  * @module
  */
 
+import { untrack } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
 import { on } from 'svelte/events';
 import { swallow } from '@fuzdev/fuz_util/dom.ts';
@@ -100,214 +83,224 @@ const create_client_id = (): string => Math.random().toString(36).substring(2);
 const escape_stack: Array<Popover> = [];
 
 /**
- * Parameters for configuring the popover.
+ * Options for a `Popover`.
  */
-export interface PopoverParameters {
-	/** Position of the popover relative to its trigger. */
-	position?: Position;
-	/** Alignment along the position edge. */
-	align?: Alignment;
-	/** Distance from the position. */
-	offset?: string;
-	/** Whether to disable closing when clicking outside. */
-	disable_outside_click?: boolean;
-	/** Whether it can't open: setting it hides an open popover. */
-	disabled?: boolean;
-	/** Custom class for the popover content. */
-	popover_class?: string;
-	/** Optional callback when popover is shown. */
-	onshow?: () => void;
-	/** Optional callback when popover is hidden. */
-	onhide?: () => void;
+export interface PopoverOptions {
+	/**
+	 * The side of the trigger the content sits on; it takes the opposite side
+	 * when this one has no room.
+	 * @default 'bottom'
+	 */
+	position?: Position | undefined;
+	/**
+	 * How the content lines up along that side.
+	 * @default 'center'
+	 */
+	align?: Alignment | undefined;
+	/**
+	 * Whether the popover can't open.
+	 * @default false
+	 */
+	disabled?: boolean | undefined;
 }
 
 /**
- * Parameters for the popover content attachment.
- */
-export interface PopoverContentParameters extends PopoverParameters {}
-
-/**
- * Class that manages state and provides actions for popovers.
+ * Class that manages a popover's state: whether it's visible and where it
+ * sits, with the `trigger` and `content` attachments that wire the two
+ * elements. The module comment describes the behavior.
+ *
+ * `visible` and the settings are reactive, so markup can read and bind them.
+ * `visible` is only read: `show`, `hide`, and `toggle` change it, since
+ * the listeners and the ARIA move with it.
  */
 export class Popover {
-	/** Whether the popover is currently visible. */
-	visible = $state.raw(false);
+	#visible = $state.raw(false);
+	/** Whether the popover is showing. */
+	get visible(): boolean {
+		return this.#visible;
+	}
 
 	/**
-	 * Requested position of the popover relative to its trigger; the content
-	 * sits on the opposite side when this one has no room.
+	 * The side of the trigger the content sits on; it takes the opposite side
+	 * when this one has no room. Like `align`, setting it moves visible
+	 * content on the next frame.
 	 */
-	position: Position = $state.raw('bottom');
+	position: Position = $state.raw()!;
 
-	/** Alignment along the position edge. */
-	align: Alignment = $state.raw('center');
+	/** How the content lines up along that side. */
+	align: Alignment = $state.raw()!;
 
-	/** Distance from the position. */
-	offset = $state.raw('0');
-
-	/** Whether to disable closing when clicking outside. */
-	disable_outside_click = $state.raw(false);
-
-	#disabled = $state.raw(false);
-	/** Whether it can't open; set through `update`, which hides an open popover. */
+	#disabled: boolean = $state.raw()!;
+	/** Whether the popover can't open; setting it hides an open one. */
 	get disabled(): boolean {
 		return this.#disabled;
 	}
+	set disabled(value: boolean) {
+		this.#disabled = value;
+		if (value) this.hide();
+	}
 
-	/** Custom class for the popover. */
-	popover_class = $state.raw('');
-
-	/** Reference to the trigger element. */
 	#trigger_element: HTMLElement | null = null;
-
-	/** Reference to the content element. */
 	#content_element: HTMLElement | null = null;
 
-	/** Onshow callback. */
-	#onshow: (() => void) | undefined = undefined;
+	#outside_click_cleanup: (() => void) | undefined;
+	#escape_cleanup: (() => void) | undefined;
 
-	/** Onhide callback. */
-	#onhide: (() => void) | undefined = undefined;
-
-	/** Cleanup function for document click handler. */
-	#document_click_cleanup: (() => void) | undefined = undefined;
-
-	/** Cleanup function for the document Escape handler. */
-	#escape_cleanup: (() => void) | undefined = undefined;
-
-	constructor(params?: PopoverParameters) {
-		if (params) {
-			this.update(params);
-		}
+	constructor(options?: PopoverOptions) {
+		this.position = options?.position ?? 'bottom';
+		this.align = options?.align ?? 'center';
+		this.#disabled = options?.disabled ?? false;
 	}
 
 	/**
-	 * Sets up or removes the document click handler based on current state.
-	 */
-	#manage_outside_click(): void {
-		// If we should have an outside click handler but don't, add one
-		if (this.visible && !this.disable_outside_click && !this.#document_click_cleanup) {
-			this.#document_click_cleanup = on(document, 'click', (event) => {
-				const target = event.target as Node;
-
-				if (
-					this.#content_element &&
-					this.#trigger_element &&
-					!this.#content_element.contains(target) &&
-					!this.#trigger_element.contains(target)
-				) {
-					this.hide();
-				}
-			});
-		}
-		// If we shouldn't have an outside click handler but do, remove it
-		else if ((!this.visible || this.disable_outside_click) && this.#document_click_cleanup) {
-			this.#document_click_cleanup();
-			this.#document_click_cleanup = undefined;
-		}
-	}
-
-	/**
-	 * Registers the document Escape handler while visible, removes it otherwise.
-	 */
-	#manage_escape(): void {
-		if (this.visible && !this.#escape_cleanup) {
-			const off = on(document, 'keydown', (event) => {
-				if (event.key !== 'Escape' || event.defaultPrevented) return;
-				// a newer visible popover handles it
-				if (escape_stack.at(-1) !== this) return;
-				// a modal this popover isn't inside owns Escape (its close request)
-				const modal = document.querySelector(':modal');
-				if (modal && !(this.#content_element && modal.contains(this.#content_element))) return;
-				event.preventDefault();
-				const active = document.activeElement;
-				const return_focus = !!active && !!this.#content_element?.contains(active);
-				this.hide();
-				if (return_focus) this.#trigger_element?.focus();
-			});
-			escape_stack.push(this);
-			this.#escape_cleanup = () => {
-				off();
-				const index = escape_stack.indexOf(this);
-				if (index !== -1) escape_stack.splice(index, 1);
-			};
-		} else if (!this.visible && this.#escape_cleanup) {
-			this.#escape_cleanup();
-			this.#escape_cleanup = undefined;
-		}
-	}
-
-	/**
-	 * Updates the popover configuration. Swaps `popover_class` on the live
-	 * content element when supplied and re-syncs the outside-click handler
-	 * if `disable_outside_click` changed.
+	 * Shows the popover. No-ops when already visible or `disabled`.
 	 *
 	 * @mutates `this`
 	 */
-	update(params: PopoverParameters): void {
-		// Store the old class before updating
-		const old_class = this.popover_class;
-		const old_disable_outside_click = this.disable_outside_click;
-
-		// Update properties
-		if (params.position !== undefined) this.position = params.position;
-		if (params.align !== undefined) this.align = params.align;
-		if (params.offset !== undefined) this.offset = params.offset;
-		if (params.popover_class !== undefined) this.popover_class = params.popover_class;
-		if (params.disable_outside_click !== undefined)
-			this.disable_outside_click = params.disable_outside_click;
-		if (params.disabled !== undefined) this.#disabled = params.disabled;
-
-		// Update classes on content element if it exists and class changed
-		if (
-			this.#content_element &&
-			params.popover_class !== undefined &&
-			old_class !== params.popover_class
-		) {
-			// Remove old class if it exists
-			if (old_class) {
-				this.#content_element.classList.remove(old_class);
-			}
-
-			// Add new class if it exists
-			if (this.popover_class) {
-				this.#content_element.classList.add(this.popover_class);
-			}
-		}
-
-		// Update outside click handler if disable_outside_click changed
-		if (
-			params.disable_outside_click !== undefined &&
-			old_disable_outside_click !== this.disable_outside_click
-		) {
-			this.#manage_outside_click();
-		}
-
-		if (params.onshow !== undefined) this.#onshow = params.onshow;
-		if (params.onhide !== undefined) this.#onhide = params.onhide;
-
-		if (this.#disabled) this.hide();
-
-		// Update ARIA attributes on trigger if it exists
-		this.#update_trigger_aria_attributes();
-
-		// Note: We don't directly manipulate visibility with style properties
-		// to allow Svelte transitions to work properly
+	show(): void {
+		if (this.#visible || this.#disabled) return;
+		this.#visible = true;
+		this.#listen();
+		this.#update_trigger_aria();
 	}
 
 	/**
-	 * Updates ARIA attributes and state for accessibility: `aria-expanded`
-	 * always, and `aria-controls` only while visible with content attached.
+	 * Hides the popover. No-ops when already hidden.
+	 *
+	 * @mutates `this`
 	 */
-	#update_trigger_aria_attributes(): void {
-		if (!this.#trigger_element) return;
-		this.#trigger_element.setAttribute('aria-expanded', this.visible ? 'true' : 'false');
-		if (this.visible && this.#content_element) {
+	hide(): void {
+		if (!this.#visible) return;
+		this.#visible = false;
+		this.#unlisten();
+		this.#update_trigger_aria();
+	}
+
+	/**
+	 * Toggles the popover, or sets it to the given value.
+	 *
+	 * @param visible - desired visibility (defaults to the inverse of current)
+	 * @mutates `this`
+	 */
+	toggle(visible = !this.#visible): void {
+		if (visible) {
+			this.show();
+		} else {
+			this.hide();
+		}
+	}
+
+	/**
+	 * Attachment for the element that opens and closes the popover on click,
+	 * and carries `aria-expanded` and `aria-controls`. Its listener swallows
+	 * the click, so the element's own `onclick` never runs.
+	 */
+	trigger: Attachment<HTMLElement> = (node) => {
+		this.#trigger_element = node;
+		// untracked, so showing and hiding don't rerun the attachment
+		untrack(() => {
+			this.#update_trigger_aria();
+			this.#label_content();
+		});
+		const click_cleanup = on(node, 'click', (event) => {
+			swallow(event);
+			this.toggle();
+		});
+		return () => {
+			click_cleanup();
+			if (this.#trigger_element === node) this.#trigger_element = null;
+		};
+	};
+
+	/**
+	 * Attachment for the popover's content element, which it shows in the top
+	 * layer and holds against the trigger. The element gets `role="dialog"`
+	 * unless it has a role, and the trigger as its name unless it has one.
+	 * Render it only while `visible`; detaching it hides the popover.
+	 */
+	content: Attachment<HTMLElement> = (node) => {
+		this.#content_element = node;
+		// the trigger is read on every frame, so one that attaches later is picked up
+		const stop_placing = place_at_anchor(() => ({
+			anchor: this.#trigger_element,
+			position: this.position,
+			align: this.align
+		}))(node);
+		if (!node.hasAttribute('role')) node.setAttribute('role', 'dialog');
+		// untracked, so showing and hiding don't rerun the attachment
+		untrack(() => {
+			if (this.#visible) this.#listen();
+			this.#label_content();
+			this.#update_trigger_aria();
+		});
+		return () => {
+			stop_placing?.();
+			// a newer content node owns the state now
+			if (this.#content_element !== node) return;
+			// with nothing left to show
+			this.hide();
+			this.#content_element = null;
+			this.#update_trigger_aria();
+		};
+	};
+
+	/** Starts listening for an outside click and for Escape, once. */
+	#listen(): void {
+		this.#outside_click_cleanup ??= on(document, 'click', (event) => {
+			const target = event.target as Node;
+			if (
+				this.#content_element &&
+				this.#trigger_element &&
+				!this.#content_element.contains(target) &&
+				!this.#trigger_element.contains(target)
+			) {
+				this.hide();
+			}
+		});
+		if (this.#escape_cleanup) return;
+		const off = on(document, 'keydown', (event) => {
+			if (event.key !== 'Escape' || event.defaultPrevented) return;
+			// a newer visible popover handles it
+			if (escape_stack.at(-1) !== this) return;
+			// a modal this popover isn't inside owns Escape (its close request)
+			const modal = document.querySelector(':modal');
+			if (modal && !(this.#content_element && modal.contains(this.#content_element))) return;
+			event.preventDefault();
+			const active = document.activeElement;
+			const return_focus = !!active && !!this.#content_element?.contains(active);
+			this.hide();
+			if (return_focus) this.#trigger_element?.focus();
+		});
+		escape_stack.push(this);
+		this.#escape_cleanup = () => {
+			off();
+			const index = escape_stack.indexOf(this);
+			if (index !== -1) escape_stack.splice(index, 1);
+		};
+	}
+
+	#unlisten(): void {
+		this.#outside_click_cleanup?.();
+		this.#outside_click_cleanup = undefined;
+		this.#escape_cleanup?.();
+		this.#escape_cleanup = undefined;
+	}
+
+	/**
+	 * Updates the trigger's ARIA: `aria-expanded` always, and `aria-controls`
+	 * only while visible with content attached.
+	 */
+	#update_trigger_aria(): void {
+		const trigger = this.#trigger_element;
+		if (!trigger) return;
+		const visible = this.#visible;
+		trigger.setAttribute('aria-expanded', visible ? 'true' : 'false');
+		if (visible && this.#content_element) {
 			const content_id = this.#content_element.id || `popover-content-${create_client_id()}`;
 			this.#content_element.id = content_id;
-			this.#trigger_element.setAttribute('aria-controls', content_id);
+			trigger.setAttribute('aria-controls', content_id);
 		} else {
-			this.#trigger_element.removeAttribute('aria-controls');
+			trigger.removeAttribute('aria-controls');
 		}
 	}
 
@@ -324,140 +317,4 @@ export class Popover {
 		trigger.id = trigger_id;
 		content.setAttribute('aria-labelledby', trigger_id);
 	}
-
-	/**
-	 * Shows the popover, registering the outside-click handler and updating
-	 * `aria-expanded` on the trigger. No-ops when already visible or
-	 * `disabled`.
-	 *
-	 * @mutates `this`
-	 */
-	show(): void {
-		if (this.visible || this.#disabled) return;
-
-		this.visible = true;
-
-		this.#manage_outside_click();
-		this.#manage_escape();
-		this.#update_trigger_aria_attributes();
-
-		if (this.#onshow) this.#onshow();
-	}
-
-	/**
-	 * Hides the popover, removing the outside-click handler. No-ops when
-	 * already hidden.
-	 *
-	 * @mutates `this`
-	 */
-	hide(): void {
-		if (!this.visible) return;
-
-		this.visible = false;
-
-		this.#manage_outside_click();
-		this.#manage_escape();
-		this.#update_trigger_aria_attributes();
-
-		if (this.#onhide) this.#onhide();
-	}
-
-	/**
-	 * Toggles the popover visibility, or sets it to the given value.
-	 *
-	 * @param visible - desired visibility (defaults to the inverse of current)
-	 * @mutates `this`
-	 */
-	toggle(visible = !this.visible): void {
-		if (visible) {
-			this.show();
-		} else {
-			this.hide();
-		}
-	}
-
-	/**
-	 * Attachment factory for the trigger element that shows/hides the popover.
-	 */
-	trigger = (params?: PopoverParameters): Attachment<HTMLElement> => {
-		return (node) => {
-			this.#trigger_element = node;
-
-			if (params) {
-				this.update(params);
-			}
-
-			this.#update_trigger_aria_attributes();
-			this.#label_content();
-
-			const click_handler = on(node, 'click', (e) => {
-				swallow(e);
-				this.toggle();
-			});
-
-			return () => {
-				click_handler();
-				if (this.#trigger_element === node) {
-					this.#trigger_element = null;
-				}
-			};
-		};
-	};
-
-	/**
-	 * Attachment factory for the popover content element, which it shows in
-	 * the top layer and holds against the trigger.
-	 */
-	content = (params?: PopoverContentParameters): Attachment<HTMLElement> => {
-		return (node) => {
-			this.#content_element = node;
-
-			if (params) {
-				this.update(params);
-			}
-
-			if (this.popover_class) {
-				node.classList.add(this.popover_class);
-			}
-
-			// the trigger is read on every frame, so one that attaches later is picked up
-			const stop_placing = place_at_anchor(() => ({
-				anchor: this.#trigger_element,
-				position: this.position,
-				align: this.align,
-				offset: this.offset
-			}))(node);
-			this.#manage_outside_click();
-			this.#manage_escape();
-
-			if (!node.hasAttribute('role')) {
-				node.setAttribute('role', 'dialog');
-			}
-			this.#label_content();
-			this.#update_trigger_aria_attributes();
-
-			return () => {
-				stop_placing?.();
-
-				if (this.popover_class) {
-					node.classList.remove(this.popover_class);
-				}
-
-				// a newer content node owns the listeners now
-				if (this.#content_element !== node) return;
-
-				if (this.#document_click_cleanup) {
-					this.#document_click_cleanup();
-					this.#document_click_cleanup = undefined;
-				}
-				if (this.#escape_cleanup) {
-					this.#escape_cleanup();
-					this.#escape_cleanup = undefined;
-				}
-
-				this.#content_element = null;
-				this.#update_trigger_aria_attributes();
-			};
-		};
-	};
 }

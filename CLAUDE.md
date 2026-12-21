@@ -158,51 +158,66 @@ the SvelteKit runtime.
   beneath `Popover` and `TooltipState`. Shows its element in the top layer
   (`popover="manual"`, so nothing clips it and it paints over a modal
   `<dialog>`) and holds it `fixed` against an anchor element, measuring
-  every frame while attached; takes the other side or another alignment
-  when its own would leave the viewport, slides along its side into view
-  when no alignment fits, hangs from the part of the anchor in view, and
-  hides once none is. The browser's `[popover]` style (a
-  border, padding, the canvas colors) applies to the element unless reset,
-  and an element anchored inside a modal `<dialog>` must render inside it
-- `popover.svelte.ts` - `Popover`: `trigger(params?)` and `content(params?)`
-  attachments; the content is held against the trigger by
-  `place_at_anchor`; closes
-  on an outside click or Escape (only the newest visible one, and never
-  past a `:modal` it isn't inside, preventing the default so `AppShell`'s
-  overlay stays open), and wires
+  every frame while attached. It places as CSS anchor positioning does, so
+  that can replace it: it takes the other side when its own has no room,
+  slides along its side to stay in the viewport, and the element's own
+  `margin` is the gap, from the anchor and from the viewport's edges (the
+  margins of an axis trade places on the other side). It hangs from the
+  part of the anchor in view and hides once none is, and publishes the
+  room on its side as `--anchor_available_width` and
+  `--anchor_available_height`, for a `max-height` on content that can
+  outgrow the viewport. The browser's `[popover]` style (a border, padding,
+  the canvas colors) applies to the element unless reset, and an element
+  anchored inside a modal `<dialog>` must render inside it
+- `popover.svelte.ts` - `Popover`: reactive `position`, `align`, and
+  `disabled`, a read-only `visible` changed through `show`/`hide`/`toggle`,
+  and the `trigger` and `content` attachments (attached as they are, with
+  no params); the content is held against the trigger by `place_at_anchor`;
+  closes on an outside click or Escape (only the newest visible one, and
+  never past a `:modal` it isn't inside, preventing the default so
+  `AppShell`'s overlay stays open), and wires
   `aria-expanded`/`aria-controls` on the trigger and `role="dialog"` +
-  `aria-labelledby` on the content. Its trigger listener swallows clicks
+  `aria-labelledby` on the content. Its trigger listener swallows clicks,
+  and detaching the content hides it
 - `PopoverButton` - a `Popover` with a button (or a `button` snippet as a
-  custom trigger), its own or one passed as `popover`; it syncs the
-  placement props into the popover in one effect, so no attachment takes
-  params; it renders the button and, while open, the content beside it,
-  with no wrapper, safe inside a `<p>` (the content renders only while
-  open); the content takes its own width up to `--distance_md` or the
-  viewport less a margin, and resets the `[popover]` style in fuz_css's
-  `fuz.components` layer, so a utility class overrides it
+  custom trigger), its own or one passed as `popover`; it sets `position`,
+  `align`, and `disabled` on the popover from its props in one effect; it
+  renders the button and, while open, the content beside it, with no
+  wrapper, safe inside a `<p>` (the content renders only while open); the
+  content takes its own width up to `--distance_md` or the viewport less a
+  margin, and resets the `[popover]` style in fuz_css's `fuz.components`
+  layer, so a class in `popover_attrs` overrides it (a margin class is the
+  gap from the button)
 - `ConfirmButton` - `PopoverButton` with a confirm step; the trigger is a
   `PendingButton`, so `pending` blocks opening, and it closes an open
-  popover. Neither takes `onclick`: the trigger swallows its clicks
-- `tooltip_state.svelte.ts` - `tooltip(text, options?)`, the attachment
-  that gives any element a tooltip of text (a string, or a function to
-  change it in place), and `TooltipState` beneath it, with `trigger` and
-  `content` attachments. Shows after `delay` on mouse or pen hover and at
-  once on keyboard focus (`:focus-visible`), never from touch; stays while
-  the pointer is on the trigger or the tooltip, or the focus is on the
-  trigger, with no timeout; Escape (a capture listener that prevents the
-  default, so a `Popover`, `AppShell` overlay, or `<dialog>` around it
-  stays open) and pressing the trigger hide it. One shows at a time
-  page-wide, and the next skips its delay just after one hides. Describes
-  the trigger (`aria-describedby`), or names it with `label`
-  (`aria-labelledby`), the form for an icon-only button in place of a
-  `title`, beside an `aria-label` that names it until the attachment runs
-  (a server render carries no reference)
-- `Tooltip` - a tooltip's surface, a `<span role="tooltip">` that stays in
-  the document while hidden so the ARIA reference always resolves; render
-  one with a `TooltipState` for formatted content (never anything
-  interactive), inside the trigger's modal `<dialog>` when it has one.
-  `tooltip` mounts its own, in `document.body`, moving it on show into the
-  trigger's `<dialog>` or popover
+  popover. Neither takes `onclick`: the trigger swallows its clicks. Its
+  `title` is what's being confirmed, shown as a `tooltip` and not the
+  browser's: the name of an icon-only trigger, a description of one with a
+  `label` or `children` (whose content names it), and the confirm button's
+  with "confirm" before it
+- `tooltip_state.svelte.ts` - `tooltip(text, options?)`, props to spread on
+  any element for a tooltip of text (`<button {...tooltip('copy')}>`; a
+  string, or a function to change it in place), and `TooltipState` beneath
+  it, with `trigger` and `content` attachments. Shows after `delay` on
+  mouse or pen hover and at once on keyboard focus (`:focus-visible`), not
+  from a touch; stays while the pointer is on the trigger or the tooltip,
+  or the focus is on the trigger, with no timeout; Escape (a capture
+  listener that prevents the default, so a `Popover`, `AppShell` overlay,
+  or `<dialog>` around it stays open) and pressing the trigger hide it. One
+  shows at a time page-wide, and the next skips its delay just after one
+  hides. `tooltip` puts the text on the element as `aria-description`, or
+  as `aria-label` with `label` (the form for an icon-only button in place
+  of a `title`), so it's in the server render, and mounts its surface when
+  the pointer or the focus first arrives, hidden from assistive technology.
+  A `TooltipState` with a `Tooltip` of your own references the content
+  instead (`aria-describedby`, or `aria-labelledby` with `label`)
+- `Tooltip` - a tooltip's surface, a `<span role="tooltip">` whose `margin`
+  is its gap from the trigger; render one with a `TooltipState` for
+  formatted content (never anything interactive), where it stays in the
+  document while hidden so the ARIA reference always resolves, inside the
+  trigger's modal `<dialog>` when it has one. `tooltip` mounts its own, in
+  `document.body`, moving it on show into the trigger's `<dialog>` or
+  popover
 - `Contextmenu*` - context menu system (Root, Menu, Entry, LinkEntry, TextEntry,
   CopyEntry, ToggleEntry, Submenu, Separator, Icon); `ContextmenuMenu` is the
   open-menu surface shared by the two roots, which own gesture detection, and
@@ -227,10 +242,10 @@ the SvelteKit runtime.
   `icon_button` (it fills the square; an `Icon` sits at text size in it), an
   `Icon` in text-sized places. An icon-only button takes its name from its
   `title` (the name and the browser's tooltip over the whole button, for a
-  mouse only), or from `tooltip(name, {label: true})` beside an `aria-label`
-  (shown on keyboard focus too), never both, with the icon decorative
-  either way: the name is announced once (a labelled icon beside either is
-  announced twice)
+  mouse only), or from `{...tooltip(name, {label: true})}` (its
+  `aria-label`, shown on keyboard focus too), never both, with the icon
+  decorative either way: the name is announced once (a labelled icon beside
+  either is announced twice, and so is an `aria-label` beside a `title`)
 
 ### Data display
 
@@ -241,7 +256,10 @@ the SvelteKit runtime.
 
 ### Clipboard
 
-- `CopyToClipboard`, `PasteFromClipboard`
+- `CopyToClipboard`, `PasteFromClipboard` - each takes a `title` shown as a
+  `tooltip`, not the browser's (a default text unless given): the name of
+  a `CopyToClipboard` without `children`, a description where the content
+  names the button
 
 ### Navigation links
 
@@ -375,8 +393,8 @@ mdz itself (`Mdz`, `MdzRoot`, `MdzStream`, the preprocessor) lives in `@fuzdev/m
   (`stack_icons`, `to_stack_color_class`), for pages that list the stack
 - `position_helpers.ts` - pure geometry behind `place_at_anchor`, in
   viewport coordinates: `to_anchored_edges`, `to_anchored_placement`
-  (which fits through `position_flip_to_fit`, `align_shift_to_fit`, and
-  `edges_slide_to_fit`), and `box_intersect`
+  (which fits through `position_flip_to_fit` and `edges_slide_to_fit`),
+  `to_available_size`, and `box_intersect`
 - `sparkline.ts` - pure geometry behind `Sparkline`: polyline points, thinned
   alpha-gradient stops, end-dot position
 - `contextmenu_state.svelte.ts` - context menu state management

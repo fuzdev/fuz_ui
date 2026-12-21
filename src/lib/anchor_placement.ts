@@ -7,19 +7,37 @@
  * then positions it `fixed` against the anchor from the geometry in
  * `position_helpers.ts`. It measures on every frame while attached, so the
  * element follows its anchor through a scroll, a resize, or the page's own
- * layout, and it takes the other side or another alignment when its own would
- * put it past the viewport. Where no alignment fits, as with wide content on
- * a narrow screen, it slides along its side to stay in view.
+ * layout. It takes the other side when its own has no room, and slides along
+ * its side as far as it takes to stay in the viewport.
+ *
+ * It behaves as CSS anchor positioning does
+ * (https://drafts.csswg.org/css-anchor-position-1/, the editor's draft),
+ * which is what would replace it:
+ *
+ * - The element's own `margin` is the space kept around it: the gap between
+ *   it and the anchor, and between it and the viewport's edges when it
+ *   slides. So a gap is CSS, `margin: var(--space_xs)` or a class.
+ * - On the other side, the margins on that axis trade places, as
+ *   `flip-block` has them, so a gap declared toward the anchor stays toward
+ *   it.
+ * - A margin also holds an aligned edge off the anchor's: with `align`
+ *   `start`, the element starts its margin in from where the anchor does.
  *
  * The element hangs from the part of the anchor that's in view: an ancestor
  * that clips the anchor (a scrolling list, say) can cover some of it, and
  * once none is left, or the anchor leaves the document, the element is
  * hidden (`visibility`) until some returns.
  *
+ * Nothing limits the element's size. The room it has is published on it as
+ * `--anchor_available_width` and `--anchor_available_height`, for content
+ * that can outgrow the viewport: `max-height:
+ * var(--anchor_available_height)` with an `overflow` keeps it in view, on
+ * whichever side has the room.
+ *
  * The attachment owns the element's `position`, `top`, `right`, `bottom`,
- * `left`, `margin`, `z-index`, `transform-origin`, and `visibility`, and its
- * `width` and `height` at `overlay`. The rest of the browser's `[popover]`
- * style still applies to the element (a border, padding, `overflow: auto`, the
+ * `left`, `z-index`, `transform-origin`, and `visibility`, and its `width`
+ * and `height` at `overlay`. The rest of the browser's `[popover]` style
+ * still applies to the element (a border, padding, `overflow: auto`, the
  * canvas colors): reset what you don't set, as `PopoverButton` and `Tooltip`
  * do for theirs. The top layer doesn't lift inertness, so an element anchored
  * inside a modal `<dialog>` belongs inside it too, or it can't be clicked.
@@ -41,7 +59,8 @@
  * {#if open}
  * 	<div
  * 		class="pane p_md"
- * 		{@attach place_at_anchor(() => ({anchor, position: 'right', offset: 'var(--space_xs)'}))}
+ * 		style:margin="var(--space_xs)"
+ * 		{@attach place_at_anchor(() => ({anchor, position: 'right'}))}
  * 	>
  * 		beside the button
  * 	</div>
@@ -59,6 +78,7 @@ import {
 	type Alignment,
 	type BoxEdges,
 	to_anchored_placement,
+	to_available_size,
 	box_intersect
 } from './position_helpers.ts';
 
@@ -75,17 +95,11 @@ export interface AnchorPlacementOptions {
 	 */
 	position?: Position | undefined;
 	/**
-	 * How the content lines up along that side; it takes another alignment
-	 * when this one would push it out of view, and slides into view when none
-	 * fits.
+	 * How the content lines up along that side; it slides from there as far
+	 * as it takes to stay in view.
 	 * @default 'center'
 	 */
 	align?: Alignment | undefined;
-	/**
-	 * The gap between the anchor and the content, a CSS length.
-	 * @default '0'
-	 */
-	offset?: string | undefined;
 }
 
 /**
@@ -152,6 +166,9 @@ const to_clip_box = ({ element, clips_x, clips_y }: ClippingAncestor): BoxEdges 
 	};
 };
 
+/** A used margin in pixels; `auto` and what jsdom leaves unset count as none. */
+const to_pixels = (value: string): number => parseFloat(value) || 0;
+
 /**
  * Creates an attachment that shows its element in the top layer and holds it
  * against an anchor for as long as it's attached.
@@ -169,8 +186,8 @@ export const place_at_anchor =
 	(node) => {
 		const style = node.style;
 		style.position = 'fixed';
-		// the browser's popover style centers it in the viewport with `inset: 0` and `margin: auto`
-		style.margin = '0';
+		// the browser's popover style centers it in the viewport, with `inset: 0` and
+		// `margin: auto`; with these two insets gone an `auto` margin comes to nothing
 		style.right = 'auto';
 		style.bottom = 'auto';
 		// the fallback without the top layer
@@ -184,24 +201,9 @@ export const place_at_anchor =
 
 		let clipped_anchor: Element | null = null;
 		let clipping: Array<ClippingAncestor> = [];
-		let offset_text: string | undefined;
-		let offset_pixels = 0;
 		let sized = false;
 		let last_key = '';
-
-		/** Resolves the offset, a CSS length, through a property that computes to pixels. */
-		const to_offset_pixels = (offset: string): number => {
-			if (offset === offset_text) return offset_pixels;
-			offset_text = offset;
-			if (offset === '0') {
-				offset_pixels = 0;
-			} else {
-				style.marginTop = offset;
-				offset_pixels = parseFloat(getComputedStyle(node).marginTop) || 0;
-				style.marginTop = '0';
-			}
-			return offset_pixels;
-		};
+		let last_available = '';
 
 		const hide = (): void => {
 			if (last_key === 'hidden') return;
@@ -210,7 +212,7 @@ export const place_at_anchor =
 		};
 
 		const measure = (): void => {
-			const { anchor, position = 'bottom', align = 'center', offset = '0' } = get_options();
+			const { anchor, position = 'bottom', align = 'center' } = get_options();
 			if (!anchor?.isConnected) {
 				hide();
 				return;
@@ -238,31 +240,47 @@ export const place_at_anchor =
 				hide();
 				return;
 			}
+			const computed = getComputedStyle(node);
+			const margin_top = to_pixels(computed.marginTop);
+			const margin_right = to_pixels(computed.marginRight);
+			const margin_bottom = to_pixels(computed.marginBottom);
+			const margin_left = to_pixels(computed.marginLeft);
+			const margin_x = margin_left + margin_right;
+			const margin_y = margin_top + margin_bottom;
 			// the `offset*` sizes ignore transforms, so a scale transition doesn't skew them
-			const width = node.offsetWidth;
-			const height = node.offsetHeight;
-			const key = `${visible.top}:${visible.right}:${visible.bottom}:${visible.left}:${width}:${height}:${viewport_width}:${viewport_height}:${position}:${align}:${offset}`;
+			const width = node.offsetWidth + margin_x;
+			const height = node.offsetHeight + margin_y;
+			const key = `${visible.top}:${visible.right}:${visible.bottom}:${visible.left}:${width}:${height}:${margin_top}:${margin_right}:${margin_bottom}:${margin_left}:${viewport_width}:${viewport_height}:${position}:${align}`;
 			if (key === last_key) return;
 			last_key = key;
-			const placement = to_anchored_placement(
-				position,
-				align,
-				visible,
-				width,
-				height,
-				to_offset_pixels(offset),
-				viewport
-			);
-			style.top = `${placement.edges.top}px`;
-			style.left = `${placement.edges.left}px`;
+			// the margin box is what's placed, so the margins are the gaps
+			const placement = to_anchored_placement(position, align, visible, width, height, viewport);
+			// on the other side the margins of that axis trade places, as CSS's `flip-block`
+			// has them, so the one declared toward the anchor stays toward it
+			const flipped = placement.position !== position;
+			const vertical = placement.position === 'top' || placement.position === 'bottom';
+			const inner_top = flipped && vertical ? margin_bottom : margin_top;
+			const inner_left = flipped && !vertical ? margin_right : margin_left;
+			// `top` and `left` place the element's own margin box, so its margins come back off
+			style.top = `${placement.edges.top + inner_top - margin_top}px`;
+			style.left = `${placement.edges.left + inner_left - margin_left}px`;
 			if (placement.position === 'overlay') {
 				sized = true;
-				style.width = `${placement.edges.right - placement.edges.left}px`;
-				style.height = `${placement.edges.bottom - placement.edges.top}px`;
+				style.width = `${Math.max(0, placement.edges.right - placement.edges.left - margin_x)}px`;
+				style.height = `${Math.max(0, placement.edges.bottom - placement.edges.top - margin_y)}px`;
 			} else if (sized) {
 				sized = false;
 				style.removeProperty('width');
 				style.removeProperty('height');
+			}
+			const room = to_available_size(placement.position, visible, viewport);
+			const available_width = Math.max(0, room.width - margin_x);
+			const available_height = Math.max(0, room.height - margin_y);
+			const available = `${available_width}:${available_height}`;
+			if (available !== last_available) {
+				last_available = available;
+				style.setProperty('--anchor_available_width', `${available_width}px`);
+				style.setProperty('--anchor_available_height', `${available_height}px`);
 			}
 			style.transformOrigin = TRANSFORM_ORIGINS[placement.position];
 			style.removeProperty('visibility');

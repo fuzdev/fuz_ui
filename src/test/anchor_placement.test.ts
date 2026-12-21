@@ -49,7 +49,7 @@ describe('place_at_anchor', () => {
 	test('fixes the element in place and clears the popover centering', () => {
 		place();
 		assert.strictEqual(content.style.position, 'fixed');
-		assert.strictEqual(content.style.margin, '0px');
+		assert.strictEqual(content.style.margin, '', "the margin stays the author's");
 		assert.strictEqual(content.style.right, 'auto');
 		assert.strictEqual(content.style.bottom, 'auto');
 		assert.strictEqual(content.style.zIndex, '10');
@@ -74,14 +74,106 @@ describe('place_at_anchor', () => {
 		assert.strictEqual(content.style.transformOrigin, origin);
 	});
 
-	test('the offset, a CSS length, is the gap', () => {
-		place({ position: 'bottom', offset: '8px' });
-		assert.strictEqual(content.style.top, '328px');
-		assert.strictEqual(
-			content.style.marginTop,
-			'0px',
-			'the margin it resolves through is put back'
-		);
+	describe('margins', () => {
+		test('the margin toward the anchor is the gap', () => {
+			content.style.marginTop = '8px';
+			place({ position: 'bottom' });
+			// `top` places the margin box, so the element itself starts 8px below the anchor
+			assert.strictEqual(content.style.top, '320px');
+			assert.strictEqual(content.style.left, '370px');
+		});
+
+		test('on the other side the margins of that axis trade places', () => {
+			content.style.marginTop = '8px';
+			stub_rect(anchor, { top: TEST_VIEWPORT_HEIGHT - 30, left: 400, width: 40, height: 20 });
+			place({ position: 'bottom' });
+			// above the anchor with the 8px gap below it: its bottom edge at the anchor's
+			// top less 8, and `top` less the margin the element still has above it
+			const border_box_top = TEST_VIEWPORT_HEIGHT - 30 - 8 - 50;
+			assert.strictEqual(content.style.top, `${border_box_top - 8}px`);
+			assert.strictEqual(content.style.transformOrigin, 'bottom');
+		});
+
+		test('a margin on every side centers the margin box', () => {
+			content.style.margin = '10px';
+			place({ position: 'bottom', align: 'center' });
+			assert.strictEqual(content.style.top, '320px');
+			// a 120px margin box centered on the anchor's 420
+			assert.strictEqual(content.style.left, '360px');
+		});
+
+		test("a margin holds an aligned edge off the anchor's", () => {
+			content.style.margin = '10px';
+			place({ position: 'bottom', align: 'start' });
+			// the margin box starts where the anchor does, the element 10px in
+			assert.strictEqual(content.style.left, '400px');
+		});
+
+		test("a margin keeps the element off the viewport's edge when it slides", () => {
+			content.style.margin = '10px';
+			stub_rect(anchor, { top: 300, left: TEST_VIEWPORT_WIDTH - 50, width: 40, height: 20 });
+			place({ position: 'bottom', align: 'center' });
+			// the margin box ends at the viewport's edge, so the element ends 10px short
+			assert.strictEqual(content.style.left, `${TEST_VIEWPORT_WIDTH - 120}px`);
+		});
+
+		test('a change of margin moves it on the next frame', async () => {
+			place({ position: 'bottom' });
+			assert.strictEqual(content.style.left, '370px');
+			content.style.marginLeft = '20px';
+			await next_frame();
+			assert.strictEqual(content.style.left, '360px');
+		});
+	});
+
+	describe('the room it has', () => {
+		const available = (): { width: string; height: string } => ({
+			width: content.style.getPropertyValue('--anchor_available_width'),
+			height: content.style.getPropertyValue('--anchor_available_height')
+		});
+
+		test('is published for the side it sits on', () => {
+			place({ position: 'bottom' });
+			assert.deepStrictEqual(available(), {
+				width: `${TEST_VIEWPORT_WIDTH}px`,
+				height: `${TEST_VIEWPORT_HEIGHT - 320}px`
+			});
+		});
+
+		test('is the room beside the anchor for left and right', () => {
+			place({ position: 'left' });
+			assert.deepStrictEqual(available(), {
+				width: '400px',
+				height: `${TEST_VIEWPORT_HEIGHT}px`
+			});
+		});
+
+		test('is less the margins', () => {
+			content.style.margin = '10px';
+			place({ position: 'bottom' });
+			assert.deepStrictEqual(available(), {
+				width: `${TEST_VIEWPORT_WIDTH - 20}px`,
+				height: `${TEST_VIEWPORT_HEIGHT - 320 - 20}px`
+			});
+		});
+
+		test("is the other side's once it flips", () => {
+			stub_rect(anchor, { top: TEST_VIEWPORT_HEIGHT - 30, left: 400, width: 40, height: 20 });
+			place({ position: 'bottom' });
+			assert.strictEqual(available().height, `${TEST_VIEWPORT_HEIGHT - 30}px`);
+		});
+
+		test('content limited to it moves to the side with more', async () => {
+			// 100px of room below, far more above; the content takes all it's given
+			stub_rect(anchor, { top: TEST_VIEWPORT_HEIGHT - 120, left: 400, width: 40, height: 20 });
+			stub_size(content, 100, 100);
+			place({ position: 'bottom' });
+			assert.strictEqual(content.style.transformOrigin, 'bottom', 'above the anchor');
+			// and stays there as it grows into the room above
+			stub_size(content, 100, 300);
+			await next_frame();
+			assert.strictEqual(content.style.transformOrigin, 'bottom');
+		});
 	});
 
 	test("overlay takes the anchor's box, and leaving it gives the size back", async () => {
@@ -107,14 +199,14 @@ describe('place_at_anchor', () => {
 		assert.strictEqual(content.style.transformOrigin, 'bottom');
 	});
 
-	test('takes another alignment near an edge', () => {
+	test('slides near an edge, only as far as it takes', () => {
 		stub_rect(anchor, { top: 300, left: TEST_VIEWPORT_WIDTH - 50, width: 40, height: 20 });
 		place({ position: 'bottom', align: 'center' });
-		assert.strictEqual(content.style.left, `${TEST_VIEWPORT_WIDTH - 10 - 100}px`, 'end-aligned');
+		assert.strictEqual(content.style.left, `${TEST_VIEWPORT_WIDTH - 100}px`, 'to the edge');
 	});
 
-	test('slides into view when no alignment fits', () => {
-		// too wide for start, end, or center against an anchor near the right edge
+	test('slides wide content all the way in', () => {
+		// far wider than the anchor, which sits near the right edge
 		stub_rect(anchor, { top: 300, left: TEST_VIEWPORT_WIDTH - 100, width: 40, height: 20 });
 		stub_size(content, TEST_VIEWPORT_WIDTH - 20, 50);
 		place({ position: 'bottom', align: 'center' });
@@ -153,9 +245,8 @@ describe('place_at_anchor', () => {
 		if (cleanup) cleanups.push(cleanup);
 
 		options.position = 'right';
-		options.offset = '4px';
 		await next_frame();
-		assert.strictEqual(content.style.left, '444px');
+		assert.strictEqual(content.style.left, '440px');
 	});
 
 	test('cleanup stops following and leaves the element where it is', async () => {

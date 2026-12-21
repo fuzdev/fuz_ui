@@ -6,10 +6,10 @@
 	const { position, popover }: { position?: Position; popover?: Popover } = $props();
 </script>
 
-<!-- a custom trigger, attaching `popover.trigger()` with no params -->
+<!-- a custom trigger, attaching `popover.trigger` itself -->
 <PopoverButton {position} {popover}>
 	{#snippet button(popover)}
-		<button type="button" {@attach popover.trigger()}>custom</button>
+		<button type="button" {@attach popover.trigger}>custom</button>
 	{/snippet}
 	{#snippet popover_content()}
 		<div>content</div>

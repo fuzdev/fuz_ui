@@ -4,8 +4,8 @@
 	 *
 	 * Clicking the trigger opens a popover with a confirm button.
 	 * On confirm, calls `onconfirm` and hides the popover (controlled
-	 * by `hide_on_confirm`). `position`, `align`, and `disable_outside_click`
-	 * default to `Popover`'s: below the trigger, centered.
+	 * by `hide_on_confirm`). `position` and `align` default to `Popover`'s:
+	 * below the trigger, centered.
 	 *
 	 * Trigger content: pass `label` for a simple string, or a `children`
 	 * snippet for custom content (their types exclude each other), or neither
@@ -15,6 +15,12 @@
 	 * open, and an open popover closes. Other props go to the trigger, except
 	 * with `button`, a custom trigger, which takes its own. There's no
 	 * `onclick`: the trigger's click toggles the popover and goes no further.
+	 *
+	 * `title` says what's being confirmed, and shows as a tooltip (see
+	 * `tooltip`), not the browser's: on the trigger, where it's the name of
+	 * an icon-only trigger and a description of one with a `label` or
+	 * `children`, whose content names it; and on the confirm button, as
+	 * "confirm" and the title. The trigger's hides while the popover is open.
 	 *
 	 * @example
 	 * ```svelte
@@ -62,6 +68,7 @@
 	import PopoverButton from './PopoverButton.svelte';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 	import type { Popover } from './popover.svelte.ts';
+	import { tooltip } from './tooltip_state.svelte.ts';
 
 	type ConfirmSnippet = Snippet<[popover: Popover, confirm: () => void]>;
 
@@ -106,8 +113,6 @@
 		popover,
 		position,
 		align,
-		disable_outside_click,
-		popover_class,
 		popover_attrs,
 		popover_content: popover_content_prop,
 		popover_button_content,
@@ -116,17 +121,21 @@
 		label,
 		icon = icon_remove,
 		pending = false,
+		title,
 		...rest
-	}: OmitStrict<SvelteHTMLElements['button'], 'children' | 'onclick' | 'popover'> &
-		Pick<
-			ComponentProps<typeof PopoverButton>,
-			'popover' | 'position' | 'align' | 'disable_outside_click' | 'popover_class' | 'popover_attrs'
-		> &
+	}: OmitStrict<SvelteHTMLElements['button'], 'children' | 'onclick' | 'popover' | 'title'> &
+		Pick<ComponentProps<typeof PopoverButton>, 'popover' | 'position' | 'align' | 'popover_attrs'> &
 		ConfirmButtonTriggerContent &
 		ConfirmButtonPopoverContent & {
 			onconfirm: (popover: Popover) => void;
 			hide_on_confirm?: boolean | undefined;
-			/** A custom trigger, which attaches `popover.trigger()` itself; `pending` shows no animation on it, but still blocks opening */
+			/**
+			 * What's being confirmed, like "delete item": the trigger's tooltip,
+			 * and its name when it's icon-only, and the confirm button's with
+			 * "confirm" before it. Not the HTML attribute.
+			 */
+			title?: string | undefined;
+			/** A custom trigger, which attaches `popover.trigger` itself; `pending` shows no animation on it, but still blocks opening */
 			button?: Snippet<[popover: Popover]> | undefined;
 			/**
 			 * The icon of the confirm button, and of the trigger without `label`
@@ -146,6 +155,8 @@
 	const get_texts = fuz_ui_texts_context.get();
 	const texts = $derived(get_texts());
 
+	const confirm_title = $derived(title ? texts.confirm_action({ title }) : texts.confirm());
+
 	const confirm = (popover: Popover): void => {
 		if (hide_on_confirm) popover.hide();
 		onconfirm(popover);
@@ -156,8 +167,6 @@
 	{popover}
 	{position}
 	{align}
-	{disable_outside_click}
-	{popover_class}
 	{popover_attrs}
 	disabled={rest.disabled || pending}
 	button={button_prop ?? button_default}
@@ -169,7 +178,7 @@
 			<button
 				type="button"
 				onclick={() => confirm(popover)}
-				title={rest.title ? texts.confirm_action({ title: rest.title }) : texts.confirm()}
+				{...tooltip(confirm_title, { label: !popover_button_content })}
 				{...popover_button_attrs}
 				class={[
 					'palette_c background-color:var(--paper_100)',
@@ -180,7 +189,7 @@
 				{#if popover_button_content}
 					{@render popover_button_content(popover, () => confirm(popover))}
 				{:else}
-					<!-- decorative: the `title` names the button -->
+					<!-- decorative: the tooltip names the button -->
 					<Svg data={icon} aria-hidden="true" />
 				{/if}
 			</button>
@@ -189,14 +198,18 @@
 </PopoverButton>
 
 {#snippet button_default(popover: Popover)}
-	<PendingButton {pending} {...rest} {@attach popover.trigger()}>
+	<!-- the content names a trigger with any; the tooltip is out of the way of an open popover -->
+	{@const trigger_tooltip = title
+		? tooltip(title, { label: !children && label === undefined, disabled: popover.visible })
+		: undefined}
+	<PendingButton {pending} {...rest} {...trigger_tooltip} {@attach popover.trigger}>
 		{#if children}
 			{@render children(popover, () => confirm(popover))}
 		{:else if label !== undefined}
 			{label}
 		{:else}
-			<!-- a `title` names the button and is its tooltip; without one the icon names it -->
-			<Icon data={icon} label={rest.title ? undefined : (icon.label ?? undefined)} />
+			<!-- a `title` names the button, through its tooltip; without one the icon names it -->
+			<Icon data={icon} label={title ? undefined : (icon.label ?? undefined)} />
 		{/if}
 	</PendingButton>
 {/snippet}

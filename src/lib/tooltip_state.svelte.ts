@@ -1,6 +1,6 @@
 /**
- * Tooltip state class with trigger and content attachments, and the
- * `tooltip` attachment for a string.
+ * Tooltip state class with trigger and content attachments, and `tooltip`,
+ * the props that give an element a tooltip of text.
  *
  * A tooltip is a small popup of text about an element, shown while the
  * pointer rests on the element or the keyboard's focus is on it. It follows
@@ -24,17 +24,26 @@
  * - It never takes focus, so it holds nothing to interact with: text and
  *   formatting only. Content with a link or a button is a `Popover`.
  *
- * The tooltip describes its trigger (`aria-describedby`), or names it
- * (`aria-labelledby`) with the `label` option, which is the one for an
- * icon-only button. Either stands while the tooltip is hidden: the content
- * element stays in the document, hidden, for as long as it's attached. A
- * trigger with a tooltip takes no `title`, which would show the browser's
- * own beside it.
+ * The tooltip describes its trigger, or names it with the `label` option,
+ * which is the one for an icon-only button. A trigger with a tooltip takes
+ * no `title`, which would show the browser's own beside it. How the trigger
+ * carries the text depends on the form:
  *
- * The reference is written when the attachments run, so a server-rendered
- * trigger carries none until then. An icon-only button keeps an `aria-label`
- * with the same text for that time, and where scripts don't run;
- * `aria-labelledby` takes its place once attached.
+ * - `tooltip(text)` returns props to spread on the element: the text as its
+ *   `aria-description`, or its `aria-label` with `label`, and the attachment
+ *   that shows it. The text is in the markup, so a server render carries it
+ *   and it stands where scripts don't run. The visible surface is mounted
+ *   when the pointer or the focus first arrives, and is hidden from
+ *   assistive technology, which has the attribute.
+ * - A `TooltipState` with a `Tooltip` of your own, for content with
+ *   formatting, references the content element: `aria-describedby`, or
+ *   `aria-labelledby` with `label`. The reference stands while the tooltip
+ *   is hidden, since the element stays in the document, and is written when
+ *   the attachments run, so a server-rendered trigger carries none until
+ *   then.
+ *
+ * `aria-description` is ARIA 1.3's (https://w3c.github.io/aria/, the
+ * editor's draft).
  *
  * The Escape listener is on `document` in the capture phase, so it runs
  * before a `Popover`'s, and it prevents the default, which an enclosing
@@ -45,7 +54,8 @@
  * isn't inside is open.
  *
  * The content is held against the trigger by `place_at_anchor`: in the top
- * layer, above the trigger unless that side has no room.
+ * layer, above the trigger unless that side has no room, with the content
+ * element's `margin` as the gap.
  *
  * @example
  * ```svelte
@@ -53,13 +63,8 @@
  * 	import {tooltip} from '@fuzdev/fuz_ui/tooltip_state.svelte.ts';
  * </script>
  *
- * <button type="button" {@attach tooltip('saves the draft to this browser')}>save</button>
- * <button
- * 	type="button"
- * 	class="icon_button"
- * 	aria-label="copy"
- * 	{@attach tooltip('copy', {label: true})}
- * >
+ * <button type="button" {...tooltip('saves the draft to this browser')}>save</button>
+ * <button type="button" class="icon_button" {...tooltip('copy', {label: true})}>
  * 	<Svg data={icon_copy} />
  * </button>
  * ```
@@ -82,10 +87,10 @@
  */
 
 import { mount, unmount, untrack } from 'svelte';
-import type { Attachment } from 'svelte/attachments';
+import { createAttachmentKey, type Attachment } from 'svelte/attachments';
 import { on } from 'svelte/events';
 
-import type { Position, Alignment } from './position_helpers.ts';
+import type { CardinalPosition, Alignment } from './position_helpers.ts';
 import { place_at_anchor } from './anchor_placement.ts';
 import Tooltip from './Tooltip.svelte';
 
@@ -107,12 +112,6 @@ export const TOOLTIP_HIDE_DELAY = 100;
  */
 export const TOOLTIP_WARM_DURATION = 300;
 
-/**
- * The default gap between a trigger and its tooltip: the `--tooltip_offset`
- * of the tooltip's content, or a small space.
- */
-export const TOOLTIP_OFFSET_DEFAULT = 'var(--tooltip_offset, var(--space_xs2))';
-
 /** The one visible tooltip, which the next to show hides. */
 let visible_tooltip: TooltipState | null = null;
 
@@ -120,10 +119,11 @@ let visible_tooltip: TooltipState | null = null;
 let last_hidden_at = -Infinity;
 
 /**
- * The states whose content the `tooltip` attachment mounted, which moves on
- * show to wherever its trigger can reach it.
+ * The states `tooltip` made, whose trigger carries the text as an attribute
+ * where others reference the content, and whose content moves on show to
+ * wherever its trigger can reach it.
  */
-const self_mounted: WeakSet<TooltipState> = new WeakSet();
+const made_by_tooltip: WeakSet<TooltipState> = new WeakSet();
 
 const create_client_id = (): string => Math.random().toString(36).substring(2);
 
@@ -149,17 +149,12 @@ export interface TooltipOptions {
 	 * when this one has no room.
 	 * @default 'top'
 	 */
-	position?: Position | undefined;
+	position?: CardinalPosition | undefined;
 	/**
 	 * How the tooltip lines up along that side.
 	 * @default 'center'
 	 */
 	align?: Alignment | undefined;
-	/**
-	 * The gap between the trigger and the tooltip, a CSS length.
-	 * @default TOOLTIP_OFFSET_DEFAULT
-	 */
-	offset?: string | undefined;
 	/**
 	 * How long the pointer rests on the trigger before the tooltip shows, in
 	 * milliseconds. Focus from the keyboard shows it at once.
@@ -169,8 +164,9 @@ export interface TooltipOptions {
 	/**
 	 * Whether the tooltip is the trigger's name (`aria-labelledby`) and not a
 	 * description of it (`aria-describedby`): for a trigger with no text of
-	 * its own, like an icon-only button, which keeps an `aria-label` too, its
-	 * name until the attachment runs.
+	 * its own, like an icon-only button. `tooltip` writes the text on the
+	 * trigger in place of either reference: its `aria-label` with this, its
+	 * `aria-description` without.
 	 * @default false
 	 */
 	label?: boolean | undefined;
@@ -201,16 +197,13 @@ export class TooltipState {
 
 	/**
 	 * The side of the trigger the tooltip sits on; it takes the opposite side
-	 * when this one has no room. Like `align` and `offset`, setting it moves a
-	 * visible tooltip on the next frame.
+	 * when this one has no room. Like `align`, setting it moves a visible
+	 * tooltip on the next frame.
 	 */
-	position: Position = $state.raw()!;
+	position: CardinalPosition = $state.raw()!;
 
 	/** How the tooltip lines up along that side. */
 	align: Alignment = $state.raw()!;
-
-	/** The gap between the trigger and the tooltip, a CSS length. */
-	offset: string = $state.raw()!;
 
 	/** How long the pointer rests on the trigger before the tooltip shows, in milliseconds. */
 	delay: number = $state.raw()!;
@@ -253,7 +246,6 @@ export class TooltipState {
 	constructor(options?: TooltipOptions) {
 		this.position = options?.position ?? 'top';
 		this.align = options?.align ?? 'center';
-		this.offset = options?.offset ?? TOOLTIP_OFFSET_DEFAULT;
 		this.delay = options?.delay ?? TOOLTIP_DELAY_DEFAULT;
 		this.label = options?.label ?? false;
 		this.#disabled = options?.disabled ?? false;
@@ -442,7 +434,7 @@ export class TooltipState {
 	#open_content(): void {
 		const node = this.#content_element;
 		if (!node || this.#stop_placing) return;
-		if (self_mounted.has(this)) {
+		if (made_by_tooltip.has(this)) {
 			// inside the trigger's modal dialog or popover, when it has one: outside a
 			// modal the content is inert, so the pointer couldn't rest on it, and
 			// outside a popover a click on it would be an outside click
@@ -454,8 +446,7 @@ export class TooltipState {
 			place_at_anchor(() => ({
 				anchor: this.#trigger_element,
 				position: this.position,
-				align: this.align,
-				offset: this.offset
+				align: this.align
 			}))(node) ?? undefined;
 	}
 
@@ -472,12 +463,13 @@ export class TooltipState {
 	/**
 	 * Adds the content's id to the trigger's `aria-describedby`, or
 	 * `aria-labelledby` with `label`, beside any ids already there, once both
-	 * elements are attached.
+	 * elements are attached. A state `tooltip` made adds none: its trigger
+	 * has the text itself.
 	 */
 	#link_trigger(): void {
 		const trigger = this.#trigger_element;
 		const content = this.#content_element;
-		if (!trigger || !content) return;
+		if (!trigger || !content || made_by_tooltip.has(this)) return;
 		const attribute = this.label ? 'aria-labelledby' : 'aria-describedby';
 		const id = content.id;
 		const link = this.#link;
@@ -503,40 +495,102 @@ export class TooltipState {
 }
 
 /**
- * Creates an attachment that gives an element a tooltip of text: a
- * `TooltipState` of its own, and a `Tooltip` mounted for it, which sits in
- * `document.body` while hidden and, while shown, inside the element's modal
- * `<dialog>` or popover when it has one.
+ * What `tooltip` returns, to spread on an element: the text as an ARIA
+ * attribute, and the attachment that shows it.
+ */
+export interface TooltipProps {
+	/** The text, with `label`: the element's name. */
+	'aria-label'?: string;
+	/** The text, without `label`: a description of the element. */
+	'aria-description'?: string;
+	[attachment_key: symbol]: Attachment<HTMLElement | SVGElement>;
+}
+
+/**
+ * Gives an element a tooltip of text, as props to spread on it:
+ * `<button {...tooltip('copy')}>`. The text goes on the element as its
+ * `aria-description`, or as its `aria-label` with the `label` option, so
+ * it's in the server render and is written once, and the attachment beside
+ * it shows the tooltip.
  *
- * The attachment reruns, hiding a visible tooltip, when state its arguments
- * read changes. Pass the text as a function to change it in place.
+ * Each element gets a `TooltipState` of its own. Its `Tooltip` is mounted
+ * when the pointer or the focus first arrives, in `document.body`, and moves
+ * on show into the element's modal `<dialog>` or popover when it has one.
+ *
+ * The spread is evaluated again, hiding a visible tooltip, when state its
+ * arguments read changes. Pass the text as a function to change it in place.
+ * Spread it before an `aria-label` or `aria-description` of your own for
+ * that one to win. Empty text gives no tooltip: no props at all for an empty
+ * string, and from a function, no attribute and nothing shown while it
+ * returns one.
  *
  * @param content - the tooltip's text, or a function returning it
  * @param options - where it sits, its delay, and whether it names the element
  */
-export const tooltip =
-	(
-		content: string | (() => string),
-		options?: TooltipOptions
-	): Attachment<HTMLElement | SVGElement> =>
-	(node) => {
-		const state = new TooltipState(options);
-		self_mounted.add(state);
-		// untracked, so nothing the mount reads reruns the attachment
-		const surface = untrack(() =>
-			mount(Tooltip, {
-				target: document.body,
-				props: {
-					tooltip: state,
-					get text() {
-						return typeof content === 'function' ? content() : content;
-					}
-				}
-			})
-		);
-		const detach = state.trigger(node);
-		return () => {
-			detach?.();
-			void unmount(surface);
-		};
+export const tooltip = (
+	content: string | (() => string),
+	options?: TooltipOptions
+): TooltipProps => {
+	if (content === '') return {};
+	const attribute = options?.label ? 'aria-label' : 'aria-description';
+	const to_text = typeof content === 'function' ? content : null;
+	// untracked, so text from a function doesn't have the spread evaluated again
+	const initial_text = to_text ? untrack(to_text) : (content as string);
+	const props: TooltipProps = {
+		[createAttachmentKey()]: (node) => {
+			const state = new TooltipState(options);
+			made_by_tooltip.add(state);
+			let surface: Record<string, unknown> | undefined;
+			const mount_surface = (event: Event): void => {
+				// nothing that can't show it: a touch, or a disabled tooltip
+				if (surface || state.disabled) return;
+				if (event instanceof PointerEvent && event.pointerType === 'touch') return;
+				// untracked, so nothing the mount reads reruns what called it
+				surface = untrack(() =>
+					mount(Tooltip, {
+						target: document.body,
+						props: {
+							tooltip: state,
+							// the element has the text, so this copy is for the eye alone
+							'aria-hidden': 'true',
+							get text() {
+								return to_text ? to_text() : (content as string);
+							}
+						}
+					})
+				);
+			};
+			// ahead of the state's own listeners, so the content is there to show
+			const cleanups = [
+				on(node as HTMLElement, 'pointerenter', mount_surface),
+				on(node as HTMLElement, 'focusin', mount_surface)
+			];
+			const detach = state.trigger(node);
+			// text from a function changes in place, on the element too, and with
+			// none there's no tooltip
+			if (to_text) {
+				cleanups.push(
+					$effect.root(() => {
+						$effect(() => {
+							const text = to_text();
+							if (text) {
+								node.setAttribute(attribute, text);
+							} else {
+								node.removeAttribute(attribute);
+							}
+							untrack(() => (state.disabled = !text || !!options?.disabled));
+						});
+					})
+				);
+			}
+			return () => {
+				for (const cleanup of cleanups) cleanup();
+				detach?.();
+				if (surface) void unmount(surface);
+			};
+		}
 	};
+	// in the markup, so a server render carries it
+	if (initial_text) props[attribute] = initial_text;
+	return props;
+};

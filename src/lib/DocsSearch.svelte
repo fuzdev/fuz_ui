@@ -4,6 +4,7 @@
 	import { icon_close } from './icons.ts';
 	import Svg from './Svg.svelte';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
+	import { tooltip } from './tooltip_state.svelte.ts';
 
 	let {
 		placeholder,
@@ -82,8 +83,7 @@
 			onclick={() => {
 				search_query = '';
 			}}
-			title={texts.docs_search_clear()}
-			aria-label={texts.docs_search_clear()}
+			{...tooltip(texts.docs_search_clear(), { label: true })}
 		>
 			<Svg data={icon_close} />
 		</button>

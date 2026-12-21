@@ -1,7 +1,10 @@
 <script lang="ts">
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
+	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
+
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
+	import { tooltip } from './tooltip_state.svelte.ts';
 
 	// TODO @many should this have the Button suffix?
 
@@ -10,9 +13,16 @@
 		onerror,
 		onclick,
 		children,
+		title,
 		...rest
-	}: SvelteHTMLElements['button'] & {
+	}: OmitStrict<SvelteHTMLElements['button'], 'title'> & {
 		onclipboardtext: (text: string) => void;
+		/**
+		 * The button's tooltip (see `tooltip`), not the browser's: a
+		 * description of the button, which its content names. Defaults to the
+		 * `paste_from_clipboard` text.
+		 */
+		title?: string | undefined;
 		onerror?: (error: Error) => void;
 	} = $props();
 
@@ -24,7 +34,7 @@
 
 <button
 	type="button"
-	title={texts.paste_from_clipboard()}
+	{...tooltip(title ?? texts.paste_from_clipboard())}
 	{...rest}
 	class="paste-from-clipboard {rest.class}"
 	onclick={async (e) => {

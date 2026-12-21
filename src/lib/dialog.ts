@@ -33,6 +33,5 @@ export interface DialogCloseButtonAttrs {
 	class: string;
 	style: string;
 	onclick: DialogContext['close'];
-	title: string;
 	'aria-label': string;
 }

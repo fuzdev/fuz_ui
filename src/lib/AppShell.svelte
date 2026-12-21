@@ -103,6 +103,7 @@
 
 	import { SidebarState, sidebar_state_context } from './sidebar_state.svelte.ts';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
+	import { tooltip } from './tooltip_state.svelte.ts';
 
 	// what can take focus from the keyboard, narrowed further by `tabIndex`
 	const FOCUSABLE_SELECTOR =
@@ -348,7 +349,7 @@
 			aria-keyshortcuts={keyboard_shortcut || undefined}
 			aria-expanded={sidebar_state.show}
 			aria-controls={sidebar_id}
-			title={button_title}
+			{...tooltip(() => button_title)}
 			onclick={() => sidebar_state.toggle()}
 		>
 			<span class="app-shell-toggle-glyph" aria-hidden="true">←</span>

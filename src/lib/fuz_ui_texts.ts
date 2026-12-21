@@ -3,7 +3,7 @@ import { create_texts, define_texts, type Texts } from '@fuzdev/fuz_util/texts.t
 import { create_context } from './context_helpers.ts';
 
 /**
- * The texts fuz_ui's components show on their own: control titles, accessible
+ * The texts fuz_ui's components show on their own: control tooltips and titles, accessible
  * names, option names, headings, chips. Content a caller passes in (a
  * button's label, a dialog's body) isn't here, nor is what the docs render
  * from an analyzed library (names, TSDoc prose, types) or an app's tomes.
@@ -35,21 +35,21 @@ import { create_context } from './context_helpers.ts';
  * `create_texts`, as `fuz_ui_texts_context` once at its root.
  */
 export const FUZ_UI_TEXT_SET = define_texts({
-	/** `CopyToClipboard`'s title. */
+	/** `CopyToClipboard`'s tooltip, and its name without `children`. */
 	copy_to_clipboard: { en: 'copy to clipboard' },
-	/** `PasteFromClipboard`'s title. */
+	/** `PasteFromClipboard`'s tooltip. */
 	paste_from_clipboard: { en: 'paste from clipboard' },
-	/** `DialogContent`'s close button, its title and accessible name. */
+	/** `DialogContent`'s close button, its accessible name. */
 	close: { en: 'close' },
-	/** `ConfirmButton`'s confirm button title with no `title` of its own. */
+	/** `ConfirmButton`'s confirm button, its tooltip and name, with no `title` given. */
 	confirm: { en: 'confirm' },
-	/** `ConfirmButton`'s confirm button title, given the trigger's `title`. */
+	/** `ConfirmButton`'s confirm button, its tooltip and name, given the `title`. */
 	confirm_action: { en: 'confirm {title}' },
 	/** `AppShell`'s sidebar, its accessible name, unless the caller passes `sidebar_label`. */
 	sidebar: { en: 'sidebar' },
-	/** `AppShell`'s toggle title while the sidebar is hidden. */
+	/** `AppShell`'s toggle tooltip while the sidebar is hidden. */
 	show_sidebar: { en: 'show sidebar' },
-	/** `AppShell`'s toggle title while the sidebar shows. */
+	/** `AppShell`'s toggle tooltip while the sidebar shows. */
 	hide_sidebar: { en: 'hide sidebar' },
 	/** `Docs`' tome menu, its accessible name as the sidebar. */
 	docs_menu: { en: 'docs menu' },
@@ -113,7 +113,7 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	// docs chrome
 	/** `DocsSearch`'s default placeholder. */
 	docs_search_placeholder: { en: 'search modules and declarations...' },
-	/** `DocsSearch`'s button that clears the query, its title and accessible name. */
+	/** `DocsSearch`'s button that clears the query, its tooltip and accessible name. */
 	docs_search_clear: { en: 'clear search' },
 	/**
 	 * `DocsSearch`'s count of the modules found, when it counts no

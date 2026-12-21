@@ -13,11 +13,16 @@
 	 * Pass `popover_content` for the popover body, and either `children` for
 	 * simple button content or `button` for a fully custom trigger —
 	 * both receive the `Popover` instance.
-	 * `position`, `align`, and `disable_outside_click` default to `Popover`'s:
-	 * below the trigger, centered, or above it and aligned to fit when that has no room.
+	 * `position` and `align` default to `Popover`'s: below the trigger,
+	 * centered, or above it when that has no room, slid along its side to stay
+	 * in view.
 	 * The content takes its own width, wrapping at `--distance_md` or the
-	 * viewport less a margin, and none of the browser's popover style (a class
-	 * in `popover_attrs` overrides each): its surface is `popover_content`'s.
+	 * viewport less a margin, and none of the browser's popover style: its
+	 * surface is `popover_content`'s. `popover_attrs` go to the content
+	 * element, where a class overrides each default: a margin class sets the
+	 * gap from the button, and content that can outgrow the viewport takes
+	 * `max-height: var(--anchor_available_height)` with an `overflow` (see
+	 * `anchor_placement.ts`).
 	 *
 	 * @example
 	 * ```svelte
@@ -34,7 +39,7 @@
 	 * @example
 	 * ```svelte
 	 * <!-- custom trigger via the `button` snippet -->
-	 * <PopoverButton position="right" align="start" disable_outside_click>
+	 * <PopoverButton position="right" align="start">
 	 * 	{#snippet popover_content(popover)}
 	 * 		<form onsubmit={() => popover.hide()}>
 	 * 			<input name="search" />
@@ -42,7 +47,7 @@
 	 * 		</form>
 	 * 	{/snippet}
 	 * 	{#snippet button(popover)}
-	 * 		<button type="button" class="icon_button" {@attach popover.trigger()}>
+	 * 		<button type="button" class="icon_button" {@attach popover.trigger}>
 	 * 			search
 	 * 		</button>
 	 * 	{/snippet}
@@ -66,8 +71,6 @@
 		popover: popover_prop,
 		position,
 		align,
-		disable_outside_click,
-		popover_class,
 		popover_attrs,
 		popover_content,
 		button,
@@ -82,21 +85,20 @@
 		popover?: Popover | undefined;
 		position?: Position | undefined;
 		align?: Alignment | undefined;
-		disable_outside_click?: boolean | undefined;
-		popover_class?: string | undefined;
+		/** Attributes for the content element; `class` adds to its own. */
 		popover_attrs?: SvelteHTMLElements['div'] | undefined;
 		popover_content: Snippet<[popover: Popover]>;
 	} & (
 			| {
 					/** The default button's content; this or `button` is required */
 					children: Snippet<[popover: Popover]>;
-					/** A custom trigger, which attaches `popover.trigger()` itself; this or `children` is required */
+					/** A custom trigger, which attaches `popover.trigger` itself; this or `children` is required */
 					button?: never;
 			  }
 			| {
 					/** The default button's content; this or `button` is required */
 					children?: never;
-					/** A custom trigger, which attaches `popover.trigger()` itself; this or `children` is required */
+					/** A custom trigger, which attaches `popover.trigger` itself; this or `children` is required */
 					button: Snippet<[popover: Popover]>;
 			  }
 		) = $props();
@@ -104,43 +106,39 @@
 	// svelte-ignore state_referenced_locally
 	const popover = popover_prop ?? new Popover();
 
-	// the popover's own settings, which an unset prop falls back to (`update`
-	// skips `undefined`, so a prop set back to it would keep its last value)
+	// the popover's own settings, which an unset prop falls back to
 	const defaults = {
 		position: popover.position,
 		align: popover.align,
-		disable_outside_click: popover.disable_outside_click,
-		popover_class: popover.popover_class,
 		disabled: popover.disabled
 	};
 
-	// the one place these reach the popover, so the trigger and content
-	// attachments take no params, a custom `button` snippet's included;
-	// untracked so the update's own reads of the popover don't rerun it
+	// the props reach the popover here; the writes are untracked, so what
+	// setting `disabled` reads of the popover doesn't rerun it
 	$effect.pre(() => {
-		const params = {
-			position: position ?? defaults.position,
-			align: align ?? defaults.align,
-			disable_outside_click: disable_outside_click ?? defaults.disable_outside_click,
-			popover_class: popover_class ?? defaults.popover_class,
-			// a disabled button can't open it, and closes it if open
-			disabled: !!rest.disabled || defaults.disabled
-		};
-		untrack(() => popover.update(params));
+		const next_position = position ?? defaults.position;
+		const next_align = align ?? defaults.align;
+		// a disabled button can't open it, and closes it if open
+		const next_disabled = !!rest.disabled || defaults.disabled;
+		untrack(() => {
+			popover.position = next_position;
+			popover.align = next_align;
+			popover.disabled = next_disabled;
+		});
 	});
 </script>
 
 {#if button}
 	{@render button(popover)}
 {:else}
-	<button type="button" {@attach popover.trigger()} {...rest}>
+	<button type="button" {@attach popover.trigger} {...rest}>
 		{@render children?.(popover)}
 	</button>
 {/if}
 
 {#if popover.visible}
 	<div
-		{@attach popover.content()}
+		{@attach popover.content}
 		in:scale={{ duration: 80 }}
 		out:scale={{ duration: 200 }}
 		{...popover_attrs}
@@ -152,20 +150,21 @@
 
 <style>
 	/* defaults, in fuz_css's `fuz.components` layer, below `fuz.utilities`, so
-		a class in `popover_attrs` (`padding:var(--space_md)`) still wins. The
+		a class in `popover_attrs` (`margin:var(--space_xs)`) still wins. The
 		statement first: a layer's place is fixed where its name first appears,
 		and this sheet may load before fuz_css's */
 	@layer fuz.base, fuz.components, fuz.preferences, fuz.theme, fuz.utilities;
 	@layer fuz.components {
 		:where(.popover-content) {
 			/* the browser's `[popover]` style, undone: `popover_content` brings the surface */
+			margin: 0;
 			border: none;
 			padding: 0;
 			overflow: visible;
 			color: inherit;
 			background: none;
 			/* its own width, not what's left of the viewport beside it, where
-				text would wrap rather than the content take another alignment */
+				text would wrap rather than the content slide along its side */
 			width: max-content;
 			max-width: min(var(--distance_md), calc(100vw - 2 * var(--space_md)));
 		}
