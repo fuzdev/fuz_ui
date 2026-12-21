@@ -55,6 +55,15 @@ export class ThemeState {
 }
 export const theme_state_context = create_context<() => ThemeState>();
 
+/**
+ * Puts the page in a color scheme by setting the `dark` or `light` class on
+ * the root element, which fuz_css' `COLOR_SCHEME_ROOTS` selects. The class
+ * names are fixed: the inline no-flash script `COLOR_SCHEME_SCRIPT` sets the
+ * same ones, and the library CSP admits it by hash. `auto` and `null` resolve
+ * the OS preference once, when called.
+ *
+ * @param color_scheme - the color scheme preference
+ */
 export const sync_color_scheme = (color_scheme: ColorSchemePreference | null): void => {
 	if (!BROWSER) return;
 	const dark =

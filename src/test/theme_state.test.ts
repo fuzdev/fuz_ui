@@ -1,7 +1,8 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, test, assert, beforeEach } from 'vitest';
+import { describe, test, assert, beforeEach, afterEach, vi } from 'vitest';
+import { COLOR_SCHEME_ROOTS } from '@fuzdev/fuz_css/theme.ts';
 import { default_themes } from '@fuzdev/fuz_css/themes.ts';
 import { ledger_theme } from '@fuzdev/fuz_css/themes/ledger.ts';
 import type { Theme } from '@fuzdev/fuz_css/variable.ts';
@@ -13,9 +14,11 @@ import {
 	parse_saved_theme,
 	save_contrast,
 	save_theme,
+	sync_color_scheme,
 	THEME_STORAGE_KEY,
 	ThemeState
 } from '#lib/theme_state.svelte.ts';
+import { stub_match_media } from './match_media_test_helpers.ts';
 
 const default_theme = default_themes[0]!;
 
@@ -148,5 +151,36 @@ describe('contrast', () => {
 		assert.equal(new ThemeState().contrast, 'default');
 		assert.equal(new ThemeState({ contrast: 'high' }).toJSON().contrast, 'high');
 		assert.throws(() => new ThemeState({ contrast: 'low' as any }), /unknown contrast: low/);
+	});
+});
+
+describe('sync_color_scheme', () => {
+	const root = document.documentElement;
+
+	beforeEach(() => {
+		root.className = '';
+	});
+
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	test('puts the root in the scheme the theme CSS selects', () => {
+		sync_color_scheme('dark');
+		assert.ok(root.matches(COLOR_SCHEME_ROOTS.dark.explicit));
+		assert.ok(!root.matches(COLOR_SCHEME_ROOTS.light.preferred));
+		sync_color_scheme('light');
+		assert.ok(root.matches(COLOR_SCHEME_ROOTS.light.explicit));
+		assert.ok(!root.matches(COLOR_SCHEME_ROOTS.dark.preferred));
+	});
+
+	test('auto resolves the OS preference', () => {
+		const media = stub_match_media();
+		sync_color_scheme('auto');
+		assert.ok(root.matches(COLOR_SCHEME_ROOTS.light.explicit));
+		media.set_matches(true);
+		sync_color_scheme('auto');
+		assert.ok(root.matches(COLOR_SCHEME_ROOTS.dark.explicit));
+		assert.ok(!root.matches(COLOR_SCHEME_ROOTS.light.preferred));
 	});
 });
