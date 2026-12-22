@@ -62,6 +62,13 @@ describe('MenuLink server render', () => {
 		assert.match(render_link({ href: '/tools', selected: true }), /\bselected\b/);
 	});
 
+	test('`selected={false}` drops `aria-current`, and `true` adds none', () => {
+		const deselected = render_link({ href: '/admin/repos', selected: false });
+		assert.notMatch(deselected, /\bselected\b/);
+		assert.notInclude(deselected, 'aria-current');
+		assert.notInclude(render_link({ href: '/tools', selected: true }), 'aria-current');
+	});
+
 	test('a passed class merges with `selected`', () => {
 		const html = render_link({ href: '/admin', class: 'menuitem selected-ish' });
 		assert.match(html, /class="[^"]*\bmenuitem\b/);

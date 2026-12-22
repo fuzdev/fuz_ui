@@ -28,7 +28,10 @@ page above it (`/admin` for `/admin/repos`). A link to the current page itself a
 		 * @default false
 		 */
 		exact?: boolean;
-		/** Overrides the derived `selected` state, e.g. for a link that owns several routes. */
+		/**
+		 * Overrides the derived `selected` state, e.g. for a link that owns several routes. `false`
+		 * also drops `aria-current`, for links that share a path and differ in the query.
+		 */
 		selected?: boolean;
 		children?: Snippet;
 	} = $props();
@@ -40,6 +43,11 @@ page above it (`/admin` for `/admin/repos`). A link to the current page itself a
 </script>
 
 <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-<a {...rest} {href} class={[rest.class, { selected }]} aria-current={current ? 'page' : undefined}>
+<a
+	{...rest}
+	{href}
+	class={[rest.class, { selected }]}
+	aria-current={current && selected ? 'page' : undefined}
+>
 	{@render children?.()}
 </a>
