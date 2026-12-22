@@ -4,7 +4,8 @@ import { BROWSER } from 'esm-env';
 
 /**
  * Saves a value to `localStorage`, or removes the key when the value is `null`. A write that
- * fails, for example over the quota, also removes the key. Does nothing on the server.
+ * fails, for example over the quota, also removes the key. Does nothing on the server, or when the
+ * browser blocks storage.
  *
  * @param is_json - whether to store the value as JSON, needed for anything but a string
  */
@@ -16,7 +17,10 @@ export const save_to_storage = (key: string, value: any, is_json = false): void 
 			return;
 		} catch (_) {}
 	}
-	localStorage.removeItem(key); // remove if null or error
+	// blocked storage throws on any access
+	try {
+		localStorage.removeItem(key); // remove if null or error
+	} catch (_) {}
 };
 
 /**
