@@ -58,10 +58,8 @@ meanwhile. The redirect works without JS too.
 {:else}
 	<p>
 		<SplitText text={texts.redirect_to} slots={['url']}>
-			{#snippet children()}
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a href={url}>{strip_start(url, 'https://')}</a>
-			{/snippet}
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+			<a href={url}>{strip_start(url, 'https://')}</a>
 		</SplitText>
 	</p>
 {/if}

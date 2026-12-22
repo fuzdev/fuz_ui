@@ -248,6 +248,7 @@ export class TooltipState {
 		this.#clear_timers();
 		if (this.#shown || untrack(() => this.#disabled)) return;
 		if (visible_tooltip && visible_tooltip !== this) visible_tooltip.hide();
+		// eslint-disable-next-line @typescript-eslint/no-this-alias, consistent-this -- the page's one visible tooltip, not an alias
 		visible_tooltip = this;
 		this.#shown = true;
 		this.#visible = true;

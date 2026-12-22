@@ -56,7 +56,7 @@ of each declaration. Render it inside `Docs`.
 		<section>
 			<p>
 				<SplitText text={texts.api_browse_full} slots={['tome']}>
-					{#snippet children()}<TomeLink slug="api" />{/snippet}
+					<TomeLink slug="api" />
 				</SplitText>
 			</p>
 		</section>

@@ -19,7 +19,11 @@ describe('CopyToClipboard', () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
 		write_text = vi.fn(() => Promise.resolve());
-		vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText: write_text } });
+		// jsdom has no `navigator.clipboard`
+		Object.defineProperty(navigator, 'clipboard', {
+			value: { writeText: write_text },
+			configurable: true
+		});
 		// jsdom has no Web Animations, which the icon's transition plays through
 		Element.prototype.animate ??= () => ({ cancel: () => {}, finished: Promise.resolve() }) as any;
 	});
@@ -28,7 +32,7 @@ describe('CopyToClipboard', () => {
 		if (mounted) await unmount_component(mounted.instance, mounted.container);
 		mounted = undefined;
 		vi.useRealTimers();
-		vi.unstubAllGlobals();
+		delete (navigator as any).clipboard;
 	});
 
 	const copy = async (oncopy: () => void): Promise<HTMLButtonElement> => {

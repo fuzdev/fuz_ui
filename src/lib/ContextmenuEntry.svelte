@@ -48,8 +48,6 @@
 	});
 </script>
 
-<!-- disabling the a11y warning because a parent element handles keyboard events -->
-<!-- svelte-ignore a11y_click_events_have_key_events -->
 <li
 	class={['menuitem plain selectable deselectable', { selected, disabled }]}
 	role={checked === undefined ? 'menuitem' : 'menuitemcheckbox'}

@@ -74,19 +74,19 @@ browser still sees the click's user activation.
 	 */
 	let loaded: string | null = null;
 
+	/** The browser's own error, which the entry shows nowhere: at most it asks to copy again. */
+	const log_copy_error = (error: unknown): void => {
+		console.error('failed to copy text: ', error); // eslint-disable-line no-console
+	};
+
 	/** Writes `c` with no await before the write. */
 	const write = (c: string, onwritten?: () => void): Promise<ContextmenuActivateResult> | void => {
 		try {
-			return navigator.clipboard.writeText(c).then(
-				() => {
-					onwritten?.();
-				},
-				(error: unknown) => {
-					console.error('failed to copy text: ', error);
-				}
-			);
+			return navigator.clipboard.writeText(c).then(() => {
+				onwritten?.();
+			}, log_copy_error);
 		} catch (error) {
-			console.error('failed to copy text: ', error);
+			log_copy_error(error);
 		}
 	};
 
@@ -102,7 +102,7 @@ browser still sees the click's user activation.
 		} catch (error) {
 			// the wait can outlast the click's user activation — loaded now, so
 			// the menu stays open and a second click copies at once
-			console.error('failed to copy text: ', error);
+			log_copy_error(error);
 			loaded = c;
 			return { ok: false, message: texts.contextmenu_copy_again() };
 		}

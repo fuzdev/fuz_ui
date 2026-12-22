@@ -200,7 +200,7 @@ message for any other path. Render it inside `Docs`.
 						<li class="mb_lg">
 							<p class="mb_sm">
 								<SplitText text={texts.api_everything_from} slots={['module']}>
-									{#snippet children()}<ModuleLink module_path={star_path} />{/snippet}
+									<ModuleLink module_path={star_path} />
 								</SplitText>
 							</p>
 						</li>
@@ -209,7 +209,7 @@ message for any other path. Render it inside `Docs`.
 						<li class="mb_lg">
 							<p class="mb_sm">
 								<SplitText text={texts.api_everything_from} slots={['module']}>
-									{#snippet children()}<code>{specifier}</code>{/snippet}
+									<code>{specifier}</code>
 								</SplitText>
 							</p>
 						</li>
@@ -218,7 +218,7 @@ message for any other path. Render it inside `Docs`.
 						<li class="mb_lg">
 							<p class="mb_sm">
 								<SplitText text={texts.api_from} slots={['module']}>
-									{#snippet children()}<ModuleLink module_path={from_path} />{/snippet}
+									<ModuleLink module_path={from_path} />
 								</SplitText>
 							</p>
 							<div class="row_wrap gap_md">
@@ -236,7 +236,7 @@ message for any other path. Render it inside `Docs`.
 						<li class="mb_lg">
 							<p class="mb_sm">
 								<SplitText text={texts.api_from} slots={['module']}>
-									{#snippet children()}<code>{specifier}</code>{/snippet}
+									<code>{specifier}</code>
 								</SplitText>
 							</p>
 							<div class="row_wrap gap_md">

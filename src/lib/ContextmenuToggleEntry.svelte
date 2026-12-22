@@ -15,6 +15,7 @@ action, since the checked state is announced beside it.
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 
 	let {
+		// eslint-disable-next-line @typescript-eslint/no-useless-default-assignment -- `$bindable()` is no default
 		enabled = $bindable(),
 		icon = icon_default,
 		run = () => {

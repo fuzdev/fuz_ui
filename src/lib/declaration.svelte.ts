@@ -372,7 +372,7 @@ export class Declaration {
 	 * @param vocabulary - what sorts custom property names, as `DeclarationDetail` sorts them
 	 */
 	has_field(name: string, vocabulary: CssVocabulary | null): boolean {
-		return !!(
+		return (
 			this.members?.some((member) => member.name === name) ||
 			this.props?.some((prop) => prop.name === name) ||
 			(name.startsWith('--') &&

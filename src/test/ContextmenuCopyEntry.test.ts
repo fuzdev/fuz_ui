@@ -11,7 +11,11 @@ let write_text: ReturnType<typeof vi.fn<(text: string) => Promise<void>>>;
 
 beforeEach(() => {
 	write_text = vi.fn(() => Promise.resolve());
-	vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText: write_text } });
+	// jsdom has no `navigator.clipboard`
+	Object.defineProperty(navigator, 'clipboard', {
+		value: { writeText: write_text },
+		configurable: true
+	});
 	vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
@@ -20,7 +24,7 @@ afterEach(async () => {
 		await unmount_component(mounted.instance, mounted.container);
 		mounted = null;
 	}
-	vi.unstubAllGlobals();
+	delete (navigator as any).clipboard;
 	vi.restoreAllMocks();
 });
 

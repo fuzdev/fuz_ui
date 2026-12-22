@@ -33,7 +33,7 @@ const click_option = (container: HTMLElement, text: string): void => {
 };
 
 const get_selected = (container: HTMLElement): Array<string> =>
-	Array.from(container.querySelectorAll('[aria-checked="true"]'), (b) => b.textContent!.trim());
+	Array.from(container.querySelectorAll('[aria-checked="true"]'), (b) => b.textContent.trim());
 
 describe('ColorSchemeInput', () => {
 	test('a click sets the theme state in context, then calls onselect', () => {
@@ -45,7 +45,7 @@ describe('ColorSchemeInput', () => {
 		assert.deepEqual(get_selected(container), ['auto']);
 		click_option(container, 'dark');
 		assert.deepEqual(get_selected(container), ['dark']);
-		assert.deepEqual(onselect.mock.calls as Array<unknown>, [['dark']]);
+		assert.deepEqual(onselect.mock.calls, [['dark']]);
 	});
 
 	test('a passed value is set in place of the theme state', () => {

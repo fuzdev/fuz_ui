@@ -625,9 +625,7 @@ as an `id`, except for an overload's parameters and names that
 		{#if css_local_shown}
 			<p>
 				<SplitText text={texts.api_css_local_note} slots={CSS_LOCAL_NOTE_SLOTS}>
-					{#snippet children()}
-						<span class="chip">{texts.api_css_local()}</span>
-					{/snippet}
+					<span class="chip">{texts.api_css_local()}</span>
 				</SplitText>
 			</p>
 		{/if}

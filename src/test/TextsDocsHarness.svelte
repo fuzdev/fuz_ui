@@ -19,7 +19,6 @@ server-render tests.
 
 	const { texts }: { texts: FuzUiTexts } = $props();
 
-	// svelte-ignore state_referenced_locally
 	fuz_ui_texts_context.set(() => texts);
 	docs_links_context.set(new DocsLinks());
 </script>

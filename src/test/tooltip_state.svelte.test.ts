@@ -600,8 +600,8 @@ describe('TooltipState', () => {
 				second.append(els.trigger);
 				// `document.querySelector` finds the first one, underneath
 				const { closest } = els.trigger;
-				els.trigger.closest = ((s: string) =>
-					s === ':modal' ? second : closest.call(els.trigger, s)) as Element['closest'];
+				els.trigger.closest = (s: string) =>
+					s === ':modal' ? second : closest.call(els.trigger, s);
 				attach_both();
 				state.show();
 				const event = press('Escape', els.trigger);
@@ -1212,8 +1212,8 @@ describe('tooltip, spread in a component', () => {
 		press('Tab'); // the last input, whatever the test before ended on
 	});
 
-	afterEach(() => {
-		if (mounted) unmount_component(mounted.instance, mounted.container);
+	afterEach(async () => {
+		if (mounted) await unmount_component(mounted.instance, mounted.container);
 		mounted = undefined;
 		flushSync();
 		vi.useRealTimers();
@@ -1350,15 +1350,17 @@ describe('tooltip, spread in a component', () => {
 		assert.isFalse(press('Escape').defaultPrevented);
 	});
 
-	test('unmounting removes the surface', () => {
+	test('unmounting removes the surface', async () => {
 		mounted = mount_component(TooltipPropsHarness, { text: 'copy' });
 		flushSync();
 		hover(find_button());
 		assert.strictEqual(document.querySelectorAll('[role="tooltip"]').length, 1);
 
-		unmount_component(mounted.instance, mounted.container);
+		const unmounted = unmount_component(mounted.instance, mounted.container);
 		mounted = undefined;
 		flushSync();
+		// at once, not once the unmount has settled
 		assert.strictEqual(document.querySelectorAll('[role="tooltip"]').length, 0);
+		await unmounted;
 	});
 });

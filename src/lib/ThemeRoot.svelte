@@ -9,7 +9,18 @@ once, around the whole page.
 	import type { Theme } from '@fuzdev/fuz_css/variable.ts';
 	import { high_contrast_theme } from '@fuzdev/fuz_css/themes/high_contrast.ts';
 
-	import type { ContrastPreference } from './theme_state.svelte.ts';
+	import {
+		load_color_scheme as default_load_color_scheme,
+		save_color_scheme as default_save_color_scheme,
+		sync_color_scheme as default_sync_color_scheme,
+		load_contrast as default_load_contrast,
+		save_contrast as default_save_contrast,
+		save_theme as default_save_theme,
+		load_theme as default_load_theme,
+		theme_state_context,
+		ThemeState,
+		type ContrastPreference
+	} from './theme_state.svelte.ts';
 
 	let mounted = false;
 
@@ -33,17 +44,6 @@ once, around the whole page.
 	import { default_themes } from '@fuzdev/fuz_css/themes.ts';
 	import { DEV } from 'esm-env';
 
-	import {
-		load_color_scheme as default_load_color_scheme,
-		save_color_scheme as default_save_color_scheme,
-		sync_color_scheme as default_sync_color_scheme,
-		load_contrast as default_load_contrast,
-		save_contrast as default_save_contrast,
-		save_theme as default_save_theme,
-		load_theme as default_load_theme,
-		theme_state_context,
-		ThemeState
-	} from './theme_state.svelte.ts';
 	import { effect_with_count } from './rune_helpers.svelte.ts';
 
 	const {
