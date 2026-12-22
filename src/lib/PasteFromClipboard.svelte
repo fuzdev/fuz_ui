@@ -18,11 +18,11 @@
 	}: OmitStrict<SvelteHTMLElements['button'], 'title'> & {
 		onclipboardtext: (text: string) => void;
 		/**
-		 * The button's tooltip (see `tooltip`), not the browser's: a
-		 * description of the button, which its content names. Defaults to the
-		 * `paste_from_clipboard` text.
+		 * The button's tooltip (see `tooltip`), not the browser's. It describes the button, whose
+		 * content names it. Defaults to the `paste_from_clipboard` text.
 		 */
 		title?: string | undefined;
+		/** Called when the clipboard can't be read, or when `onclipboardtext` throws. */
 		onerror?: (error: Error) => void;
 	} = $props();
 

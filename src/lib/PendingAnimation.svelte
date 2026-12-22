@@ -1,6 +1,8 @@
 <!--
 @component
 
+Three dots that grow and shrink in turn, for something pending.
+
 @cssprop --font_size - size of the dots, inherited by default
 @cssprop --scale_x - horizontal scale of a dot at rest, growing to 1 mid-cycle
 @cssprop --scale_y - vertical scale of a dot at rest, growing to 1 mid-cycle
@@ -22,6 +24,7 @@
 		inline?: boolean;
 		running?: boolean;
 		item_attrs?: SvelteHTMLElements['span'];
+		/** Replaces each dot, given its index from 0 to 2. */
 		children?: Snippet<[index: number]>;
 	} = $props();
 

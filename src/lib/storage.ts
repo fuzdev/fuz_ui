@@ -3,7 +3,10 @@ import { BROWSER } from 'esm-env';
 // TODO more than just localStorage, maybe rework the module
 
 /**
- * Utility function to save a value to `localStorage`.
+ * Saves a value to `localStorage`, or removes the key when the value is `null`. A write that
+ * fails, for example over the quota, also removes the key. Does nothing on the server.
+ *
+ * @param is_json - whether to store the value as JSON, needed for anything but a string
  */
 export const save_to_storage = (key: string, value: any, is_json = false): void => {
 	if (!BROWSER) return;
@@ -17,11 +20,12 @@ export const save_to_storage = (key: string, value: any, is_json = false): void 
 };
 
 /**
- * Utility function to load a value from `localStorage` with optional parsing
- * @param key - the localStorage key
- * @param is_json - whether to parse the value as JSON
- * @param parse_fn - optional custom parsing function to transform the value
- * @returns the parsed value or null if not found or parsing fails
+ * Loads a value from `localStorage`. The result is `null` when there's none, when it fails to
+ * parse, and on the server.
+ *
+ * @param is_json - whether to parse the stored text as JSON, as it was saved
+ * @param parse_fn - validates the value, returning `null` to reject it. Without it, the stored
+ * value is returned as a `T` unchecked.
  */
 export const load_from_storage = <T>(
 	key: string,

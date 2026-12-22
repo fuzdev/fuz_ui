@@ -1,25 +1,17 @@
+<!--
+@component
+
+An `Svg` that sits with text: `1em` square, inline, and never squeezed by a flex container. Use
+`Svg` itself for a graphic that scales to its container or takes an explicit `size`. In an
+`icon_button`, use `Svg`, which fills the square.
+
+It's hidden from assistive tech unless it has a `label` or an `aria-label`. Pass one when the
+icon stands alone outside a button. For an icon-only button, name the button and not the icon.
+-->
 <script lang="ts">
 	import type { ComponentProps } from 'svelte';
 	import Svg from './Svg.svelte';
 
-	/**
-	 * A text-sized `Svg` icon: `1em` square, inline with the text around it, and
-	 * never squeezed by a flex container. A bare `Svg` is sized
-	 * `var(--font_size, auto)` — text-sized only where fuz_css sets `--font_size`
-	 * (headings, `font_size_*` classes), else `auto` — and fuz_css displays `svg`
-	 * as a block capped at `max-width: 100%`, so beside text it can render huge,
-	 * on its own line, or 0px wide in a shrinking button. `Svg` is for a graphic
-	 * that scales to its container or takes an explicit `size`; `Icon` is for one
-	 * that sits with text.
-	 *
-	 * Decorative by default (`aria-hidden`), since the text beside it says what
-	 * it means; pass `label` (or `aria-label`) when the icon stands alone outside
-	 * a button. An `icon_button` is sized for a `Svg`, which fills it; name an
-	 * icon-only button with its `title`, or with `tooltip` and its `label`
-	 * option (never both), the icon decorative.
-	 *
-	 * @module
-	 */
 	const {
 		size = '1em',
 		inline = true,

@@ -1,3 +1,7 @@
+/**
+ * Renders a value as text for display. A string is in single quotes, unescaped, and an object
+ * other than an array is JSON.
+ */
 export const render_value_to_string = (value: unknown): string => {
 	if (value === null) return 'null';
 	if (value === undefined) return 'undefined';
@@ -11,13 +15,11 @@ export const render_value_to_string = (value: unknown): string => {
 
 /**
  * Strips the whitespace prefix that a multi-line source excerpt shares across
- * its continuation lines, so a value broken over several source lines (a CSS
- * custom property's `fallback`, a default's initializer) renders without its
- * file's indentation. Line endings normalize to `\n`, and whitespace-only
- * lines become empty.
+ * its continuation lines, so a value broken over several source lines renders
+ * without its file's indentation. Line endings normalize to `\n`, and
+ * whitespace-only lines become empty.
  *
  * @param text - the verbatim source text, its first line already trimmed
- * @returns the text with its continuation lines dedented
  */
 export const dedent_continuation_lines = (text: string): string => {
 	const lines = text.split(/\r?\n/);

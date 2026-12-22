@@ -1,14 +1,9 @@
 /**
- * The vocabulary that sorts a component's CSS custom properties by role for
- * its API docs: a design system's theme tokens and shared style hooks apart
- * from the names that are the component's own.
+ * Sorts a component's CSS custom properties by role for its API docs, so a design system's theme
+ * tokens and shared style hooks are apart from the component's own names.
  *
- * svelte-docinfo infers a styling hook from the facts of a read (a `var()`
- * fallback, an `@property` registration), which can't tell a global hook read
- * with a fallback (`var(--shadow_color, …)`) from the component's own, nor see
- * a component's own name read bare as a contract. The name's vocabulary can:
- * a name the design system defines is its, and every other name the component
- * reads is the component's own.
+ * How a property is read can't tell the two apart: a design system's hook and a component's own
+ * can both be read with a fallback. The name can, given the design system's vocabulary.
  *
  * @module
  */
@@ -21,9 +16,8 @@ import { groupCssCustomProperties } from 'svelte-docinfo/declaration-helpers.js'
 import { create_context } from './context_helpers.ts';
 
 /**
- * What a design system defines a custom property as: a `token`, a theme
- * value a component reads, or a `shared_hook`, a contextual property any
- * component reading it lets a consumer retune.
+ * What a design system defines a custom property as. A `token` is a theme value. A
+ * `shared_hook` is set on an element, to retune whatever reads it there.
  */
 export type CssVocabularyKind = 'token' | 'shared_hook';
 
@@ -34,11 +28,7 @@ export type CssVocabularyKind = 'token' | 'shared_hook';
 export type CssVocabulary = (name: string) => CssVocabularyKind | null;
 
 /**
- * Builds a `CssVocabulary` over sets of names, `--` included; a name in both
- * reads as a shared hook.
- *
- * @param tokens - the design system's theme token names
- * @param shared_hooks - its shared style hook names
+ * Builds a `CssVocabulary` from names, `--` included. A name in both lists is a shared hook.
  */
 export const create_css_vocabulary = (
 	tokens: Iterable<string>,
@@ -60,10 +50,9 @@ export const css_vocabulary_fuz_css: CssVocabulary = create_css_vocabulary(
 );
 
 /**
- * The vocabulary `DeclarationDetail` and `DocsLink` sort custom properties
- * by, fuz_css's when unset. Set a design system's own with
- * `create_css_vocabulary`, or `null` for none, which leaves svelte-docinfo's
- * inference from the reads (`groupCssCustomProperties`).
+ * The vocabulary the API docs sort custom properties by, fuz_css's by default. Set another
+ * design system's (see `create_css_vocabulary`), or `null` for none, which leaves the sorting to
+ * svelte-docinfo's `groupCssCustomProperties`.
  */
 export const css_vocabulary_context = create_context<CssVocabulary | null>(
 	() => css_vocabulary_fuz_css
@@ -71,38 +60,34 @@ export const css_vocabulary_context = create_context<CssVocabulary | null>(
 
 /** A component's CSS custom properties split by role (`to_css_custom_property_roles`). */
 export interface CssCustomPropertyRoles<T extends ComponentCssPropertyJsonInput> {
-	/**
-	 * The component's styling API: the documented entries, and the
-	 * undocumented ones inferred as hooks, each rendered as a row.
-	 */
+	/** The component's styling API: the documented entries, and the ones inferred as hooks. */
 	hooks: Array<T>;
 	/** The undocumented shared hooks the component reads and doesn't set. */
 	shared_hooks: Array<T>;
 	/**
-	 * The undocumented entries the component sets itself: its own plumbing,
-	 * or a hook with a default only a value on the same element overrides.
+	 * The undocumented entries the component sets itself, which a value from an ancestor may not
+	 * reach.
 	 */
 	local: Array<T>;
 	/** The undocumented theme tokens the component reads and doesn't set. */
 	tokens: Array<T>;
-	/** The rest: own names that aren't hooks, and every read with no vocabulary to sort it. */
+	/**
+	 * The rest: own names that aren't hooks, or with no vocabulary, the reads svelte-docinfo
+	 * doesn't infer as hooks.
+	 */
 	reads: Array<T>;
 }
 
 /**
- * Splits a component's CSS custom properties by role, each entry in exactly
- * one group and each group in the list's order. A documented entry is a hook
- * on the author's word, and an undocumented one the component sets is local.
- * Of the rest, the vocabulary's names are tokens or shared hooks, and the
- * component's own names are hooks unless every read of one sits inside
- * another read's fallback or an `@property` rule registers it
- * `inherits: false`, whether or not a read carries a fallback: the bare read
- * of an own name is a contract the facts of the read miss. With no
- * vocabulary it's svelte-docinfo's split (`groupCssCustomProperties`),
- * inferring hooks from fallbacks and registrations alone.
+ * Splits a component's CSS custom properties by role. Each entry is in one group, and each group
+ * keeps the order of `properties`.
  *
- * @param properties - `ComponentDeclarationJson.cssCustomProperties`
- * @param vocabulary - what sorts the names, or `null` for none
+ * A documented entry is a hook. An undocumented one that the component sets is local. Of the
+ * rest, the names in the vocabulary are tokens or shared hooks. The others are the component's
+ * own, and are hooks with two exceptions: a name read only inside the fallback of another read,
+ * and one registered with `inherits: false`.
+ *
+ * With no vocabulary, the split is that of svelte-docinfo's `groupCssCustomProperties`.
  */
 export const to_css_custom_property_roles = <T extends ComponentCssPropertyJsonInput>(
 	properties: ReadonlyArray<T>,

@@ -1,12 +1,14 @@
 <!--
 @component
 
+A large box for `children` beside an optional `icon`. With an `href` it's a link.
+
 @cssprop --card_width - width of the card
 @cssprop --border_radius - corner radius of the card
 @cssprop --shadow - box shadow of a linked card in every state, replacing its default inset shadows
-@cssprop --icon_size - size of the icon
-@cssprop --icon_gap_inline - space between the icon and the content for `start` and `end`
-@cssprop --icon_gap_block - space between the icon and the content for `top` and `bottom`
+@cssprop --icon_size - size of the icon, set on the card itself
+@cssprop --icon_gap_inline - space between the icon and the content for `start` and `end`, set on the card itself
+@cssprop --icon_gap_block - space between the icon and the content for `top` and `bottom`, set on the card itself
 -->
 <script lang="ts">
 	import { page } from '$app/state';

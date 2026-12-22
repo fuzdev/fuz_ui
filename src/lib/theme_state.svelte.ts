@@ -64,8 +64,6 @@ export const theme_state_context = create_context<() => ThemeState>();
  * names are fixed: the inline no-flash script `COLOR_SCHEME_SCRIPT` sets the
  * same ones, and the library CSP admits it by hash. `auto` and `null` resolve
  * the OS preference once, when called.
- *
- * @param color_scheme - the color scheme preference
  */
 export const sync_color_scheme = (color_scheme: ColorSchemePreference | null): void => {
 	if (!BROWSER) return;
@@ -106,15 +104,12 @@ export const load_contrast = (
 ): ContrastPreference => load_from_storage(key, false, parse_contrast) ?? fallback;
 
 /**
- * Saves a theme to storage: a theme in the `themes` registry by its name, and
- * any other theme whole, trimmed to its authored fields (`name`, `summary`,
- * `scheme`, `variables`) by `to_wire_theme`. Saving by name means a later
- * load takes the registry's current version, and a theme sharing a registry
- * theme's name saves as that registry theme.
+ * Saves a theme to storage. One in the `themes` registry is saved by its name, so a later load
+ * takes the registry's current version. Any other is saved whole, trimmed to its authored fields
+ * by fuz_css's `to_wire_theme`. A theme that only shares its name with one in the registry is
+ * saved as that one.
  *
  * @param theme - the theme to save, or `null` to remove the saved one
- * @param themes - the app's theme registry
- * @param key - the storage key
  */
 export const save_theme = (
 	theme: Theme | null,
@@ -124,28 +119,17 @@ export const save_theme = (
 	save_to_storage(key, theme === null ? null : to_saved_theme(theme, themes), true);
 };
 
-/**
- * The value `save_theme` stores for a non-null theme.
- */
 const to_saved_theme = (theme: Theme, themes: Array<Theme>): SavedTheme => {
 	if (themes.some((t) => t.name === theme.name)) return theme.name;
 	return to_wire_theme(theme);
 };
 
-/**
- * A theme as `save_theme` stores it: a registry theme's name, or a whole trimmed theme.
- */
+/** A theme as `save_theme` stores it: a registry theme's name, or a whole trimmed theme. */
 type SavedTheme = string | Theme;
 
 /**
- * Loads the saved theme from storage, falling back when there's none or it
- * doesn't resolve to a theme. A saved name, or an object named like a registry
- * theme, loads the registry theme of that name, and any other object its
- * authored fields when they parse as a `Theme`.
- *
- * @param themes - the app's theme registry
- * @param fallback - the theme to use when storage holds none
- * @param key - the storage key
+ * Loads the saved theme from storage, or the `fallback` when there's none or it doesn't resolve
+ * to a theme (see `parse_saved_theme`).
  */
 export const load_theme = (
 	themes: Array<Theme> = default_themes,
@@ -154,11 +138,9 @@ export const load_theme = (
 ): Theme => load_from_storage(key, true, (value) => parse_saved_theme(value, themes)) ?? fallback;
 
 /**
- * Resolves a value from storage to a theme, the parsing half of `load_theme`.
- *
- * @param value - the stored value, parsed from JSON
- * @param themes - the app's theme registry
- * @returns the theme, or `null` when the value doesn't resolve to one
+ * Resolves a value from storage, parsed from JSON, to a theme, or to `null` when it isn't one. A
+ * name, or an object with the name of a theme in the registry, is that theme. Any other object is
+ * its authored fields, when they parse as a `Theme`.
  */
 export const parse_saved_theme = (value: unknown, themes: Array<Theme>): Theme | null => {
 	if (typeof value === 'string') {

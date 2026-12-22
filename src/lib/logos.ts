@@ -280,8 +280,10 @@ export const logo_cord = {
 	]
 } satisfies SvgData;
 
-// zap's bolts, each placed by hand-tuned rules: smaller toward the top and larger
-// toward the front, kept clear of the legs, the frontmost turned off the front legs
+/**
+ * The bolts of `logo_zap`, each placed by hand-tuned rules: smaller toward the top and larger
+ * toward the front, kept clear of the legs, the frontmost turned off the front legs.
+ */
 const logo_zap_bolts_d = [
 	'M30.14,14.05 L31.35,21.41 L32.79,20.04 L33.90,26.92 L35.25,25.70 L36.86,29.87 L35.81,22.78 L34.70,23.96 L33.91,17.78 L32.56,19.01 Z',
 	'M76.22,15.14 L70.42,18.95 L72.13,19.66 L66.71,23.20 L68.26,23.88 L65.32,26.83 L70.95,23.25 L69.53,22.75 L74.47,19.75 L72.92,19.07 Z',

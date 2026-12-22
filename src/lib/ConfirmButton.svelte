@@ -1,66 +1,43 @@
-<script lang="ts">
-	/**
-	 * Confirmation popover wrapping `PopoverButton`.
-	 *
-	 * Clicking the trigger opens a popover with a confirm button.
-	 * On confirm, calls `onconfirm` and hides the popover (controlled
-	 * by `hide_on_confirm`). `position` and `align` default to `Popover`'s:
-	 * below the trigger, centered.
-	 *
-	 * Trigger content: pass `label` for a simple string, or a `children`
-	 * snippet for custom content (their types exclude each other), or neither
-	 * for the `icon`. The trigger is a `PendingButton`, so while
-	 * `pending` it shows the animation over its content, keeps its size and
-	 * focus, and is `aria-disabled`, swallowing clicks so the popover doesn't
-	 * open, and an open popover closes. Other props go to the trigger, except
-	 * with `button`, a custom trigger, which takes its own. There's no
-	 * `onclick`: the trigger's click toggles the popover and goes no further.
-	 *
-	 * The confirm button says "confirm" and the `title`, or the `label` when
-	 * there's no `title`, so a label that says it all needs no title.
-	 *
-	 * `title` says what's being confirmed where the trigger's own content
-	 * doesn't, like the name of the item, and shows as a tooltip (see
-	 * `tooltip`), not the browser's: on the trigger, where it's the name of
-	 * an icon-only trigger and a description of one with a `label` or
-	 * `children`, whose content names it; and on the confirm button, as
-	 * "confirm" and the title. The trigger's hides while the popover is open.
-	 * An `aria-label` of your own names the trigger in place of the title.
-	 *
-	 * @example
-	 * ```svelte
-	 * <ConfirmButton
-	 * 	onconfirm={() => delete_item(item.id)}
-	 * 	title="delete item"
-	 * 	label="delete"
-	 * 	pending={state.remove.loading(item.id)}
-	 * />
-	 * ```
-	 *
-	 * @example
-	 * ```svelte
-	 * <!-- custom trigger content via the children snippet -->
-	 * <ConfirmButton
-	 * 	onconfirm={() => grant(item.id, role)}
-	 * 	title="offer {role}"
-	 * 	pending={state.grant.loading(key)}
-	 * >
-	 * 	{#snippet children(_popover, _confirm)}+ {role}{/snippet}
-	 * </ConfirmButton>
-	 * ```
-	 *
-	 * @example
-	 * ```svelte
-	 * <!-- custom confirm button content -->
-	 * <ConfirmButton onconfirm={handle_revoke} class="icon_button plain" title="revoke">
-	 * 	revoke
-	 * 	{#snippet popover_button_content()}revoke{/snippet}
-	 * </ConfirmButton>
-	 * ```
-	 *
-	 * @module
-	 */
+<!--
+@component
 
+A button that asks for confirmation before it acts. It opens a popover with a confirm button,
+which calls `onconfirm`.
+
+The trigger's content is its `label` or its `children`, and with neither, the `icon`. Other props
+go to the trigger, except when `button` replaces it. There's no `onclick`, because the trigger's
+click toggles the popover and goes no further.
+
+@example
+```svelte
+<ConfirmButton
+	onconfirm={() => delete_item(item.id)}
+	title="delete item"
+	label="delete"
+	pending={state.remove.loading(item.id)}
+/>
+```
+
+@example
+```svelte
+<ConfirmButton
+	onconfirm={() => grant(item.id, role)}
+	title="offer {role}"
+	pending={state.grant.loading(key)}
+>
+	{#snippet children(_popover, _confirm)}+ {role}{/snippet}
+</ConfirmButton>
+```
+
+@example
+```svelte
+<ConfirmButton onconfirm={handle_revoke} class="icon_button plain" title="revoke">
+	revoke
+	{#snippet popover_button_content()}revoke{/snippet}
+</ConfirmButton>
+```
+-->
+<script lang="ts">
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import type { ComponentProps, Snippet } from 'svelte';
 	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
@@ -80,34 +57,40 @@
 	/** The trigger's content: `children` or `label`, or neither for the icon. */
 	type ConfirmButtonTriggerContent =
 		| {
-				/** The trigger's content; unlike on `PopoverButton` it has a `confirm` arg */
+				/** The trigger's content. Unlike `PopoverButton`'s, it's also given `confirm`. */
 				children?: ConfirmSnippet | undefined;
-				/** Simple string content for the trigger, in place of `children` */
+				/** The trigger's text, in place of `children`. */
 				label?: never;
 		  }
 		| {
-				/** The trigger's content; unlike on `PopoverButton` it has a `confirm` arg */
+				/** The trigger's content. Unlike `PopoverButton`'s, it's also given `confirm`. */
 				children?: never;
-				/** Simple string content for the trigger, in place of `children` */
+				/** The trigger's text, in place of `children`. */
 				label?: string | undefined;
 		  };
 
 	/** The popover's content: your own, or the default confirm button. */
 	type ConfirmButtonPopoverContent =
 		| {
-				/** The whole popover's content, in place of the confirm button; unlike on `PopoverButton` it's optional and has a `confirm` arg */
+				/**
+				 * The whole popover's content, in place of the confirm button. Unlike
+				 * `PopoverButton`'s, it's optional and also given `confirm`.
+				 */
 				popover_content?: ConfirmSnippet | undefined;
-				/** Attributes for the default confirm button; `class` adds to its own */
+				/** Attributes for the default confirm button. A `class` adds to its own. */
 				popover_button_attrs?: never;
-				/** Content for the default confirm button, in place of `icon` */
+				/** The content of the default confirm button, in place of `icon`. */
 				popover_button_content?: never;
 		  }
 		| {
-				/** The whole popover's content, in place of the confirm button; unlike on `PopoverButton` it's optional and has a `confirm` arg */
+				/**
+				 * The whole popover's content, in place of the confirm button. Unlike
+				 * `PopoverButton`'s, it's optional and also given `confirm`.
+				 */
 				popover_content?: never;
-				/** Attributes for the default confirm button; `class` adds to its own */
+				/** Attributes for the default confirm button. A `class` adds to its own. */
 				popover_button_attrs?: SvelteHTMLElements['button'] | undefined;
-				/** Content for the default confirm button, in place of `icon` */
+				/** The content of the default confirm button, in place of `icon`. */
 				popover_button_content?: ConfirmSnippet | undefined;
 		  };
 
@@ -133,15 +116,24 @@
 		ConfirmButtonTriggerContent &
 		ConfirmButtonPopoverContent & {
 			onconfirm: (popover: Popover) => void;
+			/**
+			 * Whether confirming hides the popover, before `onconfirm` is called.
+			 * @default true
+			 */
 			hide_on_confirm?: boolean | undefined;
 			/**
-			 * What's being confirmed, like "delete item": the trigger's tooltip,
-			 * and its name when it's icon-only, and the confirm button's with
-			 * "confirm" before it, which falls back to `label`. Not the HTML
-			 * attribute.
+			 * What's being confirmed, like "delete item", shown as a tooltip and not the
+			 * browser's `title`. It names an icon-only trigger, unless there's an `aria-label`,
+			 * and describes one with a `label` or `children`.
+			 *
+			 * The default confirm button says "confirm" and the `title`, or the `label` when
+			 * there's no `title`. A `label` that says it all needs no `title`.
 			 */
 			title?: string | undefined;
-			/** A custom trigger, which attaches `popover.trigger` itself; `pending` shows no animation on it, but still blocks opening */
+			/**
+			 * A custom trigger, which attaches `popover.trigger` itself. `pending` shows no
+			 * animation on it, but still blocks opening.
+			 */
 			button?: Snippet<[popover: Popover]> | undefined;
 			/**
 			 * The icon of the confirm button, and of the trigger without `label`
@@ -150,10 +142,9 @@
 			 */
 			icon?: SvgData | undefined;
 			/**
-			 * When `true`, an animation covers the trigger's content, which keeps
-			 * its size, the trigger is `aria-disabled` and won't open the popover
-			 * (see `PendingButton`), and an open popover closes, so its confirm
-			 * can't run again until the action settles.
+			 * Whether the action is running. The trigger is a `PendingButton` and shows it, and the
+			 * popover can't open. An open popover closes, so its confirm can't run again until the
+			 * action settles.
 			 */
 			pending?: boolean | undefined;
 		} = $props();

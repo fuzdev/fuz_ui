@@ -1,109 +1,72 @@
 /**
- * Pure geometry helpers behind `Sparkline`.
+ * The vertical scale of a sparkline. A nonlinear one compresses the top of the range, so small
+ * values stay legible under a large shared max.
  *
- * Computes polyline points, alpha-fade gradient stops, and the end-dot
- * position for a series of values, so components stay thin and the math is
- * testable and reusable outside Svelte.
- *
- * @module
- */
-
-/**
- * Vertical scale for a sparkline's geometry. The nonlinear options compress
- * the top of the range so small values stay legible under a large shared
- * max — increasingly so from `'sqrt'` to smaller power exponents (a number
- * in `(0, 1]`, where `1` is linear and `1 / 3` is cube root) to `'log'`.
+ * A number is a power exponent above 0 and up to 1, and a smaller one compresses more: 1 is
+ * linear, and `1 / 3` is the cube root. `log` is the logarithm of 1 plus the value, so it
+ * compresses more the larger the max is, and at a max near 1 it's close to linear.
  */
 export type SparklineScale = 'linear' | 'sqrt' | 'log' | number;
 
 export interface SparklineOptions {
-	/**
-	 * Width of the drawing area in px.
-	 */
+	/** The width of the drawing area in px. */
 	width: number;
-	/**
-	 * Height of the drawing area in px.
-	 */
+	/** The height of the drawing area in px. */
 	height: number;
 	/**
-	 * The value rendered at full height and full alpha.
-	 * Pass a shared max across sparklines for comparable scales.
-	 * Defaults to the local max of the values.
+	 * The value drawn at full height and full alpha, as is any above it. Defaults to the largest
+	 * of the values. Pass sparklines the same one to compare them.
 	 */
 	max?: number;
 	/**
-	 * Vertical scale for the line's geometry. The alpha fade always tracks
-	 * the linear ratio regardless of `scale`.
-	 *
+	 * The vertical scale of the points, which doesn't affect their alpha.
 	 * @default 'linear'
 	 */
 	scale?: SparklineScale;
-	/**
-	 * @default 2
-	 */
+	/** @default 2 */
 	stroke_width?: number;
 	/**
-	 * Alpha at a value of 0, scaling linearly to 1 at the max.
-	 *
+	 * The alpha at a value of 0, scaling linearly to 1 at the max.
 	 * @default 0.4
 	 */
 	alpha_floor?: number;
 	/**
-	 * Reserve padding for an end dot of radius `stroke_width` at the final point.
-	 *
+	 * Whether to leave room for a dot at the last point, its radius the `stroke_width`.
 	 * @default false
 	 */
 	end_dot?: boolean;
 }
 
-/**
- * A gradient stop for the per-point alpha fade.
- */
+/** A gradient stop of the line's fade. */
 export interface SparklineStop {
-	/**
-	 * Gradient offset in `[0, 1]`.
-	 */
+	/** From 0 to 1. */
 	offset: number;
-	/**
-	 * Stop opacity in `[alpha_floor, 1]`.
-	 */
+	/** From `alpha_floor` to 1. */
 	opacity: number;
 }
 
 export interface SparklineGeometry {
-	/**
-	 * SVG polyline `points` string.
-	 */
+	/** The `points` attribute of a `<polyline>`. */
 	points: string;
 	/**
-	 * Alpha-fade gradient stops, thinned to runs' boundaries so long flat
-	 * stretches (like all-zero history) cost a constant number of stops.
+	 * The gradient stops of the line's fade. A run of equal alphas has only its first and last,
+	 * so a long flat stretch costs two.
 	 */
 	stops: Array<SparklineStop>;
-	/**
-	 * X coordinate of the final point.
-	 */
 	end_x: number;
-	/**
-	 * Y coordinate of the final point.
-	 */
 	end_y: number;
-	/**
-	 * Alpha of the final point.
-	 */
 	end_alpha: number;
-	/**
-	 * Radius for an end dot, equal to the stroke width.
-	 */
 	dot_radius: number;
 }
 
 const round = (n: number): number => Math.round(n * 100) / 100;
 
 /**
- * Computes the rendering geometry for a sparkline of `values`.
+ * Computes the points, fade, and end of a sparkline's line, or `null` for fewer than two
+ * values.
  *
- * Returns `null` when `values` has fewer than 2 points, which cannot form a line.
+ * @param values - numbers from 0 up; a negative one can turn into `NaN` coordinates with a
+ * nonlinear scale
  */
 export const sparkline_geometry = (
 	values: Array<number>,

@@ -1,46 +1,29 @@
-<script lang="ts">
-	/**
-	 * Two-column layout - fixed-width `aside` on the left, fluid `children`
-	 * column on the right. Both columns scroll independently.
-	 *
-	 * Below a threshold of the layout's own width - a container query, not a
-	 * media query, so a nested layout decides for itself - the columns stack:
-	 * the aside collapses behind a toggle button labelled `toggle_label`, and
-	 * when opened it sits in flow above the content, pushing it down, until
-	 * the toggle closes it or a navigation does. Opening scrolls the aside
-	 * into view, under the toggle, when it would land above the view.
-	 *
-	 * With a bounded height, the stacked layout scrolls as one column and the
-	 * toggle sticks to its top; under a parent that grows with its content,
-	 * the page scrolls and the toggle scrolls away with it.
-	 *
-	 * The threshold matches fuz_css's `sm` breakpoint. Above it the toggle is
-	 * `display: none`. The switch is CSS alone, so the server render shows the
-	 * right form at any width and hydration changes nothing.
-	 *
-	 * The root is an `inline-size` query container, so its width can't come
-	 * from its content: a layout placed where it would shrink to fit (an
-	 * inline-block, an absolutely positioned or floated box without a width,
-	 * a flex row item that doesn't grow) collapses to zero width. Give it a
-	 * width from its context, as a block or a stretched or growing flex item.
-	 *
-	 * Requires the SvelteKit runtime - it closes the aside from
-	 * `afterNavigate`, and on a hash change (an in-page link skips it). Without JS the stacked aside can't be opened, since the
-	 * toggle is client state; above the threshold it's always shown.
-	 *
-	 * The aside column is a plain `<div>`, not a landmark, as with `AppShell`'s
-	 * sidebar: render the landmark inside the `aside` snippet - a
-	 * `<nav aria-label>` for navigation links, or an `<aside aria-label>` for
-	 * other content.
-	 *
-	 * Styling hooks: `--column_layout_aside_width` (the `aside_width` prop when
-	 * passed, else `280px`) and `--column_layout_toggle_bg`, the stacked toggle
-	 * bar's opaque background so content scrolls under it unseen (default
-	 * `--shade_00`, the page ground).
-	 *
-	 * @module
-	 */
+<!--
+@component
 
+A fixed-width `aside` column on the left and a fluid column on the right. With a bounded height,
+each column scrolls on its own.
+
+When the layout is narrower than fuz_css's `sm` breakpoint, the columns stack. The aside
+collapses behind a toggle, which opens it in flow above the content. Navigation and a hash change
+close it again. The width that counts is the layout's own, not the viewport's. With a bounded
+height the stacked layout scrolls as one column and the toggle sticks to its top. Otherwise the
+page scrolls, and the toggle with it.
+
+The root is an `inline-size` query container, so it can't take its width from its content. Placed
+where it would shrink to fit, it collapses to zero width. Examples are an inline-block, an
+absolutely positioned box without a width, and a flex row item that doesn't grow.
+
+It needs the SvelteKit runtime, because it closes the aside from `afterNavigate`. Without JS the
+stacked aside can't be opened.
+
+The aside column is a plain `<div>`, so render its landmark in the `aside` snippet: a
+`<nav aria-label>` for navigation links, or an `<aside aria-label>` for other content.
+
+@cssprop --column_layout_aside_width - width of the aside column beside the content, `280px` by default
+@cssprop --column_layout_toggle_bg - background of the stacked toggle bar, `--shade_00` by default. Content scrolls under it, so keep it opaque.
+-->
+<script lang="ts">
 	import { tick, type Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { afterNavigate } from '$app/navigation';
@@ -58,14 +41,11 @@
 		aside: Snippet;
 		children: Snippet;
 		/**
-		 * CSS width of the fixed `aside` column, set inline as
-		 * `--column_layout_aside_width`. Omitted, a consumer rule can set that
-		 * variable, falling back to `280px`.
+		 * The aside column's width as a CSS length, set inline as `--column_layout_aside_width`.
+		 * Leave it out to set that variable from CSS.
 		 */
 		aside_width?: string;
-		/**
-		 * The stacked toggle's text. Defaults to the texts' `column_layout_toggle`.
-		 */
+		/** The stacked toggle's text. Defaults to the texts' `column_layout_toggle`. */
 		toggle_label?: string;
 	} = $props();
 

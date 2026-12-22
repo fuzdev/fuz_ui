@@ -47,8 +47,8 @@
 		</p>
 		<p>
 			A call reads as an audit log: each source you add is named on the directive it applies to, and
-			nothing spreads to other directives. A domain is on <code>script-src</code> only if you write
-			<code>script-src</code>. The library defaults apply unless you replace them with
+			nothing spreads to other directives. A domain is on <code>script-src-elem</code> only if you
+			write <code>script-src-elem</code>. The library defaults apply unless you replace them with
 			<code>replace_defaults</code>.
 		</p>
 		<p>Example usage:</p>
@@ -67,8 +67,8 @@ const csp_with_sources = create_csp_directives({
     {
       'img-src': ['https://*.my.domain/'],
       'connect-src': ['https://api.my.domain/'],
-      // A source reaches script-src only if script-src is named here.
-      'script-src': ['https://cdn.my.domain/'],
+      // Scripts load by script-src-elem, not script-src.
+      'script-src-elem': ['https://cdn.my.domain/'],
     },
   ],
 });

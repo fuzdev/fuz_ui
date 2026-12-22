@@ -1,3 +1,8 @@
+<!--
+@component
+
+A row of spiders, one per color, in a random order and each turned at random.
+-->
 <script module lang="ts">
 	const minute_of_day = (): number => {
 		const now = new Date();
@@ -30,8 +35,11 @@
 		random = create_random_alea(seed),
 		...rest
 	}: {
-		spiders?: Array<string>; // for now, just colors
+		/** The color of each spider, all different. */
+		spiders?: Array<string>;
+		/** Seeds the default `random`. Defaults to the minute of the day. */
 		seed?: unknown;
+		/** Decides the order and the rotations, in place of a generator made from `seed`. */
 		random?: typeof Math.random;
 	} & SvelteHTMLElements['div'] = $props();
 

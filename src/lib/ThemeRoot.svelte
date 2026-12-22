@@ -1,3 +1,10 @@
+<!--
+@component
+
+Provides the page's theme, color scheme, and contrast through `theme_state_context`. It renders
+the selected theme's CSS in the document's head, and saves a preference when it changes. Mount it
+once, around the whole page.
+-->
 <script lang="ts" module>
 	import type { Theme } from '@fuzdev/fuz_css/variable.ts';
 	import { high_contrast_theme } from '@fuzdev/fuz_css/themes/high_contrast.ts';
@@ -6,8 +13,10 @@
 
 	let mounted = false;
 
-	// the theme each contrast preference composes over the picked one,
-	// so a new preference is a type error until it names its theme
+	/**
+	 * The theme each contrast preference composes over the selected one. The type makes a new
+	 * preference an error until it names its theme.
+	 */
 	const contrast_modifier_themes: Record<Exclude<ContrastPreference, 'default'>, Theme> = {
 		high: high_contrast_theme
 	};
@@ -83,11 +92,15 @@
 		 */
 		theme_fallback?: Theme | undefined;
 		/**
-		 * A reactive class containing the selected theme, color scheme, and contrast.
-		 * Defaults to a `ThemeState` over `load_theme(themes, theme_fallback)` and
-		 * the saved color scheme and contrast.
+		 * The selected theme, color scheme, and contrast. Defaults to a `ThemeState` with the
+		 * saved ones, read by the `load_*` props.
 		 */
 		theme_state?: ThemeState;
+		/**
+		 * The page. `style` is the selected theme's CSS, already rendered in the head, and
+		 * `theme_style_html` is the same in a `<style>` tag. Both are `null` when there's nothing to
+		 * add to the base styles, as for the default theme with the default contrast.
+		 */
 		children: Snippet<
 			[theme_state: ThemeState, style: string | null, theme_style_html: string | null]
 		>;
@@ -105,14 +118,6 @@
 			};
 		});
 	}
-
-	/**
-	 * `ThemeRoot` adds global color scheme and theme support to the page.
-	 * It also sets in the Svelte context a reactive `theme_state` containing the theme,
-	 * color scheme, and contrast.
-	 *
-	 * @module
-	 */
 
 	// The app's own stanced themes fail loudly at construction without a resolver -
 	// they'd render without their mirror, the wrong appearance in one color scheme.

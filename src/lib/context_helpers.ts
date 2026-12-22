@@ -9,11 +9,12 @@ import { getContext, setContext } from 'svelte';
 // TODO maybe remove `error_message`?
 
 /**
- * Wraps Svelte's `setContext` and `getContext` for better ergonomics.
- * When no value is set in the context,
- * `get` throws an error and `get_maybe` returns `undefined`.
- * If a `fallback` is provided, the `value` argument to `set` is optional
- * and `get_maybe` is omitted from the type.
+ * A typed Svelte context with a key of its own. When no value is set, `get` throws and
+ * `get_maybe` returns `undefined`. `null` counts as a value.
+ *
+ * With a `fallback`, `get` returns the result of a new call to it when no value is set, so two
+ * components that call `get` don't share an object it creates. `set` without a value sets the
+ * fallback's result, which the components below then share.
  */
 export function create_context<T>(fallback: () => T): {
 	get: () => T;

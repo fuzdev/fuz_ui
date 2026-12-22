@@ -1,29 +1,11 @@
 /**
- * Plays the remote streams of a call through one `AudioContext`, with a
- * volume and mute per stream.
+ * Plays the remote streams of a call through one `AudioContext`, with a volume and a mute per
+ * stream.
  *
- * **Why one context, unlocked in a click.** A phone's browser plays audio
- * only once a gesture has allowed it. A fresh `<audio>` per peer can't play
- * a peer who arrives later, with no tap in between: its `play()` is refused.
- * One context resumed inside a click (`unlock`, in the Join handler) plays
- * every stream routed into it afterwards, however late it arrives. So each
- * stream goes `MediaStreamAudioSourceNode` → its own `GainNode` → the
- * output, and nothing plays through a per-peer element.
- *
- * **The helper element.** Chromium pulls a remote WebRTC stream into Web
- * Audio only while a media element holds it, so each stream also gets a
- * muted `<audio>` that plays nothing anyone hears. Safari doesn't need it
- * and isn't harmed by it; `helper_elements: false` drops it.
- *
- * **Suspended again.** A phone call or backgrounding the page suspends the
- * context (`suspended`, or `interrupted` where the browser says so), and only
- * a later gesture is sure to resume it. `needs_resume` is then true, for a
- * quiet "tap to hear the room" that calls `resume` from its click.
- *
- * **Output device.** `set_output` uses `AudioContext.setSinkId` where the
- * browser has it, routes through an element where only media elements take a
- * sink, and otherwise stays on the default output (`can_choose_output` is
- * then false). See `audio_output.ts`.
+ * Browsers can refuse to start sound without a gesture. An `<audio>` per peer then can't play a
+ * peer who arrives later, with no click in between. One context resumed inside a click (`unlock`)
+ * plays every stream routed into it afterwards, so each stream goes through a `GainNode` of its
+ * own to the shared output.
  *
  * @module
  */
@@ -100,8 +82,8 @@ interface RemoteAudioEntry {
 }
 
 /**
- * The remote half of a call's audio. Construct it anywhere (it touches no
- * browser API until `unlock`), call `unlock` from the click that joins, then
+ * The remote half of a call's audio. Construct it anywhere (that opens
+ * nothing), call `unlock` from the click that joins, then
  * `add` each remote stream as it arrives and `remove` it when it leaves.
  * Streams added before `unlock` start playing at `unlock`.
  */
@@ -120,10 +102,8 @@ export class RemoteAudio {
 
 	/**
 	 * The context, from the first `unlock` until `close`. Share it with level
-	 * probes and anything else that belongs on the call's graph, reading it
-	 * each time: a context the browser closed is replaced at the next
-	 * `unlock`, so a `LocalMedia` probing on it must be rebuilt after a
-	 * close, or it reads silence.
+	 * probes and anything else that belongs on the call's graph. Read it each time and don't
+	 * keep it, because the next `unlock` replaces a context the browser closed.
 	 */
 	context: AudioContext | null = $state.raw(null);
 
@@ -276,8 +256,8 @@ export class RemoteAudio {
 	/**
 	 * `id`'s level now, as RMS from 0 to 1, read before its volume and mute,
 	 * so a speaking indicator shows someone muted here too. 0 for an unknown
-	 * id, a stream not yet wired, or a paused context. Pair it with an
-	 * `AudioLevelState` for a reactive indicator.
+	 * id or a stream not yet wired. While the context is paused, it stays at the last level
+	 * before the pause. Pair it with an `AudioLevelState` for a reactive indicator.
 	 */
 	read_level(id: string): number {
 		const entry = this.#entries.get(id);

@@ -25,22 +25,29 @@
 		title,
 		...rest
 	}: OmitStrict<SvelteHTMLElements['button'], 'children' | 'title'> & {
+		/**
+		 * The text to copy. Unless `disabled` is given, `null` disables the button, and so does an
+		 * empty string without `allow_copying_empty_string`.
+		 */
 		text: string | null;
 		/**
-		 * The button's tooltip (see `tooltip`), not the browser's: its name
-		 * without `children`, a description of it with them, whose content
-		 * names it. Defaults to the `copy_to_clipboard` text.
+		 * The button's tooltip (see `tooltip`), not the browser's. It names the button, or
+		 * describes one with `children`, whose content names it. Defaults to the
+		 * `copy_to_clipboard` text.
 		 */
 		title?: string | undefined;
 		/**
 		 * How long the button shows that it copied, or failed to, in milliseconds.
+		 * @default 1000
 		 */
 		copied_display_duration?: number;
 		allow_copying_empty_string?: boolean;
 		/**
-		 * Defaults to `true`, ignored if `children` is provided.
+		 * Whether the button has the `icon_button` class, which one with `children` never does.
+		 * @default true
 		 */
 		icon_button?: boolean;
+		/** Called after the text was copied, and not when copying failed. */
 		oncopy?: (text: string | null, e: MouseEvent) => void;
 		children?: Snippet<[copied: boolean, failed: boolean]>;
 	} = $props();

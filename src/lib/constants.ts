@@ -2,7 +2,4 @@
 // see also the same issue in fuz_css
 export const MAIN_HEADER_MARGIN_TOP = 'calc(60px + var(--space_lg))';
 
-/**
- * The Fuz ecosystem home url, e.g. for `DocsFooter`'s `root_url`.
- */
 export const FUZ_DEV_URL = 'https://www.fuz.dev/';

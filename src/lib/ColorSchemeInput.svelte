@@ -17,7 +17,7 @@
 	}: OmitStrict<SvelteHTMLElements['menu'], 'title' | 'children' | 'onselect'> & {
 		/** The object whose `color_scheme` is read and set, `theme_state` by default. */
 		value?: { color_scheme: ColorSchemePreference };
-		/** Called after a click selects a color scheme. */
+		/** Called after a click on a color scheme, the selected one included. */
 		onselect?: (color_scheme: ColorSchemePreference) => void;
 	} = $props();
 </script>

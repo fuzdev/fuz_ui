@@ -1,17 +1,12 @@
 <!--
 @component
 
-Renders values as a small inline SVG line graph.
+A small line graph of `values`, as an inline svg. To compare several, pass them all the same
+`max`. Otherwise each stretches to its own largest value.
 
-Designed for comparable small multiples: pass a shared `max` so a set of
-sparklines renders at the same vertical scale instead of each stretching to fit.
-The stroke uses `currentColor`, so color it by setting `color` on the component or
-a parent (e.g. a fuz_css `color_*` class). Each point's stroke alpha scales with
-its value, from `alpha_floor` at 0 up to 1 at `max`, de-emphasizing quiet stretches.
-
-`scale` controls only the geometry: the nonlinear options compress the top of the
-range so small values stay legible under a large shared `max`, while the alpha
-fade keeps tracking the linear ratio so it still encodes true magnitude.
+The line has the `color` in effect. It fades where values are low, from an alpha of `alpha_floor`
+at 0 up to 1 at `max`. The fade stays linear whatever the `scale`, so it still shows how large a
+value is.
 
 @cssprop --sparkline_bg - background behind the line, a light wash of `currentColor` by default
 -->
@@ -33,38 +28,37 @@ fade keeps tracking the linear ratio so it still encodes true magnitude.
 		label,
 		...rest
 	}: OmitStrict<SvelteHTMLElements['svg'], 'values' | 'width' | 'height' | 'scale'> & {
+		/** Numbers from 0 up. Fewer than two draw no line. */
 		values: Array<number>;
 		/**
-		 * The value rendered at full height and full alpha.
-		 * Pass a shared max across sparklines for comparable scales.
-		 * Defaults to the local max of `values`.
+		 * The value drawn at full height and full alpha, as is any above it. Defaults to the
+		 * largest of `values`.
 		 */
 		max?: number;
 		/**
-		 * Vertical scale for the line's geometry — see `SparklineScale`.
-		 * The alpha fade always tracks the linear ratio regardless of `scale`.
+		 * The vertical scale of the line (see `SparklineScale`), which doesn't affect its fade.
+		 * @default 'linear'
 		 */
 		scale?: SparklineScale;
 		/**
-		 * Width of the svg in px.
+		 * The width of the svg in px.
+		 * @default 100
 		 */
 		width?: number;
 		/**
-		 * Height of the svg in px.
+		 * The height of the svg in px.
+		 * @default 24
 		 */
 		height?: number;
 		stroke_width?: number;
 		/**
-		 * Stroke alpha at a value of 0, scaling linearly to 1 at `max`.
+		 * The line's alpha at a value of 0, scaling linearly to 1 at `max`.
+		 * @default 0.4
 		 */
 		alpha_floor?: number;
-		/**
-		 * Renders a dot at the final point, anchoring the "now" end of the line.
-		 */
+		/** Whether to draw a dot at the last point. */
 		end_dot?: boolean;
-		/**
-		 * Accessible label. When omitted the svg is `aria-hidden`.
-		 */
+		/** The accessible name. Without one the svg is `aria-hidden`. */
 		label?: string;
 	} = $props();
 

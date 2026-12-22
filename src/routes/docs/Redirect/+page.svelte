@@ -35,10 +35,11 @@
 			content={`<Redirect
 	host="https://www.fuz.dev"
 	path="/docs"
-	let:url
 	auto={false}
 >
-	the redirect url is {url}
+	{#snippet children(url)}
+		the redirect url is {url}
+	{/snippet}
 </Redirect>`}
 		/>
 		<Redirect host="https://www.fuz.dev" path="/docs" auto={false}>

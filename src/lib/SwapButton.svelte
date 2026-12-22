@@ -1,26 +1,19 @@
 <!--
 @component
 
-A button that swaps between two forms in place, like reset and restore:
-`children` and `swapped_children`, with `swapped_attrs` spread over the
-rest of the props while `swapped`. It's controlled: a click changes
-nothing itself, so the caller's state decides `swapped`, and either form's
-`onclick` does the work (one `onclick` that flips serves both).
+A button that swaps between two forms in place, like reset and restore. It's controlled: a click
+swaps nothing itself, so change `swapped` in `onclick`.
 
-Both forms render stacked in one grid cell, so the button keeps the width
-and height of the larger and nothing after it shifts on a swap. It stays
-one element, so it keeps focus, which swapping two buttons with `{#if}`
-drops to `<body>`. The hidden form is `visibility: hidden`, out of the
-accessible name, so the shown form names the button: name each form's
-action ("reset", "restore"). For icon forms, give each form a `title`,
-the swapped one through `swapped_attrs`, and leave the icons decorative:
-the title names the button and is its tooltip over the whole button. An
-`aria-label` or a labelled icon beside a `title` gets the name announced
-twice, the title as its description. It isn't an `aria-pressed` toggle: a
-fixed label with `aria-pressed` needs no component.
+Both forms render stacked in one grid cell, so the button keeps the size of the larger and
+nothing moves on a swap. It stays one element, so it keeps focus, which swapping two buttons with
+`{#if}` drops.
 
-`swapped_attrs` replaces the props it names, except `class`, which adds to
-the base `class`.
+The shown form names the button, so name each form's action ("reset", "restore"). For icon forms,
+leave the icons decorative and give each form a `title`, the swapped one through `swapped_attrs`.
+A `title` beside an `aria-label` or a labelled icon becomes the button's description, which
+announces the name twice when both say the same.
+
+This isn't an `aria-pressed` toggle, which has one fixed label and needs no component.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
@@ -40,17 +33,13 @@ the base `class`.
 		 * @default false
 		 */
 		swapped?: boolean;
-		/**
-		 * The content shown unless `swapped`.
-		 */
+		/** The content shown unless `swapped`. */
 		children: Snippet | string;
-		/**
-		 * The content shown while `swapped`.
-		 */
+		/** The content shown while `swapped`. */
 		swapped_children: Snippet | string;
 		/**
-		 * Props spread over the rest while `swapped`, replacing them, except
-		 * `class`, which adds to the base `class`.
+		 * Props that replace the button's own while `swapped`, except `class`, which adds to the
+		 * base `class`.
 		 */
 		swapped_attrs?: SwapButtonAttrs;
 	} = $props();

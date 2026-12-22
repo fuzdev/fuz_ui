@@ -75,9 +75,8 @@
 				<p>
 					<DeclarationLink name="ThemeRoot" /> is designed to wrap every page at the top level so it
 					can provide the selected theme, color scheme, and contrast in the Svelte context via a
-					<code>theme_state</code> instance. It works without children, but
-					<code>theme_state_context.get()</code> will fail unless you call
-					<code>theme_state_context.set()</code> yourself.
+					<code>theme_state</code> instance. Outside it, <code>theme_state_context.get()</code>
+					throws unless you call <code>theme_state_context.set()</code> yourself.
 				</p>
 				<p>
 					This lets you call <code>theme_state_context.get()</code> to access the reactive
@@ -97,7 +96,9 @@
 	const theme_state = new ThemeState(...);
 	theme_state_context.set(() => theme_state);
 </script>
-<ThemeRoot {theme_state} />
+<ThemeRoot {theme_state}>
+	{#snippet children()}{/snippet}
+</ThemeRoot>
 <!--
 	sibling components not nested in \`ThemeRoot\`
 	can now call \`theme_state_context.get()\`
@@ -277,8 +278,7 @@
 			utility-only mode, which sets <code>imported: 'all'</code> on the plugin.
 		</aside>
 		<p>
-			<DeclarationLink name="ThemeRoot" /> can be customized with the nonreactive prop
-			<code>theme_state</code>:
+			<DeclarationLink name="ThemeRoot" /> can be customized with the prop <code>theme_state</code>:
 		</p>
 		<Code
 			lang="ts"
@@ -289,10 +289,6 @@
 	{@render children()}
 </ThemeRoot>`}
 		/>
-		<aside>
-			The <code>theme_state</code> prop is not reactive because it's put in Svelte context without a
-			wrapper. This could be fixed, let me know if you have a usecase.
-		</aside>
 		<p>
 			<DeclarationLink name="ThemeRoot" /> sets the <code>theme_state</code> in the Svelte context:
 		</p>

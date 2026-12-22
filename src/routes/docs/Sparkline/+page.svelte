@@ -45,10 +45,10 @@
 		<TomeSectionHeader text="With a nonlinear scale" />
 		<p>
 			Under a large shared <code>max</code>, low-activity series hug the baseline. Set
-			<code>scale</code> to compress the top of the range so small values stay legible —
-			increasingly so from <code>"sqrt"</code> to a power exponent (a number in <code>(0, 1]</code>,
-			where <code>1</code> is linear) to <code>"log"</code>. The alpha fade still tracks the linear
-			ratio, so it keeps encoding true magnitude:
+			<code>scale</code> to compress the top of the range so small values stay legible:
+			<code>"sqrt"</code>, a power exponent (a number above 0 and up to 1, where a smaller one
+			compresses more), or <code>"log"</code>, which compresses more the larger the max is. The
+			alpha fade still tracks the linear ratio, so it keeps encoding true magnitude:
 		</p>
 		<Code
 			content={`<Sparkline values={b} max={12} scale="sqrt" />

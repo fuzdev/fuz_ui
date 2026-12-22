@@ -1,3 +1,9 @@
+<!--
+@component
+
+Redirects to `host` and `path` in place of the current history entry, and renders a link to it
+meanwhile. The redirect works without JS too.
+-->
 <script lang="ts">
 	import { page } from '$app/state';
 	import { strip_start } from '@fuzdev/fuz_util/string.ts';
@@ -14,17 +20,19 @@
 		children
 	}: {
 		/**
-		 * The target host to redirect to. Defaults to `''` (relative URL).
+		 * The origin to redirect to, with its scheme, like `https://www.fuz.dev`. The default stays
+		 * on the current one.
+		 * @default ''
 		 */
 		host?: string;
-		/**
-		 * The target path to redirect to. Defaults to the current `location.pathname`.
-		 */
+		/** The path to redirect to. Defaults to the current page's, without its query and hash. */
 		path?: string;
 		/**
-		 * Should the redirect happen automatically without user input? Defaults to `true`.
+		 * Whether to redirect at once, and not only link to the target.
+		 * @default true
 		 */
 		auto?: boolean;
+		/** Replaces the default link, given the target's URL. */
 		children?: Snippet<[url: string]>;
 	} = $props();
 

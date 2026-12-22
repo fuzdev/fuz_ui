@@ -1,3 +1,9 @@
+<!--
+@component
+
+The image at `src`. It's an `<svg>` around an `<image>` when `src` ends in `.svg`, and an `<img>`
+otherwise.
+-->
 <script lang="ts">
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
@@ -10,24 +16,21 @@
 		svg_attrs,
 		img_attrs,
 		...rest
-	}: // the intersection makes rest shared attributes valid for whichever branch renders - // branch-specific attributes go in `svg_attrs`/`img_attrs`
+	}: // the intersection makes rest shared attributes valid for whichever branch renders. branch-specific attributes go in `svg_attrs`/`img_attrs`
 		SvelteHTMLElements['img'] &
 			SvelteHTMLElements['svg'] & {
 				src: string;
+				/** The accessible name, which is the `alt` of an `<img>`. */
 				label?: string;
-				/**
-				 * Sets both the `width` and `height` of the svg. Overridden by the `width` and `height` props.
-				 */
+				/** The width and height as one CSS length, each overridden by the prop of its name. */
 				size?: string;
-				/**
-				 * Sets the `width` of the svg. Overrides `size`.
-				 */
+				/** The width as a CSS length, over `size`. */
 				width?: string;
-				/**
-				 * Sets the `height` of the svg. Overrides `size`.
-				 */
+				/** The height as a CSS length, over `size`. */
 				height?: string;
+				/** Attributes for the `<svg>`, unused when an `<img>` renders. */
 				svg_attrs?: SvelteHTMLElements['svg'];
+				/** Attributes for the `<img>`, unused when an `<svg>` renders. */
 				img_attrs?: SvelteHTMLElements['img'];
 			} = $props();
 

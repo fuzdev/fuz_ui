@@ -1,100 +1,54 @@
-<script lang="ts">
-	/**
-	 * Sidebar-and-main app shell. Provisions `sidebar_state_context` (creating
-	 * a fresh `SidebarState` if `sidebar_state` is not supplied) so descendants
-	 * can read sidebar visibility and toggle it. Optionally binds a global
-	 * keyboard shortcut and renders a built-in toggle button while the sidebar
-	 * is enabled; a toggle elsewhere reads the context and the state's `id`
-	 * (see `SidebarStateOptions`). Requires
-	 * the SvelteKit runtime — it closes the overlay from `afterNavigate`.
-	 *
-	 * Two modes, split by the state's `narrow_query`. Outside it the sidebar
-	 * sits beside the content, padded by `--sidebar_offset`, following
-	 * `show_wide`. Inside it the sidebar starts closed and opens as an
-	 * overlay over a scrim, following `show_narrow`; the content is
-	 * `inert` while it's open, and navigation, a hash change (an in-page link,
-	 * which SvelteKit leaves to the browser without `afterNavigate`), Escape, a
-	 * scrim click, or widening out of narrow mode closes it. Escape never prevents the
-	 * default, so the browser's close requests stay intact; it does nothing
-	 * while a modal (`:modal`) is open, when a window `keydown` listener
-	 * registered before the overlay opened swallows it (a contextmenu, say),
-	 * or when a listener that ran first already prevented its default (a
-	 * popover's `document` listener, say). An open `popover="auto"` isn't
-	 * `:modal` and its Escape isn't prevented, so one Escape closes it and the
-	 * overlay together; a popover that should close alone hides itself
-	 * (`hidePopover()`) and prevents the default from a listener that runs
-	 * first — preventing alone would keep the browser from closing it too.
-	 *
-	 * The open overlay is a modal dialog: the sidebar takes `role="dialog"`,
-	 * `aria-modal`, `tabindex="-1"`, and `sidebar_label` as its name, and
-	 * focus moves into it, to its first control that takes focus, else to the
-	 * sidebar itself — the content went inert and dropped it. The attributes
-	 * key on the open overlay, which reads the viewport — that's what keeps
-	 * the wide sidebar from ever being a dialog — and the server render
-	 * matches hydration because the overlay always starts closed, as with the
-	 * content's `inert`. There's no focus trap: the content's `inert` already
-	 * keeps Tab out of it (not out of anything rendered outside the shell), and the built-in toggle, outside the sidebar, stays
-	 * reachable as a close control. `aria-modal` lets assistive tech hide
-	 * everything outside the sidebar, the built-in toggle included (Chromium
-	 * keeps it exposed; WebKit may not), so a sidebar whose
-	 * screen-reader users need a close control beyond Escape and navigation
-	 * renders its own.
-	 *
-	 * Closing with Escape, the keyboard shortcut, or a scrim click returns
-	 * focus to what opened the overlay, or else to the first element whose
-	 * `aria-controls` names the sidebar's id and that takes it — when focus
-	 * was inside the sidebar or had fallen to the body. The id is the state's
-	 * `id` when set, so a toggle outside the shell can carry
-	 * `aria-controls` too; Safari doesn't focus a clicked button, so without
-	 * it a mouse-opened overlay has no opener to return to.
-	 *
-	 * The shell's rules sit in two cascade layers nested under `fuz_ui`.
-	 * `fuz_ui.app_shell_base`, in the scoped style, holds the base and state
-	 * rules, which apply in both modes; `fuz_ui.app_shell_narrow` overrides
-	 * some of them from a style element in `svelte:head` carrying
-	 * `media={narrow_query}`, so the server render paints the right mode
-	 * before hydration and the markup's classes never depend on the viewport.
-	 * The narrow layer is ordered after the base layer, so it wins whatever
-	 * the selectors' specificity or the sheets' order. Its rules are global —
-	 * they match every `.app-shell` on the page — so shells mounted at the
-	 * same time must share a `narrow_query`. Pages served under a strict CSP
-	 * need `style-src-elem 'unsafe-inline'` or the hash of that constant style.
-	 *
-	 * Public class hooks: `.app-shell` (root, with state classes `.wide-open` /
-	 * `.narrow-open`), `.app-shell-content`, `.app-shell-sidebar`,
-	 * `.app-shell-scrim`, `.app-shell-toggle`, `.app-shell-toggle-glyph`. Any
-	 * unlayered rule beats both layers at any specificity, so overrides need
-	 * no specificity games; to layer them instead, order `fuz_ui` first
-	 * (`@layer fuz_ui, overrides;`) in a sheet that loads before the shell.
-	 * The same ordering means the fuz_css reset (in fuz_css's `fuz.base`
-	 * layer, which zeroes `padding`, `margin`, and `border` on every element)
-	 * would override the shell if its sheet were declared first, so the layers
-	 * set none of those. The one they need, the content's
-	 * wide offset, goes through `--sidebar_offset`: the layers set it on
-	 * `.app-shell-content` (`--sidebar_width` while the wide sidebar is open,
-	 * else `0px`), and one unlayered rule at (0,0,1) reads it into the
-	 * content's `padding-left`. Descendants of the content can read it too.
-	 * Override the offset by setting `--sidebar_offset` on
-	 * `.app-shell-content` or with a `padding-left` rule there; a `padding`
-	 * shorthand there overrides it as well. Like any unlayered override,
-	 * these apply in both modes, open or closed; to change only the wide open
-	 * offset, target `.app-shell.wide-open > .app-shell-content` inside the
-	 * narrow query's negation — the state classes don't track the viewport,
-	 * so `.wide-open` stays set in narrow mode too. CSS variables:
-	 * `--sidebar_bg`, `--sidebar_z_index` (default `200` in both modes; the toggle sits one
-	 * above), `--sidebar_scrim_bg`, `--sidebar_width` (the `sidebar_width`
-	 * prop when passed, else `180px` from the base layer; always the
-	 * configured width, not the offset), `--sidebar_top` (wide mode only: the
-	 * sidebar starts this far down, e.g. below a full-width top bar; default
-	 * `0px`), `--sidebar_left` (wide mode only: the sidebar's distance from the
-	 * viewport's left edge, for a layout that sets it against centered content;
-	 * default `0px`; neither the content's offset nor the built-in toggle
-	 * follows it), and
-	 * `--sidebar_offset`.
-	 *
-	 * @module
-	 */
+<!--
+@component
 
+An app's content with a navigation sidebar beside it, or over it on narrow viewports. It
+provides `sidebar_state_context`, so descendants can read and toggle the sidebar. It needs the
+SvelteKit runtime, because it closes the overlay from `afterNavigate`.
+
+The `narrow_query` of the `SidebarState` splits two modes. In wide mode the sidebar sits beside
+the content. In narrow mode it starts closed, and opens as an overlay over a scrim. Navigation,
+a hash change, Escape, a click on the scrim, and widening out of narrow mode close the overlay.
+
+The sidebar is a plain `<div>`, so render its landmark in the `sidebar` snippet, like a
+`<nav aria-label>`.
+
+While the overlay is open the content is `inert`, and the sidebar is a modal dialog named by
+`sidebar_label`. Focus moves to the sidebar's first control. Closing with Escape, the scrim, or
+`keyboard_shortcut` returns it to what had it before, or else to the first element whose
+`aria-controls` lists the sidebar's id (see `SidebarStateOptions`). Nothing traps focus: Tab can
+reach the built-in toggle and anything rendered outside the shell. Assistive tech can hide what's
+outside a modal dialog, that toggle included, so render a close control in the sidebar if its
+screen reader users need more than Escape and navigation.
+
+Escape does nothing while a `:modal` is open, or when an earlier listener stopped or prevented
+it. The shell never prevents its default, so one Escape closes both the overlay and an open
+`popover="auto"`. To close only the popover, call `hidePopover()` and prevent the default in a
+listener that runs first, such as one on `document`.
+
+The styles are in the cascade layers `fuz_ui.app_shell_base` and `fuz_ui.app_shell_narrow`, so
+an unlayered rule overrides them whatever its specificity. The one exception is the content's
+`padding-left`, which a class selector overrides. To layer your overrides, load
+`@layer fuz_ui, overrides;` before the shell.
+
+The narrow layer is a `<style media>` in the document's head, so the server render paints the
+right mode before hydration. Its rules match every `.app-shell` on the page, so shells mounted
+at the same time must share a `narrow_query`. A CSP must allow that style, with its hash or with
+`'unsafe-inline'` in `style-src-elem`.
+
+The class hooks are `.app-shell`, `.app-shell-content`, `.app-shell-sidebar`,
+`.app-shell-scrim`, `.app-shell-toggle`, and `.app-shell-toggle-glyph`. The root also has the
+state classes `.wide-open` and `.narrow-open`. They don't say which mode is in effect:
+`.wide-open` stays set in narrow mode, so a rule for one mode needs the media query too.
+
+@cssprop --sidebar_width - width of the sidebar, `180px` by default, capped at `85vw` in narrow mode
+@cssprop --sidebar_offset - left padding of the content, `--sidebar_width` while the wide sidebar is open and `0px` otherwise. Set on `.app-shell-content`, it applies in both modes, open or closed.
+@cssprop --sidebar_top - distance of the sidebar from the viewport's top in wide mode, `0px` by default
+@cssprop --sidebar_left - distance of the sidebar from the viewport's left in wide mode, `0px` by default. The content's offset and the built-in toggle don't follow it.
+@cssprop --sidebar_bg - background of the sidebar, `--shade_05` by default
+@cssprop --sidebar_z_index - `z-index` of the sidebar and the scrim, `200` by default. The built-in toggle is one above.
+@cssprop --sidebar_scrim_bg - background of the scrim, `--darken_40` by default
+-->
+<script lang="ts">
 	import { flushSync, type Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { on } from 'svelte/events';
@@ -123,36 +77,28 @@
 		children: Snippet;
 		sidebar: Snippet;
 		/**
-		 * Sidebar width as a CSS length, set inline as `--sidebar_width`; in
-		 * narrow mode capped at `85vw`. Omitted, the width comes from CSS, so a
-		 * consumer rule can set `--sidebar_width` on `.app-shell` (responsively,
-		 * say), falling back to `180px`.
+		 * The sidebar's width as a CSS length, set inline as `--sidebar_width`. Leave it out to
+		 * set that variable from a rule on `.app-shell`, for example one in a media query.
 		 */
 		sidebar_width?: string;
 		/**
-		 * Accessible name for the sidebar while it's the narrow-mode overlay,
-		 * announced as a modal dialog, and for the built-in toggle — for a
-		 * sidebar that's more than the app's one (`Docs` passes the texts' `docs_menu`).
-		 * Defaults to the texts' `sidebar`.
+		 * The accessible name of the built-in toggle, and of the sidebar while it's the
+		 * narrow-mode overlay. Defaults to the texts' `sidebar`.
 		 */
 		sidebar_label?: string;
 		/**
-		 * A `SidebarState` built to configure the shell (`enabled`,
-		 * `narrow_query`, `id`) or to read and toggle it from outside. Omitted,
-		 * the shell creates its own.
+		 * A `SidebarState` that configures the shell, and that code outside it can read and
+		 * toggle. The shell creates its own by default.
 		 */
 		sidebar_state?: SidebarState;
 		/**
-		 * Single-key shortcut that toggles the sidebar (e.g. `'b'`) while it's
-		 * enabled and no modal is open — the persistent sidebar in wide mode,
-		 * the overlay in narrow mode. The key with Ctrl, Meta, or Alt held is
-		 * left to the browser. `false` disables.
+		 * A single key that toggles the sidebar, like `'b'`, or `false` for none. It's ignored
+		 * with Ctrl, Meta, or Alt held, in an editable element, and while a modal is open.
 		 * @default false
 		 */
 		keyboard_shortcut?: string | false;
 		/**
-		 * Whether to render the built-in toggle button. It renders only while
-		 * the sidebar is enabled either way.
+		 * Whether to render the built-in toggle button, while the sidebar is enabled.
 		 * @default true
 		 */
 		show_toggle?: boolean;
@@ -201,8 +147,10 @@
 		close_overlay();
 	};
 
-	// closes the overlay, returning focus when it was inside the sidebar or had
-	// fallen to the body — the inert content drops focus opened from within it
+	/**
+	 * Closes the overlay, returning focus when it was inside the sidebar or had fallen to the
+	 * body. The content drops its focus as it goes `inert`.
+	 */
 	const close_overlay = (): void => {
 		const active = document.activeElement;
 		const should_return_focus =
@@ -212,15 +160,16 @@
 		if (should_return_focus) return_focus();
 	};
 
-	// focuses `el`, returning whether it took focus — disabled, hidden, and
-	// inert elements refuse it
+	/** Returns whether `el` took focus, which a disabled, hidden, or inert element refuses. */
 	const try_focus = (el: HTMLElement): boolean => {
 		el.focus();
 		return document.activeElement === el;
 	};
 
-	// the opener if it's still there and takes focus, else the first toggle that
-	// does — Safari doesn't focus a clicked button, so the opener can be `null`
+	/**
+	 * Focuses the opener if it's still there and takes focus, else the first toggle that does.
+	 * Some browsers don't focus a clicked button, so the opener can be `null`.
+	 */
 	const return_focus = (): void => {
 		if (opener?.isConnected && try_focus(opener)) return;
 		for (const toggle of document.querySelectorAll<HTMLElement>('[aria-controls]')) {
@@ -230,9 +179,11 @@
 		}
 	};
 
-	// the first control in the sidebar that takes focus, else the sidebar itself
-	// (`tabindex="-1"` while it's the overlay); `tabIndex` screens out what only
-	// script can focus
+	/**
+	 * Focuses the first control in the sidebar that takes focus, else the sidebar itself, which
+	 * has `tabindex="-1"` while it's the overlay. `tabIndex` screens out what only script can
+	 * focus.
+	 */
 	const focus_sidebar = (): void => {
 		if (!sidebar_el) return;
 		for (const el of sidebar_el.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)) {

@@ -1,14 +1,7 @@
 /**
- * Why a browser media request failed, as a reason code plus default words.
- *
- * `getUserMedia`, `getDisplayMedia`, and `setSinkId` reject with a
- * `DOMException` whose `name` is the only stable part: messages differ by
- * browser and locale. `to_media_access_error` reads the name (never
- * `instanceof`, since some browsers throw `OverconstrainedError` as a plain
- * object) and the legacy Chromium names, so a UI branches on `reason` and
- * may replace the words with its own. One name is this library's own:
- * `MEDIA_PLAY_REFUSED_ERROR_NAME`, which `create_audio_output` throws when
- * the browser won't start an element's playback.
+ * Why a browser media request failed, as a reason code and default words. A UI branches on the
+ * `reason`, and may replace the words with its own. The reason comes from the error's `name`,
+ * because messages differ by browser and locale.
  *
  * @module
  */
@@ -21,10 +14,9 @@ export type MediaAccessKind = 'mic' | 'camera' | 'screen' | 'output';
 /**
  * Why a media request failed:
  *
- * - `denied` — the person or the browser refused the permission, or cancelled
- *   the screen picker (browsers don't tell the two apart)
- * - `blocked` — the page may not ask at all (a permissions policy, an
- *   insecure frame)
+ * - `denied` — the person, the browser, or the page's permissions policy refused the
+ *   permission, or the person cancelled the screen picker (browsers don't tell these apart)
+ * - `blocked` — the browser refused with a `SecurityError`
  * - `not_found` — no device matches
  * - `in_use` — the device is there but couldn't be opened, usually because
  *   another app holds it
@@ -67,7 +59,10 @@ export interface MediaAccessError {
  */
 export const MEDIA_PLAY_REFUSED_ERROR_NAME = 'MediaPlayRefusedError';
 
-// a `Map`, so a name an object inherits (`toString`) isn't read as a reason
+/**
+ * Some of the names are legacy ones, like `DevicesNotFoundError`. It's a `Map`, so a name an
+ * object inherits, like `toString`, isn't read as a reason.
+ */
 const REASONS_BY_NAME: ReadonlyMap<string, MediaAccessErrorReason> = new Map([
 	['NotAllowedError', 'denied'],
 	['PermissionDeniedError', 'denied'],

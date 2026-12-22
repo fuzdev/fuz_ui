@@ -80,9 +80,6 @@ const project_color_classes: ReadonlyMap<string, string> = new Map(
 	project_items.map((item) => [item.name, item.color_class])
 );
 
-/**
- * A piece's color class, for its name's text, or `undefined` for a piece
- * with none.
- */
+/** A piece's color class, for its name's text, or `undefined` for a piece with none. */
 export const to_stack_color_class = (name: string): string | undefined =>
 	STACK_COLOR_CLASSES[name] ?? project_color_classes.get(PROJECT_ITEM_NAMES[name] ?? name);

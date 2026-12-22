@@ -1,3 +1,9 @@
+<!--
+@component
+
+A horizontal menu of joined `menuitemradio` buttons with one selected, for a choice between a few
+options that should all be visible at once.
+-->
 <script lang="ts" generics="T">
 	import { swallow } from '@fuzdev/fuz_util/dom.ts';
 	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
@@ -5,14 +11,6 @@
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
-
-	/**
-	 * A horizontal menu of joined `menuitemradio` buttons with one selected -
-	 * the shape `ColorSchemeInput` takes, and any other few-way pick where the
-	 * options should sit one glance apart rather than behind a `select`.
-	 *
-	 * @module
-	 */
 
 	let {
 		options,
@@ -27,15 +25,18 @@
 		options: Array<T>;
 		/** The selected option, compared by identity; bindable. */
 		value: T;
-		/** Called after a click selects an option. */
+		/** Called after a click on an option, the selected one included. */
 		onselect?: (option: T) => void;
 		/** The display text of an option - also the default `title` source. */
 		label: (option: T) => string;
-		/** The button title, defaulting to the texts' `select_option` / `option_is_selected` over `label`. */
+		/**
+		 * A button's `title`. Defaults to the texts' `select_option` or `option_is_selected`, given
+		 * the `label`.
+		 */
 		title?: (option: T, selected: boolean) => string;
 		/**
-		 * Keys the options list; defaults to the option itself, so a label that
-		 * changes (a language switch) keeps its button and its focus.
+		 * The key of an option in the list, unique among the options. It defaults to the option
+		 * itself, so a button keeps its focus when its label changes.
 		 */
 		key?: (option: T) => unknown;
 		/** Custom button content in place of the label text. */

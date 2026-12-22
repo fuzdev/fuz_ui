@@ -1,31 +1,22 @@
+<!--
+@component
+
+Renders an `SvgData` as an inline `<svg>`.
+
+Untrusted `data` can't run a script or navigate. It's rendered with a fixed set of elements,
+none of which is a link or takes markup or a script, and never through `@html`. Svelte leaves
+event handler attributes like `onclick` out of the server render, which takes Svelte 5.53.6 or
+later: earlier versions could write one from the attributes in `data`.
+
+Untrusted `data` can still make network requests, through a `url(...)` in a `style` or in an
+attribute like `fill` or `filter`, or through a gradient's `href`. The data's `style` can also place
+the svg over the rest of the page. Sanitize the data if that matters.
+-->
 <script lang="ts">
 	import { ensure_end } from '@fuzdev/fuz_util/string.ts';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
 	import type { SvgData } from './svg.ts';
-
-	/**
-	 * Renders an `SvgData` icon definition to inline `svg` markup, never via `@html`.
-	 *
-	 * ## Security
-	 *
-	 * `SvgData` is rendered structurally into a fixed element set - `svg`, `defs`,
-	 * `linearGradient`/`radialGradient`, `stop`, and `path`. None of these expose a
-	 * navigation or script sink (no `src` or `foreignObject`, and a gradient `href`
-	 * only references another gradient as a template, never a document location),
-	 * and Svelte routes `on*` spread keys through `addEventListener` rather than
-	 * writing inline handler attributes. So even an untrusted `SvgData` cannot
-	 * introduce script execution or navigation - which is why the data is rendered
-	 * through typed fields (`paths`, `gradients`) instead of a raw-markup escape
-	 * hatch.
-	 *
-	 * The one residual: a `style` value (`data.style`, a path's `style`, or a
-	 * gradient's `attrs.style`) can still issue network requests via `url(...)`, so
-	 * sanitize styles if you render untrusted data and that matters. Per-instance
-	 * `svg` attributes come from this component's own props, not from `data`.
-	 *
-	 * @module
-	 */
 
 	const {
 		data,
@@ -39,30 +30,30 @@
 		...rest
 	}: SvelteHTMLElements['svg'] & {
 		data: SvgData;
-		/**
-		 * Overrides `data.fill`; without either, the fill is `currentColor`.
-		 */
+		/** Overrides `data.fill`. Without either, the fill is `currentColor`. */
 		fill?: string | null;
 		/**
-		 * Sets both the `width` and `height` of the svg. Overridden by the `width` and `height` props.
-		 * Without any of the three, the svg is `--font_size` square when that's set, as in headings
-		 * or a parent that sets it, and otherwise fills its container's width at the `viewBox`'s
-		 * aspect ratio.
+		 * The width and height as one CSS length, each overridden by the prop of its name. Without
+		 * any of the three, the svg is `--font_size` square when that's set, as in headings or a
+		 * parent that sets it, and otherwise fills its container's width at the `viewBox`'s aspect
+		 * ratio.
 		 */
 		size?: string;
-		/**
-		 * Sets the `width` of the svg. Overrides `size`.
-		 */
+		/** The width as a CSS length, over `size`. */
 		width?: string;
-		/**
-		 * Sets the `height` of the svg. Overrides `size`.
-		 */
+		/** The height as a CSS length, over `size`. */
 		height?: string;
+		/** The accessible name, over an `aria-label` prop and `data.label`. */
 		label?: string;
 		/**
-		 * Renders the SVG as an inline block with spacing appropriate for text. Defaults to `false`.
+		 * Whether the svg is an inline block, aligned to the middle of its line of text.
+		 * @default false
 		 */
 		inline?: boolean;
+		/**
+		 * Whether a flex container can shrink the svg below its size.
+		 * @default true
+		 */
 		shrink?: boolean;
 	} = $props();
 

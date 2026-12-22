@@ -62,23 +62,15 @@ export interface CreateCspDirectivesOptions {
  * Builds the directives for SvelteKit's `csp.directives` option, passed to `sveltekit()`.
  * Rendering them to a header is SvelteKit's.
  *
- * Restrictive by default: allow more with `extend` (append) or `overrides` (replace).
- * A call reads as an audit log, since each source added is named on the directive it
- * applies to and nothing spreads to other directives. The library defaults apply unless
- * `replace_defaults` replaces them.
+ * Restrictive by default (see `csp_directive_value_defaults`): allow more with `extend`
+ * (append) or `overrides` (replace). Each source is added to the directive it's named on and
+ * to no other.
  *
- * It checks its options and its result, and throws when:
- * - a key isn't a known directive
- * - `extend` names a directive whose value is `['none']`
- * - `replace_defaults` is `null` or has a `null` value
- * - `extend` has a `null` value, since removing is for `overrides`
- * - an `extend` entry isn't an object
- * - the result has `'none'` beside other sources, an empty array (use `['none']` to
- *   forbid all), or a source that isn't a string
+ * On a prerendered page SvelteKit puts the policy in a `<meta>` tag, where `frame-ancestors`
+ * and `sandbox` don't work, so it leaves them out. Set those in a header from the host.
  *
- * A key set to `undefined` is skipped in all three options.
- *
- * @throws Error if the options or the result fail a check above
+ * @throws Error if an option is invalid, or if a directive in the result is, such as an empty
+ * array or `'none'` beside other sources
  */
 export const create_csp_directives = (options: CreateCspDirectivesOptions = {}): CspDirectives => {
 	const { replace_defaults = csp_directive_value_defaults, extend, overrides } = options;
@@ -224,13 +216,10 @@ const is_none = (value: unknown): boolean =>
 	Array.isArray(value) && value.length === 1 && value[0] === 'none';
 
 /**
- * Iterate over a per-directive options map, validating that every key is a known directive.
- * Throws if any key fails to parse as a `CspDirective`, mentioning `source_label` so the
- * error pinpoints which option (`replace_defaults`, `extend`, or `overrides`) was bad.
+ * Calls `fn` with each entry of one option.
  *
- * Also guards against non-object `source` values (e.g. `extend: [undefined]`, `extend: ['oops']`)
- * so callers get a friendly library error instead of a cryptic native `TypeError` from
- * `Object.entries`.
+ * @throws Error naming the option in `source_label`, if `source` isn't an object or a key isn't
+ * a known directive
  */
 const for_each_directive = <V>(
 	source: Record<string, V>,
@@ -254,11 +243,10 @@ const for_each_directive = <V>(
  * The exact body of the color-scheme loader `<script>` in `app.html`, the inline script
  * `COLOR_SCHEME_SCRIPT_HASH` admits.
  *
- * The loader has to run before first paint to avoid a flash of the wrong scheme, so it is inline
- * rather than a render-blocking `src`, and CSP admits it by hash. That makes its bytes
- * load-bearing: whitespace, quoting, and trailing commas all move the hash, so a formatter that
- * reflows `app.html` breaks the theme on every cold load with nothing but a console violation to
- * show for it. Consumers can guard their own `app.html` against this constant.
+ * The loader runs before the first paint, to avoid a flash of the wrong scheme. CSP admits it by
+ * its hash, so every byte counts, whitespace included. A formatter that reflows `app.html` brings
+ * the flash back, with only a console violation to show for it. Test that your own `app.html`
+ * contains this constant.
  */
 export const COLOR_SCHEME_SCRIPT = `
 			document.documentElement.classList.add(
@@ -273,16 +261,23 @@ export const COLOR_SCHEME_SCRIPT = `
  * The `sha256-` CSP source for `COLOR_SCHEME_SCRIPT`, carried by the `script-src` and
  * `script-src-elem` defaults so the loader runs under the library CSP.
  *
- * Regenerate after any edit to `COLOR_SCHEME_SCRIPT` — `src/test/csp.color_scheme.test.ts`
- * reports the expected value when the two disagree.
+ * Regenerate it after any edit to `COLOR_SCHEME_SCRIPT`.
  */
 export const COLOR_SCHEME_SCRIPT_HASH = 'sha256-CkhymyixntvSTuePGizI3BFtnRFlWWg95YBmBOCFxfY=';
 
 /**
  * The library defaults: the directives set when `replace_defaults` is omitted.
  * Safety comes first. Media and styles are looser, relying on the other directives for
- * defense in depth. WASM compilation is allowed (`'wasm-unsafe-eval'` on `script-src` and
- * `worker-src`) and `eval` is not.
+ * defense in depth. WASM compilation is allowed (`'wasm-unsafe-eval'` on `script-src`) and
+ * `eval` is not.
+ *
+ * Two additions don't do what they look like, and don't throw:
+ * - The origin of a script or stylesheet in `script-src` or `style-src` has no effect. Browsers
+ *   check a loaded file against `script-src-elem` or `style-src-elem`, which are set too, so add
+ *   it there.
+ * - `'unsafe-inline'` in `script-src` or `script-src-elem` allows nothing, because browsers ignore
+ *   it beside a hash and both hold `COLOR_SCHEME_SCRIPT_HASH`. In `script-src-elem` it also stops
+ *   SvelteKit from admitting its own inline script, so the page doesn't hydrate.
  *
  * `report-to`, `require-trusted-types-for`, `trusted-types`, and `sandbox` have no default,
  * on purpose. Set one with `extend`, `overrides`, or your own `replace_defaults`.
@@ -293,23 +288,23 @@ export const csp_directive_value_defaults: Partial<{
 	'default-src': ['none'],
 	// `'wasm-unsafe-eval'` permits WASM compile/instantiate only — `eval` and `new Function`
 	// remain blocked. Needed for `@fuzdev/fuz_util/hash_blake3` and any other WASM in the page.
-	// Pre-2022 browsers ignore the keyword and block WASM; if you need them, override with `'unsafe-eval'`.
 	'script-src': ['self', 'wasm-unsafe-eval', COLOR_SCHEME_SCRIPT_HASH],
 	'script-src-elem': ['self', COLOR_SCHEME_SCRIPT_HASH], // Block script elements except for self and the color scheme loader (WASM compile is gated by script-src, not script-src-elem)
 	'script-src-attr': ['none'], // Block scripts in HTML attributes
 	'style-src': ['self', 'unsafe-inline'], // Main style directive (uses unsafe-inline but network connections are disallowed by other directives)
-	'style-src-elem': ['self', 'unsafe-inline'], // Style elements (standalone stylesheets)
+	'style-src-elem': ['self', 'unsafe-inline'], // Style elements and stylesheets
 	'style-src-attr': ['unsafe-inline'], // Style attributes
 	'img-src': ['self', 'data:', 'blob:', 'filesystem:'], // Images
 	'media-src': ['self', 'data:', 'blob:', 'mediastream:', 'filesystem:'], // Audio/video
 	'font-src': ['self', 'data:'], // Fonts
 	'manifest-src': ['self'], // Web app manifests
-	'child-src': ['none'], // Not trusted, extends default-src so worker-src and frame-src are additionally blocked
+	'child-src': ['none'], // Not trusted. It's the fallback of worker-src and frame-src, which are both set here
 	'connect-src': ['self'], // Fetch, WebSockets
 	'frame-src': ['self'], // Frames/iframes
 	'frame-ancestors': ['self'], // Control what can embed this page
 	'form-action': ['self'], // Form submission targets
-	// `'wasm-unsafe-eval'` mirrors the script-src allowance so WASM compiled inside a Web Worker also works.
+	// `'wasm-unsafe-eval'` has no effect here, because browsers read it from `script-src`,
+	// also for WASM compiled in a worker.
 	'worker-src': ['self', 'blob:', 'wasm-unsafe-eval'], // Web workers
 	'object-src': ['none'], // Block plugins (Flash, Java, etc.)
 	'base-uri': ['none'], // Prevent base tag hijacking
@@ -326,7 +321,7 @@ export interface CspDirectiveSpec {
 
 /**
  * Data about each CSP directive: its name and its fallbacks in both directions.
- * Deprecated directives are left out on purpose. A newer one that's missing is a bug.
+ * Deprecated directives are left out on purpose.
  *
  * The fallbacks of `frame-src`, `worker-src`, and the `-elem` and `-attr` directives follow
  * the fallback lists in the CSP Level 3 editor's draft.

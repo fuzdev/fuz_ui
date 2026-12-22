@@ -1,3 +1,9 @@
+<!--
+@component
+
+A `<details>` that renders its children only while it's open, and slides them in. Pass `eager`,
+or use a plain `<details>`, when the closed content must be findable in the page.
+-->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
@@ -5,12 +11,6 @@
 
 	// TODO it may be possible to cleanly add the transition with eager rendering by intercepting the open user action
 	// in this case, lazy rendering is probably the better default to retain `ctrl+f` functionality
-
-	/**
-	 * Like `details` but renders children lazily by default.
-	 *
-	 * @module
-	 */
 
 	let {
 		open = $bindable(),
@@ -22,11 +22,9 @@
 	}: SvelteHTMLElements['details'] & {
 		open?: boolean;
 		/**
-		 * Children are lazily rendered by default,
-		 * enabling transitions and improving performance, sometimes significantly.
-		 * Pass `true` to render children eagerly to gain
-		 * `ctrl+f` functionality while trading away the benefits.
-		 * Consider a `<details>` element instead of making this component eager.
+		 * Whether to render the children while closed too, so the browser's find-in-page can
+		 * reach them. They open without a transition, as in a plain `<details>`.
+		 * @default false
 		 */
 		eager?: boolean;
 		summary: string | Snippet;

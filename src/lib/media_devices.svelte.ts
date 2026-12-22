@@ -2,13 +2,10 @@
  * The browser's media devices, its mic and camera permissions, and the
  * devices a person picked, as reactive state.
  *
- * Browsers hide device ids and labels until a permission is granted: before
- * that, `enumerateDevices` lists blank entries (Chromium, Firefox) or none
- * (Safari). So a picked device is a *preference*, kept while its device is
- * away (unplugged headphones come back as the pick), and
- * `to_device_constraint` asks for it as hard as the list can vouch for it.
- * Storing the picks is the consumer's: seed them with `initial_selection`
- * and save them from `on_select`.
+ * Browsers hide device ids and labels until a permission is granted, so a pick can't always be
+ * found in the list. It's a preference, kept while its device is away, and
+ * `to_device_constraint` asks for it only as strictly as the list allows. Nothing here stores
+ * the picks: seed them with `initial_selection` and save them from `on_select`.
  *
  * @module
  */
@@ -47,8 +44,8 @@ export interface MediaDevicesStateDeps {
 	 */
 	query_permission: (name: MediaPermissionName) => Promise<MediaPermissionStatus | null>;
 	/**
-	 * `navigator.mediaDevices.selectAudioOutput` (Firefox), which asks the
-	 * person for an output it hasn't listed yet, or `null` where it's missing.
+	 * `navigator.mediaDevices.selectAudioOutput`, which asks the person to choose an output, or
+	 * `null` where it's missing.
 	 */
 	select_audio_output: (() => Promise<MediaDeviceInfo>) | null;
 }
@@ -152,7 +149,7 @@ export class MediaDevicesState {
 
 	/**
 	 * Re-reads the device list. A refresh that finishes after a later one
-	 * started is dropped, so the list is never older than the last call.
+	 * started is dropped, and one that fails leaves the list as it was.
 	 */
 	async refresh_devices(): Promise<void> {
 		const enumerate = this.deps.enumerate_devices;
@@ -251,7 +248,7 @@ export class MediaDevicesState {
 	 * The `deviceId` constraint for the pick of `kind`: `exact` when the list
 	 * vouches for it, `ideal` while the list can't be checked for `kind`
 	 * (before its permission), and `undefined` for the default or a device
-	 * that's away, so opening it never fails on a stale pick.
+	 * that's away, so the default opens in its place.
 	 */
 	to_device_constraint(kind: 'audioinput' | 'videoinput'): ConstrainDOMString | undefined {
 		const id = this.selection[kind];
@@ -262,8 +259,8 @@ export class MediaDevicesState {
 	}
 
 	/**
-	 * Asks the person for an output device (`selectAudioOutput`, Firefox), and
-	 * picks it. Call it from a click.
+	 * Asks the person for an output device (`selectAudioOutput`), and picks it. Call it from a
+	 * click.
 	 */
 	async pick_audio_output(): Promise<AudioOutputPick> {
 		const select = this.deps.select_audio_output;

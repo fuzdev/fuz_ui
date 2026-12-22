@@ -20,7 +20,7 @@
 	}: OmitStrict<SvelteHTMLElements['menu'], 'title' | 'children' | 'onselect'> & {
 		/** The object whose `contrast` is read and set, `theme_state` by default. */
 		value?: { contrast: ContrastPreference };
-		/** Called after a click selects a contrast. */
+		/** Called after a click on a contrast, the selected one included. */
 		onselect?: (contrast: ContrastPreference) => void;
 	} = $props();
 </script>

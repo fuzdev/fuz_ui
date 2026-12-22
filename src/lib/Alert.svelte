@@ -1,14 +1,18 @@
+<!--
+@component
+
+A message with the color and icon of its `status`. It's a `<div role="alert">`, or a
+`<button>` when it has an `onclick`.
+
+@see https://www.w3.org/WAI/ARIA/apg/patterns/alert/
+
+@cssprop --alert_min_height - minimum height of the alert, `auto` when unset
+-->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes, SvelteHTMLElements } from 'svelte/elements';
 
 	import { alert_status_options, type AlertStatus } from './alert.ts';
-
-	/**
-	 * @see https://www.w3.org/WAI/ARIA/apg/patterns/alert/
-	 *
-	 * @module
-	 */
 
 	// TODO think through Alert+Card APIs together, one can be a button and the other a link atm
 
@@ -26,12 +30,14 @@
 		// branch-specific attributes go in `button_attrs` and `div_attrs`
 		HTMLAttributes<HTMLElement> & {
 			status?: AlertStatus;
+			/** The color of the text and the border, the status's by default. */
 			color?: string;
 			// TODO maybe an explicit `AlertButton` is better,
 			// or rethink the design because `role="alert"` can't be put on buttons -
 			// `disabled` and `button_attrs` only make sense when `onclick` is defined
-			/** Renders the alert as a `<button>` when provided. */
+			/** Renders the alert as a `<button>`, which has no `role="alert"`. */
 			onclick?: (() => void) | undefined;
+			/** Applied only when `onclick` renders the alert as a `<button>`. */
 			disabled?: boolean;
 			/**
 			 * A decorative icon, hidden from assistive tech: a string, or a snippet given the

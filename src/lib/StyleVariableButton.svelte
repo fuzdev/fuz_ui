@@ -1,3 +1,9 @@
+<!--
+@component
+
+A button that shows the name of a fuz_css style variable. A click selects the variable in
+`selected_variable_context`.
+-->
 <script lang="ts">
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { default_variables } from '@fuzdev/fuz_css/variables.ts';
@@ -12,6 +18,7 @@
 		children,
 		...rest
 	}: SvelteHTMLElements['button'] & {
+		/** A name in fuz_css's `default_variables`. The component throws on any other. */
 		name: string; // TODO type? generate from `tomes`? or keep extensible?
 		inline?: boolean;
 		plain?: boolean;

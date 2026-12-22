@@ -476,8 +476,8 @@ Framework-light pieces for a voice or video call, with no backend involved.
 The stateful modules take a `*Deps` bundle (a `create_*_deps()` default over
 the page's globals) and touch no browser API until called, so they construct
 during SSR and unit-test in node with fakes (`src/test/media_test_helpers.ts`);
-`media_errors.ts` and `to_rms` are pure. The module TSDoc holds the browser
-reasoning.
+`media_errors.ts` and `to_rms` are pure. The TSDoc says what a caller needs
+of how browsers differ.
 
 - `media_devices.svelte.ts` - `MediaDevicesState`: the device list,
   mic/camera permissions (followed while anything `listen`s), and picks kept

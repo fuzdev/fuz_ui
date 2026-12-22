@@ -7,8 +7,8 @@ import type { CspDirectiveSourcesMap } from './csp.ts';
  * Pass it to `create_csp_directives({extend: [csp_directives_of_fuzdev]})`. It's for
  * sites in the ecosystem. Another app usually wants a narrower list of its own.
  *
- * It grants no `script-src`, `style-src`, or `worker-src`, even between these sites.
- * A page that needs one adds it at its call site.
+ * It grants no script, style, or worker sources, even between these sites. A page that needs
+ * one adds it at its call site, in `script-src-elem`, `style-src-elem`, or `worker-src`.
  */
 export const csp_directives_of_fuzdev: CspDirectiveSourcesMap = {
 	'img-src': ['https://*.fuz.dev/'],

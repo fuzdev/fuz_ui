@@ -1,10 +1,9 @@
 <!--
 @component
 
-Renders a text whose values render as markup (a link, a chip, code): the
-text's own words as text, and `children` in each slot's place, given the
-slot's name, in the order the text's language puts them. See fuz_util's
-`split_text`.
+Renders a text whose values are markup, such as a link or code. The text's own words render as
+text, and `children` renders in place of each slot. The text decides the order, which differs
+between languages. See fuz_util's `split_text`.
 -->
 <script lang="ts" generics="T extends string">
 	import type { Snippet } from 'svelte';

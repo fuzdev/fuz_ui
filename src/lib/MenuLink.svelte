@@ -1,18 +1,11 @@
-<script lang="ts">
-	/**
-	 * Navigation link marked `selected` while its `href` is the current page
-	 * or, unless `exact`, a page beneath it (`/admin` for `/admin/repos/foo`).
-	 * The current page itself also carries `aria-current="page"`, so CSS and
-	 * assistive tech can tell "this page" from "this section". A relative
-	 * `href` resolves against the current url, so the server render matches
-	 * the client's.
-	 *
-	 * The `highlighted` name is left free for orthogonal emphasis (recent
-	 * activity, unread badges, search matches), as `DocsPageLinks` uses it.
-	 *
-	 * @module
-	 */
+<!--
+@component
 
+A navigation link, marked `selected` while its `href` is the current page or, unless `exact`, a
+page above it (`/admin` for `/admin/repos`). A link to the current page itself also has
+`aria-current="page"`, so CSS and assistive tech can tell "this page" from "this section".
+-->
+<script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { page } from '$app/state';

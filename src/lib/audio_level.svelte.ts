@@ -1,22 +1,17 @@
 /**
- * How loud a stream is, for speaking indicators: a light RMS read off an
- * `AnalyserNode`, and a reactive `AudioLevelState` that polls one.
- *
- * Deliberately small. A speaking dot needs one number a few times a second,
- * not a spectrum or a peak hold, so a probe is one analyser tapped off a
- * node, read only when asked. Probes share the `AudioContext` they're given:
- * a page playing a call routes every remote stream through one context, and
- * its meters belong on the same graph.
- *
- * An analyser in a suspended context reads silence, so a probe is only as
- * live as its context.
+ * Reads how loud a stream is, for speaking indicators: a probe that measures it when asked, and
+ * an `AudioLevelState` that polls one. Probes share the `AudioContext` they're given, so a
+ * call's meters can sit on the graph that plays it.
  *
  * @module
  */
 
 /** Reads a stream's loudness when asked. */
 export interface AudioLevelProbe {
-	/** The root-mean-square of the latest samples, 0 (silence) to 1 (full scale). */
+	/**
+	 * The root-mean-square of the latest samples, 0 (silence) to 1 (full scale). Once the context
+	 * is suspended or closed, it stays at the level of the last samples before that.
+	 */
 	read: () => number;
 	/** Disconnects what the probe added to the graph. */
 	close: () => void;
@@ -46,13 +41,7 @@ export const to_rms = (samples: Float32Array): number => {
 	return Math.sqrt(sum / samples.length);
 };
 
-/**
- * Taps `node` with an analyser in the node's own context. The analyser
- * connects to nothing downstream, so the probe only listens: nothing more
- * reaches the speakers.
- *
- * @param node - any node carrying the sound to measure
- */
+/** Taps `node` with an analyser in the node's own context, which adds nothing to the output. */
 export const create_audio_level_probe = (
 	node: AudioNode,
 	options?: AudioLevelProbeOptions
@@ -82,7 +71,6 @@ export const create_audio_level_probe = (
  * the caller may share it.
  *
  * @param context - the context to measure in; share the page's when it has one
- * @param stream - a stream with at least one audio track
  * @throws DOMException `InvalidStateError` when `stream` has no audio track
  */
 export const create_stream_level_probe = (
@@ -135,7 +123,7 @@ export interface AudioLevelStateOptions {
 	speaking_rms?: number;
 	/**
 	 * How long `speaking` stays on after the level drops, in milliseconds, so
-	 * an indicator doesn't flicker between words.
+	 * an indicator doesn't flicker between words. Rounded to a whole number of reads.
 	 * @default 400
 	 */
 	hold?: number;

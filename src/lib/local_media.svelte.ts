@@ -1,25 +1,12 @@
 /**
- * One local source, the mic, the camera, or the screen, turned on and off
- * as reactive state.
+ * The mic, the camera, or the screen as reactive state, turned on and off.
  *
- * **Off releases the device.** `stop` stops every track, so the browser's
- * recording indicator goes out, and `start` acquires it again. Nothing is
- * held muted in between.
+ * Turning a source off releases its device, so the browser's recording indicator goes out.
+ * Nothing is held muted in between.
  *
- * **`live` means heard.** A mic's track arrives before its device delivers
- * sound: on a phone, about 0.4 s to the track and about 0.56 s to the first
- * non-silent sample. So a mic stays `starting` until a light RMS probe reads
- * a sample above digital silence, and only then reads `live`, so a UI never
- * claims someone is heard before they are. The track is available from the
- * moment it arrives (`starting`), so a call can send it at once. A camera or
- * screen is `live` as soon as its track arrives.
- *
- * **`silent` means not heard yet, for a while.** A mic that sends only
- * digital silence (an OS-level mute, a hardware privacy switch, a virtual
- * device sending zeros) stays `starting` for good. Once its track has been
- * sendable for `LOCAL_MEDIA_SILENT_AFTER` with nothing heard, `silent` is
- * true, so a UI can say so; the probe keeps listening, and the first sample
- * heard makes the mic `live` and clears `silent`.
+ * A mic's track arrives before its device delivers sound. So a mic stays `starting` until its
+ * first sample above digital silence, and a UI that waits for `live` doesn't tell someone they're
+ * heard too early. The track itself can be sent from the moment it arrives.
  *
  * @module
  */
@@ -50,8 +37,8 @@ export interface LocalMediaDeps {
 	 * A probe on a fresh mic stream, to hear its first non-silent sample, or
 	 * `null` where the level can't be measured (the mic is then `live` as
 	 * soon as its track arrives). Share the page's `AudioContext` when it has
-	 * one: an analyser in a suspended context reads silence, so the mic would
-	 * stay `starting` and read `silent`.
+	 * one. It must be running: a new probe in a suspended or closed context reads silence, so
+	 * the mic would stay `starting` and read `silent`.
 	 */
 	create_level_probe: ((stream: MediaStream) => AudioLevelProbe) | null;
 	/** Calls `fn` every `ms` until the returned stop is called (`setInterval`). */
@@ -115,11 +102,9 @@ export const LOCAL_MEDIA_PROBE_INTERVAL = 20;
 
 /**
  * How long a mic's track may be sendable with nothing heard before it reads
- * `silent`, in milliseconds. The measured gap from a phone's track to its
- * first non-silent sample is about 0.16 s (0.4 s to the track, 0.56 s to
- * the sample), so 2 s is over ten times that: room for a slower device,
- * such as a Bluetooth headset switching to its call profile, while still
- * soon enough to tell someone why nobody hears them.
+ * `silent`, in milliseconds. Measured on a phone, the first non-silent sample came about 0.16 s
+ * after the track. 2 s leaves room for a slower device, and is still soon enough to tell someone
+ * why nobody hears them.
  */
 export const LOCAL_MEDIA_SILENT_AFTER = 2000;
 
@@ -197,7 +182,10 @@ export class LocalMedia {
 	 */
 	silent: boolean = $state.raw(false);
 
-	/** Why the last start failed or the track ended, cleared by the next `start`. */
+	/**
+	 * Why the last start failed or the track ended, cleared by the next `start`. A screen share
+	 * that ends isn't an error, because the person can end it from the browser.
+	 */
 	error: MediaAccessError | null = $state.raw(null);
 
 	/** Whether the source is on or turning on: anything but `off`, for an indicator. */
@@ -281,9 +269,8 @@ export class LocalMedia {
 	/**
 	 * Re-acquires an active source with fresh constraints, for a newly picked
 	 * device. A no-op while off. It passes through `off`, releasing the old
-	 * device before asking for the new one (break-before-make, which iOS
-	 * wants, since it lets a page hold only one capture of a kind at once). A
-	 * failed start leaves the source `off` with `error` set.
+	 * device before asking for the new one, in case the browser allows only one capture of a
+	 * kind at once. A failed start leaves the source `off` with `error` set.
 	 */
 	async restart(): Promise<void> {
 		if (this.status === 'off') return;
