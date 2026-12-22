@@ -2,7 +2,7 @@
 
 import { describe, test, assert, vi, beforeEach, afterEach } from 'vitest';
 
-import { load_from_storage, save_to_storage } from '#lib/storage.ts';
+import { get_local_storage, load_from_storage, save_to_storage } from '#lib/storage.ts';
 
 beforeEach(() => {
 	localStorage.clear();
@@ -11,6 +11,30 @@ beforeEach(() => {
 afterEach(() => {
 	vi.restoreAllMocks();
 	vi.unstubAllGlobals();
+});
+
+describe('get_local_storage', () => {
+	test('answers localStorage', () => {
+		assert.strictEqual(get_local_storage(), localStorage);
+	});
+
+	test('answers null when reading the global throws', () => {
+		const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')!;
+		Object.defineProperty(globalThis, 'localStorage', {
+			get: () => {
+				throw new DOMException('denied', 'SecurityError');
+			},
+			configurable: true
+		});
+		try {
+			assert.throws(() => localStorage, 'denied');
+			assert.isNull(get_local_storage());
+			assert.isNull(load_from_storage('a'));
+			assert.doesNotThrow(() => save_to_storage('a', 'text'));
+		} finally {
+			Object.defineProperty(globalThis, 'localStorage', descriptor);
+		}
+	});
 });
 
 describe('save_to_storage', () => {

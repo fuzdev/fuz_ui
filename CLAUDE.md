@@ -123,6 +123,11 @@ the traps worth knowing up front:
   prop), `aria-current="page"` on the page itself. Matching goes through
   `page_helpers.ts`, so relative hrefs (`resolve` on the server) match in
   SSR. `.highlighted` stays free for orthogonal emphasis.
+- `Tabs`, `Tab` - links between routes in one row that scrolls sideways, a
+  plain `<nav>` and not ARIA tabs. Selection is `MenuLink`'s, through
+  `page_helpers.ts`, except that `selected={false}` drops `aria-current`
+  too, for tabs that differ only in the query. `Tab` renders its own `<a>`,
+  since the wrapper that holds the close button carries `.selected` too
 - `sidebar_state.svelte.ts` - `SidebarState`: `show_wide` and `show_narrow`
   are viewport-free (SSR-safe); `narrow` and `show` read the viewport and
   are for input handling and ARIA only. `enabled` comes from a getter
@@ -419,7 +424,8 @@ mdz itself (`Mdz`, `MdzRoot`, `MdzStream`, the preprocessor) lives in `@fuzdev/m
 - `page_helpers.ts` - `href_is_current_page()`, whether a link leads to the
   current page (behind `Card`'s `selected` and `ContextmenuLinkEntry`'s
   `aria-current`)
-- `storage.ts` - localStorage utilities with optional `parse_fn` for custom parsing
+- `storage.ts` - localStorage utilities with optional `parse_fn` for custom
+  parsing, and `get_local_storage`, `null` where there's none or it's blocked
 - `csp.ts` - Content Security Policy builder utilities
 - `dimensions.svelte.ts` - `Dimensions` class for width/height tracking
 - `rune_helpers.svelte.ts` - `effect_with_count()` wrapper

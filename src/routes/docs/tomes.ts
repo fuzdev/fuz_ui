@@ -21,6 +21,7 @@ import Card from './Card/+page.svelte';
 import Sparkline from './Sparkline/+page.svelte';
 import Svg from './Svg/+page.svelte';
 import SwapButton from './SwapButton/+page.svelte';
+import Tabs from './Tabs/+page.svelte';
 import csp from './csp/+page.svelte';
 import icons from './icons/+page.svelte';
 import logos from './logos/+page.svelte';
@@ -270,6 +271,14 @@ export const tomes: Array<Tome> = [
 		related_tomes: ['PendingButton', 'Svg'],
 		related_modules: [],
 		related_declarations: ['SwapButton', 'Svg']
+	},
+	{
+		slug: 'Tabs',
+		category: 'components',
+		Component: Tabs,
+		related_tomes: ['Breadcrumb'],
+		related_modules: ['page_helpers.ts'],
+		related_declarations: ['Tabs', 'Tab', 'MenuLink']
 	},
 	{
 		slug: 'Teleport',

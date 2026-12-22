@@ -28,7 +28,10 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	copy_to_clipboard: { en: 'copy to clipboard' },
 	/** `PasteFromClipboard`'s tooltip. */
 	paste_from_clipboard: { en: 'paste from clipboard' },
-	/** `DialogContent`'s close button, its accessible name. */
+	/**
+	 * `DialogContent`'s close button, its accessible name, and `Tab`'s, its tooltip and name,
+	 * without a `close_label`.
+	 */
 	close: { en: 'close' },
 	/**
 	 * `ConfirmButton`'s confirm button, its tooltip and name, given neither a `title` nor a
