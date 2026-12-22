@@ -120,14 +120,19 @@ the traps worth knowing up front:
   shrink-to-fit placement collapses it to zero width.
 - `MenuLink` - `<a>` taking a resolved `href`; `selected` for the page and
   its descendants (only the page with `exact`, or forced by the `selected`
-  prop), `aria-current="page"` on the page itself. Matching goes through
-  `page_helpers.ts`, so relative hrefs (`resolve` on the server) match in
-  SSR. `.highlighted` stays free for orthogonal emphasis.
+  prop), `aria-current="page"` on the page itself unless `selected={false}`.
+  Matching goes through `page_helpers.ts`, so relative hrefs (`resolve` on
+  the server) match in SSR. `.highlighted` stays free for orthogonal emphasis.
 - `Tabs`, `Tab` - links between routes in one row that scrolls sideways, a
   plain `<nav>` and not ARIA tabs. Selection is `MenuLink`'s, through
-  `page_helpers.ts`, except that `selected={false}` drops `aria-current`
-  too, for tabs that differ only in the query. `Tab` renders its own `<a>`,
-  since the wrapper that holds the close button carries `.selected` too
+  `page_helpers.ts`; `Tab` renders its own `<a>`, since the wrapper that holds
+  the close button carries `.selected` too. `Tab`'s `onclose` leaves removing
+  the tab to the caller, and `Tab` moves the focus from the close button to a
+  neighbor once it's gone, unless something else has the focus; a caller that
+  also navigates passes `goto` `reset: false`, or removes the tab after it.
+  `Tabs` wraps its children in an element as wide as they are, which its size
+  bindings measure for the fades and which holds the line under the bar, so a
+  layout class on the bar doesn't reach the tabs
 - `sidebar_state.svelte.ts` - `SidebarState`: `show_wide` and `show_narrow`
   are viewport-free (SSR-safe); `narrow` and `show` read the viewport and
   are for input handling and ARIA only. `enabled` comes from a getter

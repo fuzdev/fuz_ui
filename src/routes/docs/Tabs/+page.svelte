@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { tick } from 'svelte';
 	import { resolve } from '$app/paths';
 	import Code from '@fuzdev/fuz_code/Code.svelte';
 
@@ -36,16 +35,8 @@
 	// this page, so that the first click of a double click stays here
 	let preview: string | null = $state.raw(TOME_SLUG);
 
-	let editor_el: HTMLElement | undefined = $state.raw();
-	let reopen_el: HTMLElement | undefined = $state.raw();
-
-	const close = async (slug: string): Promise<void> => {
-		const index = opened.indexOf(slug);
+	const close = (slug: string): void => {
 		opened = opened.filter((s) => s !== slug);
-		await tick();
-		// the closed tab took the focus along, so it goes to the tab now in its place
-		const links = editor_el?.querySelectorAll<HTMLElement>('nav a');
-		(links?.[Math.min(index, links.length - 1)] ?? reopen_el)?.focus();
 	};
 	const reopen = (): void => {
 		opened = opened_initial;
@@ -86,7 +77,8 @@ import Tab from '@fuzdev/fuz_ui/Tab.svelte';`}
 		<TomeSectionHeader text="Many tabs" />
 		<p>
 			The bar stays one row and scrolls sideways, an edge fades while it hides tabs, and the
-			selected tab scrolls into view.
+			selected tab scrolls into view. A name too long for its tab is cut short, and shows whole in a
+			tooltip on hover and keyboard focus.
 		</p>
 		<Tabs label="component pages">
 			{#each slugs as slug (slug)}
@@ -99,8 +91,7 @@ import Tab from '@fuzdev/fuz_ui/Tab.svelte';`}
 		<p>
 			With <code>onclose</code> a tab has a close button, and <code>preview</code> makes its text
 			italic, for a tab that opening something else replaces. Other attributes go on the link, like
-			the <code>ondblclick</code> that keeps the preview here. Closing a tab here moves the focus to
-			the one that takes its place.
+			the <code>ondblclick</code> that keeps the preview here.
 		</p>
 		<Code
 			content={`<Tab
@@ -113,22 +104,41 @@ import Tab from '@fuzdev/fuz_ui/Tab.svelte';`}
 	{slug}
 </Tab>`}
 		/>
-		<div bind:this={editor_el}>
-			<Tabs label="opened pages">
-				{#each opened as slug (slug)}
-					<Tab
-						href={tome_to_pathname(slug)}
-						preview={slug === preview}
-						ondblclick={slug === preview ? () => (preview = null) : undefined}
-						onclose={() => close(slug)}
-						close_label="close {slug}"
-						data-sveltekit-reset="false"
-					>
-						{slug}
-					</Tab>
-				{/each}
-			</Tabs>
-			<button type="button" bind:this={reopen_el} onclick={reopen}>reopen the tabs</button>
-		</div>
+		<Tabs label="opened pages">
+			{#each opened as slug (slug)}
+				<Tab
+					href={tome_to_pathname(slug)}
+					preview={slug === preview}
+					ondblclick={slug === preview ? () => (preview = null) : undefined}
+					onclose={() => close(slug)}
+					close_label="close {slug}"
+					data-sveltekit-reset="false"
+				>
+					{slug}
+				</Tab>
+			{/each}
+		</Tabs>
+		<p><button type="button" onclick={reopen}>reopen the tabs</button></p>
+		<p>
+			<code>onclose</code> removes the tab, now, after a confirm, or not at all. When it does, the
+			focus goes from the close button to the next tab, or the one before, and stays put if it has
+			moved elsewhere. Closing the only tab leaves none to take it.
+		</p>
+		<p>
+			A navigation resets the focus, so to close the selected tab and go to another page, keep it
+			with <code>reset: false</code>, which keeps the page's scroll too:
+		</p>
+		<Code
+			lang="ts"
+			content={`const close = (slug: string): void => {
+	const next = to_neighbor(slug);
+	remove(slug);
+	if (slug !== selected) return;
+	void goto(next ? tome_to_pathname(next) : resolve('/docs'), { reset: false });
+};`}
+		/>
+		<p>
+			To start the new page at its top, await a plain <code>goto</code> and then remove the tab.
+		</p>
 	</TomeSection>
 </TomeContent>

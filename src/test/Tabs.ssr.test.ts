@@ -64,6 +64,9 @@ describe('Tabs', () => {
 		assert.include(nav, 'aria-label="porch pages"');
 		assert.include(nav, 'id="strip"');
 		assert.match(nav, /class="tabs mb_md\b/);
+		// nothing is measured yet, so CSS alone fades the end of a long bar
+		assert.match(nav, /\bunmeasured\b/);
+		assert.notMatch(nav, /\bhidden-/);
 		assert.notInclude(html, 'role=');
 		assert.strictEqual(html.match(/<a /g)?.length, 2);
 		assert.notInclude(html, '<button');
@@ -78,6 +81,11 @@ describe('Tabs', () => {
 		assert.include(link, 'title="the a page"');
 		assert.match(link, /class="tab-link text_50\b/);
 		assert.match(html, /<span class="tab[^"]*\bpreview\b/);
+	});
+
+	test('a link gets no description of its own', () => {
+		const html = render_tabs({ tabs: [{ text: 'a long name', href: '/a' }] });
+		assert.notInclude(html, 'aria-');
 	});
 
 	test('a close button is named once, by its label or the default text', () => {

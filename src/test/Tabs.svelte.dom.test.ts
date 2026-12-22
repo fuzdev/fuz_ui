@@ -1,18 +1,20 @@
 // @vitest-environment jsdom
 
 /**
- * Client-mount tests for `Tabs` and `Tab`: the close button and double click,
- * the fades, and the selected tab scrolling its bar. jsdom lays nothing out,
- * so the scroll tests stub the boxes the components read.
+ * Client-mount tests for `Tabs` and `Tab`: the close button and where the
+ * focus goes after it, the double click, the tooltip of a name cut short, the
+ * fades, and the selected tab scrolling its bar. jsdom lays nothing out, so
+ * the tests stub the boxes the components read.
  *
  * @module
  */
 
-import { describe, test, assert, vi, beforeEach, afterEach } from 'vitest';
-import { flushSync, mount, unmount } from 'svelte';
+import { describe, test, assert, vi, beforeAll, afterEach } from 'vitest';
+import { flushSync, mount, tick, unmount } from 'svelte';
 
 vi.mock('$app/state', () => ({ page: { url: new URL('https://fuz.dev/a') } }));
 
+import { tooltip } from '#lib/tooltip_state.svelte.ts';
 import TabsHarness from './TabsHarness.svelte';
 
 /** Each tab's stubbed width, in a bar `BAR_WIDTH` wide. */
@@ -20,22 +22,20 @@ const TAB_WIDTH = 100;
 const BAR_WIDTH = 250;
 const FADE_WIDTH = 30;
 
-let resized: () => void;
-let observed: Array<Element>;
+/** Reports a resize of `el`, to whatever measures it. */
+let resized: (el: Element) => void;
 
-beforeEach(() => {
-	observed = [];
+// once for the file, since Svelte makes one observer and keeps it
+beforeAll(() => {
 	class ResizeObserverMock {
-		constructor(callback: () => void) {
-			resized = callback;
+		constructor(callback: ResizeObserverCallback) {
+			resized = (el) => callback([{ target: el } as unknown as ResizeObserverEntry], this);
 		}
-		observe = (el: Element): void => {
-			observed.push(el);
-		};
+		observe = vi.fn();
 		unobserve = vi.fn();
 		disconnect = vi.fn();
 	}
-	vi.stubGlobal('ResizeObserver', ResizeObserverMock);
+	globalThis.ResizeObserver = ResizeObserverMock;
 });
 
 let cleanup: (() => Promise<void>) | undefined;
@@ -45,6 +45,7 @@ afterEach(async () => {
 	cleanup = undefined;
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
+	vi.useRealTimers();
 });
 
 const mount_tabs = (props: Record<string, unknown>): HTMLElement => {
@@ -61,8 +62,15 @@ const mount_tabs = (props: Record<string, unknown>): HTMLElement => {
 	return bar;
 };
 
+/** The element the bar's tabs are in, which is as wide as they are. */
+const to_content = (bar: HTMLElement): Element => {
+	const content = bar.firstElementChild;
+	assert.ok(content);
+	return content;
+};
+
 /** Lays the tabs out in a row, as the bar's scroll box holds them. */
-const stub_layout = (): void => {
+const stub_layout = (bar_width = BAR_WIDTH): void => {
 	const index = (el: Element): number =>
 		[...el.closest('nav')!.querySelectorAll('.tab')].indexOf(el);
 	const stub = (name: string, get: (el: HTMLElement) => unknown): void => {
@@ -75,9 +83,10 @@ const stub_layout = (): void => {
 	stub('offsetLeft', (el) => index(el) * TAB_WIDTH);
 	stub('offsetWidth', () => TAB_WIDTH);
 	stub('offsetParent', (el) => el.parentElement!.closest('nav'));
-	vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(BAR_WIDTH);
-	vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockImplementation(function (this: Element) {
-		return this.querySelectorAll('.tab').length * TAB_WIDTH;
+	vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(function (this: Element) {
+		return this.localName === 'nav'
+			? bar_width
+			: Math.max(bar_width, this.querySelectorAll('.tab').length * TAB_WIDTH);
 	});
 	const { getComputedStyle } = window;
 	vi.stubGlobal('getComputedStyle', (el: Element) =>
@@ -167,50 +176,258 @@ describe('Tab', () => {
 	});
 });
 
-describe('Tabs', () => {
-	const to_hidden = (bar: HTMLElement): { left: boolean; right: boolean } => {
-		flushSync();
+describe('the focus after a close', () => {
+	const names = ['a', 'b', 'c'];
+
+	/** A bar of closable tabs, with `close` to do what a press of a tab's close button would. */
+	const mount_closable = (
+		onclose: (name: string) => void,
+		tab_names = names
+	): { bar: HTMLElement; press: (name: string) => HTMLElement; remove: (name: string) => void } => {
+		const props = $state({
+			tabs: tab_names.map((text) => ({
+				text,
+				href: `/${text}`,
+				close_label: `close ${text}`,
+				onclose: () => onclose(text)
+			}))
+		});
+		const bar = mount_tabs(props);
 		return {
-			left: bar.classList.contains('hidden-left'),
-			right: bar.classList.contains('hidden-right')
+			bar,
+			press: (name) => {
+				const button = bar.querySelector<HTMLElement>(`[aria-label="close ${name}"]`);
+				assert.ok(button);
+				button.focus();
+				button.click();
+				return button;
+			},
+			remove: (name) => (props.tabs = props.tabs.filter((tab) => tab.text !== name))
 		};
 	};
 
-	test('an edge fades while tabs are hidden past it, as the bar scrolls', () => {
+	/** The tab whose link has the focus. */
+	const to_focused = (): string | undefined =>
+		document.activeElement?.matches('.tab-link')
+			? document.activeElement.textContent.trim()
+			: undefined;
+
+	const cases: Array<[label: string, closed: string, focused: string]> = [
+		['the first tab closed', 'a', 'b'],
+		['a middle tab closed', 'b', 'c'],
+		['the last tab closed', 'c', 'b']
+	];
+	test.each(cases)('%s', async (_label, closed, focused) => {
+		const { press, remove } = mount_closable((name) => remove(name));
+		press(closed);
+		await tick();
+		await tick();
+		assert.strictEqual(to_focused(), focused);
+	});
+
+	test('a tab scrolls into the bar, and not the page, as it takes the focus', async () => {
 		stub_layout();
-		const bar = mount_tabs({ tabs: to_tabs('') });
-		assert.deepEqual(to_hidden(bar), { left: false, right: true });
-		const scroll_to = (left: number): void => {
-			bar.scrollLeft = left;
-			bar.dispatchEvent(new Event('scroll'));
+		const { bar, press, remove } = mount_closable((name) => remove(name), [...names, 'd', 'e']);
+		const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+		press('c');
+		await tick();
+		await tick();
+		assert.strictEqual(to_focused(), 'd');
+		assert.deepEqual(focus.mock.lastCall, [{ preventScroll: true }]);
+		// `d` is third once `c` is gone
+		assert.strictEqual(bar.scrollLeft, 3 * TAB_WIDTH + FADE_WIDTH - BAR_WIDTH);
+	});
+
+	test('a refused close leaves the focus on the button', async () => {
+		const { press } = mount_closable(() => {});
+		const button = press('b');
+		await tick();
+		await tick();
+		assert.strictEqual(document.activeElement, button);
+	});
+
+	test('a delayed close, after a navigation that took the focus away', async () => {
+		const { press, remove } = mount_closable(() => {});
+		press('b').blur();
+		await tick();
+		assert.strictEqual(document.activeElement, document.body);
+		remove('b');
+		await tick();
+		await tick();
+		assert.strictEqual(to_focused(), 'c');
+	});
+
+	test('the focus stays with whatever else has it', async () => {
+		const input = document.createElement('input');
+		document.body.append(input);
+		const { bar, press, remove } = mount_closable(() => {});
+		press('b');
+		input.focus();
+		remove('b');
+		await tick();
+		await tick();
+		assert.strictEqual(bar.querySelectorAll('.tab').length, 2);
+		assert.strictEqual(document.activeElement, input);
+		input.remove();
+	});
+
+	test('a confirm that goes in the same update as the tab', async () => {
+		const confirm = document.createElement('button');
+		document.body.append(confirm);
+		const { press, remove } = mount_closable(() => {});
+		press('b');
+		confirm.focus();
+		remove('b');
+		flushSync();
+		confirm.remove();
+		await tick();
+		assert.strictEqual(to_focused(), 'c');
+	});
+
+	test('a press that left the focus elsewhere, as in Safari, moves none', async () => {
+		const { bar, remove } = mount_closable((name) => remove(name));
+		bar.querySelector<HTMLElement>('[aria-label="close b"]')?.click();
+		await tick();
+		await tick();
+		assert.strictEqual(bar.querySelectorAll('.tab').length, 2);
+		assert.strictEqual(document.activeElement, document.body);
+	});
+
+	test('the only tab closed focuses nothing, not a tab of another bar', async () => {
+		const target = document.createElement('div');
+		document.body.append(target);
+		const other = mount(TabsHarness, {
+			target,
+			props: { label: 'other', tabs: [{ text: 'x', href: '/x' }] }
+		});
+		const { bar, press, remove } = mount_closable((name) => remove(name), ['a']);
+		press('a');
+		await tick();
+		await tick();
+		assert.isNull(bar.querySelector('.tab'));
+		assert.strictEqual(document.activeElement, document.body);
+		await unmount(other);
+		target.remove();
+	});
+});
+
+describe('the tooltip of a name', () => {
+	/** Hovers the one tab's link past the tooltip's delay, and returns the tooltip that shows. */
+	const hover = async (tab: Record<string, unknown>, cut: boolean): Promise<Element | null> => {
+		vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(TAB_WIDTH);
+		vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(
+			cut ? TAB_WIDTH + 1 : TAB_WIDTH
+		);
+		const bar = mount_tabs({ tabs: [{ text: 'a long name', href: '/b', ...tab }] });
+		await tick(); // Svelte adds pointer listeners in a microtask
+		const link = bar.querySelector('a');
+		assert.ok(link);
+		vi.useFakeTimers();
+		link.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+		vi.advanceTimersByTime(10_000);
+		flushSync();
+		vi.useRealTimers();
+		return document.querySelector('.tooltip:not([hidden])');
+	};
+
+	test('cut short, it shows whole, and to the eye alone', async () => {
+		const shown = await hover({}, true);
+		assert.ok(shown);
+		assert.strictEqual(shown.textContent, 'a long name');
+		assert.strictEqual(shown.getAttribute('aria-hidden'), 'true');
+		// the link's own text is its name, so nothing repeats it
+		assert.deepEqual(document.querySelector('a.tab-link')?.getAttributeNames().sort(), [
+			'class',
+			'href'
+		]);
+	});
+
+	test('a name that fits shows none', async () => {
+		assert.isNull(await hover({}, false));
+	});
+
+	test("the caller's `title` takes its place", async () => {
+		assert.isNull(await hover({ title: 'the b page' }, true));
+	});
+
+	test("the caller's `tooltip` takes its place", async () => {
+		const shown = await hover(tooltip('the b page') as Record<string, unknown>, true);
+		assert.strictEqual(shown?.textContent, 'the b page');
+		assert.strictEqual(document.querySelectorAll('.tooltip').length, 1);
+	});
+});
+
+describe('Tabs', () => {
+	/** Which ends of the bar fade. The start is the right end when right to left. */
+	const to_hidden = (bar: HTMLElement): { start: boolean; end: boolean } => {
+		flushSync();
+		return {
+			start: bar.classList.contains('hidden-start'),
+			end: bar.classList.contains('hidden-end')
 		};
-		scroll_to(100);
-		assert.deepEqual(to_hidden(bar), { left: true, right: true });
-		scroll_to(5 * TAB_WIDTH - BAR_WIDTH);
-		assert.deepEqual(to_hidden(bar), { left: true, right: false });
-	});
+	};
 
-	test('right to left, `scrollLeft` counts down from the right end', () => {
-		stub_layout();
-		const bar = mount_tabs({ tabs: to_tabs(''), dir: 'rtl' });
-		assert.deepEqual(to_hidden(bar), { left: true, right: false });
-		bar.scrollLeft = BAR_WIDTH - 5 * TAB_WIDTH;
+	const scroll_to = (bar: HTMLElement, left: number): void => {
+		bar.scrollLeft = left;
 		bar.dispatchEvent(new Event('scroll'));
-		assert.deepEqual(to_hidden(bar), { left: false, right: true });
+	};
+
+	const direction_cases: Array<[dir: 'ltr' | 'rtl', sign: number]> = [
+		['ltr', 1],
+		// `scrollLeft` counts down from the right end
+		['rtl', -1]
+	];
+	test.each(direction_cases)('%s, an end fades while tabs are hidden past it', (dir, sign) => {
+		stub_layout();
+		const bar = mount_tabs({ tabs: to_tabs(''), dir });
+		assert.deepEqual(to_hidden(bar), { start: false, end: true });
+		scroll_to(bar, sign * 100);
+		assert.deepEqual(to_hidden(bar), { start: true, end: true });
+		scroll_to(bar, sign * (5 * TAB_WIDTH - BAR_WIDTH));
+		assert.deepEqual(to_hidden(bar), { start: true, end: false });
+		// a browser that bounces scrolls past the start
+		scroll_to(bar, sign * -20);
+		assert.deepEqual(to_hidden(bar), { start: false, end: true });
 	});
 
-	test('the fades follow a resize and a removed tab', async () => {
+	test('the start fades from the mount when the selected tab scrolled the bar', () => {
+		stub_layout();
+		const bar = mount_tabs({ tabs: to_tabs('e') });
+		// no scroll event has fired, and jsdom scrolls past the end where a browser stops
+		assert.deepEqual(to_hidden(bar), { start: true, end: false });
+	});
+
+	test('the fades follow a resize and a removed tab', () => {
 		stub_layout();
 		const props = $state({ tabs: to_tabs('') });
 		const bar = mount_tabs(props);
+		scroll_to(bar, 100);
+		assert.deepEqual(to_hidden(bar), { start: true, end: true });
 		props.tabs = props.tabs.slice(0, 2);
 		flushSync();
-		await Promise.resolve(); // the mutation observer's microtask
-		assert.deepEqual(to_hidden(bar), { left: false, right: false });
+		resized(to_content(bar));
+		// before the scroll event of the browser's own clamp
+		assert.deepEqual(to_hidden(bar), { start: false, end: false });
 
-		vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(TAB_WIDTH);
-		assert.deepEqual(observed, [bar]);
-		resized();
-		assert.deepEqual(to_hidden(bar), { left: false, right: true });
+		scroll_to(bar, 0);
+		vi.restoreAllMocks();
+		stub_layout(TAB_WIDTH);
+		resized(bar);
+		resized(to_content(bar));
+		assert.deepEqual(to_hidden(bar), { start: false, end: true });
+	});
+
+	test("the caller's onscroll is called too", () => {
+		stub_layout();
+		const onscroll = vi.fn();
+		const bar = mount_tabs({ tabs: to_tabs(''), onscroll });
+		scroll_to(bar, 100);
+		assert.strictEqual(onscroll.mock.calls.length, 1);
+		assert.deepEqual(to_hidden(bar), { start: true, end: true });
+	});
+
+	test('the fade that needs no script goes once the bar is measured', () => {
+		stub_layout();
+		assert.isFalse(mount_tabs({ tabs: to_tabs('') }).classList.contains('unmeasured'));
 	});
 });
