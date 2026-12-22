@@ -3,23 +3,27 @@ import { deep_equal } from '@fuzdev/fuz_util/deep_equal.ts';
 
 export interface IntersectParams {
 	/**
-	 * Called when the element enters or leaves the viewport until disconnected.
+	 * Called when observing starts, with whether the element is in view, and then when it
+	 * enters or leaves, until the observer disconnects. With a list of thresholds in
+	 * `options`, each one crossed is a call too.
 	 */
 	onintersect?: OnIntersect;
 	/**
-	 * Called when the attachment's observer is disconnected,
-	 * either by the user calling disconnect or the attachment being destroyed.
+	 * Called when the observer disconnects: by `disconnect`, by `count`, for new `options`,
+	 * or as the attachment is destroyed. Not called when `get_params` turns nullish.
 	 */
 	ondisconnect?: OnDisconnect;
 	/**
-	 * A value of `1` disconnects after `el` enters and leaves the viewport one time,
-	 * similar to 'once' for an event.
-	 * `0` disables and `undefined` or a negative number like `-1` never disconnects.
+	 * How many times the element enters and leaves before the observer disconnects. `1` is
+	 * similar to `once` for an event, `0` disables the attachment, and `undefined` or a
+	 * negative number never disconnects. Every report with the element in view counts, so a
+	 * list of thresholds gets there sooner. If `get_params` reruns after the count is
+	 * reached, or after a `disconnect`, observing starts over.
 	 */
 	count?: number;
 	/**
-	 * Same as the `options` param to
-	 * [`IntersectionObserver`](https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver/IntersectionObserver#options)
+	 * The options for the `IntersectionObserver`, whose `root` replaces the viewport:
+	 * https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver/IntersectionObserver#options
 	 */
 	options?: IntersectionObserverInit;
 }
@@ -27,10 +31,14 @@ export interface IntersectParams {
 export type IntersectParamsOrCallback = OnIntersect | IntersectParams;
 
 /**
- * Creates an attachment that observes element viewport intersection.
- * Uses the lazy function pattern to optimize reactivity:
- * callbacks can update without recreating the observer, preserving state.
- * @param get_params - function that returns callback, params object, or nullish to disable
+ * Creates an attachment that observes when its element enters and leaves the viewport.
+ *
+ * `get_params` is read in an effect, so state in it is followed. New callbacks and a new
+ * `count` keep the observer and what it has counted. New `options`, compared by deep
+ * equality, replace the observer and start the count over.
+ *
+ * @param get_params - returns a callback for `onintersect` alone, a params object, or
+ * nullish to disable
  */
 export const intersect =
 	(
@@ -133,8 +141,10 @@ export const intersect =
 // TODO how to forward generic `el` type?
 export type OnIntersect = (state: IntersectState) => void;
 
+/** What `onintersect` gets. */
 export interface IntersectState {
 	intersecting: boolean;
+	/** How many earlier reports had the element in view, so `0` when it first enters. */
 	intersections: number;
 	el: HTMLElement | SVGElement;
 	observer: IntersectionObserver;
@@ -146,6 +156,10 @@ export type OnDisconnect = (state: DisconnectState) => void;
 
 export interface DisconnectState {
 	intersecting: boolean;
+	/**
+	 * How many reports had the element in view. A `disconnect` called in `onintersect` leaves
+	 * out the current one.
+	 */
 	intersections: number;
 	el: HTMLElement | SVGElement;
 	observer: IntersectionObserver;

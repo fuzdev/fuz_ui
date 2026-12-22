@@ -1,16 +1,13 @@
+<!--
+@component
+
+A contextmenu entry's icon: a string as text, `SvgData` as an `Svg`, or a snippet.
+-->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
 	import type { SvgData } from './svg.ts';
 	import Svg from './Svg.svelte';
-
-	/**
-	 * Renders a contextmenu entry's `icon` value, shared by `ContextmenuEntry`,
-	 * `ContextmenuSubmenu`, and `ContextmenuLinkEntry`. Renders nothing when
-	 * `icon` is `undefined`.
-	 *
-	 * @module
-	 */
 
 	const {
 		icon

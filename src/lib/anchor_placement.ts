@@ -1,71 +1,26 @@
 /**
  * Holds an element against an anchor element, in the top layer.
  *
- * `place_at_anchor` is the placement beneath `Popover` and `TooltipState`.
- * It shows its element as a `popover="manual"`, so it paints over everything
- * else, a modal `<dialog>` included, and no ancestor's `overflow` clips it,
- * then positions it `fixed` against the anchor from the geometry in
- * `position_helpers.ts`. It measures on every frame while attached, so the
- * element follows its anchor through a scroll, a resize, or the page's own
- * layout. It takes the other side when its own has no room, and slides along
- * its side as far as it takes to stay in the viewport.
+ * `place_at_anchor` measures on every frame while attached, so the element follows its
+ * anchor through a scroll, a resize, or the page's own layout. The element takes the
+ * opposite side when it doesn't fit on its own and that one has more room, and slides along
+ * its side to stay in the viewport. The geometry is in `position_helpers.ts`.
  *
- * It behaves as CSS anchor positioning does
- * (https://drafts.csswg.org/css-anchor-position-1/, the editor's draft),
- * which is what would replace it:
+ * It's modeled on CSS anchor positioning (https://drafts.csswg.org/css-anchor-position-1/),
+ * which could replace it:
  *
- * - The element's own `margin` is the space kept around it: the gap between
- *   it and the anchor, and between it and the viewport's edges when it
- *   slides. So a gap is CSS, `margin: var(--space_xs)` or a class.
- * - On the other side, the margins on that axis trade places, as
- *   `flip-block` has them, so a gap declared toward the anchor stays toward
- *   it.
- * - A margin also holds an aligned edge off the anchor's: with `align`
- *   `start`, the element starts its margin in from where the anchor does.
+ * - The element's own `margin` is its gap from the anchor, and from the viewport's edges
+ *   when it slides. Set it in CSS: `margin: var(--space_xs)` or a class.
+ * - On the opposite side, the margins of that axis trade places, as `flip-block` has them,
+ *   so a gap declared toward the anchor stays toward it.
+ * - A margin also insets an aligned edge: with `align` at `start`, the element starts its
+ *   margin in from the anchor's start.
  *
- * The element hangs from the part of the anchor that's in view: an ancestor
- * that clips the anchor (a scrolling list, say) can cover some of it, and
- * once none is left, or the anchor leaves the document, the element is
- * hidden (`visibility`) until some returns.
- *
- * Nothing limits the element's size. The room it has is published on it as
- * `--anchor_available_width` and `--anchor_available_height`, for content
- * that can outgrow the viewport: `max-height:
- * var(--anchor_available_height)` with an `overflow` keeps it in view, on
- * whichever side has the room.
- *
- * The attachment owns the element's `position`, `top`, `right`, `bottom`,
- * `left`, `z-index`, `transform-origin`, and `visibility`, and its `width`
- * and `height` at `overlay`. The rest of the browser's `[popover]` style
- * still applies to the element (a border, padding, `overflow: auto`, the
- * canvas colors): reset what you don't set, as `PopoverButton` and `Tooltip`
- * do for theirs. The top layer doesn't lift inertness, so an element anchored
- * inside a modal `<dialog>` belongs inside it too, or it can't be clicked.
- *
- * Without the Popover API the element stays in the page at `z-index: 10`,
- * placed the same way, where a transformed ancestor would throw off its
- * `fixed` position and a modal `<dialog>` covers it.
- *
- * @example
- * ```svelte
- * <script lang="ts">
- * 	import {place_at_anchor} from '@fuzdev/fuz_ui/anchor_placement.ts';
- *
- * 	let anchor: HTMLElement | undefined = $state.raw();
- * 	let open = $state.raw(false);
- * </script>
- *
- * <button type="button" bind:this={anchor} onclick={() => (open = !open)}>toggle</button>
- * {#if open}
- * 	<div
- * 		class="pane p_md"
- * 		style:margin="var(--space_xs)"
- * 		{@attach place_at_anchor(() => ({anchor, position: 'right'}))}
- * 	>
- * 		beside the button
- * 	</div>
- * {/if}
- * ```
+ * Nothing limits the element's height. Its width is the `fit-content` of the browser's
+ * `[popover]` style, which wraps text at the viewport's edge. Set `width: max-content` to
+ * have it slide instead. The room on its side, less its margins, is set on it
+ * as `--anchor_available_width` and `--anchor_available_height`. Content that can outgrow
+ * the viewport takes a `max-height` of `var(--anchor_available_height)` with an `overflow`.
  *
  * @module
  */
@@ -82,21 +37,22 @@ import {
 	box_intersect
 } from './position_helpers.ts';
 
-/**
- * What `place_at_anchor` reads on every frame.
- */
+/** What `place_at_anchor` reads on every frame. */
 export interface AnchorPlacementOptions {
-	/** The element to hold the content against; the content is hidden while there's none. */
+	/**
+	 * The element to hold the content against. The content is hidden while there's none, and
+	 * while its box has no area, as with `display: contents`.
+	 */
 	anchor: Element | null | undefined;
 	/**
-	 * The side of the anchor the content sits on; it takes the opposite side
-	 * when this one has no room.
+	 * The side of the anchor the content sits on. Content that doesn't fit there takes the
+	 * opposite side when that one has more room.
 	 * @default 'bottom'
 	 */
 	position?: Position | undefined;
 	/**
-	 * How the content lines up along that side; it slides from there as far
-	 * as it takes to stay in view.
+	 * How the content lines up along its side of the anchor, before it slides to stay in
+	 * view.
 	 * @default 'center'
 	 */
 	align?: Alignment | undefined;
@@ -122,7 +78,7 @@ interface ClippingAncestor {
 	clips_y: boolean;
 }
 
-/** Whether `element` is in the top layer. A browser that doesn't know the selectors has none. */
+/** Whether `element` is in the top layer, `false` in a browser that lacks either selector. */
 const is_in_top_layer = (element: Element): boolean => {
 	try {
 		return element.matches(':modal, :popover-open');
@@ -131,7 +87,10 @@ const is_in_top_layer = (element: Element): boolean => {
 	}
 };
 
-/** The properties that make an element the containing block of all its descendants, unless `none`. */
+/**
+ * The properties that make an element the containing block of its `fixed` and `absolute`
+ * descendants, unless `none`.
+ */
 const CONTAINING_PROPERTIES = [
 	'transform',
 	'translate',
@@ -146,10 +105,10 @@ const will_change = (style: CSSStyleDeclaration): Array<string> =>
 	style.getPropertyValue('will-change').split(/,\s*/);
 
 /**
- * Whether an element of `style` is the containing block of the `absolute` and
- * `fixed` descendants it's nearest to, whatever its own `position`: from
- * CSS Transforms, Filter Effects, Containment, and Will Change, the editor's
- * drafts (https://drafts.csswg.org/css-position-3/#def-cb lists where).
+ * Whether an element with this computed `style` is a containing block for its `fixed` and
+ * `absolute` descendants whatever its own `position`. CSS Transforms, Filter Effects,
+ * Containment, and Will Change each add cases
+ * (https://drafts.csswg.org/css-position-3/#def-cb).
  */
 const contains_fixed = (style: CSSStyleDeclaration): boolean =>
 	CONTAINING_PROPERTIES.some((property) => {
@@ -217,9 +176,9 @@ const to_clip_box = ({ element, clips_x, clips_y }: ClippingAncestor): BoxEdges 
 };
 
 /**
- * Whether content placed by `place_at_anchor` is hidden because its anchor is
- * out of view or gone, or because what it's inside is. For what acts on the content being shown, like a
- * listener for Escape.
+ * Whether content placed by `place_at_anchor` is hidden, because its anchor is out of view or gone,
+ * or because something it's inside has `visibility: hidden`. `false` for no element. A key handler
+ * checks it, so content nobody sees doesn't take the key.
  *
  * @param element - the element `place_at_anchor` is attached to
  */
@@ -230,16 +189,52 @@ export const anchored_is_out_of_view = (element: HTMLElement | null | undefined)
 const to_pixels = (value: string): number => parseFloat(value) || 0;
 
 /**
- * Creates an attachment that shows its element in the top layer and holds it
- * against an anchor for as long as it's attached.
+ * Creates an attachment that shows its element in the top layer and holds it against an
+ * anchor for as long as it's attached. The module comment describes where the element goes.
  *
- * The options are read through a getter on every frame, outside any effect,
- * so reactive state in them repositions the element without rerunning the
- * attachment. Detaching stops the measuring and leaves the element where it
- * is, still shown, so an outro transition plays in place; hiding an element
- * that outlives its placement is the caller's (`hidePopover()`).
+ * The element is shown as a popover, `popover="manual"` unless it has the attribute
+ * already. It paints over the page, an open modal `<dialog>` included, and no ancestor's
+ * `overflow` clips it. It hangs from the part of the anchor in view, and is hidden
+ * (`visibility`) while there is none.
  *
- * @param get_options - the anchor and where to sit against it
+ * An element anchored inside a modal `<dialog>` must render inside it too. The dialog makes
+ * everything outside it inert, the top layer included, so it couldn't be clicked.
+ *
+ * The browser's `[popover]` style applies to the element: a border, padding,
+ * `overflow: auto`, and the canvas colors. Reset what you don't set, as `PopoverButton` and
+ * `Tooltip` do. The attachment owns the inline `position`, `top`, `right`, `bottom`,
+ * `left`, `z-index`, `transform-origin`, and `visibility`, and at `overlay` the `width` and
+ * `height`.
+ *
+ * The options are read through a getter on every frame, outside any effect, so reactive
+ * state in them moves the element without rerunning the attachment. Detaching stops the
+ * measuring and leaves the element where it is, still shown, so an outro transition plays
+ * in place. Hiding an element that outlives its placement is the caller's
+ * (`hidePopover()`).
+ *
+ * Without the Popover API the element stays in the page at `z-index: 10`, where a
+ * transformed ancestor displaces it and a modal `<dialog>` covers it.
+ *
+ * @example
+ * ```svelte
+ * <script lang="ts">
+ * 	import {place_at_anchor} from '@fuzdev/fuz_ui/anchor_placement.ts';
+ *
+ * 	let anchor: HTMLElement | undefined = $state.raw();
+ * 	let open = $state.raw(false);
+ * </script>
+ *
+ * <button type="button" bind:this={anchor} onclick={() => (open = !open)}>toggle</button>
+ * {#if open}
+ * 	<div
+ * 		class="pane p_md"
+ * 		style:margin="var(--space_xs)"
+ * 		{@attach place_at_anchor(() => ({anchor, position: 'right'}))}
+ * 	>
+ * 		beside the button
+ * 	</div>
+ * {/if}
+ * ```
  */
 export const place_at_anchor =
 	(get_options: () => AnchorPlacementOptions): Attachment<HTMLElement> =>

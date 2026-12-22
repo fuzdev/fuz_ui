@@ -22,6 +22,7 @@
 		icon?: SvgData | string | Snippet;
 		children?: Snippet; // TODO @many rethink this API
 		disabled?: boolean;
+		/** The `rel` of a link to another site. Others get none. */
 		external_rel?: string;
 	} = $props();
 
@@ -74,11 +75,8 @@
 		{rel}
 		onclick={disabled ? undefined : () => contextmenu.close()}
 		oncontextmenu={(e) => {
-			// Stop propagation to prevent the window handler from opening another Fuz contextmenu.
-			// Without this, the event would bubble to the window handler, which calls
-			// `contextmenu_query_params` (contextmenu_state.svelte.ts:410), which auto-detects
-			// `<a>` tags and reopens the Fuz contextmenu instead of showing the browser's native menu.
-			// Allow default behavior to show the browser's native contextmenu for the link.
+			// Stop propagation so another root's handler doesn't open its own menu for this `<a>`.
+			// The default stays, so the native contextmenu shows.
 			e.stopPropagation();
 		}}
 		onmouseenter={disabled

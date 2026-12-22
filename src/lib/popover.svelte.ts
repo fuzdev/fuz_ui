@@ -1,49 +1,72 @@
 /**
- * Popover state class with trigger and content attachments.
+ * Popover state class with trigger and content attachments. For a button that toggles one,
+ * see `PopoverButton`.
  *
- * `Popover` manages visibility, placement, outside-click and Escape
- * dismissal, and ARIA attributes. Its `trigger` and `content` attachments
- * wire up the two elements via Svelte's `{@attach}` directive.
+ * Escape closes a visible popover and, when the focus was inside its content, returns it to
+ * the trigger. With several visible, only the newest closes, and one that's out of view
+ * with its trigger is passed over. Closing on Escape prevents the default, so an enclosing
+ * layer like an `AppShell` overlay stays open. An Escape that another listener prevented is
+ * left alone. A tooltip showing inside the content hides on the same Escape, and a
+ * contextmenu open over it takes the key first, so the popover closes on the next. While a
+ * modal is open, a popover outside it leaves Escape to the modal, and one inside it still
+ * closes first.
  *
- * While visible, the trigger carries `aria-expanded="true"` and
- * `aria-controls` naming the content (cleared on hide, when the content
- * element typically leaves the DOM). The content gets `role="dialog"` unless
- * it already has a role, and is named by the trigger (`aria-labelledby`)
- * unless it already has a name.
+ * A click outside the trigger and the content closes the popover, after the click has run
+ * its course, so another element's `onclick` can `show`, `hide`, or `toggle` it. A click
+ * that a listener on the page swallows still counts, and one on content that it removes is
+ * still inside. A press that starts inside and ends outside, like a drag that selects text,
+ * leaves the popover open.
  *
- * Escape closes a visible popover and, when focus was inside the content,
- * returns it to the trigger. Each visible popover listens on `document` in
- * the bubble phase and only the newest handles the key, so one Escape closes
- * one layer. One that's out of view with its trigger is passed over. It
- * prevents the default so an enclosing layer (an `AppShell` overlay) stays
- * open; an already-prevented Escape is left alone. A tooltip showing inside
- * the content hides on the same Escape, and a contextmenu open over it takes
- * the key first, so the popover closes on the next. While a modal (`:modal`) is open, a
- * popover outside it leaves Escape to the modal; a popover inside the modal
- * still closes first.
+ * @module
+ */
+
+import { untrack } from 'svelte';
+import type { Attachment } from 'svelte/attachments';
+import { on } from 'svelte/events';
+import { swallow } from '@fuzdev/fuz_util/dom.ts';
+
+import type { Position, Alignment } from './position_helpers.ts';
+import { anchored_is_out_of_view, place_at_anchor } from './anchor_placement.ts';
+import { create_client_id } from './helpers.ts';
+import { modal_excludes } from './top_layer.ts';
+
+/**
+ * The popovers listening for Escape, oldest first. Only the last one that can take the key
+ * handles it. Each enters on show and leaves on hide.
+ */
+const escape_stack: Array<Popover> = [];
+
+export interface PopoverOptions {
+	/**
+	 * The side of the trigger the content sits on. Content that doesn't fit there takes the
+	 * opposite side when that one has more room.
+	 * @default 'bottom'
+	 */
+	position?: Position | undefined;
+	/**
+	 * How the content lines up along its side of the trigger.
+	 * @default 'center'
+	 */
+	align?: Alignment | undefined;
+	/**
+	 * Whether the popover can't open.
+	 * @default false
+	 */
+	disabled?: boolean | undefined;
+}
+
+/**
+ * A popover's state, with the `trigger` and `content` attachments that wire its two
+ * elements. The module comment describes how it closes.
  *
- * A click outside the trigger and the content closes it, once the click has
- * run its course, so another element's `onclick` can `show`, `hide`, or
- * `toggle` it. It's judged as it starts, so a click counts even where a
- * listener swallows it, and one on content that it removes is still inside. A
- * press that starts inside and ends outside, like a drag that selects text,
- * leaves it open.
+ * Render the content element only while `visible`, and beside the trigger, so it's inside
+ * whatever modal `<dialog>` the trigger is in. `place_at_anchor` holds it against the
+ * trigger in the top layer. The element's own CSS does the rest: its `margin` is the gap
+ * from the trigger, and the browser's `[popover]` style applies unless you reset it.
+ * Content that can outgrow the viewport takes a `max-height` (see `anchor_placement.ts`).
  *
- * The content is held against the trigger by `place_at_anchor`: in the top
- * layer, as a `popover="manual"`, so it paints over everything else and no
- * ancestor's `overflow` clips it, and following the trigger while open. It
- * sits at `position`, unless that side has no room and the opposite side
- * does: then it sits there. It lines up at `align`, and slides along its
- * side as far as it takes to stay in the viewport.
- *
- * The content element's own CSS does the rest, as `anchor_placement.ts`
- * describes: its `margin` is the gap from the trigger and from the
- * viewport's edges, the browser's `[popover]` style applies to it unless
- * reset, and content that can outgrow the viewport takes a `max-height` of
- * `var(--anchor_available_height)` with an `overflow`. Render it beside the
- * trigger, so it's inside whatever modal `<dialog>` the trigger is in.
- *
- * For the common button + popover pattern, see `PopoverButton`.
+ * The settings are reactive, so markup can read and bind them. `visible` is read-only:
+ * `show`, `hide`, and `toggle` change it, since the listeners and the ARIA move with it.
  *
  * @example
  * ```svelte
@@ -71,61 +94,9 @@
  * 	}
  * </style>
  * ```
- *
- * @module
- */
-
-import { untrack } from 'svelte';
-import type { Attachment } from 'svelte/attachments';
-import { on } from 'svelte/events';
-import { swallow } from '@fuzdev/fuz_util/dom.ts';
-
-import type { Position, Alignment } from './position_helpers.ts';
-import { anchored_is_out_of_view, place_at_anchor } from './anchor_placement.ts';
-import { create_client_id } from './helpers.ts';
-import { modal_excludes } from './top_layer.ts';
-
-/**
- * The popovers listening for Escape, oldest first — only the last one that
- * can take it handles it. Each enters on show (or on content attach while visible) and leaves on
- * hide or content teardown.
- */
-const escape_stack: Array<Popover> = [];
-
-/**
- * Options for a `Popover`.
- */
-export interface PopoverOptions {
-	/**
-	 * The side of the trigger the content sits on; it takes the opposite side
-	 * when this one has no room.
-	 * @default 'bottom'
-	 */
-	position?: Position | undefined;
-	/**
-	 * How the content lines up along that side.
-	 * @default 'center'
-	 */
-	align?: Alignment | undefined;
-	/**
-	 * Whether the popover can't open.
-	 * @default false
-	 */
-	disabled?: boolean | undefined;
-}
-
-/**
- * Class that manages a popover's state: whether it's visible and where it
- * sits, with the `trigger` and `content` attachments that wire the two
- * elements. The module comment describes the behavior.
- *
- * `visible` and the settings are reactive, so markup can read and bind them.
- * `visible` is only read: `show`, `hide`, and `toggle` change it, since
- * the listeners and the ARIA move with it.
  */
 export class Popover {
 	#visible = $state.raw(false);
-	/** Whether the popover is showing. */
 	get visible(): boolean {
 		return this.#visible;
 	}
@@ -138,13 +109,13 @@ export class Popover {
 	#shown = false;
 
 	/**
-	 * The side of the trigger the content sits on; it takes the opposite side
-	 * when this one has no room. Like `align`, setting it moves visible
+	 * The side of the trigger the content sits on. Content that doesn't fit there takes the
+	 * opposite side when that one has more room. Like `align`, setting it moves visible
 	 * content on the next frame.
 	 */
 	position: Position = $state.raw()!;
 
-	/** How the content lines up along that side. */
+	/** How the content lines up along its side of the trigger. */
 	align: Alignment = $state.raw()!;
 
 	#disabled: boolean = $state.raw()!;
@@ -175,11 +146,9 @@ export class Popover {
 	}
 
 	/**
-	 * Shows the popover, or keeps it open in the `onclick` of an element outside
-	 * it, whose click would close it. No-ops otherwise when already visible, and
-	 * when `disabled`.
-	 *
-	 * @mutates `this`
+	 * Shows the popover. On one that's already open, this cancels the close that a click
+	 * underway would cause, so an `onclick` outside it can keep it open. No-ops when
+	 * `disabled`.
 	 */
 	show(): void {
 		this.#cancel_outside_click();
@@ -190,11 +159,6 @@ export class Popover {
 		this.#update_trigger_aria();
 	}
 
-	/**
-	 * Hides the popover. No-ops when already hidden.
-	 *
-	 * @mutates `this`
-	 */
 	hide(): void {
 		if (!this.#shown) return;
 		this.#shown = false;
@@ -203,12 +167,7 @@ export class Popover {
 		this.#update_trigger_aria();
 	}
 
-	/**
-	 * Toggles the popover, or sets it to the given value.
-	 *
-	 * @param visible - desired visibility (defaults to the inverse of current)
-	 * @mutates `this`
-	 */
+	/** Toggles the popover, or shows it for `true` and hides it for `false`. */
 	toggle(visible = !this.#shown): void {
 		if (visible) {
 			this.show();
@@ -218,10 +177,10 @@ export class Popover {
 	}
 
 	/**
-	 * Attachment for the element that opens and closes the popover on click,
-	 * and carries `aria-expanded` and `aria-controls`. Its listener swallows
-	 * the click, so the element's own `onclick` never runs. Detaching it hides
-	 * the popover, unless another takes its place at once.
+	 * Attachment for the element that opens and closes the popover on click. It gets
+	 * `aria-expanded`, and while the content shows, `aria-controls`. The listener swallows
+	 * the click, so an `onclick` of the element's own never runs. Detaching it hides the
+	 * popover, unless another trigger takes its place at once.
 	 */
 	trigger: Attachment<HTMLElement> = (node) => {
 		this.#trigger_element = node;

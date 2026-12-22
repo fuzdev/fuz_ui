@@ -1,3 +1,14 @@
+<!--
+@component
+
+The default content surface for `Dialog`: a fuz_css `.pane` card with a close button in its
+top-right corner, and a `gutter` around it where a press dismisses the dialog. It must be
+inside a `Dialog`, and throws elsewhere.
+
+The surface has no layout of its own, so children stack as blocks. Pass a `class` for one,
+like `box` for a centered column or `column` for an uncentered one. It has
+`position: relative`, so absolutely positioned content in `children` anchors to it.
+-->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes, SvelteHTMLElements } from 'svelte/elements';
@@ -6,28 +17,6 @@
 	import { icon_close } from './icons.ts';
 	import Svg from './Svg.svelte';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
-
-	/**
-	 * The default content surface for `Dialog`: a fuz_css `.pane` card with a
-	 * `gutter` margin (the dismiss zone), centered in the viewport by `Dialog`'s
-	 * own layout. It reads `close` from `dialog_context` (set by `Dialog`) and
-	 * passes it to `children`, so content can close the dialog without the consumer
-	 * threading `close` down from `Dialog`'s own `children` snippet.
-	 *
-	 * Must be rendered inside a `Dialog`, with which it registers its surface, so
-	 * click-outside-to-close treats presses inside the card as inside regardless of
-	 * classes -- `pane={false}` works without further setup.
-	 *
-	 * By default it renders a `close_button` floating just outside the surface's
-	 * top-right corner. The surface is a containing block (`position: relative`) for
-	 * that button and any absolutely-positioned content in `children`.
-	 *
-	 * The surface has no layout of its own -- it's a plain block, so children flow
-	 * top-to-bottom in normal document order. Pass `class` through (e.g. `box` for a
-	 * centered column, `column` for an uncentered one) to add one.
-	 *
-	 * @module
-	 */
 
 	const {
 		padding = 'var(--space_xl)',
@@ -39,63 +28,45 @@
 		...rest
 	}: Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
 		/**
-		 * The content surface's padding, set as an inline style. Defaults to
-		 * `var(--space_xl)` for a comfortable gutter between the card edge and its
-		 * content. Set to `''` or `'0'` for no padding (e.g. a flush image or a
-		 * surface that manages its own spacing).
+		 * The surface's padding. Set to `''` or `'0'` for none, like for a flush image or
+		 * content that has its own.
 		 * @default 'var(--space_xl)'
 		 */
 		padding?: string;
 		/**
-		 * Whether to apply the fuz_css `.pane` card class to the content surface --
-		 * its opaque background, shadow, and rounded corners. `true` (the default) is
-		 * the standard dialog card; `false` gives a chromeless surface. Either way the
-		 * surface registers with `Dialog`, so click-outside-to-close keeps working.
+		 * Whether the surface has the fuz_css `.pane` class, with its opaque background,
+		 * shadow, and rounded corners. A press inside the surface doesn't dismiss the dialog
+		 * either way.
 		 * @default true
 		 */
 		pane?: boolean;
 		/**
-		 * The gutter around the `.pane` card -- its outer margin, and so the area
-		 * outside the card where a press dismisses the dialog. Set to `''` or `'0'` to remove.
+		 * The surface's margin, and so the area around it where a press dismisses the dialog.
+		 * Set to `''` or `'0'` for none.
 		 * @default 'var(--space_xl3)'
 		 */
 		gutter?: string;
 		/**
-		 * The card's max width. The card shrinks to its content and is capped here,
-		 * so narrow content stays narrow while wide content doesn't sprawl. Set to
-		 * `''` for no cap (pure shrink-to-content).
+		 * The surface's max width. It shrinks to narrower content. Set to `''` for no cap.
 		 * @default 'var(--distance_md)'
 		 */
 		max_width?: string;
 		/**
-		 * The close button floating just outside the content surface's top-right
-		 * corner. `true` (the default) renders an absolutely-positioned
-		 * `.sized_sm.plain.icon_button` that closes the dialog; `false` removes it. It renders after
-		 * `children`, so a content control (or an `autofocus` element) takes initial
-		 * focus on open rather than the close button.
+		 * The close button in the surface's top-right corner: `true` for the default, `false`
+		 * for none, or a snippet for your own. The snippet's `attrs` carry the default's
+		 * placement, styling, label, and `onclick`. Spread them on a `<button>` and override
+		 * what differs, like the glyph, or leave them out to place the button freely.
 		 *
-		 * Pass a `Snippet` to render your own. It receives `attrs`
-		 * (`DialogCloseButtonAttrs`) carrying the default's placement, styling, a11y,
-		 * and `onclick` (closes the dialog), plus the `DialogContext` (e.g. `{close}`).
-		 * Spread `attrs` onto a `<button>` to inherit the corner anchoring and override
-		 * only what differs (e.g. the glyph), or drop it to place the button freely. The
-		 * surface is a containing block (`position: relative`), so an absolutely-positioned
-		 * custom button anchors to it.
+		 * It renders after `children`, so a control in the content takes the initial focus on
+		 * open.
 		 * @default true
 		 */
 		close_button?: boolean | Snippet<[attrs: DialogCloseButtonAttrs, dialog: DialogContext]>;
 		/**
-		 * Rendered inside the content surface. Receives the `DialogContext` (e.g.
-		 * `{close}`) so content can close the dialog without reaching into `Dialog`'s
-		 * `children` snippet.
-		 *
-		 * The default `close_button` renders as the surface's last child (so a content
-		 * control or `autofocus` element wins initial focus over it). Because it's a
-		 * real child, it throws off universal child-spacing selectors: your content's
-		 * last element is no longer `:last-child` (so `> :not(:last-child)` matches it
-		 * and `> :last-child` skips it), and `> * + *` matches the button itself. Either
-		 * scope spacing to your own elements or a class, or wrap your content in a single
-		 * element so its child selectors no longer see the button.
+		 * The surface's content. The close button renders after it as the surface's last child,
+		 * so child selectors see the button: the last element of your content isn't
+		 * `:last-child`, and `> * + *` matches the button. Scope spacing to a class of your
+		 * own, or wrap the content in a single element.
 		 */
 		children: Snippet<[dialog: DialogContext]>;
 	} = $props();
@@ -104,8 +75,8 @@
 	const get_texts = fuz_ui_texts_context.get();
 	const texts = $derived(get_texts());
 
-	// the default close button's attributes; `onclick` closes the dialog and the rest
-	// is handed to a custom `close_button` snippet so it can inherit the corner-anchored
+	// the default close button's attributes, whose `onclick` closes the dialog; all of them
+	// go to a custom `close_button` snippet so it can inherit the corner-anchored
 	// button by spreading them. positioning is inline (not a scoped class) so it travels
 	// into the consumer's snippet, which carries its own style scope
 	const close_button_attrs: DialogCloseButtonAttrs = $derived({

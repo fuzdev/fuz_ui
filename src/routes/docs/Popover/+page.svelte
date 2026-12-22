@@ -102,8 +102,8 @@
 		<p>
 			<code>position</code> places the popover against its button, and <code>align</code> lines it
 			up along that side. Both default to <DeclarationLink name="Popover" />'s: below, centered.
-			When that side has no room it takes the other, and near an edge of the viewport it slides
-			along its side to stay in view.
+			When it doesn't fit there and the other side has more room, it takes that one, and near an
+			edge of the viewport it slides along its side to stay in view.
 		</p>
 		<Code
 			content={`<PopoverButton position="${position}" align="${align}">
@@ -256,7 +256,7 @@
 	<TomeSection>
 		<TomeSectionHeader text="Content that outgrows the viewport" />
 		<p>
-			Nothing limits the content's size, and the page doesn't scroll to it. The room it has on its
+			Nothing limits the content's height, and the page doesn't scroll to it. The room it has on its
 			side is published on the content element as <code>--anchor_available_height</code> and
 			<code>--anchor_available_width</code>, which the surface inside inherits: give it a
 			<code>max-height</code> of the first and an <code>overflow</code>. Content held to the room on

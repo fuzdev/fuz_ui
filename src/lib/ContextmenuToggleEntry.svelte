@@ -1,13 +1,11 @@
-<script lang="ts">
-	/**
-	 * A contextmenu checkbox item (`menuitemcheckbox`) that flips a bindable
-	 * boolean. Its text names the setting, "{label} enabled", and a checkmark
-	 * shows while `enabled`; the checked state is announced, so the text never
-	 * says the action. Takes `label` or `children`, one of the two.
-	 *
-	 * @module
-	 */
+<!--
+@component
 
+A contextmenu checkbox item (`menuitemcheckbox`) that flips a bindable boolean, with a
+checkmark while it's on. Its text names the setting, "{label} enabled", and never the
+action, since the checked state is announced beside it.
+-->
+<script lang="ts">
 	import type { ComponentProps, Snippet } from 'svelte';
 	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
 
@@ -31,6 +29,7 @@
 			| {
 					/** The setting, in the default text "{label} enabled". */
 					label: string;
+					/** Replaces the default text, given `enabled`; name the setting, not the action. */
 					children?: undefined;
 			  }
 			| {

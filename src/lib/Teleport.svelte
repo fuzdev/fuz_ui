@@ -7,11 +7,12 @@
 		children
 	}: {
 		/**
-		 * Defaults to `undefined` to lessen friction with SSR.
-		 * We may want to change this to optionally accept a string selector,
-		 * but that didn't seem to be the best API for the `Dialog`.
+		 * The element to move the content into. Until there is one, the content stays where
+		 * it's rendered, hidden. It moves again when this changes, and a later `null` or
+		 * `undefined` leaves it where it is.
 		 */
 		to?: HTMLElement | undefined | null;
+		/** Called after each move. */
 		onmove?: (el: HTMLElement, to: HTMLElement) => void;
 		children: Snippet;
 	} = $props();

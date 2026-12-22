@@ -71,7 +71,8 @@
 			browser's top layer, escaping ancestor stacking (avoiding bugs and caveats, like unwanted
 			overflow containment and cascading styles, without using <TomeLink slug="Teleport" />). The
 			native element also traps focus, makes the rest of the page inert, closes on
-			<kbd>Escape</kbd>, and restores focus to the previously focused element on close.
+			<kbd>Escape</kbd>, and restores focus to the previously focused element when the user closes
+			it.
 		</p>
 	</section>
 	<TomeSection>
@@ -202,7 +203,8 @@
 		<TomeSectionHeader text="Guarding close" />
 		<p>
 			To intercept closing, pass <code>onbeforeclose</code> and return <code>false</code> to keep
-			the dialog open, which is useful for confirming unsaved changes. Closing programmatically via
+			the dialog open, which is useful for confirming unsaved changes. A second <kbd>Escape</kbd>
+			with no click or key press between closes it anyway. Closing programmatically via
 			<code>show={'{false}'}</code> bypasses it:
 		</p>
 		<button

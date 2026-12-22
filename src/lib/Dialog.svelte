@@ -1,16 +1,14 @@
 <!--
 @component
 
-Renders a native `<dialog>` opened with `showModal()`, which puts it in the top
-layer. The top layer escapes ancestor stacking/overflow contexts (so no `Teleport`
-is needed), traps focus, makes the rest of the page inert, closes on Escape, and
-restores focus to the previously focused element on close -- all natively. The dim
-background is the native `::backdrop`.
+A native `<dialog>` opened with `showModal()`. It's in the top layer, so no ancestor's
+stacking or overflow applies and it needs no `Teleport`. While it's open the rest of the
+page is inert. Escape closes it, and a close by the user returns the focus to the element
+that had it. The dim background is the native `::backdrop`.
 
-We render a full-viewport overlay inside the dialog rather than a content-sized
-box, to preserve the scrolling and `align="top"` behaviors. The content surface
-itself is the consumer's -- pair this with `DialogContent` for the default `.pane`
-card and gutter, or render your own surface in `children`.
+The dialog fills the viewport and scrolls, and its content surface is yours. Put a
+`DialogContent` in `children` for the default card, or render your own surface (see
+`content_selector`).
 
 @cssprop --backdrop_color - color of the overlay behind the dialog's content, fuz_css's global token by default
 -->
@@ -33,56 +31,50 @@ card and gutter, or render your own surface in `children`.
 		...rest
 	}: Omit<SvelteHTMLElements['dialog'], 'children' | 'onclose'> & {
 		/**
-		 * Whether the dialog is shown. When the `<dialog>` mounts it opens via
-		 * `showModal()`; when it unmounts it closes.
-		 * Defaults to `true` so the `{#if opened}<Dialog>...</Dialog>{/if}` pattern
-		 * works without passing `show` -- mounting the component opens the dialog.
-		 * Pass `show={opened}` to skip the outer `{#if}` and let the component manage
-		 * its own conditional rendering.
+		 * Whether the dialog is open. The default suits `{#if opened}<Dialog>…</Dialog>{/if}`,
+		 * where mounting opens it. Pass `show={opened}` to leave out the `{#if}`. Setting it to
+		 * `false`, like unmounting, closes the dialog without calling `onbeforeclose` or
+		 * `onclose`, and the focus may not return to the element that had it.
 		 * @default true
 		 */
 		show?: boolean;
 		/**
-		 * How the content is aligned in the viewport. `center` vertically centers it;
-		 * `top` aligns it to the top and grows downward, which avoids jank when the
-		 * content's height changes.
+		 * How the content is aligned in the viewport. `center` centers it vertically. `top`
+		 * aligns it to the top, so it grows downward and doesn't shift when its height changes.
 		 * @default 'center'
 		 */
 		align?: DialogAlign;
 		/**
-		 * Whether clicking outside the content (see `content_selector`) closes the
-		 * dialog. `Escape` closes it regardless of this.
+		 * Whether a press outside the content (see `content_selector`) closes the dialog.
+		 * Escape closes it regardless of this.
 		 * @default true
 		 */
 		dismissable?: boolean;
 		/**
-		 * Fallback selector for a content surface you render in `children` yourself
-		 * (rather than via `DialogContent`, which self-registers).
-		 * When `dismissable`, a press that isn't inside a registered surface (e.g.
-		 * `DialogContent`, which self-registers) and doesn't match this selector
-		 * closes the dialog. Defaults to the fuz_css `.pane` card; set it to match
-		 * your surface's outermost element -- with no registered surface and no
-		 * match, presses anywhere close the dialog.
+		 * The selector for a content surface you render in `children` yourself. A press inside
+		 * a match doesn't dismiss the dialog. With no match, a press anywhere does, so match
+		 * your surface's outermost element. `DialogContent` registers its own surface and needs
+		 * none.
+		 *
+		 * An ancestor of the dialog that matches counts too: with the default, a press outside
+		 * doesn't dismiss a `Dialog` rendered inside a `.pane`.
 		 * @default '.pane'
 		 */
 		content_selector?: string;
 		/**
-		 * Called before a user-initiated close (`Escape`, click-outside, or `close`).
-		 * Return `false` to veto and keep the dialog open -- e.g. to confirm
-		 * discarding unsaved changes. Programmatic close via `show={false}` bypasses
-		 * this.
+		 * Called before a close by Escape, a press outside, or `DialogContext.close`. Return
+		 * `false` to keep the dialog open, like to confirm discarding unsaved changes. A second
+		 * Escape with no click or key press between closes it anyway, without calling `onclose`.
 		 */
 		onbeforeclose?: () => boolean | void;
 		/**
-		 * Called when the dialog closes -- via `Escape`, click-outside, or `close`.
-		 * Use it to sync your own open state, e.g. `onclose={() => (opened = false)}`.
-		 * Like `onbeforeclose`, programmatic close via `show={false}` bypasses this.
+		 * Called when Escape, a press outside, or `DialogContext.close` closes the dialog. Sync
+		 * your own state here: `onclose={() => (opened = false)}`.
+		 *
+		 * A close by the browser itself, like the submit of a `<form method="dialog">`, doesn't
+		 * call it, which leaves `show` at `true` over a closed dialog.
 		 */
 		onclose?: () => void;
-		/**
-		 * Rendered inside the dialog overlay. Receives the `DialogContext` (e.g.
-		 * `{close}`); pair with `DialogContent` or render your own surface.
-		 */
 		children: Snippet<[dialog: DialogContext]>;
 	} = $props();
 
@@ -94,7 +86,7 @@ card and gutter, or render your own surface in `children`.
 	// Closes the native dialog (which restores focus to the trigger) and notifies
 	// the consumer to unmount us. Closing here, while still mounted and connected,
 	// is what makes focus restoration work -- closing on unmount would run on a
-	// detached node, which doesn't restore focus.
+	// detached node, which may not restore focus.
 	const request_close = () => {
 		if (closing) return;
 		// let the consumer veto a user-initiated dismissal (e.g. confirm unsaved changes)

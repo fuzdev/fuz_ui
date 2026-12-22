@@ -1,22 +1,14 @@
+<!--
+@component
+
+The alternative to `ContextmenuRoot` that works on iOS Safari, which doesn't fire the
+`contextmenu` event as of October 2025 (https://bugs.webkit.org/show_bug.cgi?id=213953). It
+detects the longpress itself, with touch listeners and a timeout.
+
+Prefer `ContextmenuRoot` unless you need iOS Safari. This one is more complex, and some
+browsers block its haptic feedback (`navigator.vibrate()`), which runs from the timeout.
+-->
 <script lang="ts">
-	/**
-	 * This alternative to `ContextmenuRoot`
-	 * implements custom touch event handlers and "longpress" detection to work
-	 * around iOS Safari not firing the standard `contextmenu` event -- see
-	 * https://bugs.webkit.org/show_bug.cgi?id=213953.
-	 *
-	 * Prefer `ContextmenuRoot.svelte` unless you specifically need iOS Safari support.
-	 *
-	 * This is a complex implementation with many iOS-specific hacks and edge cases:
-	 *
-	 * - Custom touch event handlers (touchstart, touchmove, touchend)
-	 * - Longpress detection with configurable timing and movement tolerance
-	 * - Tap-then-longpress bypass gesture for accessing system contextmenu
-	 * - Calls navigator.vibrate() for haptic feedback, but browsers block it due to longpress timeout workaround
-	 *
-	 * Otherwise, use the default `ContextmenuRoot.svelte` which is much simpler
-	 * and relies on the standard `contextmenu` event.
-	 */
 	import { swallow } from '@fuzdev/fuz_util/dom.ts';
 	import { on } from 'svelte/events';
 
@@ -61,11 +53,13 @@
 		children
 	}: ContextmenuRootBaseProps & {
 		/**
-		 * The number of pixels the pointer can be moved without canceling `longpress`.
+		 * The number of pixels the pointer can move without canceling the longpress.
+		 * @default CONTEXTMENU_DEFAULT_LONGPRESS_MOVE_TOLERANCE
 		 */
 		longpress_move_tolerance?: number;
 		/**
 		 * The number of milliseconds after a touch starts before opening the Fuz contextmenu.
+		 * @default CONTEXTMENU_DEFAULT_LONGPRESS_DURATION
 		 */
 		longpress_duration?: number;
 	} = $props();
@@ -89,25 +83,18 @@
 	const open_guard = new ContextmenuOpenGuard();
 
 	/**
-	 * Adds contextmenu-pending class to body during longpress tracking.
-	 * This applies aggressive user-select/touch-callout blocking via CSS
-	 * to give iOS the earliest possible signal to not show selection UI.
+	 * Adds the `contextmenu-pending` class to the body while a longpress is tracked, whose
+	 * CSS blocks text selection and touch callouts from the start of the touch.
 	 */
 	const add_contextmenu_pending_class = (): void => {
 		document.body.classList.add('contextmenu-pending');
 	};
 
-	/**
-	 * Removes contextmenu-pending class from body when tracking ends.
-	 */
 	const remove_contextmenu_pending_class = (): void => {
 		document.body.classList.remove('contextmenu-pending');
 	};
 
-	/**
-	 * Resets only the longpress timeout state, preserving tap tracking for bypass detection.
-	 * This is called when a touch ends before longpress completes.
-	 */
+	/** Resets the longpress alone. */
 	const reset_longpress_timeout = (): void => {
 		longpress_opened = false;
 		if (longpress_timeout !== null) {
@@ -118,9 +105,6 @@
 		// Don't clear tap tracking state here - we need it for tap-then-longpress detection
 	};
 
-	/**
-	 * Resets all state - both longpress and tap tracking.
-	 */
 	const reset_all = (): void => {
 		reset_longpress_timeout(); // Also removes contextmenu-pending class
 		bypass_tracker.reset();
@@ -153,7 +137,7 @@
 		}
 	};
 
-	// Needed for the iOS workaround. Registered non-passively via `touch_event_attachment` (window or scoped element).
+	// Needed for the iOS workaround.
 	const touchstart = (e: TouchEvent): void => {
 		longpress_opened = false;
 		open_guard.touchstart(); // begins a gesture, clearing stale flags
@@ -237,27 +221,16 @@
 		bypass_tracker.consume();
 	};
 
-	/**
-	 * Handle touchcancel - this should reset all state since the gesture was interrupted.
-	 */
 	const touchcancel = (): void => {
 		open_guard.reset();
 		reset_all();
 	};
 
 	/**
-	 * Creates an attachment that registers touch event listeners with { passive: false }
-	 * to enable preventDefault() on iOS Safari. Works for both window (non-scoped mode) and
-	 * HTMLElement (scoped mode). Svelte's declarative touch handlers create passive listeners
-	 * by default, which prevents blocking iOS's default longpress behaviors (magnifier, text
-	 * selection, callouts). Using `on()` from svelte/events ensures proper event ordering
-	 * with Svelte's event delegation system.
-	 *
-	 * The critical fix is calling preventDefault() in the touchmove handler when tracking
-	 * a longpress with movement below threshold.
-	 *
-	 * @param el - the Window or HTMLElement to attach touch listeners to
-	 * @returns cleanup function to remove all event listeners
+	 * Registers the touch listeners on the window, or on the wrapper element when `scoped`.
+	 * `touchmove` prevents the default during a longpress, to stop iOS's magnifier, text
+	 * selection, and callouts. Svelte's declarative `ontouchmove` is passive, where
+	 * `preventDefault()` does nothing, so these go through `on`.
 	 */
 	const touch_event_attachment = (el: HTMLElement | Window) => {
 		// touchstart and touchcancel don't call preventDefault, so they can be passive for better performance

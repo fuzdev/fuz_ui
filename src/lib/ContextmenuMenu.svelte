@@ -1,12 +1,10 @@
 <!--
 @component
 
-The menu surface shared by `ContextmenuRoot.svelte` and
-`ContextmenuRootForSafariCompatibility.svelte`. Owns everything that happens while
-the menu is open - positioning, keyboard navigation, dismissal on outside presses,
-popover top-layer promotion, and entry rendering - while the roots own gesture
-detection, i.e. how the menu opens. Holds no gesture state of its own; the
-`open_guard` it consults is owned and armed by the root.
+The menu surface shared by `ContextmenuRoot` and `ContextmenuRootForSafariCompatibility`. It
+owns what happens while the menu is open: positioning, keyboard navigation, dismissal on
+outside presses, the top layer, and entry rendering. The roots own gesture detection, which
+is how the menu opens.
 
 @cssprop --contextmenu_z_index - stacking order of the menu in browsers without the Popover API
 @cssprop --contextmenu_border_width - width of the menu's border
@@ -50,30 +48,16 @@ detection, i.e. how the menu opens. Holds no gesture state of its own; the
 		separator_entry,
 		el = $bindable()
 	}: {
-		/**
-		 * The contextmenu state owned by the root.
-		 */
 		contextmenu: ContextmenuState;
-		/**
-		 * Guards the menu from the residual events of the gesture that opened it.
-		 * Owned by the root, which arms it when its gesture detection opens the menu.
-		 */
+		/** The root's guard, which the root arms when a gesture opens the menu. */
 		open_guard: ContextmenuOpenGuard;
-		/**
-		 * Snippet for rendering link entries, or `null` to disable them.
-		 */
+		/** Snippet for rendering link entries, or `null` to disable them. */
 		link_entry: Snippet<[ComponentProps<typeof ContextmenuLinkEntry>]> | null;
-		/**
-		 * Snippet for rendering copy text entries, or `null` to disable them.
-		 */
+		/** Snippet for rendering text entries, or `null` to disable them. */
 		text_entry: Snippet<[ComponentProps<typeof ContextmenuTextEntry>]> | null;
-		/**
-		 * Snippet for rendering separator entries, or `null` to disable them.
-		 */
+		/** Snippet for rendering separator entries, or `null` to disable them. */
 		separator_entry: Snippet<[ComponentProps<typeof ContextmenuSeparator>]> | null;
-		/**
-		 * The menu element while opened - bound by the roots for their gesture handlers.
-		 */
+		/** The menu element while opened, bound by the roots for their gesture handlers. */
 		el?: HTMLElement;
 	} = $props();
 
@@ -198,9 +182,9 @@ detection, i.e. how the menu opens. Holds no gesture state of its own; the
 		/* the UA popover style sets `overflow: auto`, which would clip submenu flyouts */
 		overflow: visible;
 		/* Re-enable callouts on the menu itself to allow the native contextmenu (for dev
-		   tools) and prevent the menu from being selected. Only meaningful under
+		   tools). Only meaningful under
 		   `ContextmenuRootForSafariCompatibility`'s `body.contextmenu-pending` blocking -
-		   inert under `ContextmenuRoot`, which never renders on iOS Safari. */
+		   inert under `ContextmenuRoot`, whose menu no gesture opens on iOS Safari. */
 		-webkit-touch-callout: initial !important;
 	}
 	/* sync with `ContextmenuSubmenu`'s pane */

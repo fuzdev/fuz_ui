@@ -111,8 +111,8 @@
 				included, and neither does focus an Escape hands back, as when a dialog closes.
 			</li>
 			<li>
-				It stays for as long as the pointer is on the element or on the tooltip itself, or the focus
-				is on the element. There is no timeout.
+				It stays for as long as the pointer is on the element or on the tooltip itself, or focus
+				that shows it is on the element. There is no timeout.
 			</li>
 			<li>
 				Escape hides it without moving the pointer or the focus. A dialog it sits in stays open for
@@ -141,9 +141,10 @@
 		<TomeSectionHeader text="Position and align" />
 		<p>
 			<code>position</code> is the side of the element the tooltip sits on, above unless set, and
-			<code>align</code> lines it up along that side. When that side has no room it takes the other,
-			and near an edge it slides along its side to stay in view. It sits in the browser's top layer,
-			so no scrolling or clipping ancestor cuts it off, and it follows its element.
+			<code>align</code> lines it up along that side. When it doesn't fit there and the other side
+			has more room, it takes that one, and near an edge it slides along its side to stay in view.
+			It sits in the browser's top layer, so no scrolling or clipping ancestor cuts it off, and it
+			follows its element.
 		</p>
 		<Code
 			content={`<button type="button" {...tooltip('a tooltip', {position: '${placed_tooltip.position}', align: '${placed_tooltip.align}'})}>

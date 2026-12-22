@@ -1,64 +1,51 @@
-<script lang="ts">
-	/**
-	 * Button + popover composition for the common toggle-on-click pattern.
-	 *
-	 * Composes a `Popover` instance with a `<button>`, a positioned content
-	 * area, and scale transitions. It renders the button and, while open, the
-	 * content beside it, with no wrapper: the content is in the top layer,
-	 * held against the button, so it takes no room in the layout and no
-	 * ancestor clips it. It's safe inside a `<p>` (the content renders only
-	 * while open, so the parser never meets it). Spreads extra props onto
-	 * the button element, which takes no `onclick`: `Popover.trigger`
-	 * swallows its clicks.
-	 * Pass `popover_content` for the popover body, and either `children` for
-	 * simple button content or `button` for a fully custom trigger —
-	 * both receive the `Popover` instance.
-	 * `position` and `align` default to `Popover`'s: below the trigger,
-	 * centered, or above it when that has no room, slid along its side to stay
-	 * in view.
-	 * The content takes its own width, wrapping at `--distance_md` or the
-	 * viewport less a margin, and none of the browser's popover style: its
-	 * surface is `popover_content`'s. `popover_attrs` go to the content
-	 * element, where a class overrides each default: a margin class sets the
-	 * gap from the button, and content that can outgrow the viewport takes
-	 * `max-height: var(--anchor_available_height)` with an `overflow` (see
-	 * `anchor_placement.ts`).
-	 *
-	 * @example
-	 * ```svelte
-	 * <PopoverButton>
-	 * 	{#snippet popover_content(popover)}
-	 * 		<div class="panel p_md">
-	 * 			<button type="button" onclick={() => popover.hide()}>close</button>
-	 * 		</div>
-	 * 	{/snippet}
-	 * 	open menu
-	 * </PopoverButton>
-	 * ```
-	 *
-	 * @example
-	 * ```svelte
-	 * <!-- custom trigger via the `button` snippet -->
-	 * <PopoverButton position="right" align="start">
-	 * 	{#snippet popover_content(popover)}
-	 * 		<form onsubmit={() => popover.hide()}>
-	 * 			<input name="search" />
-	 * 			<button type="submit">go</button>
-	 * 		</form>
-	 * 	{/snippet}
-	 * 	{#snippet button(popover)}
-	 * 		<button type="button" class="icon_button" {@attach popover.trigger}>
-	 * 			search
-	 * 		</button>
-	 * 	{/snippet}
-	 * </PopoverButton>
-	 * ```
-	 *
-	 * @see `ConfirmButton` for a higher-level wrapper with confirmation semantics
-	 *
-	 * @module
-	 */
+<!--
+@component
 
+A button that toggles a `Popover`, whose content transitions in and out by scale. The
+content renders only while open, beside the button with no wrapper, so the component is safe
+inside a `<p>`.
+
+`children` is the button's content, and `button` replaces the button. Other props go to the
+default button, which takes no `onclick`, since `Popover.trigger` swallows its clicks.
+
+The content takes its own width, wrapping at `--distance_md` or the viewport less a margin.
+It has none of the browser's `[popover]` style, so `popover_content` brings the surface. A
+class in `popover_attrs` overrides each default: a margin class sets the gap from the
+button, and content that can outgrow the viewport takes a `max-height` (see
+`anchor_placement.ts`).
+
+@example
+```svelte
+<PopoverButton>
+	{#snippet popover_content(popover)}
+		<div class="panel p_md">
+			<button type="button" onclick={() => popover.hide()}>close</button>
+		</div>
+	{/snippet}
+	open menu
+</PopoverButton>
+```
+
+@example
+```svelte
+<PopoverButton position="right" align="start">
+	{#snippet popover_content(popover)}
+		<form onsubmit={() => popover.hide()}>
+			<input name="search" />
+			<button type="submit">go</button>
+		</form>
+	{/snippet}
+	{#snippet button(popover)}
+		<button type="button" class="icon_button" {@attach popover.trigger}>
+			search
+		</button>
+	{/snippet}
+</PopoverButton>
+```
+
+@see `ConfirmButton` for a button with a confirm step
+-->
+<script lang="ts">
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import type { Snippet } from 'svelte';
 	import { scale } from 'svelte/transition';
@@ -78,27 +65,39 @@
 		...rest
 	}: OmitStrict<SvelteHTMLElements['button'], 'children' | 'onclick' | 'popover'> & {
 		/**
-		 * A `Popover` you own, to show, hide, or read it from outside; read
-		 * once, at creation. Its own settings stand except where a prop here
-		 * sets one. Takes the place of the button's HTML `popover` attribute.
+		 * A `Popover` you own, to show, hide, or read it from outside. Read once, at creation,
+		 * its settings included. A `position` or `align` here overrides its own, and `disabled`
+		 * on either disables it. Takes the place of the button's HTML `popover` attribute.
 		 */
 		popover?: Popover | undefined;
+		/**
+		 * The side of the button the content sits on, by default the `popover`'s own, which is
+		 * `'bottom'` unless set.
+		 */
 		position?: Position | undefined;
+		/**
+		 * Where the content lines up along that side, by default the `popover`'s own, which is
+		 * `'center'` unless set.
+		 */
 		align?: Alignment | undefined;
 		/** Attributes for the content element; `class` adds to its own. */
 		popover_attrs?: SvelteHTMLElements['div'] | undefined;
 		popover_content: Snippet<[popover: Popover]>;
 	} & (
 			| {
-					/** The default button's content; this or `button` is required */
 					children: Snippet<[popover: Popover]>;
-					/** A custom trigger, which attaches `popover.trigger` itself; this or `children` is required */
+					/**
+					 * A custom trigger, which attaches `popover.trigger` itself. The other button
+					 * props don't reach it.
+					 */
 					button?: never;
 			  }
 			| {
-					/** The default button's content; this or `button` is required */
 					children?: never;
-					/** A custom trigger, which attaches `popover.trigger` itself; this or `children` is required */
+					/**
+					 * A custom trigger, which attaches `popover.trigger` itself. The other button
+					 * props don't reach it.
+					 */
 					button: Snippet<[popover: Popover]>;
 			  }
 		) = $props();

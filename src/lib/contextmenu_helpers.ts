@@ -23,73 +23,80 @@ export const CONTEXTMENU_DEFAULT_LONGPRESS_DURATION = 633;
 export const CONTEXTMENU_DEFAULT_LONGPRESS_MOVE_TOLERANCE = 21;
 
 /**
- * Props shared by `ContextmenuRoot.svelte` and `ContextmenuRootForSafariCompatibility.svelte`.
- * Defaults are applied identically by both roots.
+ * Props shared by `ContextmenuRoot` and `ContextmenuRootForSafariCompatibility`, with the
+ * same defaults in both.
  */
 export interface ContextmenuRootBaseProps {
 	/**
-	 * The contextmenu state. Each root defaults to its own new instance -
-	 * pass one to control or observe the menu externally.
+	 * The contextmenu state. Each root defaults to its own new instance. Pass one to control
+	 * or observe the menu externally.
 	 */
 	contextmenu?: ContextmenuState;
 	/**
-	 * The number of pixels to offset from the pointer X position when opened.
-	 * Useful to ensure the first menu item is immediately under the pointer.
+	 * The number of pixels to offset from the pointer X position when opened. Useful to
+	 * ensure the first menu item is immediately under the pointer.
+	 * @default CONTEXTMENU_DEFAULT_OPEN_OFFSET_X
 	 */
 	open_offset_x?: number;
 	/**
-	 * The number of pixels to offset from the pointer Y position when opened.
-	 * Useful to ensure the first menu item is immediately under the pointer.
+	 * The number of pixels to offset from the pointer Y position when opened. Useful to
+	 * ensure the first menu item is immediately under the pointer.
+	 * @default CONTEXTMENU_DEFAULT_OPEN_OFFSET_Y
 	 */
 	open_offset_y?: number;
 	/**
-	 * Whether to detect tap-then-longpress to bypass the Fuz contextmenu.
-	 * This allows access to the system contextmenu by tapping once then rightclicking/long-pressing.
-	 * Setting to `false` disables the gesture.
+	 * Whether tapping once and then longpressing opens the system
+	 * contextmenu in place of the Fuz one.
+	 * @default true
 	 */
 	bypass_with_tap_then_longpress?: boolean;
 	/**
-	 * The number of milliseconds between taps to detect a gesture that bypasses the Fuz contextmenu.
-	 * Used only when `bypass_with_tap_then_longpress` is true.
-	 * If the duration is too long, it'll detect more false positives and interrupt normal usage,
-	 * but too short and some people will have difficulty performing the gesture.
+	 * The number of milliseconds between taps to detect the gesture of
+	 * `bypass_with_tap_then_longpress`. If it's too long, it'll detect more false positives
+	 * and interrupt normal usage. If it's too short, some people will have difficulty
+	 * performing the gesture.
+	 * @default CONTEXTMENU_DEFAULT_BYPASS_WINDOW
 	 */
 	bypass_window?: number;
 	/**
-	 * The number of pixels the pointer can be moved between taps to detect a tap-then-longpress.
-	 * Used only when `bypass_with_tap_then_longpress` is true.
+	 * The number of pixels the pointer can move between taps to detect the gesture of
+	 * `bypass_with_tap_then_longpress`.
+	 * @default CONTEXTMENU_DEFAULT_BYPASS_MOVE_TOLERANCE
 	 */
 	bypass_move_tolerance?: number;
 	/**
-	 * If `true`, wraps `children` with a div and listens to events on it instead of the window.
+	 * Whether to listen on a `<div>` wrapped around `children` instead of the window. Mount
+	 * at most one root at a time without this.
+	 * @default false
 	 */
 	scoped?: boolean;
 	/**
-	 * Snippet for rendering link entries.
-	 * Set to `null` to disable automatic link detection.
-	 * Defaults to `link_entry_default` which renders `ContextmenuLinkEntry`.
+	 * Snippet for rendering link entries, `ContextmenuLinkEntry` by default. `null` drops
+	 * them, both the automatic ones for `<a>` elements and those registered as `link` params.
 	 */
 	link_entry?: Snippet<[ComponentProps<typeof ContextmenuLinkEntry>]> | null;
 	/**
-	 * Snippet for rendering copy text entries.
-	 * Set to `null` to disable automatic copy text detection.
-	 * Defaults to `text_entry_default` which renders `ContextmenuTextEntry`.
+	 * Snippet for rendering text entries, `ContextmenuTextEntry` by default. `null` drops
+	 * them, both the automatic one that copies selected text and those registered as `text`
+	 * params.
 	 */
 	text_entry?: Snippet<[ComponentProps<typeof ContextmenuTextEntry>]> | null;
 	/**
-	 * Snippet for rendering separator entries.
-	 * Set to `null` to disable automatic separator rendering.
-	 * Defaults to `separator_entry_default` which renders `ContextmenuSeparator`.
+	 * Snippet for rendering separator entries, `ContextmenuSeparator` by default. `null`
+	 * drops them.
 	 */
 	separator_entry?: Snippet<[ComponentProps<typeof ContextmenuSeparator>]> | null;
 	/**
-	 * The content the root listens over for contextmenu gestures.
+	 * The content the root provides the contextmenu to, and with `scoped` the area it listens
+	 * over.
 	 */
 	children: Snippet;
 }
 
 /**
- * Returns true if valid and narrows the type to HTMLElement | SVGElement.
+ * Whether a contextmenu can open from `target`: an HTML or SVG element that isn't an input,
+ * a textarea, or in a `contenteditable`, pressed without Shift. The others get the system
+ * contextmenu.
  */
 export const contextmenu_is_valid_target = (
 	target: EventTarget | null,
@@ -117,6 +124,10 @@ export const contextmenu_create_keyboard_handlers = (
 		['Enter', () => contextmenu.activate_selected()]
 	]);
 
+/**
+ * Creates a `keydown` handler that swallows each key it has a handler for. It leaves the
+ * keys typed into an editable element alone.
+ */
 export const contextmenu_create_keydown_handler =
 	(keyboard_handlers: Map<string, () => void>): ((e: KeyboardEvent) => void) =>
 	(e: KeyboardEvent): void => {
@@ -127,9 +138,9 @@ export const contextmenu_create_keydown_handler =
 	};
 
 /**
- * Constrains the menu's x coordinate to the layout, shifting left to fit the right edge.
- * Clamps at `0` so a menu wider than the layout pins its left edge - the start of each
- * item stays visible.
+ * Constrains the menu's x coordinate to the layout, shifting left to fit the right edge. A
+ * menu wider than the layout pins its left edge at `0`, so the start of each item stays
+ * visible.
  */
 export const contextmenu_calculate_constrained_x = (
 	menu_x: number,
@@ -138,9 +149,8 @@ export const contextmenu_calculate_constrained_x = (
 ): number => Math.max(0, menu_x + Math.min(0, layout_width - (menu_x + menu_width)));
 
 /**
- * Constrains the menu's y coordinate to the layout, shifting up to fit the bottom edge.
- * Clamps at `0` so a menu taller than the layout pins its top edge - the first
- * items stay visible.
+ * Constrains the menu's y coordinate to the layout, shifting up to fit the bottom edge. A
+ * menu taller than the layout pins its top edge at `0`, so the first items stay visible.
  */
 export const contextmenu_calculate_constrained_y = (
 	menu_y: number,
@@ -149,31 +159,22 @@ export const contextmenu_calculate_constrained_y = (
 ): number => Math.max(0, menu_y + Math.min(0, layout_height - (menu_y + menu_height)));
 
 export interface ContextmenuSubmenuTranslateOptions {
-	/** The submenu's untranslated viewport x - the parent menu's left edge. */
+	/** The submenu's untranslated viewport x, at the parent menu's left edge. */
 	base_x: number;
 	/** The submenu's untranslated viewport y. */
 	base_y: number;
-	/** The submenu's width. */
 	width: number;
-	/** The submenu's height. */
 	height: number;
-	/** The parent menu's width. */
 	parent_width: number;
-	/** The layout's width. */
 	layout_width: number;
-	/** The layout's height. */
 	layout_height: number;
 }
 
 /**
- * Calculates a submenu flyout's translation so it fits the layout.
- *
- * Preference order on the x axis: fly out to the right of the parent menu,
- * else flip fully to the left of it, else shift to pin whichever side
- * overflows less. The y axis shifts up only as far as needed to fit the
- * bottom edge.
- *
- * Used by `ContextmenuSubmenu.svelte`.
+ * Calculates a submenu flyout's translation so it fits the layout. On the x axis it flies
+ * out to the right of the parent menu, or else fully to the left of it. When neither fits,
+ * it's pinned to the edge of the layout it overflows less. The y axis shifts up only as far
+ * as needed to fit the bottom edge.
  */
 export const contextmenu_calculate_submenu_translate = (
 	options: ContextmenuSubmenuTranslateOptions
@@ -198,25 +199,18 @@ export const contextmenu_calculate_submenu_translate = (
 };
 
 export interface ContextmenuOpenFromEventOptions extends ContextmenuOpenOptions {
-	/**
-	 * The number of pixels to offset from the pointer X position when opened.
-	 */
+	/** The number of pixels to offset from the pointer X position when opened. */
 	open_offset_x?: number;
-	/**
-	 * The number of pixels to offset from the pointer Y position when opened.
-	 */
+	/** The number of pixels to offset from the pointer Y position when opened. */
 	open_offset_y?: number;
 }
 
 /**
- * Handles a `contextmenu` event by opening the contextmenu from the event target,
- * unless the target is invalid or inside the open menu element.
- * Swallows the event when the menu opens.
+ * Opens the contextmenu from a `contextmenu` event's target, unless the target is invalid
+ * (`contextmenu_is_valid_target`) or inside the open menu element. Swallows the event when
+ * the menu opens.
  *
- * @param e - the `contextmenu` event
- * @param contextmenu - the contextmenu state
- * @param menu_el - the open menu element, if any, so events inside it are ignored
- * @param options - offsets and entry filtering forwarded to `contextmenu_open`
+ * @param menu_el - the open menu element, if any
  * @returns whether the contextmenu was opened
  */
 export const contextmenu_open_from_event = (
@@ -249,18 +243,13 @@ export const contextmenu_open_from_event = (
 };
 
 /**
- * Resolves a `contextmenu` event: opens the menu from the event target when possible
- * (arming `open_guard` against the gesture's residual events), otherwise lets the
- * native contextmenu show - closing ours unless the press was on the menu itself.
+ * Resolves a `contextmenu` event. It opens the menu from the event target when possible,
+ * and arms `open_guard` against the gesture's residual events. Otherwise it lets the native
+ * contextmenu show, and closes ours unless the press was on the menu itself.
  *
- * Shared by `ContextmenuRoot.svelte` and `ContextmenuRootForSafariCompatibility.svelte`,
- * after their root-specific bypass and longpress handling.
+ * Call it after a root's own handling of the event, like a bypass.
  *
- * @param e - the `contextmenu` event
- * @param contextmenu - the contextmenu state
  * @param menu_el - the open menu element, if any
- * @param open_guard - guard that identifies presses belonging to the gesture that opened the menu
- * @param options - offsets and entry filtering forwarded to `contextmenu_open`
  * @returns whether the contextmenu was opened
  */
 export const contextmenu_resolve_contextmenu_event = (
@@ -280,32 +269,27 @@ export const contextmenu_resolve_contextmenu_event = (
 	if (contextmenu.opened && menu_el && !menu_el.contains(e.target as Node | null)) {
 		// Close ours and let the native contextmenu show. Unmodified secondary-button
 		// presses never close via the mousedown handler; this is where their gesture
-		// resolves (shift+rightclick closes on the press - Firefox suppresses its
-		// `contextmenu` event entirely).
+		// resolves (shift+rightclick closes on the press).
 		contextmenu.close();
 	}
 	return false;
 };
 
 /**
- * Creates a `mousedown` handler that closes the contextmenu when pressing outside of
- * the menu element, deferring to `open_guard` for presses that belong to the gesture
- * that opened the menu: gesture presses outside don't close, and gesture presses on the
- * menu arm the click blocker instead of activating the entry under the pointer.
+ * Creates a `mousedown` handler that closes the contextmenu on a press outside the menu
+ * element.
  *
- * Secondary-button presses outside the menu never close here - their own `contextmenu`
- * event resolves the menu in the roots' handlers (reopening it elsewhere, or closing it
- * when there's nothing to open) - with one exception: shift+rightclick, an explicit
- * native-menu request whose `contextmenu` event Firefox suppresses entirely, closes on
- * the press itself.
+ * With an `open_guard`, a press outside that belongs to the gesture that opened the menu
+ * doesn't close it, and one on the menu is kept from activating the entry under the
+ * pointer. Secondary-button presses don't close it either, since their own `contextmenu`
+ * event decides (`contextmenu_resolve_contextmenu_event`). Shift with the secondary button
+ * is the exception, and closes the menu on the press.
  *
- * Registered on the window during the bubble phase deliberately -
- * consumers keep the menu open through a press by swallowing the event
- * (e.g. menu controller buttons that use `onmousedowncapture` + `swallow`).
+ * Listen on the window in the bubble phase, so a consumer can keep the menu open through a
+ * press by swallowing the event, like in an `onmousedowncapture` on a button that
+ * controls the menu.
  *
- * @param contextmenu - the contextmenu state
- * @param get_menu_el - getter for the open menu element, if any
- * @param open_guard - guard that identifies presses belonging to the gesture that opened the menu
+ * @param get_menu_el - returns the open menu element, if any
  */
 // TODO consider `popover="auto"` instead of `"manual"` (see `contextmenu_popover_attachment`) -
 // its light dismiss would replace this handler and fix Escape ordering over dialogs
@@ -340,18 +324,9 @@ export const contextmenu_create_mousedown_handler =
 	};
 
 /**
- * Resolves the element that must host the contextmenu popover for it to stay
- * interactive: the modal `<dialog>` containing `target`, if any.
- *
- * A modal dialog makes every element outside its subtree inert, and the top layer
- * fixes painting order, not inertness - so a popover shown from outside the dialog
- * paints above it but receives no pointer or focus events (hit-testing skips inert
- * elements). Only the topmost modal dialog's subtree is interactive, so the dialog
- * containing the menu's open target is by construction the one the menu must join.
- *
- * @param target - the element the menu was opened from
- * @returns the modal dialog to reparent the menu into, or `null` when the menu
- * doesn't need a host
+ * The modal `<dialog>` that has to host a menu opened from `target`, or `null` when
+ * `target` isn't in one. An open modal makes everything outside it inert, the top layer
+ * included, so a menu left outside would paint above the dialog and take no input.
  */
 export const contextmenu_resolve_popover_host = (
 	target: HTMLElement | SVGElement | undefined
@@ -359,24 +334,16 @@ export const contextmenu_resolve_popover_host = (
 	(target?.closest('dialog:modal') as HTMLDialogElement | null) ?? null;
 
 /**
- * Creates an attachment that shows the contextmenu element as a manual popover,
- * promoting it into the top layer so it paints above modal `<dialog>` elements
- * (e.g. `Dialog.svelte`) - top-layer elements paint in insertion order.
+ * Creates an attachment that shows the contextmenu element as a popover, in the top layer,
+ * so it paints above an open modal `<dialog>`. A menu opened from inside one moves into it
+ * (`contextmenu_resolve_popover_host`), and closes when the dialog does, since its element
+ * goes with the dialog.
  *
- * Painting is only half of it: a modal dialog also makes everything outside its
- * subtree inert. When the menu opens from inside a modal dialog, the menu element
- * is reparented into that dialog (see `contextmenu_resolve_popover_host`) so it
- * escapes the inert-ness and stays interactive - top-layer positioning is relative
- * to the viewport regardless of ancestors, so the menu's fixed coordinates are
- * unaffected. The host dialog's `close` also closes the menu, since the menu's DOM
- * node vanishes with the dialog.
+ * The element needs the `popover="manual"` attribute. With `"auto"`, the browser would also
+ * close the menu itself, where `ContextmenuState` owns that.
  *
- * No-ops where the Popover API is unavailable (older browsers, jsdom),
- * falling back to `--contextmenu_z_index` stacking - the menu then renders
- * beneath and inert to any open modal dialog.
- *
- * Used with the `popover="manual"` attribute - `"manual"` rather than `"auto"`
- * so opening, closing, and keyboard handling stay fully owned by `ContextmenuState`.
+ * No-ops without the Popover API. There `--contextmenu_z_index` stacks the menu, and an
+ * open modal dialog covers it and makes it inert.
  */
 export const contextmenu_popover_attachment =
 	(contextmenu: ContextmenuState): Attachment<HTMLElement> =>
@@ -401,35 +368,21 @@ export const contextmenu_popover_attachment =
 	};
 
 /**
- * Guards the menu from the residual events of the gesture that opened it,
- * using exact gesture causality - no timing heuristics or tunable windows.
+ * Keeps the residual events of the gesture that opened the menu from acting on it. The open
+ * offsets put the first menu item under the pointer, where a leftover click would activate
+ * it. An event is judged by the gesture it belongs to, with no time window to tune.
  *
- * Touch: when the menu opens during a touch (the native longpress `contextmenu` event,
- * or the Safari-compat custom longpress), the release of that same gesture must not
- * interact with the menu - an unprevented `touchend` lets the browser synthesize
- * compatibility mouse events (`mousedown`/`mouseup`/`click`) at the touch point, and the
- * open offsets place the first menu item exactly there, activating it immediately.
- * `touchend` swallows the release to stop the synthesis, and `consume_blocked_click`
- * blocks the next click on the menu as belt and braces (iOS can synthesize the click
- * regardless).
+ * Touch: when the menu opens during a touch, `touchend` swallows the release, so the
+ * browser synthesizes no mouse events from it. It also blocks the next click on the menu,
+ * in case the browser synthesizes one regardless.
  *
- * Mouse: tap-style input devices (e.g. some touchpads) can register an overlapping
- * primary-button press during the right-click gesture that opened the menu - the
- * compositor serializes the event stream, but the press's hardware `timeStamp` falls
- * inside the gesture, and its delivery can lag long after the menu opened. Because the
- * open offsets place the first menu item under the pointer, that press's `click` would
- * activate the entry. `press_belongs_to_open_gesture` identifies overlap presses
- * exactly: the press's own `buttons` bitmask shows the secondary button still down
- * at generation time, or its `timeStamp` predates the release tracked by
- * `track_mouseup`. No pressed-state is tracked across events deliberately: the native
- * contextmenu's pointer grab swallows the secondary `mouseup` whenever it opens
- * (right-click on our menu, shift+rightclick - which in Firefox doesn't even fire
- * the `contextmenu` event), so a tracked flag wedges stuck, while the judged press's
- * own `buttons` self-corrects. A deliberate right-then-left click - however fast -
- * is sequential in hardware time and is never blocked.
+ * Mouse: some touchpads register a primary press during the right-click that opened the
+ * menu, and it can arrive long after the menu opens. `press_belongs_to_open_gesture`
+ * recognizes it by the press's own `buttons` and `timeStamp`. A deliberate left click after
+ * a right-click isn't blocked, however fast.
  *
- * Plain DOM-event bookkeeping with no reactive state - used only inside event handlers
- * by `ContextmenuRoot.svelte` and `ContextmenuRootForSafariCompatibility.svelte`.
+ * The secondary button's pressed state isn't tracked across events. The native contextmenu can
+ * swallow the secondary button's `mouseup` when it opens, which would leave a tracked flag stuck.
  */
 export class ContextmenuOpenGuard {
 	#touch_active = false;
@@ -438,9 +391,7 @@ export class ContextmenuOpenGuard {
 	#last_secondary_up_time = -Infinity;
 	#last_touch_end_time = -Infinity;
 
-	/**
-	 * Begins a new gesture on `touchstart`, clearing stale flags from the previous one.
-	 */
+	/** Begins a new gesture on `touchstart`, clearing stale flags from the previous one. */
 	touchstart(): void {
 		this.#touch_active = true;
 		this.#opened_by_touch = false;
@@ -456,10 +407,8 @@ export class ContextmenuOpenGuard {
 	}
 
 	/**
-	 * Tracks the physical secondary button's release - call from an always-on
-	 * window `mouseup` capture listener. The release may never be delivered
-	 * (the native contextmenu's pointer grab eats it), which is why
-	 * `press_belongs_to_open_gesture` never depends on it alone.
+	 * Records when the secondary button was released. Call from an always-on window `mouseup`
+	 * capture listener.
 	 */
 	track_mouseup(e: MouseEvent): void {
 		if (e.button === 2) {
@@ -468,13 +417,13 @@ export class ContextmenuOpenGuard {
 	}
 
 	/**
-	 * Returns `true` when a press belongs to the gesture that opened the menu
-	 * rather than being a deliberate response to it:
-	 * secondary-button presses (their own `contextmenu` event resolves them),
-	 * presses during or predating an active touch (synthesized compatibility events),
-	 * and presses overlapping the secondary button in hardware time - the press's
-	 * own `buttons` bitmask shows the secondary button still down at generation
-	 * time, or its `timeStamp` predates the release tracked by `track_mouseup`.
+	 * Whether a press belongs to the gesture that opened the menu, and isn't a deliberate
+	 * response to it:
+	 *
+	 * - a secondary-button press, which its own `contextmenu` event resolves
+	 * - a press during a touch or from before it ended, as synthesized mouse events are
+	 * - a press made while the secondary button was down, by its own `buttons`, or from
+	 *   before the release that `track_mouseup` recorded
 	 */
 	press_belongs_to_open_gesture(e: MouseEvent): boolean {
 		if (e.button === 2) return true;
@@ -483,11 +432,10 @@ export class ContextmenuOpenGuard {
 	}
 
 	/**
-	 * Handles a `mousedown` that landed on the menu element: when a primary-button
-	 * press belongs to the opening gesture, its `click` is blocked from activating the
-	 * entry that the open offsets placed under the pointer. Non-primary presses never
-	 * arm the blocker - they produce no `click`, so an armed blocker would linger and
-	 * eat the next deliberate click on the menu.
+	 * Handles a `mousedown` on the menu element. When a primary-button press belongs to the
+	 * opening gesture, its `click` is blocked from activating an entry. Non-primary presses never
+	 * arm the blocker: they produce no `click`, so it would linger and eat the next
+	 * deliberate one.
 	 */
 	mousedown_on_menu(e: MouseEvent): void {
 		if (e.button === 0 && this.press_belongs_to_open_gesture(e)) {
@@ -496,9 +444,8 @@ export class ContextmenuOpenGuard {
 	}
 
 	/**
-	 * Handles `touchend`: when the release belongs to the gesture that opened the menu,
-	 * swallows it (stopping mouse event synthesis) and arms the click blocker,
-	 * returning `true`.
+	 * Handles `touchend`. When the release belongs to the gesture that opened the menu,
+	 * swallows it, blocks the next click on the menu, and returns `true`.
 	 */
 	touchend(e: TouchEvent): boolean {
 		this.#touch_active = e.touches.length > 0;
@@ -511,9 +458,8 @@ export class ContextmenuOpenGuard {
 	}
 
 	/**
-	 * Clears gesture state, including any armed click blocker. Call on `touchcancel`.
-	 * The secondary release timestamp persists - it mirrors hardware history,
-	 * not gesture state.
+	 * Clears the touch state and any armed click blocker. Call on `touchcancel`. The time of
+	 * the last secondary release stays, since it records what the hardware did.
 	 */
 	reset(): void {
 		this.#touch_active = false;
@@ -533,12 +479,9 @@ export class ContextmenuOpenGuard {
 }
 
 /**
- * Tracks the tap-then-longpress gesture that bypasses the Fuz contextmenu,
- * letting users reach the system contextmenu by tapping once
- * then longpressing/rightclicking within a time window.
- *
- * Plain DOM-event bookkeeping with no reactive state - used only inside event handlers
- * by `ContextmenuRoot.svelte` and `ContextmenuRootForSafariCompatibility.svelte`.
+ * Tracks the tap-then-longpress gesture that bypasses the Fuz contextmenu, letting users
+ * reach the system contextmenu by tapping once and then longpressing within a time
+ * window.
  */
 export class ContextmenuBypassTracker {
 	#first_tap_time: number | null = null;
@@ -590,9 +533,7 @@ export class ContextmenuBypassTracker {
 		return true;
 	}
 
-	/**
-	 * Clears all tracking state including any pending bypass.
-	 */
+	/** Clears all tracking state, including any pending bypass. */
 	reset(): void {
 		this.bypassed = false;
 		this.#clear_tap_tracking();

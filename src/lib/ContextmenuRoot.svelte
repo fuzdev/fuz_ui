@@ -1,21 +1,14 @@
+<!--
+@component
+
+The default contextmenu root, which opens the menu on the browser's `contextmenu` event.
+
+iOS Safari doesn't fire that event as of October 2025
+(https://bugs.webkit.org/show_bug.cgi?id=213953). Where the menu has to work there, use
+`ContextmenuRootForSafariCompatibility`, which detects the longpress itself. It's more
+complex, and some browsers block its haptic feedback.
+-->
 <script lang="ts">
-	/**
-	 * This is the default contextmenu root component.
-	 * It relies on the standard browser `contextmenu` event
-	 * which means it does not work on iOS Safari
-	 * because it doesn't fire the `contextmenu` event as of October 2025 --
-	 * see https://bugs.webkit.org/show_bug.cgi?id=213953.
-	 *
-	 * This is the recommended default because
-	 * it supports haptic feedback with `navigator.vibrate()`.
-	 * The Safari compatibility version uses timeout-based longpress detection,
-	 * which causes browsers to block `navigator.vibrate()` since it's not
-	 * triggered directly by a user event.
-	 *
-	 * If you need iOS Safari support, use `ContextmenuRootForSafariCompatibility.svelte`
-	 * instead. That version implements custom touch handlers and longpress detection at the
-	 * cost of significantly more complexity and no vibrate support.
-	 */
 	import {
 		contextmenu_context,
 		ContextmenuState,
@@ -77,16 +70,9 @@
 	};
 
 	/**
-	 * Touch event handler for tap-then-longpress bypass detection
-	 * and touch-open release guarding.
-	 *
-	 * The bypass gesture allows users to access the native context menu by performing
-	 * a tap followed by a longpress/rightclick within a specified time window,
-	 * useful for browser features like text selection when the Fuz contextmenu
-	 * would normally override it.
-	 *
-	 * Note: preventDefault is not called as we're only observing touch patterns,
-	 * not intercepting them. The actual bypass happens in on_window_contextmenu.
+	 * Begins a gesture for `open_guard`, and tracks a tap-then-longpress, which
+	 * `on_window_contextmenu` then lets through to the system contextmenu. It only observes,
+	 * so it never prevents the default.
 	 */
 	const touchstart = (e: TouchEvent): void => {
 		open_guard.touchstart();
@@ -107,11 +93,7 @@
 		bypass_tracker.track(clientX, clientY, bypass_window, bypass_move_tolerance);
 	};
 
-	/**
-	 * Swallows the release of a gesture that opened the menu,
-	 * stopping the browser from synthesizing mouse events at the touch point
-	 * (the open offsets place the first menu item there).
-	 */
+	/** Swallows the release of a gesture that opened the menu, and clears a pending bypass. */
 	const touchend = (e: TouchEvent): void => {
 		open_guard.touchend(e);
 		// Clear a pending bypass when the user lifts before the native contextmenu fires -
@@ -120,9 +102,6 @@
 		bypass_tracker.consume();
 	};
 
-	/**
-	 * Reset state when touch is cancelled (e.g., when scrolling starts).
-	 */
 	const touchcancel = (): void => {
 		open_guard.reset();
 		bypass_tracker.reset();

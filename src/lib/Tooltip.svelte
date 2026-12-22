@@ -1,35 +1,32 @@
-<script lang="ts">
-	/**
-	 * The surface of a tooltip: a small pane of text, hidden until its
-	 * `TooltipState` shows it, then in the top layer against the state's
-	 * trigger.
-	 *
-	 * For a string, `tooltip` mounts one for you. Render your
-	 * own for content with formatting: `children` in place of `text`, never
-	 * anything to interact with, since a tooltip takes no focus. It stays in
-	 * the document while hidden, so the trigger's `aria-describedby` (or
-	 * `aria-labelledby`), written once the two attach, always has its target.
-	 *
-	 * It sits against the trigger wherever it renders, so put it where it does
-	 * no harm: inside the same modal `<dialog>` as the trigger, where it has
-	 * one, and not where a sibling selector counts it (after it, the trigger
-	 * is no longer a `:last-child`). It's a `<span>`, safe inside a `<p>`.
-	 *
-	 * Its surface is fuz_css's `pane` at a small size, with a `margin` that is
-	 * its gap from the trigger and from the viewport's edges (see
-	 * `anchor_placement.ts`). The defaults sit in the `fuz.components` layer,
-	 * so a class overrides each, and other props go to the `<span>`.
-	 *
-	 * @example
-	 * ```svelte
-	 * <!-- with `const save_tooltip = new TooltipState();` -->
-	 * <button type="button" {@attach save_tooltip.trigger}>save</button>
-	 * <Tooltip tooltip={save_tooltip}>save the draft <kbd>ctrl</kbd> <kbd>s</kbd></Tooltip>
-	 * ```
-	 *
-	 * @module
-	 */
+<!--
+@component
 
+The surface of a tooltip: a small pane of text, hidden until its `TooltipState` shows it,
+then held against the trigger in the top layer.
+
+`tooltip` mounts one for plain text. Render your own for content with formatting, and
+nothing to interact with, since a tooltip takes no focus.
+
+It sits against the trigger wherever it renders. An open modal `<dialog>` makes everything
+outside it inert, so render it in the same dialog as the trigger. It counts as a sibling:
+after a trigger that was the `:last-child`, it takes that from it. It's a `<span>`, safe inside a `<p>`, and it stays in the
+document while hidden, so the trigger's ARIA reference has its target.
+
+Its `margin` is its gap from the trigger and from the viewport's edges (see
+`anchor_placement.ts`). The default styles sit in fuz_css's `fuz.components` layer, so a
+class overrides them.
+
+@example
+```svelte
+<script lang="ts">
+	const save_tooltip = new TooltipState();
+</script>
+
+<button type="button" {@attach save_tooltip.trigger}>save</button>
+<Tooltip tooltip={save_tooltip}>save the draft <kbd>ctrl</kbd> <kbd>s</kbd></Tooltip>
+```
+-->
+<script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
@@ -44,9 +41,9 @@
 	}: OmitStrict<SvelteHTMLElements['span'], 'children' | 'popover' | 'hidden' | 'role'> & {
 		/** The state that shows and places it, whose `trigger` is attached to the element it's about. */
 		tooltip: TooltipState;
-		/** The tooltip's text, in place of `children`. */
+		/** The tooltip's text. `children` wins when both are given. */
 		text?: string | undefined;
-		/** The tooltip's content, in place of `text`: text and formatting, nothing that takes focus. */
+		/** Text and formatting, nothing that takes focus. */
 		children?: Snippet | undefined;
 	} = $props();
 

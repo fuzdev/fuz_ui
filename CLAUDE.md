@@ -159,9 +159,9 @@ the SvelteKit runtime.
   (`popover="manual"`, so nothing clips it and it paints over a modal
   `<dialog>`) and holds it `fixed` against an anchor element, measuring
   every frame while attached. It places as CSS anchor positioning does, so
-  that can replace it: it takes the other side when its own has no room,
-  slides along its side to stay in the viewport, and the element's own
-  `margin` is the gap, from the anchor and from the viewport's edges (the
+  that can replace it: it takes the other side when it doesn't fit on its
+  own and the other has more room, slides along its side to stay in the
+  viewport, and the element's own `margin` is the gap, from the anchor and from the viewport's edges (the
   margins of an axis trade places on the other side). It hangs from the
   part of the anchor in view and hides once none is, and publishes the
   room on its side as `--anchor_available_width` and
@@ -205,10 +205,10 @@ the SvelteKit runtime.
   it, with `trigger` and `content` attachments. Shows after `delay` on
   mouse or pen hover and at once on keyboard focus (`:focus-visible`, unless
   the last input was a press or an Escape, so not on a click into a text
-  field or on focus a closing dialog returns), not from a touch; stays while
-  the pointer is on the trigger or the tooltip, or the focus is on the
-  trigger, with no timeout; Escape (a capture listener that prevents the
-  default, so an `AppShell` overlay or `<dialog>` around it stays open,
+  field or on focus a dialog returns when Escape or a press closes it), not
+  from a touch; stays while the pointer is on the trigger or the tooltip, or
+  focus that shows it is on the trigger, with no timeout; Escape (a capture
+  listener that prevents the default, so an `AppShell` overlay or `<dialog>` around it stays open,
   except inside a popover, which closes on the same key) and pressing the
   trigger hide it. One shows at a time page-wide, and the next skips its
   delay just after one hides. `tooltip` puts the text on the element as

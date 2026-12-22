@@ -1,97 +1,33 @@
 /**
- * Tooltip state class with trigger and content attachments, and `tooltip`,
- * the props that give an element a tooltip of text.
+ * Tooltips: `tooltip` gives an element one of plain text, and `TooltipState` with a
+ * `Tooltip` is the form for formatted content.
  *
- * A tooltip is a small popup of text about an element, shown while the
- * pointer rests on the element or the keyboard's focus is on it. It follows
- * the ARIA Authoring Practices tooltip pattern
- * (https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/) and WCAG's content on
- * hover or focus (https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus):
+ * A tooltip is a small popup of text about its trigger. It follows the ARIA Authoring
+ * Practices tooltip pattern (https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/) and WCAG's
+ * content on hover or focus (https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus):
  *
- * - It shows after `delay` when a mouse or pen enters the trigger, and at
- *   once when the trigger takes the keyboard's focus (`:focus-visible`), but
- *   not when a press or an Escape brought the focus there: a click into a
- *   text field shows none, nor does a closing dialog handing the focus back.
- *   A touch shows none: a tap acts, and a long press belongs to the context
- *   menu.
- * - It stays while the pointer is over the trigger or the tooltip itself, or
- *   the focus is on the trigger, with no timeout, and hides when both have
- *   left. The pointer has `TOOLTIP_HIDE_DELAY` to cross the gap between them.
- * - Escape hides it without moving the pointer or the focus, and so does
- *   pressing or activating the trigger. Then it stays hidden until the
- *   pointer or the focus leaves and returns.
- * - One tooltip shows at a time, across every `TooltipState` on the page,
- *   and for `TOOLTIP_WARM_DURATION` after one hides the next shows without
- *   its delay, so the pointer can run along a toolbar.
- * - It never takes focus, so it holds nothing to interact with: text and
- *   formatting only. Content with a link or a button is a `Popover`.
+ * - It shows after `delay` when a mouse or pen enters the trigger, and at once when the
+ *   trigger takes the keyboard's focus (`:focus-visible`). Focus that follows a press or an
+ *   Escape shows none, as when a click lands in a text field or an Escape closes a dialog.
+ * - A touch shows none, since a long press belongs to the context menu.
+ * - It stays while the pointer is over the trigger or the tooltip, or focus that shows it is on the
+ *   trigger, with no timeout. The pointer has `TOOLTIP_HIDE_DELAY` to cross the gap between them.
+ * - Escape hides it, and so does pressing or activating the trigger. Then it stays hidden
+ *   until the pointer or the focus leaves and returns.
+ * - One tooltip shows at a time, across the page. While one shows, and for
+ *   `TOOLTIP_WARM_DURATION` after it hides, the next shows without its delay.
+ * - It never takes focus, so it holds text and formatting only. Content with a link or a
+ *   button belongs in a `Popover`.
  *
- * The tooltip describes its trigger, or names it with the `label` option,
- * which is the one for an icon-only button. A trigger with a tooltip takes
- * no `title`, which would show the browser's own beside it. How the trigger
- * carries the text depends on the form:
+ * Give the trigger no `title`, which would show the browser's own tooltip beside this one.
  *
- * - `tooltip(text)` returns props to spread on the element: the text as its
- *   `aria-description`, or its `aria-label` with `label`, and the attachment
- *   that shows it. The text is in the markup, so a server render carries it
- *   and it stands where scripts don't run. The visible surface is mounted
- *   when the pointer or the focus first arrives, and is hidden from
- *   assistive technology, which has the attribute.
- * - A `TooltipState` with a `Tooltip` of your own, for content with
- *   formatting, references the content element: `aria-describedby`, or
- *   `aria-labelledby` with `label`. The reference stands while the tooltip
- *   is hidden, since the element stays in the document, and is written when
- *   the attachments run, so a server-rendered trigger carries none until
- *   then.
- *
- * `aria-description` is ARIA 1.3's (https://w3c.github.io/aria/, the
- * editor's draft).
- *
- * The Escape listener is on `document` in the capture phase, so it runs
- * before a `Popover`'s. Inside a popover, one Escape hides the tooltip and
- * goes on to close the popover. Anywhere else it prevents the default, which
- * an enclosing layer skips: `AppShell`'s overlay stays open, and a modal
- * `<dialog>` too, since a canceled `keydown` is no close request (HTML's
- * "close requests", from the living standard). It leaves alone an Escape
- * another listener already prevented, one while a modal the trigger isn't
- * inside is open, and one while the tooltip is out of view with its trigger.
- *
- * In a menu, first consider writing the text in the row itself. A tooltip
- * there takes a `position` to the side, since above or below it covers the
- * next row and holds the pointer that moves onto it. If the menu closes when
- * the pointer leaves it, make the menu a popover (`place_at_anchor`, or
- * `popover="manual"`): `tooltip` mounts its surface inside a popover, and
- * otherwise in `document.body`, where reaching it leaves the menu.
- *
- * The content is held against the trigger by `place_at_anchor`: in the top
- * layer, above the trigger unless that side has no room, with the content
- * element's `margin` as the gap.
- *
- * @example
- * ```svelte
- * <script lang="ts">
- * 	import {tooltip} from '@fuzdev/fuz_ui/tooltip_state.svelte.ts';
- * </script>
- *
- * <button type="button" {...tooltip('saves the draft to this browser')}>save</button>
- * <button type="button" class="icon_button" {...tooltip('copy', {label: true})}>
- * 	<Svg data={icon_copy} />
- * </button>
- * ```
- *
- * @example
- * ```svelte
- * <!-- content with formatting: a state of your own and the `Tooltip` surface -->
- * <script lang="ts">
- * 	import {TooltipState} from '@fuzdev/fuz_ui/tooltip_state.svelte.ts';
- * 	import Tooltip from '@fuzdev/fuz_ui/Tooltip.svelte';
- *
- * 	const save_tooltip = new TooltipState({position: 'right'});
- * </script>
- *
- * <button type="button" {@attach save_tooltip.trigger}>save</button>
- * <Tooltip tooltip={save_tooltip}>save the draft <kbd>ctrl</kbd> <kbd>s</kbd></Tooltip>
- * ```
+ * The Escape listener is on `document` in the capture phase, so it runs before a
+ * `Popover`'s. Inside a popover, one Escape hides the tooltip and goes on to close the
+ * popover. Anywhere else it prevents the default. That keeps an `AppShell` overlay open,
+ * and a modal `<dialog>` too, since a canceled `keydown` is no close request
+ * (https://html.spec.whatwg.org/multipage/interaction.html#close-requests). It leaves the
+ * key alone when another listener prevented it, when a modal the trigger isn't inside is
+ * open, and when the tooltip is out of view with its trigger.
  *
  * @module
  */
@@ -107,8 +43,8 @@ import { insert_in_layer, modal_excludes, to_enclosing_layer } from './top_layer
 import Tooltip from './Tooltip.svelte';
 
 /**
- * How long the pointer rests on a trigger before its tooltip shows, in
- * milliseconds, unless `TooltipOptions.delay` says otherwise.
+ * How long the pointer rests on a trigger before its tooltip shows, in milliseconds, unless
+ * `TooltipOptions.delay` says otherwise.
  */
 export const TOOLTIP_DELAY_DEFAULT = 500;
 
@@ -118,10 +54,7 @@ export const TOOLTIP_DELAY_DEFAULT = 500;
  */
 export const TOOLTIP_HIDE_DELAY = 100;
 
-/**
- * How long after a tooltip hides the next one shows without its delay, in
- * milliseconds.
- */
+/** How long after a tooltip hides the next one shows without its delay, in milliseconds. */
 export const TOOLTIP_WARM_DURATION = 300;
 
 /** The one visible tooltip, which the next to show hides. */
@@ -157,18 +90,15 @@ const focus_is_visible = (element: Element): boolean => {
 const to_tokens = (element: Element, attribute: string): Array<string> =>
 	(element.getAttribute(attribute) ?? '').split(/\s+/).filter(Boolean);
 
-/**
- * Options for `tooltip`, and most of those for a `TooltipState`.
- */
 export interface TooltipOptions {
 	/**
-	 * The side of the trigger the tooltip sits on; it takes the opposite side
-	 * when this one has no room.
+	 * The side of the trigger the tooltip sits on. A tooltip that doesn't fit there takes the
+	 * opposite side when that one has more room.
 	 * @default 'top'
 	 */
 	position?: CardinalPosition | undefined;
 	/**
-	 * How the tooltip lines up along that side.
+	 * How the tooltip lines up along its side of the trigger.
 	 * @default 'center'
 	 */
 	align?: Alignment | undefined;
@@ -179,52 +109,60 @@ export interface TooltipOptions {
 	 */
 	delay?: number | undefined;
 	/**
-	 * Whether the tooltip is the trigger's name (`aria-labelledby`) and not a
-	 * description of it (`aria-describedby`): for a trigger with no text of
-	 * its own, like an icon-only button. `tooltip` writes the text on the
-	 * trigger in place of either reference: its `aria-label` with this, its
-	 * `aria-description` without.
+	 * Whether the tooltip names its trigger, where otherwise it describes it: for a trigger
+	 * with no text of its own, like an icon-only button. `tooltip` then writes `aria-label`
+	 * on the trigger in place of `aria-description`, and a `TooltipState` writes
+	 * `aria-labelledby` in place of `aria-describedby`.
 	 * @default false
 	 */
 	label?: boolean | undefined;
 	/**
-	 * Whether the tooltip can't show. `tooltip` follows a getter here,
-	 * `{get disabled() { return open; }}`, in place, where a plain value that
-	 * changes has the spread evaluated again.
+	 * Whether the tooltip can't show. With `tooltip`, pass a getter to change it in place,
+	 * `{get disabled() { return open; }}`: a plain value that changes evaluates the spread
+	 * again.
 	 * @default false
 	 */
 	disabled?: boolean | undefined;
 }
 
-/**
- * Options for a `TooltipState`.
- */
 export interface TooltipStateOptions extends TooltipOptions {
 	/**
-	 * Whether the trigger carries the text itself, as `tooltip` writes it, and
-	 * the content is a copy for the eye alone. Then the trigger gets no ARIA
-	 * reference to the content, and the content moves on show to where the
-	 * pointer can reach it: the dialog or popover the trigger is in, or
-	 * `document.body`.
+	 * Whether the trigger carries the text itself, as `tooltip` writes it, and the content is
+	 * a copy for the eye alone. Then the trigger gets no ARIA reference to the content, and
+	 * on show the content moves to where the pointer can reach it: the dialog or popover the
+	 * trigger is in, or `document.body`.
 	 * @default false
 	 */
 	text_on_trigger?: boolean | undefined;
 }
 
 /**
- * Class that manages a tooltip's state: whether it's visible and where it
- * sits, with the `trigger` and `content` attachments that wire the two
- * elements. The module comment describes the behavior.
+ * A tooltip's state, with the `trigger` and `content` attachments that wire its two
+ * elements. It's the form for content with formatting, where `tooltip` takes text alone.
+ * The module comment describes when it shows and hides.
  *
- * `visible` and the settings are reactive, so markup can read and bind them.
- * `visible` is only read: the pointer, the focus, and the timers decide it,
- * through `show` and `hide`. What they track (whether the pointer is over
- * the trigger, the pending timers) is private and plain, since nothing
- * renders from it.
+ * The trigger references the content element by `aria-describedby`, or by `aria-labelledby`
+ * with `label`. The attachments write the reference, so a server-rendered trigger carries
+ * none.
+ *
+ * The settings are reactive, so markup can read and bind them. `visible` is read-only: the
+ * pointer, the focus, and the timers decide it, through `show` and `hide`.
+ *
+ * @example
+ * ```svelte
+ * <script lang="ts">
+ * 	import {TooltipState} from '@fuzdev/fuz_ui/tooltip_state.svelte.ts';
+ * 	import Tooltip from '@fuzdev/fuz_ui/Tooltip.svelte';
+ *
+ * 	const save_tooltip = new TooltipState({position: 'right'});
+ * </script>
+ *
+ * <button type="button" {@attach save_tooltip.trigger}>save</button>
+ * <Tooltip tooltip={save_tooltip}>save the draft <kbd>ctrl</kbd> <kbd>s</kbd></Tooltip>
+ * ```
  */
 export class TooltipState {
 	#visible = $state.raw(false);
-	/** Whether the tooltip is showing. */
 	get visible(): boolean {
 		return this.#visible;
 	}
@@ -237,13 +175,13 @@ export class TooltipState {
 	#shown = false;
 
 	/**
-	 * The side of the trigger the tooltip sits on; it takes the opposite side
-	 * when this one has no room. Like `align`, setting it moves a visible
+	 * The side of the trigger the tooltip sits on. A tooltip that doesn't fit there takes the
+	 * opposite side when that one has more room. Like `align`, setting it moves a visible
 	 * tooltip on the next frame.
 	 */
 	position: CardinalPosition = $state.raw()!;
 
-	/** How the tooltip lines up along that side. */
+	/** How the tooltip lines up along its side of the trigger. */
 	align: Alignment = $state.raw()!;
 
 	/** How long the pointer rests on the trigger before the tooltip shows, in milliseconds. */
@@ -272,11 +210,17 @@ export class TooltipState {
 	#trigger_element: HTMLElement | SVGElement | null = null;
 	#content_element: HTMLElement | null = null;
 
-	/** The pointer is over the trigger, since it last entered. */
+	/**
+	 * Whether the pointer entered the trigger and is still there. `hide` clears it, so only a
+	 * new entry shows the tooltip again.
+	 */
 	#hover_trigger = false;
 	/** The pointer is over the content. */
 	#hover_content = false;
-	/** The trigger has focus that shows the tooltip, since it last took it. */
+	/**
+	 * Whether the trigger took focus that shows the tooltip and still has it. `hide` clears
+	 * it too.
+	 */
 	#focused = false;
 
 	#show_timer: ReturnType<typeof setTimeout> | undefined;
@@ -297,10 +241,8 @@ export class TooltipState {
 	}
 
 	/**
-	 * Shows the tooltip now, hiding any other that's visible. No-ops when
-	 * already visible or `disabled`.
-	 *
-	 * @mutates `this`
+	 * Shows the tooltip now, hiding any other that's visible. If it's already visible, this
+	 * cancels a pending hide. No-ops when `disabled`.
 	 */
 	show(): void {
 		this.#clear_timers();
@@ -328,11 +270,8 @@ export class TooltipState {
 	}
 
 	/**
-	 * Hides the tooltip now and cancels one about to show. It stays hidden
-	 * until the pointer or the focus leaves the trigger and returns, or `show`
-	 * is called. No-ops when already hidden.
-	 *
-	 * @mutates `this`
+	 * Hides the tooltip now and cancels one about to show. It stays hidden until the pointer
+	 * or the focus leaves the trigger and returns, or `show` is called.
 	 */
 	hide(): void {
 		this.#clear_timers();
@@ -351,9 +290,9 @@ export class TooltipState {
 	}
 
 	/**
-	 * Attachment for the element the tooltip is about: it shows and hides the
-	 * tooltip from the pointer and the focus, and carries the ARIA reference
-	 * to the content.
+	 * Attachment for the element the tooltip is about. The pointer and the focus on it show
+	 * and hide the tooltip, and it carries the ARIA reference to the content. Detaching it
+	 * hides the tooltip.
 	 */
 	trigger: Attachment<HTMLElement | SVGElement> = (node) => {
 		this.#trigger_element = node;
@@ -406,12 +345,12 @@ export class TooltipState {
 	};
 
 	/**
-	 * Attachment for the tooltip's content element, which it shows in the top
-	 * layer and holds against the trigger while visible. The element gets
-	 * `role="tooltip"` and an id unless it has its own, and stays in the
-	 * document while hidden, which is the caller's to do (the `hidden`
-	 * attribute, from `visible`), as `Tooltip` does. Detaching it hides the
-	 * tooltip.
+	 * Attachment for the tooltip's content element, which it shows in the top layer and holds
+	 * against the trigger while visible. The element gets `role="tooltip"` and an id unless
+	 * it has its own. Detaching it hides the tooltip.
+	 *
+	 * Keep the element in the document while it's hidden, so the trigger's reference has a
+	 * target, and hide it with the `hidden` attribute, from `visible`. `Tooltip` does both.
 	 */
 	content: Attachment<HTMLElement> = (node) => {
 		// an older content node gives up its place, so this one can take it
@@ -543,8 +482,8 @@ export class TooltipState {
 }
 
 /**
- * What `tooltip` returns, to spread on an element: the text as an ARIA
- * attribute, and the attachment that shows it.
+ * What `tooltip` returns, to spread on an element: the text as an ARIA attribute, and the
+ * attachment that shows it.
  */
 export interface TooltipProps {
 	/** The text, with `label`: the element's name. */
@@ -555,25 +494,32 @@ export interface TooltipProps {
 }
 
 /**
- * Gives an element a tooltip of text, as props to spread on it:
- * `<button {...tooltip('copy')}>`. The text goes on the element as its
- * `aria-description`, or as its `aria-label` with the `label` option, so
- * it's in the server render and is written once, and the attachment beside
- * it shows the tooltip.
+ * Gives an element a tooltip of text, as props to spread on it. The text goes on the
+ * element as its `aria-description` (ARIA 1.3, https://w3c.github.io/aria/), or as its
+ * `aria-label` with the `label` option, so a server render carries it. The attachment
+ * beside it shows the tooltip.
  *
- * Each element gets a `TooltipState` of its own. Its `Tooltip` is mounted
- * when the pointer or the focus first arrives, in `document.body`, and moves
- * on show into the element's modal `<dialog>` or popover when it has one.
+ * The spread is evaluated again when state its arguments read changes, which hides a
+ * visible tooltip. Pass the text as a function to change it in place. Empty text gives no
+ * tooltip, and text from a function gives none while it's empty.
  *
- * The spread is evaluated again, hiding a visible tooltip, when state its
- * arguments read changes. Pass the text as a function to change it in place.
- * Spread it before an `aria-label` or `aria-description` of your own for
- * that one to win, over text from a function too. Empty text gives no
- * tooltip: no props at all for an empty string, and from a function, no
- * attribute and nothing shown while it returns one.
+ * Spread it before an `aria-label` or `aria-description` of your own for that one to win.
  *
- * @param content - the tooltip's text, or a function returning it
- * @param options - where it sits, its delay, and whether it names the element
+ * The visible surface is a `Tooltip`, mounted by the first hover or focus that can show it.
+ * It's hidden from assistive technology, which has the attribute. On each show it moves
+ * into the nearest dialog or popover the element is in, or else `document.body`.
+ *
+ * @example
+ * ```svelte
+ * <script lang="ts">
+ * 	import {tooltip} from '@fuzdev/fuz_ui/tooltip_state.svelte.ts';
+ * </script>
+ *
+ * <button type="button" {...tooltip('saves the draft to this browser')}>save</button>
+ * <button type="button" class="icon_button" {...tooltip('copy', {label: true})}>
+ * 	<Svg data={icon_copy} />
+ * </button>
+ * ```
  */
 export const tooltip = (
 	content: string | (() => string),

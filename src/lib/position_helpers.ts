@@ -1,25 +1,14 @@
 /**
- * Pure geometry for content placed against an anchor, like a popover or a
- * tooltip: where it sits for a position and alignment, the side and the
- * slide that keep it in view, and the room it has there. Everything is in
- * viewport coordinates and touches no DOM; `place_at_anchor` in
- * `anchor_placement.ts` applies it to elements.
- *
- * It follows CSS anchor positioning where the two overlap
- * (https://drafts.csswg.org/css-anchor-position-1/, the editor's draft):
- * content takes the other side when its own has no room, as with
- * `position-try-fallbacks: flip-block`, and slides along its side to stay in
- * view, which is that draft's default for content that overflows its
- * containing block.
+ * Pure geometry for content placed against an anchor, like a popover or a tooltip.
+ * Everything is in viewport coordinates and touches no DOM: `place_at_anchor` applies it to
+ * elements.
  *
  * @module
  */
 
 import { UnreachableError } from '@fuzdev/fuz_util/error.ts';
 
-/**
- * The sides of an anchor that content can sit on.
- */
+/** The sides of an anchor that content can sit on. */
 export type CardinalPosition = 'left' | 'right' | 'top' | 'bottom';
 
 /**
@@ -28,14 +17,10 @@ export type CardinalPosition = 'left' | 'right' | 'top' | 'bottom';
  */
 export type Position = CardinalPosition | 'overlay' | 'center';
 
-/**
- * How content lines up along the side of the anchor it sits on.
- */
+/** How content lines up along the side of the anchor it sits on. */
 export type Alignment = 'start' | 'center' | 'end';
 
-/**
- * A box's edges in viewport coordinates, as `getBoundingClientRect` reports them.
- */
+/** A box's edges in viewport coordinates, as `getBoundingClientRect` reports them. */
 export interface BoxEdges {
 	top: number;
 	right: number;
@@ -52,19 +37,16 @@ export interface BoxEdges {
 const FIT_SLACK = 1;
 
 /**
- * Flips a cardinal position to the opposite side of its anchor when the
- * content, as placed at `position`, is out of room on that side and would fit
- * entirely on the other, keeping the same gap. Content that fits neither
- * side takes the side with more room. Content that fits, and the
- * non-cardinal positions, keep `position`.
+ * Flips a cardinal position to the opposite side of its anchor when the content, as placed
+ * at `position`, is out of room on that side and would fit entirely on the other, keeping
+ * the same gap. Content that fits neither side takes the side with more room. Content that
+ * fits, and the non-cardinal positions, keep `position`.
  *
- * Out of room means past the edge of `bounds` or reaching it: content
- * limited to the room on its side (see `to_available_size`) never passes
- * that edge, and still belongs on the other side when that one fits it.
+ * Out of room means past the edge of `bounds` or within a pixel of it. Content limited to
+ * the room on its side (see `to_available_size`) never passes that edge, and still belongs
+ * on the other side when that one fits it.
  *
- * @param position - where the content was placed
  * @param content - the content's edges at `position`, untransformed
- * @param anchor - the edges of the element the content is positioned against
  * @param bounds - the area the content should stay inside, like the viewport
  */
 export const position_flip_to_fit = (
@@ -117,16 +99,11 @@ export const position_flip_to_fit = (
 };
 
 /**
- * Slides content along the side of the anchor it sits on, just far enough to
- * stay inside `bounds`: sideways for `top` and `bottom`, up or down for
- * `left` and `right`. Content larger than `bounds` on that axis keeps its
- * left or top edge at the bounds', so where it starts stays in view. The
- * non-cardinal positions keep their edges.
+ * Slides content along the side of the anchor it sits on, just far enough to stay inside
+ * `bounds`: sideways for `top` and `bottom`, up or down for `left` and `right`. Content
+ * larger than `bounds` on that axis keeps its left or top edge at the bounds', so where it
+ * starts stays in view. The non-cardinal positions keep their edges.
  *
- * It never moves content toward or away from the anchor, so the content
- * doesn't come to cover it.
- *
- * @param position - the side of the anchor the content sits on
  * @param edges - the content's edges at `position`
  * @param bounds - the area the content should stay inside, like the viewport
  */
@@ -151,19 +128,16 @@ export const edges_slide_to_fit = (
 };
 
 /**
- * Where content of a size sits against its anchor, in viewport coordinates.
- * A cardinal `position` puts it flush against that side of the anchor, and
- * `align` lines it up along that side. `center` centers it over the anchor
- * and `overlay` gives it the anchor's own box; both ignore `align`, and
- * `overlay` ignores the size too.
+ * Where content of a size sits against its anchor. A cardinal `position` puts it flush
+ * against that side of the anchor, and `align` lines it up along that side. `center`
+ * centers it over the anchor and `overlay` gives it the anchor's own box. Both ignore
+ * `align`, and `overlay` ignores the size too.
  *
- * A gap between the two is the caller's: pass the size of the content with
- * its margins, as `place_at_anchor` does.
+ * For a gap between the two, pass the size of the content with its margins, as
+ * `place_at_anchor` does.
  *
- * @param anchor - the edges of the element the content is placed against
  * @param width - the content's width, untransformed
  * @param height - the content's height, untransformed
- * @throws UnreachableError if `position` is not a known `Position` value
  */
 export const to_anchored_edges = (
 	position: Position,
@@ -209,26 +183,18 @@ export const to_anchored_edges = (
 	return { top, right: left + width, bottom: top + height, left };
 };
 
-/**
- * Content's place against its anchor: the side it took, and its edges there.
- */
+/** Content's place against its anchor: the side it took, and its edges there. */
 export interface AnchoredPlacement {
-	/** The requested position, or its opposite when that one had no room. */
+	/** The requested position, or its opposite when the content flipped. */
 	position: Position;
-	/**
-	 * The content's edges at `position`, in viewport coordinates, slid along
-	 * that side where its alignment would put it out of view.
-	 */
+	/** The content's edges at `position`, after any slide. */
 	edges: BoxEdges;
 }
 
 /**
- * Places content against its anchor so it stays in view: at `position`, or
- * the opposite side when it has no room there (`position_flip_to_fit`), and
- * at `align`, slid along that side as far as it takes to stay inside
- * `bounds` (`edges_slide_to_fit`).
+ * Places content against its anchor, moving it to stay inside `bounds` as far as it can: to
+ * the opposite side (`position_flip_to_fit`), then along its side (`edges_slide_to_fit`).
  *
- * @param anchor - the edges of the element the content is placed against
  * @param width - the content's width, untransformed
  * @param height - the content's height, untransformed
  * @param bounds - the area the content should stay inside, like the viewport
@@ -254,18 +220,11 @@ export const to_anchored_placement = (
 };
 
 /**
- * The room content has at `position`: from the anchor's edge on that side to
- * the edge of `bounds`, and the full extent of `bounds` along that side,
- * since content slides to stay inside it. The non-cardinal positions have
- * all of `bounds`. Neither size is negative.
+ * The room content has at `position`: from the anchor's edge on that side to the edge of
+ * `bounds`, and the full extent of `bounds` along that side, since content slides to stay
+ * inside it. The non-cardinal positions have all of `bounds`. Neither size is negative.
  *
- * For limiting content to what fits, as `place_at_anchor` offers through its
- * custom properties.
- *
- * @param position - the side of the anchor the content sits on
- * @param anchor - the edges of the element the content is placed against
  * @param bounds - the area the content should stay inside, like the viewport
- * @throws UnreachableError if `position` is not a known `Position` value
  */
 export const to_available_size = (
 	position: Position,
@@ -297,8 +256,8 @@ export const to_available_size = (
 };
 
 /**
- * The part of `box` inside every one of `clips`, or `null` when none of it is.
- * A box that only touches a clip's edge counts as outside it.
+ * The part of `box` inside every one of `clips`, or `null` when none of it is. A box that
+ * only touches a clip's edge counts as outside it, and so does a box with no area.
  */
 export const box_intersect = (box: BoxEdges, clips: ReadonlyArray<BoxEdges>): BoxEdges | null => {
 	let { top, right, bottom, left } = box;

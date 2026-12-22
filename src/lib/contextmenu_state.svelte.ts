@@ -25,6 +25,11 @@ export type ContextmenuParams =
 	| { snippet: 'text'; props: { content: string; icon: SvgData | string; run: ContextmenuRun } }
 	| { snippet: 'separator'; props: SvelteHTMLElements['li'] };
 
+/**
+ * What a `ContextmenuRun` returns or resolves to. Nothing, or `ok: true`, closes the menu,
+ * unless `close` is `false`. `ok: false`, like a throw or a rejection, keeps it open and
+ * shows the `message` on the entry.
+ */
 export type ContextmenuActivateResult =
 	void | undefined | Result<{ close?: boolean }, { message?: string }>;
 
@@ -39,9 +44,12 @@ export class EntryState {
 
 	selected: boolean = $state.raw(false);
 	pending: boolean = $state.raw(false);
-	/** Whether the last activation failed; `ContextmenuEntry` words it through the texts. */
+	/**
+	 * Whether the last activation failed. A synchronous retry that succeeds with
+	 * `close: false` doesn't clear it.
+	 */
 	failed: boolean = $state.raw(false);
-	/** The last failure's own message, `null` when it carried none or an empty one (or nothing failed). */
+	/** The last failure's own message, or `null` when it carried none or an empty one. */
 	error_message: string | null = $state.raw(null);
 	promise: Promise<ContextmenuActivateResult> | null = $state.raw(null);
 
@@ -57,14 +65,12 @@ export class EntryState {
 }
 
 /**
- * Shared `items` state for `SubmenuState` and `RootMenuState`.
+ * A menu's items, published as a new immutable array on every change.
  *
- * The source of truth is a plain non-reactive array because items register and
- * unregister from component lifecycles that can interleave within a single batch -
- * effect teardowns can observe stale signal values mid-batch, so read-copy-write
- * against the reactive array can lose concurrent registrations (e.g. reopening the
- * menu while it's open). Every mutation publishes an immutable snapshot, preserving
- * the reassignment (not mutation) contract for readers.
+ * The source of truth is a plain non-reactive array, because items register and unregister
+ * from component lifecycles that can interleave within a single batch. An effect teardown
+ * can observe stale signal values mid-batch, so read-copy-write against the reactive array
+ * could lose a registration, as when the menu is reopened while it's open.
  */
 export class ContextmenuItemsState {
 	#items_source: Array<ItemState> = [];
@@ -81,17 +87,14 @@ export class ContextmenuItemsState {
 		this.#items = [...value];
 	}
 
-	/**
-	 * Appends `item`, publishing a new immutable `items`.
-	 */
 	add_item(item: ItemState): void {
 		this.#items_source.push(item);
 		this.#items = [...this.#items_source];
 	}
 
 	/**
-	 * Removes `item` if present, publishing a new immutable `items`.
-	 * Safe to call from effect teardown - it reads only the non-reactive source array.
+	 * No-ops when `item` is absent. Safe to call from an effect teardown, since it reads only
+	 * the non-reactive source array.
 	 */
 	remove_item(item: ItemState): void {
 		const index = this.#items_source.indexOf(item);
@@ -123,7 +126,6 @@ export class RootMenuState extends ContextmenuItemsState {
 
 export type ContextmenuRun = () => ContextmenuActivateResult | Promise<ContextmenuActivateResult>;
 
-/** Extracts a string `message` property from a thrown value or failed result, if present. */
 const to_error_message = (value: unknown): string | undefined => {
 	const message = (value as { message?: unknown } | null | undefined)?.message;
 	return typeof message === 'string' ? message : undefined;
@@ -134,16 +136,14 @@ export interface ContextmenuStateOptions {
 }
 
 /**
- * Manages contextmenu state.
- * See usage with `ContextmenuRoot.svelte` and `Contextmenu.svelte`.
- *
- * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/contextmenu_event
+ * The state of one contextmenu: whether and where it's open, its entries, and the
+ * selection. A root creates its own unless you pass one to control or observe the menu.
  */
 export class ContextmenuState {
 	layout: Dimensions; // TODO $state?
 	/**
-	 * If an initial layout is provided, control is deferred externally.
-	 * Otherwise the layout syncs to the page dimensions.
+	 * Whether the constructor got a `layout`, which its owner then keeps sized. Otherwise the
+	 * menu syncs `layout` to the viewport.
 	 */
 	readonly has_custom_layout: boolean;
 
@@ -155,10 +155,10 @@ export class ContextmenuState {
 	error: string | undefined = $state.raw();
 
 	/**
-	 * The element the menu was opened from, while opened, else `undefined`.
-	 * Resolves the popover host when the menu opens inside a modal `<dialog>` -
-	 * see `contextmenu_resolve_popover_host`. Deliberately not reactive -
-	 * read it in event handlers and attachments, not in templates.
+	 * The element the menu was opened from, `undefined` while closed. When it's inside a
+	 * modal `<dialog>`, the menu moves into that dialog (see
+	 * `contextmenu_resolve_popover_host`). Not reactive: read it in event handlers and
+	 * attachments, not in templates.
 	 */
 	target: HTMLElement | SVGElement | undefined = undefined;
 
@@ -175,8 +175,8 @@ export class ContextmenuState {
 	});
 
 	/**
-	 * Whether `select_next` and `select_previous` can move the selection -
-	 * the selected menu has more than one item.
+	 * Whether the menu of the selected item, or the root menu when nothing is selected, has
+	 * more than one item for `select_next` and `select_previous` to move between.
 	 */
 	can_select_sibling = $derived.by(() => {
 		const menu = this.selections.at(-1)?.menu ?? this.root_menu;
@@ -224,9 +224,9 @@ export class ContextmenuState {
 	}
 
 	/**
-	 * Deselects every selected item and empties `selections`. Items can outlive
-	 * a selection (e.g. surviving a reopen-while-open), so clearing the array
-	 * without deselecting would leave ghost highlights.
+	 * Deselects every selected item and empties `selections`. Items can outlive a selection,
+	 * as when the menu is reopened while open, so emptying the array alone would leave ghost
+	 * highlights.
 	 */
 	#clear_selections(): void {
 		if (!this.selections.length) return;
@@ -248,9 +248,8 @@ export class ContextmenuState {
 	}
 
 	/**
-	 * Sets the error state for a failed activation: `failed`, and the message when
-	 * the failure carried one, left as data so the entry words it in the reader's
-	 * language.
+	 * Sets the error state for a failed activation. The message stays data, so the entry
+	 * words it in the reader's language.
 	 */
 	#handle_error(item: EntryState, message: string | undefined): void {
 		item.failed = true;
@@ -258,9 +257,7 @@ export class ContextmenuState {
 		this.error = message;
 	}
 
-	/**
-	 * Applies an activation result, returning `false` when it failed.
-	 */
+	/** Applies an activation result, returning `false` when it failed. */
 	#handle_result(item: EntryState, result: ContextmenuActivateResult): boolean {
 		if (typeof result?.ok === 'boolean') {
 			if (result.ok) {
@@ -279,10 +276,12 @@ export class ContextmenuState {
 	}
 
 	/**
-	 * Activates `item` - expanding submenus, running entries.
+	 * Activates `item`: expands a submenu, or runs an entry.
 	 *
-	 * @returns for async runs, the activation promise; for sync runs, `false` when the
-	 * activation didn't run (disabled) or failed (a throw or `{ok: false}`), else `true`
+	 * @returns for an async run, a promise of its result that never rejects. It resolves to
+	 * `undefined` when the run rejects, or when the menu closes or the entry runs again first.
+	 * Otherwise `false` when the entry was disabled or failed (a throw or `{ok: false}`), else
+	 * `true`
 	 */
 	activate(item: ItemState): boolean | Promise<ContextmenuActivateResult> {
 		if (item.is_menu) {
@@ -329,9 +328,9 @@ export class ContextmenuState {
 	}
 
 	/**
-	 * Activates the selected item, or if none is selected, selects the first.
-	 * Returns `false` without activating when the selected item has unregistered
-	 * out from under the selection (e.g. its component unmounted).
+	 * Activates the selected item, or if none is selected, selects the first. Returns `false`
+	 * without activating when the selected item has unregistered out from under the
+	 * selection, as when its component unmounted.
 	 */
 	activate_selected(): void | boolean | Promise<ContextmenuActivateResult> {
 		const selected = this.selections.at(-1);
@@ -346,9 +345,7 @@ export class ContextmenuState {
 	// deselects everything and then re-creates the list of selections.
 	// Could be improved but it's fine because we're using mutation and the N is very small,
 	// and it allows us to have a single code path for the various selection methods.
-	/**
-	 * Selects `item` and its ancestor menus, deselecting everything else.
-	 */
+	/** Selects `item` and its ancestor menus, deselecting everything else. */
 	// TODO implement focus management per APG: call .focus() on the selected item's DOM element (requires storing element refs in EntryState/SubmenuState)
 	select(item: ItemState): void {
 		if (this.selections.at(-1) === item) return;
@@ -421,8 +418,8 @@ export class ContextmenuState {
 	}
 
 	/**
-	 * Used by `ContextmenuEntry.svelte` and custom entry components.
-	 * @initializes
+	 * Registers an entry in the enclosing menu until the component is destroyed. Call it
+	 * during component init, as a custom entry component does.
 	 */
 	add_entry(run: () => ContextmenuRun, disabled: () => boolean = () => false): EntryState {
 		const menu = contextmenu_submenu_context.get_maybe() ?? this.root_menu;
@@ -435,7 +432,8 @@ export class ContextmenuState {
 	}
 
 	/**
-	 * @initializes
+	 * Registers a submenu in the enclosing menu until the component is destroyed, and makes
+	 * it the enclosing menu of the components inside. Call it during component init.
 	 */
 	add_submenu(): SubmenuState {
 		const menu = contextmenu_submenu_context.get_maybe() ?? this.root_menu;
@@ -461,8 +459,8 @@ const contextmenu_params_by_element: WeakMap<
 > = new WeakMap();
 
 /**
- * Creates an attachment that sets up contextmenu behavior on an element.
- * @param params - contextmenu parameters or nullish to disable
+ * Creates an attachment that registers `params` as entries for a contextmenu opened on the
+ * element or inside it. `null` or `undefined` registers none.
  */
 export const contextmenu_attachment =
 	(
@@ -480,8 +478,10 @@ export const contextmenu_attachment =
 		};
 	};
 
+/** In milliseconds. */
 const CONTEXTMENU_OPEN_VIBRATE_DURATION = 17;
 
+/** What `contextmenu_open` includes, each `true` unless set. */
 export interface ContextmenuOpenOptions {
 	link_enabled?: boolean;
 	text_enabled?: boolean;
@@ -490,14 +490,14 @@ export interface ContextmenuOpenOptions {
 }
 
 /**
- * Opens the contextmenu, if appropriate,
- * querying the menu items from the DOM starting at the event target.
+ * Opens the contextmenu with the entries registered on `target` and its ancestors,
+ * innermost first (see `contextmenu_attachment`). Each `<a>` among them adds a link entry,
+ * and when there are any entries, selected text adds one that copies it.
+ *
  * @param target - the leaf element from which to open the contextmenu
- * @param x - the client (viewport) X coordinate at which to open the contextmenu, typically the mouse `clientX` - the menu positions with `fixed`
- * @param y - the client (viewport) Y coordinate at which to open the contextmenu, typically the mouse `clientY` - the menu positions with `fixed`
- * @param contextmenu - the contextmenu state
- * @param options - optional configuration for filtering entries and haptic feedback
- * @returns a boolean indicating if the menu was opened or not
+ * @param x - the viewport X coordinate, like a mouse event's `clientX`
+ * @param y - the viewport Y coordinate, like a mouse event's `clientY`
+ * @returns whether the menu opened, `false` when there are no entries
  */
 export const contextmenu_open = (
 	target: HTMLElement | SVGElement,
@@ -587,11 +587,8 @@ const contextmenu_query_params = (
 const non_scoped_roots: Set<symbol> = new Set();
 
 /**
- * Registers a contextmenu root and warns if multiple non-scoped roots are detected.
- * Only active in development mode - `DEV` is a build-time constant, so production
- * bundles eliminate the check. Automatically handles cleanup on unmount.
- *
- * @param get_scoped - getter function that returns the current scoped value
+ * Logs an error in development when more than one root without `scoped` is mounted. Call it
+ * during component init, since it creates an effect.
  */
 export const contextmenu_check_global_root = (get_scoped: () => boolean): void => {
 	if (!DEV) return;
