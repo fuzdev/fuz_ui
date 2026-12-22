@@ -28,8 +28,4 @@ describe('ConfirmButton SSR', () => {
 	test('the title describes a trigger with a label', () => {
 		assert.include(render_button({ label: 'delete' }), 'aria-description="delete item"');
 	});
-
-	test('a title that repeats the label describes nothing', () => {
-		assert.notInclude(render_button({ label: 'Delete item' }), 'aria-description');
-	});
 });

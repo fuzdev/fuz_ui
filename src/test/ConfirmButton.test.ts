@@ -218,8 +218,8 @@ describe('ConfirmButton', () => {
 		assert.equal(trigger.getAttribute('aria-expanded'), 'true');
 	});
 
-	test('without a title the confirm button is named confirm', () => {
-		const { container, trigger } = mount_confirm({ title: undefined });
+	test('with neither a title nor a label the confirm button is named confirm', () => {
+		const { container, trigger } = mount_confirm({ title: undefined, label: undefined });
 		click(trigger);
 		assert.ok(container.querySelector('button[aria-label="confirm"]'));
 	});
@@ -344,8 +344,8 @@ describe('ConfirmButton', () => {
 		assert.deepStrictEqual(shown(), ['delete item'], 'back once it closes');
 	});
 
-	test('a title that repeats the label gives the trigger no tooltip and no description', () => {
-		const { container, trigger } = mount_confirm({ label: 'Delete item' });
+	test('without a title, the label names the confirm button and the trigger has no tooltip', () => {
+		const { container, trigger } = mount_confirm({ title: undefined, label: 'delete item' });
 		assert.isFalse(trigger.hasAttribute('aria-description'));
 		assert.isFalse(trigger.hasAttribute('aria-label'));
 		stub_matches(trigger, ':focus-visible', () => true);
@@ -354,23 +354,7 @@ describe('ConfirmButton', () => {
 		assert.isNull(document.querySelector('[role="tooltip"]'));
 
 		click(trigger);
-		assert.ok(find_confirm(container), 'the confirm button keeps the title');
-	});
-
-	test('tooltip_position is the side of the trigger tooltip, apart from the popover position', () => {
-		const { container, trigger } = mount_confirm({ tooltip_position: 'right' });
-		stub_matches(trigger, ':focus-visible', () => true);
-		trigger.focus();
-		flushSync();
-		const surface = document.querySelector('[role="tooltip"]');
-		assert(surface instanceof HTMLElement);
-		assert.equal(surface.style.left, '440px');
-		assert.equal(surface.style.top, '310px');
-
-		click(trigger);
-		const content = container.querySelector('[role="dialog"]');
-		assert(content instanceof HTMLElement);
-		assert.equal(content.style.top, '320px', 'the popover is still below');
+		assert.ok(find_confirm(container));
 	});
 
 	test('with popover_button_content, that names the confirm button and the title describes it', () => {

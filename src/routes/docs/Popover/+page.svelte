@@ -162,8 +162,8 @@
 		<p>
 			<code>title</code> says what's being confirmed. It shows as a <TomeLink slug="Tooltip" /> on
 			the trigger, which it names when the trigger is only an icon, and on the confirm button, after
-			"confirm". A <code>title</code> that repeats the <code>label</code> gives the trigger none.
-			<code>tooltip_position</code> is the side it opens on, for a trigger in a menu.
+			"confirm". Leave it out when the <code>label</code> says it all, and the confirm button uses
+			the label.
 		</p>
 		<Code
 			content={`<ConfirmButton
