@@ -21,15 +21,6 @@ import {
 } from './css_vocabulary.ts';
 import { url_github_file } from '@fuzdev/fuz_util/package_helpers.ts';
 
-// The `virtual:svelte-docinfo` module is serialized with svelte-docinfo's
-// `compactReplacer`, which strips empty default arrays — so the runtime data
-// is the `*Input` shape (defaulted arrays optional), not the parsed `*Json`
-// shape. Typing it as input makes TypeScript force a guard on every
-// defaulted-array read.
-//
-// Helper to access kind-specific fields on the discriminated union, typed by
-// the variants that declare the key. At runtime the field is present or
-// undefined; TypeScript needs the cast.
 type DeclarationFieldKey = DeclarationJsonInput extends infer D
 	? D extends unknown
 		? keyof D
@@ -42,6 +33,7 @@ type DeclarationField<K extends DeclarationFieldKey> = DeclarationJsonInput exte
 			: never
 		: never
 	: never;
+/** Reads a field that only some kinds of declaration have, `undefined` on the others. */
 const field = <K extends DeclarationFieldKey>(
 	decl: DeclarationJsonInput,
 	key: K
@@ -49,20 +41,23 @@ const field = <K extends DeclarationFieldKey>(
 	(decl as Record<string, unknown>)[key] as DeclarationField<K> | undefined;
 
 /**
- * Rich runtime representation of an exported declaration.
+ * An exported declaration of a `Module`: svelte-docinfo's `DeclarationJson` with its docs
+ * and source urls. A getter for a field that the declaration's `kind` doesn't have returns
+ * `undefined`.
  *
- * Wraps svelte-docinfo's `DeclarationJson` discriminated union (on `kind`)
- * with computed properties and URLs. Kind-specific fields are accessed via
- * the `field()` helper since not all fields exist on all variants.
+ * The computed properties are plain getters and not `$derived`, for the reason `Library`
+ * gives.
  *
- * Computed properties are plain getters rather than `$derived` — see
- * `Library` for why.
- *
- * @see [svelte-docinfo](https://github.com/fuzdev/svelte-docinfo) for the analysis library
- * @see `DeclarationDetail.svelte` for the rendering component
+ * @see [svelte-docinfo](https://github.com/fuzdev/svelte-docinfo), whose types document the
+ * fields
+ * @see `DeclarationDetail.svelte`, which renders one
  */
 export class Declaration {
 	readonly module: Module = $state.raw()!;
+	/**
+	 * Typed as svelte-docinfo's input shape because `virtual:svelte-docinfo` leaves out empty
+	 * arrays and `false`, so a field with a default can be `undefined`.
+	 */
 	readonly declaration_json: DeclarationJsonInput = $state.raw()!;
 
 	get library(): Module['library'] {
@@ -70,7 +65,9 @@ export class Declaration {
 	}
 
 	/**
-	 * Module path where this declaration is defined.
+	 * The path of the module that declares this, relative to `src/lib`. For a renamed
+	 * re-export (`alias_of`) that's the re-exporting module, and for a same-name one the
+	 * original (`also_exported_from` has the others).
 	 */
 	get module_path(): string {
 		return this.module.path;
@@ -84,9 +81,7 @@ export class Declaration {
 		return this.declaration_json.kind;
 	}
 
-	/**
-	 * GitHub source URL with line number.
-	 */
+	/** The line of source on GitHub, `undefined` when the analysis has no line. */
 	get url_github(): string | undefined {
 		return this.library.repo_url && this.declaration_json.sourceLine
 			? url_github_file(
@@ -97,18 +92,14 @@ export class Declaration {
 			: undefined;
 	}
 
-	/**
-	 * API documentation URL.
-	 */
+	/** The path of this declaration in the site's own API docs, without the app's base path. */
 	get url_api(): string {
 		return `/docs/api${this.library.url_prefix}/${this.module_path}#${this.name}`;
 	}
 
 	#import_statement: string | undefined;
 
-	/**
-	 * Generated TypeScript import statement.
-	 */
+	/** An import of this declaration from its package, e.g. `import {a} from 'pkg/a.ts';`. */
 	get import_statement(): string {
 		// `generateImport` reads only `name`/`kind`/`mergedValue`/path, none of
 		// the defaulted arrays, and treats an absent `mergedValue` as the stripped
@@ -126,7 +117,8 @@ export class Declaration {
 	}
 
 	/**
-	 * Public documentation link (if homepage_url is available).
+	 * The url of this declaration in the library's own deployed docs, `undefined` without a
+	 * `homepage_url`.
 	 */
 	get url_api_full(): string | undefined {
 		return this.library.homepage_url
@@ -136,9 +128,7 @@ export class Declaration {
 
 	#display_name: string | undefined;
 
-	/**
-	 * Display name with generic parameters.
-	 */
+	/** The name with its type parameters, e.g. `Foo<T extends string = 'a'>`. */
 	get display_name(): string {
 		// `getDisplayName` reads `genericParams` unguarded, so feed it the defaulted
 		// value rather than the raw (possibly-absent) input field.
@@ -161,13 +151,10 @@ export class Declaration {
 	}
 
 	/**
-	 * `type_info` prepared for rendering at the declaration itself. A type
-	 * alias's tree carries the alias's own name at the root
-	 * (`type A = 'a' | 'b'` → `{kind: 'union', alias: 'A', members: [...]}`),
-	 * which `typeJsonToTokens` collapses to the bare name — right where `A` is
-	 * composed into another type, circular at `A`'s own declaration. Strips
-	 * that self-alias so the root expands into its members; every other tree
-	 * passes through unchanged.
+	 * `type_info` for rendering at the declaration itself. The tree of a union or
+	 * intersection alias carries the alias's name at its root, and `typeJsonToTokens` renders
+	 * that name alone. That suits `A` inside another type, but at `A`'s own declaration it
+	 * says nothing, so this drops the root's name.
 	 */
 	get type_info_expanded(): TypeJson | undefined {
 		const type_info = this.type_info;
@@ -182,9 +169,8 @@ export class Declaration {
 	}
 
 	/**
-	 * Default value documented via `@default`; the authoritative initializer
-	 * (when human-readable) is in `type_signature`. Present on `variable` kind
-	 * only — parameters, props, and members carry their own.
+	 * The text of the `@default` tag. Present on `variable` kind only: parameters, props, and
+	 * members carry their own.
 	 */
 	get default_value(): string | undefined {
 		return field(this.declaration_json, 'defaultValue');
@@ -285,11 +271,8 @@ export class Declaration {
 	}
 
 	/**
-	 * External types whose contributions are filtered out of props/members —
-	 * the attribute bags a component forwards, however the author composed
-	 * them (intersection, heritage clause, bare or indexed-access reference).
-	 * On `interface`/`class` kinds it records the external reach of the
-	 * heritage chain, whose contributions members (own-only) never enumerate.
+	 * The external types whose props or members aren't listed, like the attribute types a
+	 * component forwards. On `interface` and `class` kinds, those their heritage reaches.
 	 * Present on `component`, `type`, `interface`, and `class` kinds.
 	 */
 	get external_types(): Array<string> | undefined {
@@ -297,22 +280,20 @@ export class Declaration {
 	}
 
 	/**
-	 * Whether the exported name also carries a value meaning — a merged
-	 * value+type symbol like `const Foo = object({...})` beside
-	 * `type Foo = Infer<typeof Foo>`, where the type wins the declaration slot.
-	 * Present on `type` and `interface` kinds.
+	 * Whether the name is also exported as a value, like `const Foo = object({...})` beside
+	 * `type Foo = Infer<typeof Foo>`, where only the type is documented. Present on `type`
+	 * and `interface` kinds.
 	 */
 	get merged_value(): boolean | undefined {
 		return field(this.declaration_json, 'mergedValue');
 	}
 
 	/**
-	 * Every CSS custom property the component's styles read through `var()`,
-	 * plus any its doc comment documents with `@cssprop` tags (`documented`),
-	 * the documented ones first. A documented entry carries the tag's `default`
-	 * beside the style's `fallback`. Most entries are design tokens;
-	 * `to_css_custom_property_roles` splits the list by role. Present on
-	 * `component` kind only.
+	 * The CSS custom properties the component's styles read through `var()`, preceded by
+	 * those its doc comment lists with `@cssprop` (`documented`), whether or not the styles
+	 * read them. A documented entry has the tag's `default` beside the style's `fallback`.
+	 * Most entries are design tokens; `to_css_custom_property_roles` splits the list by role.
+	 * Present on `component` kind only.
 	 */
 	get css_custom_properties(): Array<ComponentCssPropertyJsonInput> | undefined {
 		return field(this.declaration_json, 'cssCustomProperties');
@@ -338,32 +319,27 @@ export class Declaration {
 		return field(this.declaration_json, 'acceptsChildren');
 	}
 
-	/**
-	 * Function overload signatures when multiple public overloads exist.
-	 * Present on `function` kind, and on function/constructor members.
-	 */
+	/** A function's public signatures, when it has more than one. Present on `function` kind only. */
 	get overloads(): Array<OverloadJsonInput> | undefined {
 		return field(this.declaration_json, 'overloads');
 	}
 
-	/**
-	 * Re-export alias info when this declaration is a renamed re-export.
-	 */
+	/** The original name and module of a renamed re-export. */
 	get alias_of(): DeclarationJsonInput['aliasOf'] {
 		return this.declaration_json.aliasOf;
 	}
 
 	/**
-	 * Other modules that also export this declaration (re-export paths
-	 * relative to src/lib). Absent when only exported from its defining module.
-	 * The back-link of those modules' `Module.re_exports` edges.
+	 * The other modules that export this under the same name, by path relative to `src/lib`.
+	 * Absent when there are none. `Module.re_exports` is the same relation from their side.
 	 */
 	get also_exported_from(): DeclarationJsonInput['alsoExportedFrom'] {
 		return this.declaration_json.alsoExportedFrom;
 	}
 
 	/**
-	 * Mutation documentation from `@mutates` tags, mapping parameter names to descriptions.
+	 * Descriptions from `@mutates` tags, keyed by the target as the tag names it: usually a
+	 * parameter, but also a path like `this.foo`.
 	 */
 	get mutates(): DeclarationJsonInput['mutates'] {
 		return this.declaration_json.mutates;
@@ -388,11 +364,10 @@ export class Declaration {
 	}
 
 	/**
-	 * Whether `name` is one of this declaration's members, props, or styling
-	 * hooks (the `hooks` of `to_css_custom_property_roles`) — the fields
-	 * `DeclarationDetail` always renders, each under its `Declaration.field`
-	 * anchor. Any other custom property renders as a name in a list, with no
-	 * anchor.
+	 * Whether `name` is one of this declaration's members, props, or styling hooks (the
+	 * `hooks` of `to_css_custom_property_roles`). `DeclarationDetail` renders each of those
+	 * under a `Declaration.field` anchor, unless `to_declaration_field_fragment` rejects the
+	 * name. It lists any other custom property without an anchor.
 	 *
 	 * @param vocabulary - what sorts custom property names, as `DeclarationDetail` sorts them
 	 */
@@ -446,9 +421,8 @@ export class Declaration {
 }
 
 /**
- * Whether a package's `exports` map a module's own extension (`"./*.ts"` for
- * `foo.ts`), so an import can name the source file, as packages that follow
- * "imports name the real file" export it.
+ * Whether a package's `exports` map a module's own extension (`"./*.ts"` for `foo.ts`), so
+ * an import can name the source file.
  */
 const exports_source_extension = (exports: unknown, module_path: string): boolean => {
 	const extension = /\.[^./]+$/.exec(module_path)?.[0];

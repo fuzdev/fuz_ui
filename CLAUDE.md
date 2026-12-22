@@ -90,7 +90,7 @@ consumes are listed under [Library and API generation](#library-and-api-generati
 
 ### App shell and layout
 
-The module TSDoc is the full contract (modes, focus, CSS layers and hooks);
+The component comment is the full contract (modes, focus, CSS layers and hooks);
 the traps worth knowing up front:
 
 - `AppShell` - sidebar-and-main shell; provisions `sidebar_state_context`
@@ -308,8 +308,9 @@ Docs layout:
   optional `header` / `footer` snippets
 - `DocsTertiaryNav` — the page links and related tomes, modules, and
   declarations
-- `DocsContent` — content wrapper for docs pages
-- `DocsFooter` — footer with library info and breadcrumb
+- `DocsContent` — every tome on one page, under the library's summary
+- `DocsFooter` — footer with the repo's logo link and an optional root link;
+  `Docs` puts a `Breadcrumb` in it
 - `DocsSearch` — search input for filtering modules and declarations
 - `DocsMenu` — navigation menu for tomes
 - `DocsLink` — docs navigation link; also mdz's injected inline-code renderer.
@@ -462,7 +463,7 @@ re-strip drops the extras. See the `vite_plugin_pkg_json` tome for the pattern.
 - `type_link.ts` - `to_type_text_tokens`, the name scan behind `TypeLink`'s
   flat-string linking, `link_type_json_terminals`, which applies it to a
   tree's terminal text for `TypeJsonView`, and `type_name_is_keyword`
-- `library_helpers.ts` - docs URL helpers
+- `library_helpers.ts` - `url_to_root_relative`, which removes a URL's origin
 
 The `svelte-docinfo` imports above resolve to its `source.js` (type
 predicates), `types.js` (`ModuleJson`, `DeclarationJson`, `TypeJson`, and their
@@ -544,8 +545,8 @@ All contexts use the standardized pattern via `context_helpers.ts`:
 
 **Documentation:**
 
-- `tomes_context` - available documentation (Map<string, Tome>)
-- `tome_context` - current documentation page (Tome)
+- `tomes_context` - available documentation (`() => Map<string, Tome>`)
+- `tome_context` - current documentation page (`() => Tome`)
 - `docs_links_context` - documentation navigation (DocsLinks class)
 
 **Texts:**
@@ -559,11 +560,12 @@ All contexts use the standardized pattern via `context_helpers.ts`:
   its root, so a language switch swaps every text in place. Every text is a
   function, of nothing (`close()`) or of one object of named values
   (`select_option({option})`); a destructured text stays live. The `texts`
-  tome is the adoption guide, with a pseudo-locale demo. `FuzUiTexts`' TSDoc
-  lists which components read it (the docs and API components included,
-  keys prefixed `docs_` and `api_`) and what stays as it is (the Fuz
-  ecosystem links, `LibrarySummary`'s npm link and install command, code
-  terms). A text whose value renders as markup is split around a marker
+  tome is the adoption guide, with a pseudo-locale demo. `FUZ_UI_TEXT_SET`'s
+  TSDoc says how the keys are named (`docs_` for the docs, except
+  `primary_nav` and `secondary_nav`, and `api_` for the API pages) and what
+  stays English (the Fuz ecosystem links, `LibrarySummary`'s npm link and
+  install command, code terms), and the comments on its keys say where each
+  text shows. A text whose value renders as markup is split around a marker
   with fuz_util's `split_text` and rendered with `SplitText`; a `TomeSectionHeader`
   whose `text` is one of the texts passes `fragment`, so its anchor stays
   English. fuz_app's components read their own texts, with keys disjoint
@@ -594,7 +596,7 @@ above).
 
 - `selected_variable_context` - style variable selection
 - `site_context` - light site identity (`SiteState`: icon, glyph, repo_url) for app
-  chrome like `Breadcrumb` and `DocsFooter`; set once at the root layout. Distinct
+  chrome like `Breadcrumb` and the footer `Docs` renders; set once at the root layout. Distinct
   from `library_context`, which carries the heavy module/declaration metadata
 
 ## Documentation system

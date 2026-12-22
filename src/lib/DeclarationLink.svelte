@@ -1,3 +1,9 @@
+<!--
+@component
+
+Links to a declaration's API docs in the library of `library_context`, which it requires.
+When that library has no declaration of that name, it renders its content with no link.
+-->
 <script lang="ts">
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { ensure_start } from '@fuzdev/fuz_util/string.ts';
@@ -18,16 +24,15 @@
 	}: SvelteHTMLElements['a'] & {
 		name: string;
 		/**
-		 * Module path of the declaration's defining module. When provided,
-		 * resolution is scoped to that module's declarations — exact even when
-		 * names collide across modules. Without it, resolution falls back to the
-		 * library-wide by-name map.
+		 * The declaration's `Declaration.module_path`, e.g. `helpers/foo.ts`, for a name that
+		 * several modules declare. A module that only re-exports it under the same name
+		 * doesn't resolve. Without this, the last one in the library wins.
 		 */
 		module_path?: string;
 		/**
-		 * A field of the declaration to link to — a member, prop, or CSS custom
-		 * property by name (`toggle`), or a parameter of one by dotted path
-		 * (`constructor.options`). Links its `Name.field` anchor.
+		 * A field of the declaration to link to: a member, prop, or CSS custom property by name
+		 * (`toggle`), or a parameter of one by dotted path (`constructor.options`). It isn't
+		 * checked to exist.
 		 */
 		field?: string;
 		/**
@@ -36,9 +41,9 @@
 		 */
 		hash?: string;
 		/**
-		 * Link to the library's own deployed docs (`url_api_full`) instead of a
-		 * site-local path (`url_api`). Use when rendering a foreign library on a
-		 * different site, e.g. an aggregator, so links don't dangle locally.
+		 * Links to the library's own deployed docs (`url_api_full`) instead of a path in this
+		 * site (`url_api`), for a page that shows a library whose docs are on another site.
+		 * Without a `homepage_url`, the link is to this site anyway.
 		 */
 		full?: boolean;
 	} = $props();

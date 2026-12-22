@@ -4,16 +4,13 @@ import { ensure_end, ensure_start } from '@fuzdev/fuz_util/string.ts';
 
 import { create_context } from './context_helpers.ts';
 
+/** The current docs page's links. `Docs` sets it unless an ancestor already has. */
 export const docs_links_context = create_context<DocsLinks>();
 
 /**
- * Convert a string to a URL-safe fragment identifier, preserving case.
- * Unlike `slugify` from `@fuzdev/fuz_util/path.ts` which lowercases,
- * this keeps the original casing so API declarations like `AsyncStatus`
- * and `async_status` produce distinct fragment IDs.
- * Used by the `Tome` documentation system for heading and section anchors.
- * @param str - the string to convert to a fragment
- * @returns a URL-safe fragment identifier with case preserved
+ * Converts text to a URL fragment, keeping its case, unlike `slugify` from
+ * `@fuzdev/fuz_util/path.ts`. Whitespace becomes hyphens, and characters other than ASCII
+ * letters and digits, `_`, `$`, and `-` are removed, so text with none of those gives `''`.
  */
 export const docs_slugify = (str: string): string => {
 	return (
@@ -29,10 +26,21 @@ export const docs_slugify = (str: string): string => {
 	);
 };
 
+/** The docs root as a route, without the app's base path. */
 export const DOCS_PATH_DEFAULT = '/docs';
+/** The docs root as a link's `href`, with the app's base path. */
 export const DOCS_PATH = resolve('/docs');
+/** The API docs root as a link's `href`, with the app's base path. */
 export const DOCS_API_PATH = DOCS_PATH + '/api';
 
+/**
+ * Relates the docs page `path_slug` to the current `pathname`.
+ *
+ * `path_is_selected` compares only the last segment of `pathname`, so it's true at any path
+ * that ends in the slug, and false when the pathname has a trailing slash.
+ *
+ * @param root_path - without the app's base path
+ */
 export const to_docs_path_info = (
 	path_slug: string,
 	pathname: string,
@@ -47,34 +55,54 @@ export const to_docs_path_info = (
 export type DocsLinkTag = 'h2' | 'h3' | 'h4';
 
 export interface DocsLinkInfo {
+	/**
+	 * Also the section's `section_id_context` value, when a `TomeSectionHeader` registered the
+	 * link.
+	 */
 	id: string;
 	text: string;
+	/** Without the `#`. */
 	fragment: string;
 	tag: DocsLinkTag | undefined;
+	/** `1` for tomes and the page's top sections, and one more for each level of nesting. */
 	depth: number;
+	/** Sorts the link among its siblings. */
 	order: number;
+	/** The `id` of the link this one nests under. */
 	parent_id: string | undefined;
 }
 
+/**
+ * The links to the current page's tomes and sections, which their headers add as they mount
+ * and remove as they unmount.
+ */
 export class DocsLinks {
+	/** The docs root as a route, without the app's base path. */
 	readonly root_path: string;
 
 	readonly links: SvelteMap<string, DocsLinkInfo> = new SvelteMap();
 
-	// Maps compound keys (pathname#fragment) to their original order
-	// This preserves order across component remounts
+	/**
+	 * The order given to each `pathname#fragment`, kept after its link is removed so that a
+	 * remount doesn't move it.
+	 */
 	#fragment_to_order: Map<string, number> = new Map();
 
-	// Counter for generating unique IDs
 	#next_id = 0;
 
-	// Counter for generating section IDs (page-scoped, not module-scoped)
+	/**
+	 * Counts per instance and not per module, where a server would keep counting across
+	 * requests and its ids wouldn't match the client's.
+	 */
 	#section_counter = 0;
 
-	// Counter for generating link order values (page-scoped, not module-scoped)
-	// This ensures consistent ordering between SSR and client hydration
+	/** Counts per instance, as `#section_counter` does. */
 	#order_counter = 0;
 
+	/**
+	 * The links in reading order, each followed by its children. A link whose `parent_id`
+	 * matches no link is left out, along with its children.
+	 */
 	docs_links = $derived.by(() => {
 		// Build parent-child map
 		const children_map: Map<string | undefined, Array<DocsLinkInfo>> = new Map();
@@ -105,12 +133,20 @@ export class DocsLinks {
 		return result;
 	});
 
+	/** The fragments of the sections in view, highlighted by `DocsPageLinks`. */
 	readonly fragments_onscreen: SvelteSet<string> = new SvelteSet();
 
 	constructor(root_path = DOCS_PATH_DEFAULT) {
 		this.root_path = root_path;
 	}
 
+	/**
+	 * Adds a link and returns its id. A fragment added again on the same page keeps its first
+	 * order.
+	 *
+	 * @param fragment - without the `#`
+	 * @param explicit_id - defaults to a generated id
+	 */
 	add(
 		fragment: string,
 		text: string,
@@ -141,10 +177,7 @@ export class DocsLinks {
 		this.links.delete(id);
 	}
 
-	/**
-	 * Generate a unique section ID for the current page render.
-	 * This counter is instance-scoped, ensuring SSR/client consistency.
-	 */
+	/** Returns an id unique to this instance, the same on the server and the client. */
 	generate_section_id(): string {
 		return `section_${this.#section_counter++}`;
 	}

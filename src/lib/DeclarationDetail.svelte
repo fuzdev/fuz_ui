@@ -1,22 +1,18 @@
 <!--
 @component
 
-Renders the full detail view for an exported declaration.
-Handles all svelte-docinfo declaration kinds (function, class, interface,
-type, variable, enum, component, snippet) and their kind-specific fields
-including parameters, props, CSS custom properties, members, overloads,
-external types, and more.
+The full docs of an exported declaration, under a heading that the caller renders. Requires
+`library_context`.
 
-Each field (member, prop, parameter) is headed by its signature in the form
-TypeScript declares it, `readonly name?: Type = default`, composed from the
-structured data so every type links on its own (see `declaration_detail.ts`).
-A function's signature is composed the same way, and a parameter gets a row
-of its own only when it has more to say than that signature shows. A
-callable whose extraction failed (`partial`) keeps the flat signature. Each
-rendered field carries its `Declaration.field` fragment as an `id`.
+The signatures of functions, snippets, and fields are composed from the structured data, so
+each type in them can link on its own (see `declaration_detail.ts`). One whose extraction
+failed (`partial`) shows the checker's flat text instead, as other kinds of declaration do.
+Beneath a composed signature, a parameter gets a row only when it has
+more to say than the signature shows.
 
-@see `declaration.svelte.ts` for the `Declaration` wrapper class
-@see [svelte-docinfo](https://github.com/fuzdev/svelte-docinfo) for the analysis library
+A member's, prop's, styling hook's, or parameter's row has its `Declaration.field` fragment
+as an `id`, except for an overload's parameters and names that
+`to_declaration_field_fragment` rejects.
 -->
 <script lang="ts">
 	import Code from '@fuzdev/fuz_code/Code.svelte';
@@ -195,9 +191,7 @@ rendered field carries its `Declaration.field` fragment as an `id`.
 	mdz_set_context_with_fallback(mdz_code_context, () => DocsLink);
 	mdz_set_context_with_fallback(mdz_codeblock_context, () => Code);
 
-	// Optional prose metadata shared by component props and nested members,
-	// rendered in a compact form (the top-level declaration uses prominent
-	// sections for the same fields instead).
+	/** The doc fields of a prop or member, which render more compactly than a declaration's own. */
 	interface DocExtras {
 		deprecatedMessage?: string;
 		internalMessage?: string;

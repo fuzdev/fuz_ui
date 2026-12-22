@@ -1,12 +1,13 @@
-<script lang="ts">
-	/**
-	 * The tome menu, grouped by category, marking the current tome.
-	 * `--docs_menu_category_spacing` sets the margin around each category
-	 * (default `--space_xl6`), for a site that lists the menu in a denser nav.
-	 *
-	 * @module
-	 */
+<!--
+@component
 
+The tome menu, grouped by category in the order the tomes first name them, with the current
+tome marked.
+
+@cssprop --docs_menu_category_spacing - margin above and below each category, `--space_xl6`
+by default
+-->
+<script lang="ts">
 	import { page } from '$app/state';
 	import type { Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
@@ -22,11 +23,11 @@
 		...rest
 	}: SvelteHTMLElements['div'] & {
 		/**
-		 * The tomes to list, grouped by category. Only their slug, title, and
-		 * category are read, so a site's own nav can list them without importing
-		 * their page components.
+		 * Only the slug, title, and category are read, so a site's own nav can list tomes
+		 * without importing their components.
 		 */
 		tomes: Array<DocsMenuTome>;
+		/** Replaces the header of each category. */
 		children?: Snippet<[category: string]>;
 	} = $props();
 

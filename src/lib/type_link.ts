@@ -60,7 +60,7 @@ const TYPE_KEYWORDS: ReadonlySet<string> = new Set([
 /**
  * Last names of a dotted chain that name a member every module or function
  * has, never one declaration (`typeof mod.default`, `Foo.prototype`), so a
- * chain ending in one never links.
+ * chain never links by one. Its head still can.
  */
 const CHAIN_MEMBER_NAMES: ReadonlySet<string> = new Set(['default', 'prototype']);
 
@@ -71,27 +71,23 @@ const CHAIN_MEMBER_NAMES: ReadonlySet<string> = new Set(['default', 'prototype']
 export const type_name_is_keyword = (name: string): boolean => TYPE_KEYWORDS.has(name);
 
 /**
- * Splits a flat type string into the names that resolve and the text around
- * them, for type text svelte-docinfo emits with no structure: a flat string
- * with no tree beside it, and a tree's terminal text (object and function
- * types, and source text such as `typeof a` or `keyof A`).
- * `(a: A) => B` can then link `A` and `B` independently.
+ * Splits a flat type string into the names that resolve and the text around them, so
+ * `(a: A) => B` can link `A` and `B` independently. It's for the type text svelte-docinfo
+ * gives no structure: a string with no tree beside it, and a tree's terminal text.
  *
- * The scan is lexical, not a parse. It skips what plainly isn't a type
- * reference: TypeScript's keywords, string and template literals whole (so a
- * template's `${A}` doesn't link), comments, a property access's right side
- * (`ns.Name`: a dotted chain links its head, or, when the head resolves
- * nowhere, its last name, so `typeof specs.a_spec` over a namespace import
- * links `a_spec`), and a property or parameter
- * name (`name:` and `name?:`, written with no space before the colon, unlike a
- * conditional type's `? A : B`). A name in another non-type position (a method
- * key, a binding name, a type parameter) still links when a declaration
- * happens to share it.
+ * The scan is lexical, not a parse. These never become names:
  *
- * @param type - the flat type string
+ * - TypeScript's keywords
+ * - anything in a comment, a string, or a template literal, including a template's `${A}`
+ * - a property or parameter name, one directly before `:` or `?:`
+ * - all but one name of a dotted chain, which links its head, or its last name when the
+ *   head doesn't resolve, as in `typeof specs.a_spec` over a namespace import
+ *
+ * A name in another position that isn't a type reference, like a method key or a type
+ * parameter, still links when a declaration shares it.
+ *
  * @param resolves - whether a candidate name is a known declaration
- * @returns the tokens in order, adjacent text merged; their texts concatenate
- * back to `type`
+ * @returns the tokens in order; their texts concatenate back to `type`
  */
 export const to_type_text_tokens = (
 	type: string,

@@ -1,16 +1,12 @@
 <!--
 @component
 
-Renders a type reference, linking the parts that resolve to library declarations.
+Renders a type as code, linking the names in it that resolve to declarations of the library
+in `library_context`, which it requires.
 
-With `type_info` it delegates to `TypeJsonView`, which renders the structured
-tree — reference names become `DeclarationLink`s, as do the names inside its
-terminal text, and everything else is syntax-highlighted in place, so
-`Map<string, Tome> | null` links `Map` and `Tome` independently, with the flat
-`type` as hover text. Without it the
-`type` string links whole when it names a declaration outright, and otherwise
-by the names found in it (`to_type_text_tokens`), so a function type's
-`(a: Options) => Result` still links `Options` and `Result`.
+With `type_info` it renders the tree through `TypeJsonView`. Without it, a `type` that is a
+declaration's name is one link, and any other links the names that `to_type_text_tokens`
+finds, so `(a: Options) => Result` links `Options` and `Result`.
 -->
 <script lang="ts">
 	import Code from '@fuzdev/fuz_code/Code.svelte';
@@ -29,16 +25,13 @@ by the names found in it (`to_type_text_tokens`), so a function type's
 		a_attrs,
 		code_attrs,
 		...rest
-	}: // generic element attrs, the common denominator of the rendered roots - // assignable to the anchor rest of `DeclarationLink` and the code rest of `Code`
+	}: // generic element attrs, the common denominator of the rendered roots - assignable to the anchor rest of `DeclarationLink` and the code rest of `Code`
 		HTMLAttributes<HTMLElement> & {
 			type: string;
 			/**
-			 * Structured type tree, when svelte-docinfo emitted one beside the flat
-			 * string — rendered via `TypeJsonView` (per-node linkification, with
-			 * `type` as hover text) instead of the string matching below. An
-			 * absent tree falls through to `type`, so call sites pass both fields
-			 * unconditionally. `hash` and the rest/`a_attrs`/`code_attrs`
-			 * attributes apply only to the flat branches, not the delegated tree.
+			 * svelte-docinfo's structured tree for `type`, when it has one. It renders in place
+			 * of `type`, which becomes the hover text, and every other prop and attribute is
+			 * ignored.
 			 */
 			type_info?: TypeJson;
 			/** URL fragment for a whole-string declaration link, with or without the `#`. */

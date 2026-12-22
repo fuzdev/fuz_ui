@@ -1,6 +1,10 @@
 <!--
 @component
 
+A sticky bar with the breadcrumb, followed by `children`.
+
+@cssprop --docs_primary_nav_height - height of the bar, which `Docs` sets and which has no
+default
 @cssprop --docs_primary_nav_z_index - stacking of the sticky nav, `10` by default
 -->
 <script lang="ts">

@@ -1,3 +1,8 @@
+<!--
+@component
+
+The links from the site's root down to a path, one for each of its segments.
+-->
 <script lang="ts">
 	import { parse_path_pieces, type PathPiece } from '@fuzdev/fuz_util/path.ts';
 	import { resolve } from '$app/paths';
@@ -19,13 +24,11 @@
 		children,
 		...rest
 	}: SvelteHTMLElements['div'] & {
-		/**
-		 * Prefixed with a slash and relative to the base path.
-		 */
+		/** Starts with a slash and leaves out the base path. Defaults to the current page's. */
 		path?: string | undefined;
 		/**
-		 * Prefixed with a slash and relative to the base path.
-		 * `null` means none and `undefined` is detected from the current url.
+		 * The path of the link marked as selected, written as `path` is. Defaults to `path`,
+		 * and `null` marks none.
 		 */
 		selected_path?: string | null | undefined;
 		/**
@@ -34,10 +37,7 @@
 		 * Defaults to the root.
 		 */
 		root_path?: string;
-		/**
-		 * Sets a custom base path of `path` and `selected_path`.
-		 * Defaults to `base` from `$app/paths`.
-		 */
+		/** Prefixed to every link, without a trailing slash. Defaults to the app's base path. */
 		base_path?: string;
 		separator?: Snippet;
 		/**

@@ -1,8 +1,14 @@
 <!--
 @component
 
-@cssprop --hashlink_opacity - opacity at rest, `0` by default; a parent reveals the link on its own hover with `.parent:hover { --hashlink_opacity: 1; }` (it shows on focus and narrow screens regardless), and the parent should be `position: relative` to anchor the scroll target
-@cssprop --hashlink_font_size - font size, `--font_size_lg` by default; `1em` sizes it with its row
+A `#` link to a section, with an invisible element that it renders beside the link and gives
+`fragment` as its `id`. Give the parent `position: relative` to anchor that element, and
+reveal the link when the parent is hovered with `.parent:hover { --hashlink_opacity: 1; }`.
+
+@cssprop --hashlink_opacity - opacity at rest, `0` by default; focus and narrow screens show
+the link regardless
+@cssprop --hashlink_font_size - font size, `--font_size_lg` by default; `1em` sizes it with
+its row
 -->
 <script lang="ts">
 	import type { SvelteHTMLElements } from 'svelte/elements';

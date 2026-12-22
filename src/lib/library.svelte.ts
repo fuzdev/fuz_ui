@@ -16,32 +16,22 @@ import {
 } from '@fuzdev/fuz_util/package_helpers.ts';
 
 /**
- * Holds a getter to the active `Library` for the current subtree.
- *
- * The getter form keeps consumers reactive when the library changes without
- * requiring a remount — set it with a closure over reactive state, e.g.
- * `library_context.set(() => library)`. Components that accept a `library`
- * prop (`ApiIndex`, `ApiModule`) project the prop into this context for their
- * subtree, so descendants like `ModuleLink`,
- * `DeclarationLink`, and TSDoc-rendered `DocsLink` resolve against the same
- * library — including when an aggregator renders a foreign library that
- * differs from the site-level context.
+ * A getter for the library that the docs components below it read. Set it with a closure
+ * over reactive state, e.g. `library_context.set(() => library)`, so they follow a swapped
+ * library without remounting. `ApiIndex` and `ApiModule` set it to their `library` prop for
+ * their own subtree, so links resolve in the library they render.
  */
 export const library_context = create_context<() => Library>();
 
 /**
- * Sets `library_context` for the component's subtree to a getter that prefers
- * the component's `library` prop and falls back to the ancestor's value,
- * returning the resolved getter.
+ * Sets `library_context` for the component's subtree to its `library` prop, or without one
+ * to the ancestor's library. Call it while the component initializes.
  *
- * Pass `get_library_prop` as a getter (not a snapshot) so prop changes remain
- * reactive. The ancestor lookup happens once at component init, before the
- * projection — the fallback sees the parent value, not the projection.
- *
- * @param get_library_prop - Getter for the component's `library` prop. A thunk so the prop stays reactive.
- * @param component_name - Used in the error when neither the prop nor the context provides a library.
- * @returns getter for the resolved library; read it lazily, e.g. `$derived(get_library())`
- * @initializes
+ * @param get_library_prop - a getter and not the value, so the subtree follows changes to
+ * the prop
+ * @param component_name - named in the error
+ * @returns a getter for the library, which throws an `Error` when there's neither a prop
+ * nor a context
  */
 export const set_library_context_with_fallback = (
 	get_library_prop: () => Library | undefined,
@@ -60,7 +50,8 @@ export const set_library_context_with_fallback = (
 };
 
 /**
- * Normalizes a URL prefix: ensures leading `/`, strips trailing `/`, returns `''` for falsy and non-string values.
+ * Strips a trailing `/` from a url prefix, then adds a leading one if it's missing. A falsy
+ * or non-string value gives `''`.
  */
 export const parse_library_url_prefix = (value: unknown): string => {
 	if (!value || typeof value !== 'string') return '';
@@ -68,33 +59,23 @@ export const parse_library_url_prefix = (value: unknown): string => {
 };
 
 /**
- * Rich runtime representation of a library.
+ * A package's API docs data: its `LibraryJson`, and the `Module` and `Declaration`
+ * instances built from it.
  *
- * Wraps `LibraryJson` with computed properties and provides the root
- * of the API documentation hierarchy: `Library` → `Module` → `Declaration`.
+ * A library is immutable. To show other data, swap the instance that `library_context`
+ * returns.
  *
- * A `Library` and everything it materializes is immutable — `library_json` is
- * assigned once in the constructor — so the computed properties across all
- * three classes are plain getters, with the allocating ones (the `Module` and
- * `Declaration` trees, the lookup maps) cached in a private field on first
- * read. They are deliberately **not** `$derived`: Svelte's server runtime only
- * memoizes a `$derived` created during a render (`ssr_context` is otherwise
- * null), so a `Library` constructed at module scope — the normal shape for a
- * multi-package docs site — rebuilds its entire `Module`/`Declaration` tree on
- * every property read, turning a `declaration_by_name` lookup into a full
- * re-materialization of the library. Reactivity is at the instance level
- * instead: swap the `Library` (see `library_context`), don't mutate one.
- *
- * @see `module.svelte.ts` for `Module` class
- * @see `declaration.svelte.ts` for `Declaration` class
+ * The computed properties of the three classes are plain getters, and the costly ones cache
+ * their value on first read. They aren't `$derived` because on the server Svelte memoizes a
+ * `$derived` only when it's created during a render. A `Library` made at module scope would
+ * rebuild every `Module` and `Declaration` on each read.
  */
 export class Library {
 	readonly library_json: LibraryJson = $state.raw()!;
 
 	/**
-	 * URL path prefix for multi-package documentation sites.
-	 * Prepended to `/docs/api/` paths in `Module.url_api` and `Declaration.url_api`.
-	 * Default `''` preserves single-package behavior.
+	 * The path between `/docs/api` and a module's path in `url_api`, for a site that
+	 * documents several packages. Either `''` or starts with a `/`.
 	 */
 	readonly url_prefix: string;
 
@@ -106,8 +87,6 @@ export class Library {
 		return this.library_json.source_json;
 	}
 
-	// Everything below is derived from `pkg_json` — `LibraryJson` stores only the
-	// raw `pkg_json`/`source_json` pair, so derivation lives in exactly one place.
 	get name(): string {
 		return this.pkg_json.name;
 	}
@@ -151,9 +130,7 @@ export class Library {
 		return this.published ? url_github_file(this.repo_url, 'CHANGELOG.md') : null;
 	}
 
-	/**
-	 * Organization URL (e.g., 'https://github.com/ryanatkn'), built from `owner_name`.
-	 */
+	/** The owner's GitHub page, `null` when the repo isn't on GitHub. */
 	get org_url(): string | null {
 		const { owner_name } = this;
 		return owner_name ? 'https://github.com/' + owner_name : null;
@@ -161,9 +138,6 @@ export class Library {
 
 	#modules: Array<Module> | undefined;
 
-	/**
-	 * All modules as rich `Module` instances.
-	 */
 	get modules(): Array<Module> {
 		return (this.#modules ??= this.source_json.modules
 			? this.source_json.modules.map((module_json) => new Module(this, module_json))
@@ -172,9 +146,7 @@ export class Library {
 
 	#modules_sorted: Array<Module> | undefined;
 
-	/**
-	 * All modules sorted alphabetically by path.
-	 */
+	/** The modules sorted by path. */
 	get modules_sorted(): Array<Module> {
 		return (this.#modules_sorted ??= [...this.modules].sort((a, b) =>
 			a.path.localeCompare(b.path)
@@ -183,9 +155,7 @@ export class Library {
 
 	#declarations: Array<Declaration> | undefined;
 
-	/**
-	 * All declarations across all modules as a flat array.
-	 */
+	/** Every module's declarations, in module order, without default exports. */
 	get declarations(): Array<Declaration> {
 		return (this.#declarations ??= this.modules.flatMap((module) => module.declarations));
 	}
@@ -193,7 +163,8 @@ export class Library {
 	#module_by_path: Map<string, Module> | undefined;
 
 	/**
-	 * Module lookup map by path. Provides O(1) lookup.
+	 * Keyed by the path relative to `src/lib` with the source extension, e.g.
+	 * `library.svelte.ts`.
 	 */
 	get module_by_path(): Map<string, Module> {
 		return (this.#module_by_path ??= new Map(this.modules.map((m) => [m.path, m])));
@@ -201,13 +172,16 @@ export class Library {
 
 	#declaration_by_name: Map<string, Declaration> | undefined;
 
-	/**
-	 * Declaration lookup map by name. Provides O(1) lookup.
-	 */
+	/** Keyed by name. When modules export the same name, the last module's declaration wins. */
 	get declaration_by_name(): Map<string, Declaration> {
 		return (this.#declaration_by_name ??= new Map(this.declarations.map((d) => [d.name, d])));
 	}
 
+	/**
+	 * @param url_prefix - see the `url_prefix` property; normalized by
+	 * `parse_library_url_prefix`
+	 * @throws Error if `pkg_json.repository` is missing or can't be parsed
+	 */
 	constructor(library_json: LibraryJson, url_prefix = '') {
 		// `repo_url` is exposed non-null and several derived URLs depend on it, so
 		// fail loud here rather than letting a missing/unparseable repository surface
@@ -224,8 +198,9 @@ export class Library {
 	}
 
 	/**
-	 * Look up modules within a directory prefix.
-	 * Returns modules whose paths start with `path + "/"`, or `null` if none match.
+	 * The modules in a directory at any depth, sorted by path, or `null` if there are none.
+	 *
+	 * @param path - relative to `src/lib`, without a trailing slash
 	 */
 	lookup_directory_modules(path: string): Array<Module> | null {
 		const prefix = path + '/';
@@ -239,16 +214,15 @@ export class Library {
 	}
 
 	/**
-	 * Search declarations by query string with multi-term AND logic.
+	 * The declarations that match every whitespace-separated term of `query`, best matches
+	 * first, or none for a blank query. A term matches a name, kind, or module path that
+	 * contains its letters in order, not only as a substring, so `fro` finds `frag_one`.
 	 */
 	search_declarations(query: string): Array<Declaration> {
 		return library_search_declarations(this.declarations, query);
 	}
 }
 
-/**
- * Search declarations by query string with multi-term AND logic.
- */
 const library_search_declarations = (
 	declarations: Array<Declaration>,
 	query: string
@@ -285,7 +259,10 @@ const library_search_declarations = (
 };
 
 /**
- * Score a search term match against a field value.
+ * Ranks an exact match over a prefix, a substring, and then letters in order. `0` is no
+ * match.
+ *
+ * @param term - must be lowercase
  */
 const library_score_match = (field_value: string, term: string): number => {
 	const field_lower = field_value.toLowerCase();

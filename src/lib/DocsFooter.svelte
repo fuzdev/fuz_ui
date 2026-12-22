@@ -16,14 +16,11 @@
 		children,
 		...rest
 	}: SvelteHTMLElements['footer'] & {
-		/**
-		 * Link target for the logo, e.g. the project's source repository.
-		 */
+		/** Where the logo links. Without it the logo isn't a link. */
 		repo_url?: Url | null;
+		/** Linked below the logo, with the url as its text. */
 		root_url?: Url | null;
-		/**
-		 * Overrides the default GitHub logo mark, e.g. for repos hosted elsewhere.
-		 */
+		/** Replaces the GitHub logo, e.g. for a repo hosted elsewhere. */
 		logo?: Snippet;
 		logo_header?: Snippet;
 		logo_footer?: Snippet;

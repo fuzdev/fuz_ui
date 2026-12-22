@@ -1,9 +1,26 @@
+<!--
+@component
+
+A section of a tome, which holds one `TomeSectionHeader`. Sections nest, which sets the
+level of their headers and of their page links.
+
+A section with no header of its own leaves the sections inside it out of the page links.
+-->
 <script lang="ts" module>
 	import { create_context } from './context_helpers.ts';
 
+	/**
+	 * Tells a section its header's fragment, and returns the id of the section around it,
+	 * `undefined` for a top section. Throws in DEV when the section already has a header.
+	 */
 	export type RegisterSectionHeader = (get_fragment: () => string) => string | undefined;
 	export const register_section_header_context = create_context<RegisterSectionHeader>();
+	/** How many `TomeSection`s the component is inside. */
 	export const section_depth_context = create_context(() => 0);
+	/**
+	 * The id of the `TomeSection` the component is directly inside, which is also its page
+	 * link's id.
+	 */
 	export const section_id_context = create_context<string | undefined>();
 </script>
 
@@ -33,7 +50,7 @@
 	const parent_section_id = section_id_context.get_maybe();
 
 	// Generate unique section ID immediately (before children render)
-	// Uses page-scoped counter from docs_links to ensure SSR/client consistency
+	// Uses the counter in docs_links so the server and the client generate the same id
 	const section_id = docs_links.generate_section_id();
 
 	// Provide own section ID to direct children (header) via context

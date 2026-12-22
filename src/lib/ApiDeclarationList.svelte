@@ -10,6 +10,10 @@
 		search_query = ''
 	}: {
 		declarations: Array<Declaration>;
+		/**
+		 * The query that `declarations` was filtered by, which picks the message for an empty
+		 * list.
+		 */
 		search_query?: string;
 	} = $props();
 

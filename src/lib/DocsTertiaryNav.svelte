@@ -17,6 +17,7 @@
 		...rest
 	}: SvelteHTMLElements['aside'] & {
 		tomes: Array<Tome>;
+		/** The same tomes, keyed by slug. */
 		tomes_by_slug: Map<string, Tome>;
 	} = $props();
 

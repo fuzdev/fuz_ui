@@ -2,9 +2,7 @@ import type { Declaration } from './declaration.svelte.ts';
 import type { Library } from './library.svelte.ts';
 import type { Module } from './module.svelte.ts';
 
-/**
- * Unified search state for the API index page (modules and declarations).
- */
+/** The API index page's search, over a library's modules and declarations. */
 export class ApiSearchState {
 	readonly library: Library;
 
@@ -12,6 +10,10 @@ export class ApiSearchState {
 
 	readonly modules: Array<Module> = $derived.by(() => this.library.modules_sorted);
 
+	/**
+	 * The modules whose path or module comment contains each term of `query`, or every module
+	 * when it's blank.
+	 */
 	readonly modules_filtered: Array<Module> = $derived.by(() => {
 		if (!this.query.trim()) return this.modules;
 		const terms = this.query.trim().toLowerCase().split(/\s+/);
@@ -24,6 +26,10 @@ export class ApiSearchState {
 
 	readonly declarations: Array<Declaration> = $derived.by(() => this.library.declarations);
 
+	/**
+	 * The matches of `Library.search_declarations`, or every declaration when `query` is
+	 * blank, sorted by name instead of relevance.
+	 */
 	readonly declarations_filtered: Array<Declaration> = $derived.by(() => {
 		const items = this.query.trim()
 			? this.library.search_declarations(this.query)
@@ -37,14 +43,17 @@ export class ApiSearchState {
 	}
 }
 
-/**
- * Search state for a module-specific declaration list.
- */
+/** A module page's search, over the module's declarations. */
 export class DeclarationSearchState {
 	readonly declarations: Array<Declaration>;
 
 	query: string = $state('');
 
+	/**
+	 * The declarations whose name, kind, or module path contains each term of `query`, or
+	 * every one when it's blank, sorted by name. Matches substrings only, unlike
+	 * `Library.search_declarations`.
+	 */
 	readonly filtered: Array<Declaration> = $derived.by(() => {
 		const trimmed_query = this.query.trim();
 		// spread before sort — `declarations` is the shared source array

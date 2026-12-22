@@ -1,3 +1,16 @@
+<!--
+@component
+
+Links a reference to the API docs of the library in `library_context`, which it requires, as
+inline code in doc comments does. The reference can be, in the order tried:
+
+- a declaration's name
+- a module's path relative to `src/lib`, with the source extension
+- a declaration's field, as `Name.field` or `Name.method()`, if `Declaration.has_field`
+  finds it
+
+Any other reference renders as `<code>`.
+-->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes, SvelteHTMLElements } from 'svelte/elements';
@@ -19,12 +32,12 @@
 		code_attrs,
 		children: children_prop,
 		...rest
-	}: // generic element attrs, the common denominator of the rendered roots - // assignable to the anchor rest of `DeclarationLink`/`ModuleLink` and exact for `<code>`
+	}: // generic element attrs, the common denominator of the rendered roots - assignable to the anchor rest of `DeclarationLink`/`ModuleLink` and exact for `<code>`
 		OmitStrict<HTMLAttributes<HTMLElement>, 'children'> & {
 			reference: string;
 			/**
-			 * URL fragment, with or without the `#`: appended to a module's link,
-			 * and replacing a declaration's own (see `DeclarationLink`).
+			 * URL fragment, with or without the `#`: appended to a module's link, and replacing a
+			 * declaration's own (see `DeclarationLink`). Ignored for a field.
 			 */
 			hash?: string;
 			display_text?: string | null;

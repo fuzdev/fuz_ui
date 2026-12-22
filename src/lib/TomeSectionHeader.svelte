@@ -1,3 +1,9 @@
+<!--
+@component
+
+The heading of the `TomeSection` it's in, with a hashlink. It adds the section to the page
+links, except on the docs root. It throws outside a `TomeSection`.
+-->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
@@ -20,14 +26,16 @@
 		...rest
 	}: // eslint-disable-next-line @typescript-eslint/no-duplicate-type-constituents
 		(SvelteHTMLElements['h2'] | SvelteHTMLElements['h3'] | SvelteHTMLElements['h4']) & {
+			/** The text of the page link, and of the heading when there are no `children`. */
 			text: string;
 			/**
-			 * The section's fragment, the target of its hashlink and page link.
-			 * Used verbatim, not slugified. Defaults to `text` slugified; a heading
-			 * whose text comes from the texts passes its own, so the fragment stays
-			 * put across languages.
+			 * The section's fragment, the target of its hashlink and page link, used as is.
+			 * Defaults to `text` through `docs_slugify`. Pass one when `text` is translated, so
+			 * the fragment stays the same across languages. Pass one too when `docs_slugify`
+			 * leaves nothing of `text`, as with `日本語`.
 			 */
 			fragment?: string;
+			/** Defaults to `h2` for a top section, `h3` for one inside it, and `h4` for any deeper. */
 			tag?: DocsLinkTag;
 			children?: Snippet;
 		} = $props();

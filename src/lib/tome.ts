@@ -5,32 +5,31 @@ import { ensure_start } from '@fuzdev/fuz_util/string.ts';
 import { create_context } from './context_helpers.ts';
 import { DOCS_PATH_DEFAULT } from './docs_helpers.svelte.ts';
 
+/** The tomes by slug, set by `Docs`. */
 export const tomes_context = create_context<() => Map<string, Tome>>();
 
+/** The tome whose content is rendering, set by `TomeContent`. */
 export const tome_context = create_context<() => Tome>();
 
 /**
  * A documentation page registered with `Docs` and looked up through `tomes_context`.
  */
 export interface Tome {
-	/**
-	 * Stable identifier and URL path segment — must be a URL-safe slug
-	 * (used directly as the route segment, the lookup key, and in
-	 * `related_tomes` cross-references). Set `title` for the display label.
-	 */
+	/** Identifies the tome, and is the last segment of its route, so it must be URL-safe. */
 	slug: string;
-	/**
-	 * Human-readable display label shown in menus, headings, and links.
-	 * Falls back to `slug` when omitted, so set `title` to give multi-word or
-	 * specially cased tomes a readable label (e.g. `slug: 'vite-plugin'` →
-	 * `title: 'vite plugin'`).
-	 */
+	/** The label in menus, headings, and links. Defaults to `slug`. */
 	title?: string;
 	// TODO maybe now this makes sense with mdz? summary: string;
 	category: string;
 	Component: Component<any, any>;
+	/** Slugs to link beside the page. An unknown one is skipped without a warning. */
 	related_tomes: Array<string>;
+	/**
+	 * Module paths to link beside the page, relative to `src/lib` with the source extension,
+	 * e.g. `tome.ts`. An unknown one is skipped without a warning.
+	 */
 	related_modules: Array<string>;
+	/** Declaration names to link beside the page. An unknown one is skipped without a warning. */
 	related_declarations: Array<string>;
 }
 
@@ -38,6 +37,11 @@ export interface Tome {
 export type DocsMenuTome = Pick<Tome, 'slug' | 'title' | 'category'>;
 
 /**
+ * The path of a tome's page, passed through SvelteKit's `resolve`, which adds the app's
+ * base path. With SvelteKit's default `paths.relative` it's relative to the page in a server
+ * render, so compare it with `href_is_current_page`, not `===`.
+ *
+ * @param docs_path - without the base path, so not `DOCS_PATH`
  * @param hash - URL fragment to append, with or without the `#`
  */
 export const tome_to_pathname = (
@@ -50,12 +54,16 @@ export const tome_to_pathname = (
 	return resolve((hash ? path + ensure_start(hash, '#') : path) as any);
 };
 
-/**
- * The display label for a tome — its `title` if set, else its `slug`.
- */
+/** The tome's `title`, or its `slug` without one. */
 export const tome_to_title = (tome: Pick<Tome, 'slug' | 'title'>): string =>
 	tome.title ?? tome.slug;
 
+/**
+ * Looks up a tome given to `Docs`. It reads `tomes_context`, so call it while a component
+ * initializes.
+ *
+ * @throws Error if no tome has the slug, or outside `Docs`
+ */
 export const tome_get_by_slug = (slug: string): Tome => {
 	const get_tomes = tomes_context.get();
 	const tome = get_tomes().get(slug);

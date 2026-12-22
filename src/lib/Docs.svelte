@@ -1,44 +1,43 @@
+<!--
+@component
+
+The docs layout: a primary nav with the breadcrumb, the tome menu in an `AppShell` sidebar,
+the page, and on wide screens a column of the page's links and related docs. It needs
+`site_context` and `library_context`.
+
+When `SIDEBAR_NARROW_QUERY_DEFAULT` matches, the menu is an overlay that a button in the
+primary nav opens. At or below 1000px the page links move from their column into the
+sidebar, under the menu. Both are CSS, so the server renders the right layout for any width.
+
+Inside an outer `AppShell`, `Docs` renders only the page and its column of links, so
+`layout`, `primary_nav`, `secondary_nav_header`, and `secondary_nav_footer` do nothing. The
+outer layout then:
+
+- must render a `DocsMenu` of the same `tomes` in its sidebar, or there's no menu
+- can keep the page links at or below 1000px by rendering a `DocsPageLinks` in its sidebar
+  and setting `docs_links_context` above both
+- shouldn't wrap `Docs` in a `<main>`, since `Docs` renders one
+
+To override a `@cssprop` below that `Docs` sets itself, use a selector more specific than
+`.docs-shell.app-shell`, or than `.docs.nested` with its scoping class inside an outer
+`AppShell`.
+
+@cssprop --docs_content_max_width - maximum width of the page, padding included; `Docs` sets
+it, and the centered menu follows it
+@cssprop --docs_content_padding - padding of the page; `Docs` sets it, smaller at or below
+1000px
+@cssprop --docs_sticky_top - where the column of links sticks. `Docs` sets it to clear its own
+primary nav. Inside an outer `AppShell` it's `0px` unless you set it, to clear an outer header
+-->
 <script module lang="ts">
-	/** Width of the docs sidebar, passed to `AppShell`. */
+	/**
+	 * Must equal `--docs_tertiary_width` in the styles, or the page isn't centered in the
+	 * viewport, where the centered menu expects it.
+	 */
 	const DOCS_SIDEBAR_WIDTH = '240px';
 </script>
 
 <script lang="ts">
-	/**
-	 * The docs layout: a primary nav with the breadcrumb, the tome menu in an
-	 * `AppShell` sidebar, the page, and a column of the page's links and related
-	 * docs on wide screens.
-	 *
-	 * At or below `SIDEBAR_NARROW_QUERY_DEFAULT` the menu is `AppShell`'s
-	 * overlay, opened from the primary nav's menu button. At or below 1000px
-	 * the page links leave their column for the sidebar, under the menu. Both
-	 * moves are CSS, so the server render paints the right layout at any width.
-	 *
-	 * `layout` places the menu on wide screens: `'centered'` (the default) sets
-	 * it against the centered page, `'flush'` at the viewport's left edge. It
-	 * goes through the shell's `--sidebar_left`, so the sidebar stays the same
-	 * fixed element either way. To change the page's width, set
-	 * `--docs_content_max_width` or `--docs_content_padding` on `.docs-shell`
-	 * (on `.docs` when nested), which the menu's position follows.
-	 *
-	 * Nested in an outer `AppShell` (a site whose shell spans more than its
-	 * docs), `Docs` renders no shell or primary nav of its own: the outer shell
-	 * owns the sidebar and must render the tome menu there (a `DocsMenu` of the
-	 * same `tomes`), or the menu is missing. `primary_nav`,
-	 * `secondary_nav_header`, and `secondary_nav_footer` render only in the
-	 * standalone layout (DEV warns when they're passed nested); put that
-	 * content in the outer shell. `layout` does nothing nested either: the
-	 * outer shell places its own sidebar, with `--sidebar_left` if it wants.
-	 * The page links show in the column, and at or below 1000px only where the
-	 * outer sidebar renders a `DocsPageLinks`: for that, set
-	 * `docs_links_context` above both, which `Docs` then shares rather than
-	 * creating its own. `--docs_sticky_top` offsets the sticky
-	 * column below an outer header, and the page renders in a `<main>`, so the
-	 * outer layout shouldn't wrap it in another.
-	 *
-	 * @module
-	 */
-
 	import type { Snippet } from 'svelte';
 	import { DEV } from 'esm-env';
 	import { page } from '$app/state';
@@ -67,9 +66,9 @@
 	}: {
 		tomes: Array<Tome>;
 		/**
-		 * Where the tome menu sits on screens wider than the content and its
-		 * columns: `'centered'` against the centered page, `'flush'` at the
-		 * viewport's left edge. No effect nested in an outer `AppShell`.
+		 * Where the tome menu sits on screens wider than the content and its columns:
+		 * `'centered'` against the centered page, `'flush'` at the viewport's left edge.
+		 * Does nothing inside an outer `AppShell`.
 		 * @default 'centered'
 		 */
 		layout?: 'centered' | 'flush';

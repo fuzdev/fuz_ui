@@ -1,3 +1,9 @@
+<!--
+@component
+
+The title of the tome in `tome_context`: an `h1` on the tome's own page, and elsewhere an
+`h2` that links to it. It adds the tome to the page links.
+-->
 <script lang="ts">
 	import { page } from '$app/state';
 	import { DEV } from 'esm-env';

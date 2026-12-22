@@ -14,19 +14,11 @@
 		...rest
 	}: SvelteHTMLElements['a'] & {
 		/**
-		 * GitHub path - can be a full URL or a relative path like `owner/repo` or `owner/repo/blob/main/file.ts`
-		 * @example
-		 * ```ts
-		 * 'fuzdev/fuz_ui'
-		 * ```
-		 * @example
-		 * ```ts
-		 * 'fuzdev/fuz_ui/blob/main/src/lib/Card.svelte'
-		 * ```
-		 * @example
-		 * ```ts
-		 * 'https://github.com/fuzdev/fuz_ui/issues/123'
-		 * ```
+		 * A path on GitHub, like `owner/repo` or `owner/repo/blob/main/file.ts`, or a full
+		 * GitHub url. It's required unless `href` is given.
+		 *
+		 * The default text is shortened from it: a file's path in its repo, or `owner/repo#123`
+		 * for an issue or a pull request.
 		 */
 		path?: string;
 		/** URL fragment to append, with or without the `#`. */

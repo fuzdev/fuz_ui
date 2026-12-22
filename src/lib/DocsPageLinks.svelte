@@ -1,3 +1,9 @@
+<!--
+@component
+
+The links in `docs_links_context`, marking the current hash and highlighting the sections in
+view.
+-->
 <script lang="ts">
 	import { page } from '$app/state';
 	import type { SvelteHTMLElements } from 'svelte/elements';

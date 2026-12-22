@@ -1,3 +1,9 @@
+<!--
+@component
+
+A search input with a line of counts under it: the totals, or while `search_query` isn't
+blank the filtered counts, if any are given. A count that isn't given is left out.
+-->
 <script lang="ts">
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
@@ -15,25 +21,11 @@
 		search_query = $bindable(), // eslint-disable-line @typescript-eslint/no-useless-default-assignment
 		...rest
 	}: SvelteHTMLElements['input'] & {
-		/**
-		 * Defaults to the texts' `docs_search_placeholder`.
-		 */
+		/** Defaults to the texts' `docs_search_placeholder`. */
 		placeholder?: string;
-		/**
-		 * Total number of modules.
-		 */
 		module_count?: number;
-		/**
-		 * Total number of declarations.
-		 */
 		declaration_count?: number;
-		/**
-		 * Number of modules after filtering.
-		 */
 		filtered_module_count?: number;
-		/**
-		 * Number of declarations after filtering.
-		 */
 		filtered_declaration_count?: number;
 		search_query: string;
 	} = $props();

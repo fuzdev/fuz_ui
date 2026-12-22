@@ -6,37 +6,25 @@ import { repo_url_parse } from '@fuzdev/fuz_util/package_helpers.ts';
 import type { SvgData } from './svg.ts';
 
 export interface SiteStateOptions {
-	/**
-	 * The site's icon, e.g. a logo from `logos.ts`.
-	 */
+	/** The site's icon, e.g. a logo from `logos.ts`. */
 	icon?: SvgData | null;
 	/**
-	 * The site's glyph, a single unicode character identifying the project.
-	 * Falls back to `pkg_json.glyph`.
+	 * Text that stands for the site, typically an emoji. Falls back to `pkg_json.glyph` when
+	 * nullish.
 	 */
 	glyph?: string | null;
 	/**
-	 * The site's source repository url, e.g. for `DocsFooter` links.
-	 * Falls back to the url parsed from `pkg_json.repository`.
+	 * The source repository, which `Docs` links in its footer. Falls back to the url parsed
+	 * from `pkg_json.repository` when nullish.
 	 */
 	repo_url?: Url | null;
-	/**
-	 * Curated `package.json`, typically the default export of `virtual:pkg.json`.
-	 * `glyph` and `repo_url` derive from it when not given explicitly; explicit
-	 * props always win.
-	 */
+	/** Typically the default export of `virtual:pkg.json`, which `vite_plugin_pkg_json` serves. */
 	pkg_json?: PkgJson | null;
 }
 
 /**
- * Light site-identity values for app chrome - the icon, glyph, and repo url used
- * by components like `Breadcrumb` and `DocsFooter`. Set once per app at the root
- * layout. Distinct from `library_context`, which carries the heavy
- * module/declaration metadata that only docs and API pages need.
- *
- * Pass `pkg_json` (from `virtual:pkg.json`) to derive `glyph`/`repo_url` from the
- * package's own metadata instead of hardcoding them; `icon` stays an explicit
- * logo import since it's structured `SvgData`, not package metadata.
+ * The site's identity for app chrome: its icon, glyph, and repo url. The module and
+ * declaration metadata that only docs pages need is in `library_context`.
  */
 export class SiteState {
 	icon: SvgData | null = $state.raw(null);
@@ -51,4 +39,8 @@ export class SiteState {
 	}
 }
 
+/**
+ * The site's `SiteState`, set in the root layout. `Docs` throws without it, and `Breadcrumb`
+ * shows its icon or glyph.
+ */
 export const site_context = create_context<SiteState>();

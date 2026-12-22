@@ -1,21 +1,13 @@
 <!--
 @component
 
-Renders svelte-docinfo's structured `TypeJson` tree as inline code: `reference`
-nodes (and alias-carrying unions/intersections) link to API docs via
-`DeclarationLink` when the name resolves in the library — scoped to the token's
-declaring module when the analysis names one — terminal type text is
-syntax-highlighted via fuz_code's `Code`, with the declaration names inside it
-linked as `TypeLink` links a flat string (`link_type_json_terminals`), and
-structural punctuation comes from svelte-docinfo's `typeJsonToTokens`, which
-owns spacing and parenthesization so rendering is whitespace-exact.
+Renders svelte-docinfo's `TypeJson` tree as inline code, linking the names that resolve in
+the library. `TypeLink` renders flat type strings, and delegates here when it's given a
+tree.
 
-The structured sibling of `TypeLink`, which renders flat type strings —
-`TypeLink` delegates here when given `type_info`, and svelte-docinfo omits the
-tree wherever the flat string is the whole story, so the two compose as
-"structured when it says something, flat otherwise". Pass `title` (typically
-the flat sibling string) to keep the expansion reachable on hover where the
-tree replaced it with a recovered name.
+A name that the tree places in a module resolves in that module only, and any other resolves
+in the whole library. Names inside the tree's terminal text, like a function type's, link as
+they would in a flat string (`link_type_json_terminals`).
 -->
 <script lang="ts">
 	import Code from '@fuzdev/fuz_code/Code.svelte';

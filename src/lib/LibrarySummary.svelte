@@ -1,7 +1,12 @@
 <!--
 @component
 
-@cssprop --max_width - maximum width of the summary
+A library's name, logo, tagline, description, and links, from its `pkg_json`. A snippet
+replaces the default markup of the part it's named for, and renders only when the library
+has that part. `npm_url` replaces the install command and leaves the `npm` link, and
+`children` renders after the description.
+
+@cssprop --max_width - maximum width of the summary, `--distance_sm` by default
 -->
 <script lang="ts">
 	import { page } from '$app/state';

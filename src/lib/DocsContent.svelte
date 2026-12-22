@@ -1,3 +1,8 @@
+<!--
+@component
+
+All of the docs on one page: the library's summary, then each tome.
+-->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
@@ -16,8 +21,11 @@
 	}: SvelteHTMLElements['div'] & {
 		tomes: Array<Tome>;
 		library: Library;
+		/** Passed to the `LibrarySummary`, so unused when there's a `header`. */
 		repo_name?: Snippet<[repo_name: string]>;
+		/** Replaces the tomes. */
 		content?: Snippet;
+		/** Replaces the `LibrarySummary`. */
 		header?: Snippet;
 	} = $props();
 </script>

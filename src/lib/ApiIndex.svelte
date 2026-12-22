@@ -1,3 +1,9 @@
+<!--
+@component
+
+The API docs index: a search over the library's modules and declarations, with the full docs
+of each declaration. Render it inside `Docs`.
+-->
 <script lang="ts">
 	import { set_library_context_with_fallback, type Library } from './library.svelte.ts';
 	import { tome_get_by_slug, type Tome } from './tome.ts';
@@ -16,18 +22,18 @@
 		minimal = false
 	}: {
 		/**
-		 * The library instance to render API docs for.
-		 * Defaults to getting from `library_context`.
+		 * The library to render. Defaults to the one in `library_context`, and throws if there's
+		 * neither.
 		 */
 		library?: Library;
 		/**
-		 * The tome for the API docs page.
-		 * Defaults to looking up the 'api' tome.
+		 * The tome the page renders as. Defaults to the one with the slug `api`, and throws if
+		 * there isn't one.
 		 */
 		tome?: Tome;
 		/**
-		 * Whether to show minimal content (just a link to full API docs).
-		 * Used when the API index is shown on a parent docs page.
+		 * Renders only a link to the full API docs, for a page that lists the API among other
+		 * tomes.
 		 */
 		minimal?: boolean;
 	} = $props();

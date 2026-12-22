@@ -11,6 +11,10 @@
 		children,
 		...rest
 	}: SvelteHTMLElements['a'] & {
+		/**
+		 * A path under `https://developer.mozilla.org/en-US/docs/`, e.g. `Web/API/Popover_API`,
+		 * or a full url. Its last segment is the default text.
+		 */
 		path: string;
 		/** URL fragment to append, with or without the `#`. */
 		hash?: string;

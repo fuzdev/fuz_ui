@@ -16,7 +16,7 @@
 <TomeContent {tome}>
 	<section>
 		<p>
-			<DeclarationLink name="Library" /> is the reactive wrapper around a
+			<DeclarationLink name="Library" /> is the wrapper around a
 			<a href="https://util.fuz.dev/docs/api#LibraryJson"><code>LibraryJson</code></a>. It's
 			constructed from the <code>package.json</code> subset
 			<Code lang="ts" content="'virtual:pkg.json'" inline /> served by

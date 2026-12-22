@@ -74,8 +74,8 @@ fuz_ui_texts_context.set(() => texts);`}
 			Where a text has a bare form and a variant carrying more, the variant is the bare key suffixed
 			by what it adds (<code>contextmenu_error</code>, <code>contextmenu_error_message</code>).
 			fuz_app's components read their own texts, whose keys are disjoint from these. The docs
-			system's texts are prefixed <code>docs_</code> for its chrome and <code>api_</code> for its
-			API pages.
+			system's texts are prefixed <code>docs_</code> for its chrome, except <code>primary_nav</code>
+			and <code>secondary_nav</code>, and <code>api_</code> for its API pages.
 		</p>
 		<p>
 			A text whose value renders as markup, a link or code, is called with a marker in its place:

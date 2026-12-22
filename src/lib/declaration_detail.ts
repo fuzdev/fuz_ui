@@ -92,8 +92,10 @@ const push_type = (tokens: Array<SignatureToken>, type: string, type_info?: Type
 	tokens.push(type_info ? { kind: 'type', type, type_info } : { kind: 'type', type });
 };
 
-// a default that spans lines can't sit in a signature line; `to_default_block`
-// hands it to the renderer as a block instead
+/**
+ * Leaves out a default that spans lines, which can't sit in a signature line.
+ * `to_default_block` gives it to the renderer as a block.
+ */
 const push_default = (tokens: Array<SignatureToken>, default_value: string | undefined): void => {
 	if (default_value === undefined || default_value.includes('\n')) return;
 	push_text(tokens, ' = ');
@@ -147,9 +149,11 @@ const push_generics = (
 	push_text(tokens, '>');
 };
 
-// defaults stay out of a composed parameter list: a parameter with one gets a
-// row of its own, which shows it. A declared `this` parameter leads the list,
-// as TypeScript writes it, and a destructured parameter shows its pattern
+/**
+ * Pushes the parameter list. A declared `this` parameter leads it, as TypeScript writes it,
+ * and a destructured parameter shows its pattern. Defaults are left out, since a parameter
+ * with one gets a row of its own that shows it.
+ */
 const push_parameters = (tokens: Array<SignatureToken>, callable: SignatureCallable): void => {
 	const { parameters } = callable;
 	push_text(tokens, '(');
@@ -173,8 +177,10 @@ const push_parameters = (tokens: Array<SignatureToken>, callable: SignatureCalla
 	push_text(tokens, ')');
 };
 
-// the return clause after its `: ` or ` => `: a type predicate or assertion
-// where the signature declares one, else the return type
+/**
+ * Pushes what follows a signature's `:` or `=>`: the type predicate or assertion if it
+ * declares one, else the return type.
+ */
 const push_return = (tokens: Array<SignatureToken>, callable: SignatureCallable): void => {
 	const predicate = callable.returnPredicate;
 	if (!predicate) {
@@ -198,7 +204,7 @@ const push_callable = (tokens: Array<SignatureToken>, callable: SignatureCallabl
 	}
 };
 
-// a function type, `<T>(a: A) => R`, for a callback prop and a function-typed property
+/** A function type, `<T>(a: A) => R`, for a callback prop and a function-typed property. */
 const push_function_type = (tokens: Array<SignatureToken>, callable: SignatureCallable): void => {
 	push_generics(tokens, callable.genericParams);
 	push_parameters(tokens, callable);
@@ -207,13 +213,11 @@ const push_function_type = (tokens: Array<SignatureToken>, callable: SignatureCa
 };
 
 /**
- * Composes `name<T>(a: A, b?: B): R` for a function declaration, a method, or
- * one of their overloads. A callable with no `returnType` (a snippet, a
- * constructor) ends at the parameter list. The unnamed-signature sentinels
- * render as TypeScript writes them: `(call)` as the bare `(a: A): R`,
- * `(construct)` as `new (a: A): R`.
- *
- * @param name - the declaration's or member's name
+ * Composes `name<T>(a: A, b?: B): R` for a function declaration, a method, or one of their
+ * overloads. A callable with no return type or predicate (a snippet) ends at the parameter
+ * list. Leave out a class constructor's `returnType` (`member_is_class_constructor`), or it
+ * shows. svelte-docinfo's names for unnamed signatures render as TypeScript
+ * writes them: `(call)` as the bare `(a: A): R`, `(construct)` as `new (a: A): R`.
  */
 export const to_function_signature_tokens = (
 	name: string,
@@ -307,19 +311,21 @@ export interface MemberSignatureOptions {
 }
 
 /**
- * Composes a member's line after the way TypeScript declares it:
- * `readonly name?: Type = default` for a property, `name<T>(a: A): R` for a
- * method, `constructor(a: A)` for a class constructor, and the bare
- * `(a: A): R` or `new (a: A): R` for an unnamed call or construct signature.
- * A function-typed property reads `now: () => number` where the data marks it
- * (`property`) and has one signature, or `handler: Handler` where it's written
- * with a named function type (its `typeInfo`); unmarked, or with overloads,
- * which the method form lists one by one, it reads `now(): number`. A name
- * that needs quotes gets single ones, whatever the source wrote.
+ * Composes a member's line as TypeScript declares it:
  *
- * The name is followed by the flat `typeSignature` instead where composing
- * would lose something: a callable whose extraction failed (`partial`), and
- * a construct signature (which carries no structured return type).
+ * - `readonly name?: Type = default` for a property
+ * - `name<T>(a: A): R` for a method
+ * - `constructor(a: A)` for a class constructor
+ * - `(a: A): R` or `new (a: A): R` for an unnamed call or construct signature
+ * - `now: () => number` for a function-typed property, or `handler: Handler` when it's
+ *   written with a named function type; one that has overloads, or that the data doesn't
+ *   mark as a `property`, reads as a method
+ *
+ * A name that needs quotes gets single ones, whatever the source wrote.
+ *
+ * After the name, the flat `typeSignature` stands in where the data can't compose the rest:
+ * a callable whose extraction failed (`partial`), and a construct signature, which has no
+ * structured return type.
  */
 export const to_member_signature_tokens = (
 	member: MemberJsonInput,
@@ -420,21 +426,22 @@ export const parameter_has_detail = (param: ParameterJsonInput): boolean =>
 	param.defaultValue !== undefined ||
 	(!!param.propertyDescriptions && Object.keys(param.propertyDescriptions).length > 0);
 
-// no whitespace (invalid in an id), no `.` (the path separator), and no
-// brackets or parens (index signatures, computed names, the sentinels)
+/**
+ * Matches a name that can be part of a field's fragment: no whitespace, which an id can't
+ * have, no `.`, the separator, and no brackets or parens, as in index signatures, computed
+ * names, and the names svelte-docinfo gives unnamed signatures.
+ */
 const FRAGMENT_PART_MATCHER = /^[^\s.()[\]]+$/;
 
 /**
- * Builds the URL fragment addressing a field of a declaration:
- * `SidebarState.toggle` for a member, prop, or parameter, and
- * `SidebarState.constructor.options` for a parameter of a member.
+ * Builds the URL fragment addressing a field of a declaration: `SidebarState.toggle` for a
+ * member, prop, or parameter, and `SidebarState.constructor.options` for a parameter of a
+ * member.
  *
  * @param declaration_name - the declaration the field belongs to
  * @param path - the field's name, preceded by its owning member's when nested
- * @returns `undefined` for a name that isn't a plain key: one with whitespace
- * (an index signature's `[key: string]`), a `.` (the separator, so the
- * fragment stays unambiguous), or brackets or parens (a computed name, the
- * `(call)` and `(construct)` sentinels)
+ * @returns `undefined` when a name has whitespace, a `.`, a bracket, or a paren, like an
+ * index signature's `[key: string]`
  */
 export const to_declaration_field_fragment = (
 	declaration_name: string,

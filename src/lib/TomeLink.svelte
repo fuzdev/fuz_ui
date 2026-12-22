@@ -1,3 +1,9 @@
+<!--
+@component
+
+Links to a tome's page, with the tome's title as its default text. In DEV it throws outside
+`Docs`, or for a `slug` that no tome has. In production the text falls back to the slug.
+-->
 <script lang="ts">
 	import { DEV } from 'esm-env';
 	import type { SvelteHTMLElements } from 'svelte/elements';
@@ -14,6 +20,7 @@
 		...rest
 	}: SvelteHTMLElements['a'] & {
 		slug: string; // TODO type, generate from `tomes`?
+		/** The docs root as a route, without the app's base path. */
 		docs_path?: string;
 		/** URL fragment to append, with or without the `#`. */
 		hash?: string;

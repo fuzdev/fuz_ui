@@ -3,36 +3,25 @@ import { create_texts, define_texts, type Texts } from '@fuzdev/fuz_util/texts.t
 import { create_context } from './context_helpers.ts';
 
 /**
- * The texts fuz_ui's components show on their own: control tooltips and titles, accessible
- * names, option names, headings, chips. Content a caller passes in (a
- * button's label, a dialog's body) isn't here, nor is what the docs render
- * from an analyzed library (names, TSDoc prose, types) or an app's tomes.
- * Covered: the clipboard buttons, `ConfirmButton`, `DialogContent`, `AppShell`,
- * `ColumnLayout`, `Redirect`, `RadioMenu`, `ColorSchemeInput`,
- * `ContrastInput`, `ThemeInput`,
- * `HueInput`, `Hashlink`, the context menu, and the docs system (`Docs` and
- * its navs, `DocsSearch`, `DocsPageLinks`, `DocsTertiaryNav`, `DocsFooter`,
- * `LibrarySummary`, `ApiIndex`, `ApiModule`, `ApiModulesList`,
- * `ApiDeclarationList`, `DeclarationDetail`). Left as they
- * are: `EcosystemLinks`, `EcosystemLinksPanel`, and `ProjectLinks`, the Fuz
- * ecosystem's own pages, whose project descriptions are English data;
- * `LibrarySummary`'s `npm` link and install command; code terms
- * (`bindable`, a member's modifiers, `var()`).
+ * The English of the texts fuz_ui's components show on their own: tooltips, accessible
+ * names, headings, chips. What a caller passes in isn't here, nor what the docs render from
+ * an analyzed library or an app's tomes.
  *
- * Where a text has a bare form and a variant carrying more, the variant is
- * the bare key suffixed by what it adds (`contextmenu_error`, `contextmenu_error_message`).
- * The docs system's chrome is prefixed `docs_` and its API pages' `api_`. A
- * text whose value renders as markup (a link, a chip, code) is a placeholder,
- * which fuz_util's `split_text` splits around and `SplitText` renders
- * (`api_from`).
+ * An app adds its languages with the `extend_texts` of fuz_util's `create_text_definers`,
+ * reads the result through `create_texts`, and sets that as `fuz_ui_texts_context` at its
+ * root. `extend_texts` requires every key, `null` for a text not yet translated, so a text
+ * that fuz_ui adds is a type error in the app and not English left on its pages.
  *
- * The English is data, a fuz_util text set: an app in another language adds
- * its languages with `extend_texts(FUZ_UI_TEXT_SET, translations)` (from
- * fuz_util's `create_text_definers`, over the app's languages), which
- * requires every key (`null` for a text not yet translated), so a text
- * fuz_ui adds is a type error where an app translates rather than English
- * left silently on its pages, and sets the result, read through
- * `create_texts`, as `fuz_ui_texts_context` once at its root.
+ * Some text isn't in the set and stays English: that of `EcosystemLinks`,
+ * `EcosystemLinksPanel`, and `ProjectLinks`, `LibrarySummary`'s `npm` link and install
+ * command, and code terms like `bindable`.
+ *
+ * A variant that carries more than a bare text has the bare text's key and a suffix
+ * (`contextmenu_error`, `contextmenu_error_message`). The keys of the docs start with `docs_`,
+ * except `primary_nav` and `secondary_nav`, and those of the API pages with `api_`. An `api_` key
+ * with no comment is a heading or label in `ApiModule` or `DeclarationDetail`. A value that renders
+ * as markup (a link, a chip, code) is still a placeholder in the text, which `SplitText` renders
+ * around it (`api_from`).
  */
 export const FUZ_UI_TEXT_SET = define_texts({
 	/** `CopyToClipboard`'s tooltip, and its name without `children`. */
@@ -41,9 +30,15 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	paste_from_clipboard: { en: 'paste from clipboard' },
 	/** `DialogContent`'s close button, its accessible name. */
 	close: { en: 'close' },
-	/** `ConfirmButton`'s confirm button, its tooltip and name, with no `title` given. */
+	/**
+	 * `ConfirmButton`'s confirm button, its tooltip and name, given neither a `title` nor a
+	 * `label`.
+	 */
 	confirm: { en: 'confirm' },
-	/** `ConfirmButton`'s confirm button, its tooltip and name, given the `title`. */
+	/**
+	 * `ConfirmButton`'s confirm button, its tooltip and name, given the `title`, or the
+	 * `label` without one.
+	 */
 	confirm_action: { en: 'confirm {title}' },
 	/** `AppShell`'s sidebar, its accessible name, unless the caller passes `sidebar_label`. */
 	sidebar: { en: 'sidebar' },
@@ -161,6 +156,7 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	api_module_not_found: { en: 'Module not found: {path}' },
 	/** `ApiModule`'s placeholder for searching its declarations. */
 	api_search_module_placeholder: { en: 'search declarations in this module...' },
+	/** `ApiModulesList`'s heading. */
 	api_modules: { en: 'Modules' },
 	api_declarations: { en: 'Declarations' },
 	api_re_exports: { en: 'Re-exports' },
@@ -184,6 +180,7 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	api_view_source: { en: 'view source' },
 	/** The deprecated chip, after its warning sign. */
 	api_deprecated: { en: 'deprecated' },
+	/** The chip on a module, declaration, prop, or member marked internal. */
 	api_internal: { en: 'internal' },
 	/** A component that takes `children`. */
 	api_accepts_children: { en: 'accepts children' },
@@ -194,7 +191,9 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	/** An alias, given the name it aliases and that name's module. */
 	api_alias_of_module: { en: 'alias of {name} in {module}' },
 	api_also_exported_from: { en: 'also exported from' },
+	/** Before the type of a variable or type alias. */
 	api_type: { en: 'type' },
+	/** Before a default value, or a type parameter's default type. */
 	api_default: { en: 'default' },
 	api_parameters: { en: 'parameters' },
 	api_returns: { en: 'returns' },
@@ -249,19 +248,25 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	 * when `css_vocabulary_context` is `null`.
 	 */
 	api_css_reads: { en: 'reads' },
+	/** Before a CSS custom property's syntax, like `<length>`. */
 	api_syntax: { en: 'syntax' },
+	/** Before a CSS custom property's fallback, `b` in `var(--a, b)`. */
 	api_fallback: { en: 'fallback' },
 	/** A CSS fallback of nothing, `var(--a,)`. */
 	api_empty: { en: 'empty' },
 	api_overloads: { en: 'overloads' },
 	api_external_types: { en: 'external types' },
 	api_generics: { en: 'generics' },
+	/** Before what a type parameter `extends`. */
 	api_constraint: { en: 'constraint' },
 	api_inheritance: { en: 'inheritance' },
+	/** Before the types a declaration extends, punctuation included. */
 	api_extends: { en: 'extends:' },
+	/** Before the types a class implements, punctuation included. */
 	api_implements: { en: 'implements:' },
 	api_throws: { en: 'throws' },
 	api_mutates: { en: 'mutates' },
+	/** Before the version that added something. */
 	api_since: { en: 'since' },
 	api_members: { en: 'members' },
 	api_examples: { en: 'examples' },

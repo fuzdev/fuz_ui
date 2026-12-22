@@ -1,3 +1,9 @@
+<!--
+@component
+
+The API docs of one module, or a list of the modules in a directory. Shows a not-found
+message for any other path. Render it inside `Docs`.
+-->
 <script lang="ts">
 	import Code from '@fuzdev/fuz_code/Code.svelte';
 	import Mdz from '@fuzdev/mdz/Mdz.svelte';
@@ -29,17 +35,18 @@
 		tome = tome_get_by_slug('api')
 	}: {
 		/**
-		 * The module path parameter from the route (e.g., "lib/Button.svelte").
+		 * A module's path relative to `src/lib`, e.g. `Button.svelte`, or a directory's, to
+		 * list the modules in it. An array is joined with `/`.
 		 */
 		module_path: string | Array<string>;
 		/**
-		 * The library instance to render API docs for.
-		 * Defaults to getting from `library_context`.
+		 * The library to render. Defaults to the one in `library_context`, and throws if there's
+		 * neither.
 		 */
 		library?: Library;
 		/**
-		 * The tome for the API docs page.
-		 * Defaults to looking up the 'api' tome.
+		 * The tome the page renders as. Defaults to the one with the slug `api`, and throws if
+		 * there isn't one.
 		 */
 		tome?: Tome;
 	} = $props();

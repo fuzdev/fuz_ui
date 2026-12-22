@@ -1,3 +1,9 @@
+<!--
+@component
+
+Links to a module's API docs in the library of `library_context`, which it requires. When
+that library has no module at that path, it renders its content with no link.
+-->
 <script lang="ts">
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { ensure_start } from '@fuzdev/fuz_util/string.ts';
@@ -14,13 +20,14 @@
 		class: class_prop = 'chip',
 		...rest
 	}: SvelteHTMLElements['a'] & {
+		/** The module's `Module.path`, e.g. `helpers/foo.ts`. */
 		module_path: string; // TODO maybe rename?
 		/** URL fragment to append, with or without the `#`. */
 		hash?: string;
 		/**
-		 * Link to the library's own deployed docs (`url_api_full`) instead of a
-		 * site-local path (`url_api`). Use when rendering a foreign library on a
-		 * different site, e.g. an aggregator, so links don't dangle locally.
+		 * Links to the library's own deployed docs (`url_api_full`) instead of a path in this
+		 * site (`url_api`), for a page that shows a library whose docs are on another site.
+		 * Without a `homepage_url`, the link is to this site anyway.
 		 */
 		full?: boolean;
 	} = $props();

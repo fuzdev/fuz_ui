@@ -9,12 +9,10 @@
 		modules,
 		search_query = ''
 	}: {
-		/**
-		 * The modules to display.
-		 */
 		modules: Array<Module>;
 		/**
-		 * The current search query for highlighting.
+		 * The query that `modules` was filtered by, which decides what an empty list shows: a
+		 * message that nothing matched, or nothing when the query is blank.
 		 */
 		search_query?: string;
 	} = $props();

@@ -39,7 +39,6 @@ export interface ProjectItem {
 	status?: ProjectStatus;
 }
 
-/** A not-yet-ready project's status on the Fuz stack page, shown as a tag. */
 export type ProjectStatus = 'early' | 'experimental';
 
 // TODO ideally this wouldn't duplicate metadata like descriptions, but adding fuz_repos to this repo is heavy

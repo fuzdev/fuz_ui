@@ -31,43 +31,30 @@ const group_sorted = <T>(
 };
 
 /**
- * Rich runtime representation of a module with computed properties.
+ * A module of a `Library`: svelte-docinfo's `ModuleJson` with its docs and source urls, and
+ * its `Declaration` instances.
  *
- * Wraps svelte-docinfo's `ModuleJson` with computed properties, URL
- * generation, and `Declaration` instances.
+ * The computed properties are plain getters and not `$derived`, for the reason `Library`
+ * gives.
  *
- * Computed properties are plain getters rather than `$derived` — see
- * `Library` for why.
- *
- * @see [svelte-docinfo](https://github.com/fuzdev/svelte-docinfo) for the analysis library
- * @see `declaration.svelte.ts` for the `Declaration` wrapper class
+ * @see [svelte-docinfo](https://github.com/fuzdev/svelte-docinfo), whose types document the
+ * fields
  */
 export class Module {
 	readonly library: Library = $state.raw()!;
-	// The `virtual:svelte-docinfo` module is compacted (svelte-docinfo's
-	// `compactReplacer` strips empty default arrays), so the runtime data is the
-	// `*Input` shape. Typing it as input makes TypeScript force guards on
-	// defaulted-array reads.
+	/** Typed as svelte-docinfo's input shape, for the reason `Declaration.declaration_json` gives. */
 	readonly module_json: ModuleJsonInput = $state.raw()!;
 
 	/**
-	 * Canonical module path — `src/lib/`-relative, with source extension
-	 * (`.ts`, `.svelte`, etc.). Examples: `'Alert.ts'`, `'helpers/foo.ts'`,
-	 * `'actions/composables.ts'`.
+	 * The path relative to `src/lib` with the source extension, e.g. `helpers/foo.ts`.
 	 *
-	 * This is the key `Library.module_by_path` indexes, so it's also the
-	 * exact string TSDoc backtick references must use to auto-link to a
-	 * module via `DocsLink.svelte` (e.g., `` `actions/composables.ts` ``).
-	 * A leading `./` or a `.js` runtime extension will not match. Top-level
-	 * files match by bare filename; nested files require the full sub-path.
+	 * `DocsLink` links a reference to a module only when it equals this path, so
+	 * `./helpers/foo.ts`, `helpers/foo.js`, and `foo.ts` don't link to it.
 	 */
 	get path(): string {
 		return this.module_json.path;
 	}
 
-	/**
-	 * Import-style path with ./ prefix.
-	 */
 	get path_import(): string {
 		return './' + this.path;
 	}
@@ -116,45 +103,32 @@ export class Module {
 
 	#declarations: Array<Declaration> | undefined;
 
-	/**
-	 * Array of `Declaration` instances. Filters out default exports.
-	 */
+	/** The module's exported declarations, without a default export. */
 	get declarations(): Array<Declaration> {
 		return (this.#declarations ??= (this.module_json.declarations ?? [])
 			.filter((declaration_json) => declaration_json.name !== 'default')
 			.map((declaration_json) => new Declaration(this, declaration_json)));
 	}
 
-	/**
-	 * API documentation URL for this module.
-	 */
+	/** The path of this module in the site's own API docs, without the app's base path. */
 	get url_api(): string {
 		return `/docs/api${this.library.url_prefix}/${this.path}`;
 	}
 
 	/**
-	 * Public documentation link (if `homepage_url` is available).
-	 *
-	 * Absolute URL into the library's own deployed docs, for rendering a
-	 * foreign library's modules on a different site (e.g. an aggregator).
+	 * The url of this module in the library's own deployed docs, `undefined` without a
+	 * `homepage_url`.
 	 */
 	get url_api_full(): string | undefined {
 		const { homepage_url } = this.library;
 		return homepage_url ? `${homepage_url.replace(/\/$/, '')}/docs/api/${this.path}` : undefined;
 	}
 
-	/**
-	 * GitHub source URL.
-	 */
 	get url_github(): string | undefined {
 		const { repo_url } = this.library;
 		return repo_url ? url_github_file(repo_url, `src/lib/${this.path}`) : undefined;
 	}
 
-	/**
-	 * Whether the module has renderable declarations (after the default-export
-	 * filter in `declarations`).
-	 */
 	get has_declarations(): boolean {
 		return this.declarations.length > 0;
 	}
@@ -212,10 +186,8 @@ export class Module {
 	}
 
 	/**
-	 * Modules fully re-exported via `export * from './module'`
-	 * (`ModuleJson.starExports`), in source order. Star-projected symbols are
-	 * not materialized as declarations or `re_exports` edges — this is their
-	 * sole encoding.
+	 * The modules this re-exports whole with `export *`, by path relative to `src/lib`, in
+	 * source order. The names they bring aren't in `declarations` or `re_exports`.
 	 */
 	get star_exports(): NonNullable<ModuleJsonInput['starExports']> {
 		return this.module_json.starExports ?? EMPTY_ARRAY;
@@ -293,9 +265,6 @@ export class Module {
 		this.module_json = module_json;
 	}
 
-	/**
-	 * Look up a declaration by name within this module.
-	 */
 	get_declaration_by_name(name: string): Declaration | undefined {
 		return this.declarations.find((d) => d.name === name);
 	}

@@ -1,3 +1,9 @@
+<!--
+@component
+
+Wraps a tome's content under its header, and sets `tome_context` for them. Render it inside
+`Docs`.
+-->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
@@ -17,7 +23,12 @@
 		...rest
 	}: SvelteHTMLElements['section'] & {
 		tome: Tome;
+		/** The docs root as a route, without the app's base path. */
 		docs_path?: string;
+		/**
+		 * Replaces the `TomeHeader`. The tome is then missing from the page links, since
+		 * `TomeHeader` adds it.
+		 */
 		header?: Snippet;
 		children: Snippet;
 	} = $props();
