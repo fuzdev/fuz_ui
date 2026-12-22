@@ -187,6 +187,28 @@
 		</div>
 	</TomeSection>
 	<TomeSection>
+		<TomeSectionHeader text="In a menu" />
+		<p>
+			If the text matters, write it in the menu's row, where a touch user sees it too. A tooltip
+			that repeats the row's own text adds nothing, so leave it out.
+		</p>
+		<p>
+			For the rest, open the tooltip to the side. Above or below, it covers the next row, and it
+			stays while the pointer is on it, so it blocks the way there.
+		</p>
+		<Code
+			content={`<button type="button" class="menuitem" {...tooltip('ends every session', {position: 'right'})}>
+	log out everywhere
+</button>`}
+		/>
+		<p>
+			A menu that closes when the pointer leaves it should be a <code>popover</code>, opened with
+			<DeclarationLink name="place_at_anchor" /> or as <code>popover="manual"</code>. The tooltip
+			then mounts inside the menu, and the pointer can reach it without leaving. Anywhere else it
+			mounts in the document's body, and reaching it closes the menu.
+		</p>
+	</TomeSection>
+	<TomeSection>
 		<TomeSectionHeader text="Formatted content" />
 		<p>
 			For more than a string, hold a <DeclarationLink name="TooltipState" />, attach its

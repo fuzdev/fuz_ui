@@ -20,7 +20,10 @@
 	 * `tooltip`), not the browser's: on the trigger, where it's the name of
 	 * an icon-only trigger and a description of one with a `label` or
 	 * `children`, whose content names it; and on the confirm button, as
-	 * "confirm" and the title. The trigger's hides while the popover is open.
+	 * "confirm" and the title. The trigger's hides while the popover is open,
+	 * and a `title` that only repeats the `label`, in any case, gives it none.
+	 * `tooltip_position` is the side the trigger's opens on: in a vertical
+	 * menu, one to the side leaves the rows around it uncovered.
 	 * An `aria-label` of your own names the trigger in place of the title.
 	 *
 	 * @example
@@ -69,6 +72,7 @@
 	import PopoverButton from './PopoverButton.svelte';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 	import type { Popover } from './popover.svelte.ts';
+	import type { CardinalPosition } from './position_helpers.ts';
 	import { tooltip } from './tooltip_state.svelte.ts';
 
 	type ConfirmSnippet = Snippet<[popover: Popover, confirm: () => void]>;
@@ -123,6 +127,7 @@
 		icon = icon_remove,
 		pending = false,
 		title,
+		tooltip_position,
 		...rest
 	}: OmitStrict<SvelteHTMLElements['button'], 'children' | 'onclick' | 'popover' | 'title'> &
 		Pick<ComponentProps<typeof PopoverButton>, 'popover' | 'position' | 'align' | 'popover_attrs'> &
@@ -136,6 +141,12 @@
 			 * "confirm" before it. Not the HTML attribute.
 			 */
 			title?: string | undefined;
+			/**
+			 * The side of the trigger its tooltip opens on, where `position` is the
+			 * popover's.
+			 * @default 'top'
+			 */
+			tooltip_position?: CardinalPosition | undefined;
 			/** A custom trigger, which attaches `popover.trigger` itself; `pending` shows no animation on it, but still blocks opening */
 			button?: Snippet<[popover: Popover]> | undefined;
 			/**
@@ -157,6 +168,9 @@
 	const texts = $derived(get_texts());
 
 	const confirm_title = $derived(title ? texts.confirm_action({ title }) : texts.confirm());
+
+	// a tooltip of the text already on the trigger tells no one anything
+	const title_repeats_label = $derived(title?.trim().toLowerCase() === label?.trim().toLowerCase());
 
 	const confirm = (popover: Popover): void => {
 		if (hide_on_confirm) popover.hide();
@@ -203,14 +217,16 @@
 {#snippet button_default(popover: Popover)}
 	<!-- `aria-label` comes again after the props, which can hold it undefined -->
 	<!-- the content names a trigger with any; the tooltip is out of the way of an open popover -->
-	{@const trigger_tooltip = title
-		? tooltip(title, {
-				label: !children && label === undefined,
-				get disabled() {
-					return popover.visible;
-				}
-			})
-		: undefined}
+	{@const trigger_tooltip =
+		title && !title_repeats_label
+			? tooltip(title, {
+					label: !children && label === undefined,
+					position: tooltip_position,
+					get disabled() {
+						return popover.visible;
+					}
+				})
+			: undefined}
 	<PendingButton
 		{pending}
 		{...trigger_tooltip}

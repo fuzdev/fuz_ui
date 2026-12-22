@@ -56,6 +56,13 @@
  * another listener already prevented, one while a modal the trigger isn't
  * inside is open, and one while the tooltip is out of view with its trigger.
  *
+ * In a menu, first consider writing the text in the row itself. A tooltip
+ * there takes a `position` to the side, since above or below it covers the
+ * next row and holds the pointer that moves onto it. If the menu closes when
+ * the pointer leaves it, make the menu a popover (`place_at_anchor`, or
+ * `popover="manual"`): `tooltip` mounts its surface inside a popover, and
+ * otherwise in `document.body`, where reaching it leaves the menu.
+ *
  * The content is held against the trigger by `place_at_anchor`: in the top
  * layer, above the trigger unless that side has no room, with the content
  * element's `margin` as the gap.

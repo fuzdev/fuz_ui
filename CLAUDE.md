@@ -197,7 +197,9 @@ the SvelteKit runtime.
   `title` is what's being confirmed, shown as a `tooltip` and not the
   browser's: the name of an icon-only trigger, a description of one with a
   `label` or `children` (whose content names it), and the confirm button's
-  with "confirm" before it. An `aria-label` passed to it wins over the title
+  with "confirm" before it. An `aria-label` passed to it wins over the title.
+  A title that repeats the `label` gives the trigger no tooltip, and
+  `tooltip_position` is the side it opens on (`position` is the popover's)
 - `tooltip_state.svelte.ts` - `tooltip(text, options?)`, props to spread on
   any element for a tooltip of text (`<button {...tooltip('copy')}>`; a
   string, or a function to change it in place), and `TooltipState` beneath
