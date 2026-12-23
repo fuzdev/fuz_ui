@@ -1,0 +1,124 @@
+import{At as e,B as t,Ft as n,It as r,K as i,N as a,W as o,Y as s,_t as c,gt as l,ht as u,jt as d,k as f,lt as p,mt as m,tt as h}from"./DC5vXTKl.js";import{t as g}from"./W548XaQ8.js";import{t as _}from"./BkltBeY-.js";import{n as v}from"./DX0I8B4E.js";import{t as y}from"./B9akhkdk.js";import{t as b}from"./Dj05PkGf.js";import{n as x,t as S}from"./D7OTnZgd.js";import{t as C}from"./0RntlGd0.js";var w=`sha256-CkhymyixntvSTuePGizI3BFtnRFlWWg95YBmBOCFxfY=`,T={"default-src":[`none`],"script-src":[`self`,`wasm-unsafe-eval`,w],"script-src-elem":[`self`,w],"script-src-attr":[`none`],"style-src":[`self`,`unsafe-inline`],"style-src-elem":[`self`,`unsafe-inline`],"style-src-attr":[`unsafe-inline`],"img-src":[`self`,`data:`,`blob:`,`filesystem:`],"media-src":[`self`,`data:`,`blob:`,`mediastream:`,`filesystem:`],"font-src":[`self`,`data:`],"manifest-src":[`self`],"child-src":[`none`],"connect-src":[`self`],"frame-src":[`self`],"frame-ancestors":[`self`],"form-action":[`self`],"worker-src":[`self`,`blob:`,`wasm-unsafe-eval`],"object-src":[`none`],"base-uri":[`none`],"upgrade-insecure-requests":!0},E=[{name:`default-src`,fallback:null,fallback_of:[`script-src`,`script-src-elem`,`script-src-attr`,`style-src`,`style-src-elem`,`style-src-attr`,`img-src`,`media-src`,`font-src`,`manifest-src`,`child-src`,`connect-src`,`frame-src`,`worker-src`,`object-src`]},{name:`script-src`,fallback:[`default-src`],fallback_of:[`script-src-elem`,`script-src-attr`,`worker-src`]},{name:`script-src-elem`,fallback:[`script-src`,`default-src`],fallback_of:null},{name:`script-src-attr`,fallback:[`script-src`,`default-src`],fallback_of:null},{name:`style-src`,fallback:[`default-src`],fallback_of:[`style-src-elem`,`style-src-attr`]},{name:`style-src-elem`,fallback:[`style-src`,`default-src`],fallback_of:null},{name:`style-src-attr`,fallback:[`style-src`,`default-src`],fallback_of:null},{name:`img-src`,fallback:[`default-src`],fallback_of:null},{name:`media-src`,fallback:[`default-src`],fallback_of:null},{name:`font-src`,fallback:[`default-src`],fallback_of:null},{name:`manifest-src`,fallback:[`default-src`],fallback_of:null},{name:`child-src`,fallback:[`default-src`],fallback_of:[`frame-src`,`worker-src`]},{name:`connect-src`,fallback:[`default-src`],fallback_of:null},{name:`frame-src`,fallback:[`child-src`,`default-src`],fallback_of:null},{name:`frame-ancestors`,fallback:null,fallback_of:null},{name:`form-action`,fallback:null,fallback_of:null},{name:`worker-src`,fallback:[`child-src`,`script-src`,`default-src`],fallback_of:null},{name:`object-src`,fallback:[`default-src`],fallback_of:null},{name:`base-uri`,fallback:null,fallback_of:null},{name:`upgrade-insecure-requests`,fallback:null,fallback_of:null},{name:`report-to`,fallback:null,fallback_of:null},{name:`require-trusted-types-for`,fallback:null,fallback_of:null},{name:`trusted-types`,fallback:null,fallback_of:null},{name:`sandbox`,fallback:null,fallback_of:null}];new Map(E.map(e=>[e.name,e]));var D=i(`<!> <p>Three stages run in order, and each is optional.</p> <ol><li><strong><!> <code>replace_defaults</code></strong> sets the starting state. Omitted, the start is <!>. Given, it <em>replaces the library defaults</em>: the start is exactly the directives you list. <code></code> starts blank. <code>null</code> throws, so a conditional can't drop the
+				defaults by accident.</li> <li><strong><code>extend</code></strong> appends sources per directive. Its entries apply left
+				to right, and a source listed twice appears once. Only directives with array values can be
+				extended: the type excludes boolean ones like <code>upgrade-insecure-requests</code>.</li> <li><strong><code>overrides</code></strong> replaces or removes a directive as the last step, so
+				it wins over the other two. <code>null</code> removes the directive from the output.</li></ol>`,1),O=i(`<!> <p><code>extend</code> is the common path. It adds sources to the directives you name and to no
+			others.</p> <!> <p>One array can hold several entries, which combines a shared map with an app's own sources:</p> <!> <p>A directive whose value is <code>['none']</code> can't be extended: <code>extend</code> throws. In the library defaults these are <code>default-src</code>, <code>script-src-attr</code>, <code>child-src</code>, <code>object-src</code>, and <code>base-uri</code>. Put the sources in <code>overrides</code> instead, so allowing anything
+			on one of these is visible at the call site. An <code>overrides</code> entry for the same
+			directive doesn't prevent the throw, because <code>extend</code> runs first. A directive set
+			in your own <code>replace_defaults</code> can be extended, but that option replaces every
+			library default.</p>`,1),k=i(`<!> <p><code>overrides</code> runs last. It replaces a directive's value or removes the directive,
+			and wins over <code>replace_defaults</code> and <code>extend</code>.</p> <!>`,1),A=i(`<!> <p><code>replace_defaults</code> sets the starting state, which is otherwise <!>. Pass a complete map: <strong>a directive you don't list is absent</strong>, including security defaults like <code>default-src: ['none']</code>. To change a few directives and keep the rest, use <code>extend</code> and <code>overrides</code> instead.</p> <!> <p><code>null</code> throws, for the option and for any key in it. Omit the option for the
+			library defaults, pass <code></code> to start blank, or remove one directive with <code>overrides</code>.</p>`,1),j=i(`<tr><td> </td><td> </td></tr>`),M=i(`<!><code> </code>`,1),N=i(`<!> <p><!> is the starting state unless <code>replace_defaults</code> replaces it. Scripts load from the same origin only, with WASM
+			compilation allowed and <code>eval</code> not. Inline styles are allowed. <!> admits the inline script that sets the
+			color scheme before first paint.</p> <table><thead><tr><th>directive</th><th>default</th></tr></thead><tbody></tbody></table> <p>These have no default, so they're absent unless you set them: <!>.</p>`,1),P=i(`<!> <p><!> validates its options and its result at build
+			time, and throws on a mistake instead of returning a broken policy.</p> <ul><li>An unknown directive name in <code>replace_defaults</code>, <code>extend</code>, or <code>overrides</code> throws, and the error names it.</li> <li>Extending a directive whose value is <code>['none']</code> throws. Put its sources in <code>overrides</code> instead.</li> <li><code>null</code> for <code>replace_defaults</code>, or for a key in it, throws.</li> <li><code>null</code> for a key in <code>extend</code> throws, and the error points to <code>overrides</code>: <code>extend</code> only appends, and <code>overrides</code> removes.</li> <li><code>undefined</code> for a key in any of the three is skipped, so a conditional like <code></code> works.</li> <li>An <code>extend</code> entry that isn't an object, like <code>extend: [undefined]</code>,
+				throws an error that names the option.</li> <li>A result with <code>'none'</code> beside other sources throws. A browser ignores <code>'none'</code> there, so the directive would allow those sources.</li> <li>A result with an empty array throws. A directive with no sources blocks everything, so say
+				that with <code>['none']</code>, or omit the directive.</li> <li>A source that isn't a string throws. One can get in through <code>as any</code>, and would
+				render as <code>undefined</code> or <code>[object Object]</code> in the header.</li></ul>`,1),F=i(`<tr><td> </td><td> </td><td> </td></tr>`),I=i(`<!> <p><!> lists each <!> with its fallbacks. Deprecated directives are left out.</p> <table><thead><tr><th>directive</th><th>fallback</th><th>fallback of</th></tr></thead><tbody></tbody></table>`,1),L=i(`<section><p><!> builds the directives for <a href="https://svelte.dev/docs/kit/configuration#csp">SvelteKit's CSP config</a>: a <!> that is restrictive by
+			default. The module also exports the CSP types and data about each directive.</p> <p>A call reads as an audit log: each source you add is named on the directive it applies to, and
+			nothing spreads to other directives. A domain is on <code>script-src-elem</code> only if you
+			write <code>script-src-elem</code>. The library defaults apply unless you replace them with <code>replace_defaults</code>.</p> <p>Example usage:</p> <!></section> <!> <!> <!> <!> <!> <!> <!> <aside>For more, see the <!> and the tests
+		in <!>.</aside>`,1);function R(i,w){d(w,!0);let R=v(`csp`),z=e=>typeof e==`boolean`?String(e):e.map(e=>e===`sha256-CkhymyixntvSTuePGizI3BFtnRFlWWg95YBmBOCFxfY=`?`COLOR_SCHEME_SCRIPT_HASH`:e).join(`, `),B=Object.entries(T).map(([e,t])=>({name:e,text:z(t)})),V=E.filter(e=>!(e.name in T)).map(e=>e.name);y(i,{get tome(){return R},children:(e,i)=>{var d=L(),v=u(d),y=m(v),w=m(y);C(w,{name:`create_csp_directives`});var T=c(w,4);b(T,{path:`Web/HTTP/Guides/CSP`,children:(e,t)=>{n();var r=s(`Content Security Policy`);o(e,r)},$$slots:{default:!0}}),n(),r(y);var R=c(y,6);g(R,{lang:`ts`,dangerous_raw_html:`<span class="token_special_keyword">import</span> <span class="token_punctuation">{</span>create_csp_directives<span class="token_punctuation">,</span> <span class="token_keyword">type</span> <span class="token_class_name">CspDirectives</span><span class="token_punctuation">}</span> <span class="token_special_keyword">from</span> <span class="token_string">'@fuzdev/fuz_ui/csp.js'</span><span class="token_punctuation">;</span>
+
+<span class="token_comment">// The library defaults, \`csp_directive_value_defaults\`.</span>
+<span class="token_keyword">const</span> csp <span class="token_operator">=</span> <span class="token_function">create_csp_directives</span><span class="token_punctuation">();</span>
+<span class="token_comment">// Use in vite.config.ts:</span>
+<span class="token_comment">// sveltekit({csp: {directives: csp}})</span>
+
+<span class="token_comment">// Add your own sources per directive:</span>
+<span class="token_keyword">const</span> csp_with_sources <span class="token_operator">=</span> <span class="token_function">create_csp_directives</span><span class="token_punctuation">({</span>
+  extend<span class="token_operator">:</span> <span class="token_punctuation">[</span>
+    <span class="token_punctuation">{</span>
+      <span class="token_string_property token_property">'img-src'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'https://*.my.domain/'</span><span class="token_punctuation">],</span>
+      <span class="token_string_property token_property">'connect-src'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'https://api.my.domain/'</span><span class="token_punctuation">],</span>
+      <span class="token_comment">// Scripts load by script-src-elem, not script-src.</span>
+      <span class="token_string_property token_property">'script-src-elem'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'https://cdn.my.domain/'</span><span class="token_punctuation">],</span>
+    <span class="token_punctuation">},</span>
+  <span class="token_punctuation">],</span>
+<span class="token_punctuation">});</span>
+
+<span class="token_comment">// Combine a shared map with your own:</span>
+<span class="token_special_keyword">import</span> <span class="token_punctuation">{</span>csp_directives_of_fuzdev<span class="token_punctuation">}</span> <span class="token_special_keyword">from</span> <span class="token_string">'@fuzdev/fuz_ui/csp_of_fuzdev.js'</span><span class="token_punctuation">;</span>
+<span class="token_keyword">const</span> csp_composed <span class="token_operator">=</span> <span class="token_function">create_csp_directives</span><span class="token_punctuation">({</span>
+  extend<span class="token_operator">:</span> <span class="token_punctuation">[</span>
+    csp_directives_of_fuzdev<span class="token_punctuation">,</span>
+    <span class="token_punctuation">{</span><span class="token_string_property token_property">'connect-src'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'https://api.my.domain/'</span><span class="token_punctuation">]},</span>
+  <span class="token_punctuation">],</span>
+<span class="token_punctuation">});</span>
+
+<span class="token_comment">// Replace or remove a directive with \`overrides\`:</span>
+<span class="token_keyword">const</span> csp_replaced <span class="token_operator">=</span> <span class="token_function">create_csp_directives</span><span class="token_punctuation">({</span>
+  extend<span class="token_operator">:</span> <span class="token_punctuation">[{</span><span class="token_string_property token_property">'connect-src'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'https://api.my.domain/'</span><span class="token_punctuation">]}],</span>
+  overrides<span class="token_operator">:</span> <span class="token_punctuation">{</span>
+    <span class="token_comment">// Wins over \`extend\`; \`null\` removes the directive.</span>
+    <span class="token_string_property token_property">'frame-src'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'none'</span><span class="token_punctuation">],</span>
+    <span class="token_string_property token_property">'manifest-src'</span><span class="token_operator">:</span> <span class="token_keyword">null</span><span class="token_punctuation">,</span>
+  <span class="token_punctuation">},</span>
+<span class="token_punctuation">});</span>
+
+<span class="token_comment">// Start from your own defaults:</span>
+<span class="token_keyword">const</span> csp_custom_defaults <span class="token_operator">=</span> <span class="token_function">create_csp_directives</span><span class="token_punctuation">({</span>
+  replace_defaults<span class="token_operator">:</span> <span class="token_punctuation">{</span>
+    <span class="token_string_property token_property">'default-src'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'none'</span><span class="token_punctuation">],</span>
+    <span class="token_string_property token_property">'script-src'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'self'</span><span class="token_punctuation">],</span>
+    <span class="token_string_property token_property">'connect-src'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'self'</span><span class="token_punctuation">,</span> <span class="token_string">'https://api.my.domain/'</span><span class="token_punctuation">],</span>
+  <span class="token_punctuation">},</span>
+  <span class="token_comment">// \`extend\` and \`overrides\` still apply.</span>
+<span class="token_punctuation">});</span>
+
+<span class="token_comment">// Start blank, with no library defaults:</span>
+<span class="token_keyword">const</span> csp_blank <span class="token_operator">=</span> <span class="token_function">create_csp_directives</span><span class="token_punctuation">({</span>
+  replace_defaults<span class="token_operator">:</span> <span class="token_punctuation">{},</span>
+  overrides<span class="token_operator">:</span> <span class="token_punctuation">{</span>
+    <span class="token_string_property token_property">'script-src'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'self'</span><span class="token_punctuation">],</span>
+    <span class="token_string_property token_property">'img-src'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'self'</span><span class="token_punctuation">,</span> <span class="token_string">'data:'</span><span class="token_punctuation">],</span>
+  <span class="token_punctuation">},</span>
+<span class="token_punctuation">});</span>`}),r(v);var z=c(v,2);x(z,{children:(e,t)=>{var i=D(),a=u(i);S(a,{text:`Pipeline`});var s=c(a,4),l=m(s),d=m(l),f=m(d);C(f,{name:`CreateCspDirectivesOptions`}),n(2),r(d);var p=c(d,2);C(p,{name:`csp_directive_value_defaults`});var h=c(p,4);h.textContent=`{}`,n(3),r(l),n(4),r(s),o(e,i)},$$slots:{default:!0}});var H=c(z,2);x(H,{children:(e,t)=>{var r=O(),i=u(r);S(i,{text:`Adding sources via extend`});var a=c(i,4);g(a,{lang:`ts`,dangerous_raw_html:`<span class="token_function">create_csp_directives</span><span class="token_punctuation">({</span>
+  extend<span class="token_operator">:</span> <span class="token_punctuation">[</span>
+    <span class="token_punctuation">{</span>
+      <span class="token_string_property token_property">'img-src'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'https://cdn.fuz.dev/'</span><span class="token_punctuation">],</span>
+      <span class="token_string_property token_property">'connect-src'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'https://api.fuz.dev/'</span><span class="token_punctuation">],</span>
+    <span class="token_punctuation">},</span>
+  <span class="token_punctuation">],</span>
+<span class="token_punctuation">});</span>`});var s=c(a,4);g(s,{lang:`ts`,dangerous_raw_html:`<span class="token_special_keyword">import</span> <span class="token_punctuation">{</span>csp_directives_of_fuzdev<span class="token_punctuation">}</span> <span class="token_special_keyword">from</span> <span class="token_string">'@fuzdev/fuz_ui/csp_of_fuzdev.js'</span><span class="token_punctuation">;</span>
+
+<span class="token_function">create_csp_directives</span><span class="token_punctuation">({</span>
+  extend<span class="token_operator">:</span> <span class="token_punctuation">[</span>
+    csp_directives_of_fuzdev<span class="token_punctuation">,</span>
+    <span class="token_punctuation">{</span>
+      <span class="token_string_property token_property">'connect-src'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'https://api.fuz.dev/'</span><span class="token_punctuation">],</span>
+      <span class="token_string_property token_property">'img-src'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'https://media.fuz.dev/'</span><span class="token_punctuation">],</span>
+    <span class="token_punctuation">},</span>
+  <span class="token_punctuation">],</span>
+<span class="token_punctuation">});</span>`}),n(2),o(e,r)},$$slots:{default:!0}});var U=c(H,2);x(U,{children:(e,t)=>{var n=k(),r=u(n);S(r,{text:`Replacing values via overrides`});var i=c(r,4);g(i,{lang:`ts`,dangerous_raw_html:`<span class="token_function">create_csp_directives</span><span class="token_punctuation">({</span>
+  extend<span class="token_operator">:</span> <span class="token_punctuation">[{</span><span class="token_string_property token_property">'connect-src'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'https://api.fuz.dev/'</span><span class="token_punctuation">]}],</span>
+  overrides<span class="token_operator">:</span> <span class="token_punctuation">{</span>
+    <span class="token_comment">// Replaces the value, dropping what \`extend\` added above.</span>
+    <span class="token_string_property token_property">'connect-src'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'self'</span><span class="token_punctuation">],</span>
+
+    <span class="token_comment">// Removes the directive, so manifests fall back to default-src.</span>
+    <span class="token_string_property token_property">'manifest-src'</span><span class="token_operator">:</span> <span class="token_keyword">null</span><span class="token_punctuation">,</span>
+
+    <span class="token_comment">// Sets a directive that defaults to ['none'].</span>
+    <span class="token_string_property token_property">'base-uri'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'self'</span><span class="token_punctuation">],</span>
+
+    <span class="token_comment">// Boolean directives work too.</span>
+    <span class="token_string_property token_property">'upgrade-insecure-requests'</span><span class="token_operator">:</span> <span class="token_boolean">false</span><span class="token_punctuation">,</span>
+  <span class="token_punctuation">},</span>
+<span class="token_punctuation">});</span>`}),o(e,n)},$$slots:{default:!0}});var W=c(U,2);x(W,{children:(e,t)=>{var i=A(),a=u(i);S(a,{text:`Custom defaults via replace_defaults`});var s=c(a,2),l=c(m(s),2);C(l,{name:`csp_directive_value_defaults`}),n(9),r(s);var d=c(s,2);g(d,{lang:`ts`,dangerous_raw_html:`<span class="token_comment">// Only these directives, with no library defaults.</span>
+<span class="token_keyword">const</span> csp <span class="token_operator">=</span> <span class="token_function">create_csp_directives</span><span class="token_punctuation">({</span>
+  replace_defaults<span class="token_operator">:</span> <span class="token_punctuation">{</span>
+    <span class="token_string_property token_property">'default-src'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'none'</span><span class="token_punctuation">],</span>
+    <span class="token_string_property token_property">'script-src'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'self'</span><span class="token_punctuation">],</span>
+    <span class="token_string_property token_property">'connect-src'</span><span class="token_operator">:</span> <span class="token_punctuation">[</span><span class="token_string">'self'</span><span class="token_punctuation">],</span>
+  <span class="token_punctuation">},</span>
+<span class="token_punctuation">});</span>
+<span class="token_comment">// assert.deepEqual(csp, {</span>
+<span class="token_comment">//   'default-src': ['none'],</span>
+<span class="token_comment">//   'script-src': ['self'],</span>
+<span class="token_comment">//   'connect-src': ['self'],</span>
+<span class="token_comment">// });</span>
+
+<span class="token_comment">// A hand-written map, still validated on the way in and out.</span>
+<span class="token_function">create_csp_directives</span><span class="token_punctuation">({</span>replace_defaults<span class="token_operator">:</span> <span class="token_punctuation">{},</span> overrides<span class="token_operator">:</span> <span class="token_punctuation">{</span><span class="token_comment">/* ... */</span><span class="token_punctuation">}});</span>`});var f=c(d,2),p=c(m(f),2);p.textContent=`{}`,n(3),r(f),o(e,i)},$$slots:{default:!0}});var G=c(W,2);x(G,{children:(e,i)=>{var d=N(),g=u(d);S(g,{text:`Defaults`});var _=c(g,2),v=m(_);C(v,{name:`csp_directive_value_defaults`});var y=c(v,6);C(y,{name:`COLOR_SCHEME_SCRIPT_HASH`}),n(),r(_);var b=c(_,2),x=c(m(b));f(x,21,()=>B,e=>e.name,(e,n)=>{var i=j(),a=m(i),s=l(a,!0),u=c(a),d=l(u,!0);r(i),p(()=>{t(s,h(n).name),t(d,h(n).text)}),o(e,i)}),r(x),r(b);var w=c(b,2),T=c(m(w));f(T,18,()=>V,e=>e,(e,n,r)=>{var i=M(),d=u(i),f=e=>{var t=s(`,`);o(e,t)};a(d,e=>{h(r)>0&&e(f)});var m=c(d),g=l(m,!0);p(()=>t(g,n)),o(e,i)}),n(),r(w),o(e,d)},$$slots:{default:!0}});var K=c(G,2);x(K,{children:(e,t)=>{var i=P(),a=u(i);S(a,{text:`Validation`});var s=c(a,2),l=m(s);C(l,{name:`create_csp_directives`}),n(),r(s);var d=c(s,2),f=c(m(d),8),p=c(m(f),2);p.textContent=`{'connect-src': is_prod ? [API_URL] : undefined}`,n(),r(f),n(8),r(d),o(e,i)},$$slots:{default:!0}});var q=c(K,2);x(q,{children:(e,i)=>{var a=I(),d=u(a);S(d,{text:`Directive specs`});var g=c(d,2),_=m(g);C(_,{name:`csp_directive_specs`});var v=c(_,2);b(v,{path:`Web/HTTP/Reference/Headers/Content-Security-Policy`,children:(e,t)=>{n();var r=s(`CSP directive`);o(e,r)},$$slots:{default:!0}}),n(),r(g);var y=c(g,2),x=c(m(y));f(x,21,()=>E,e=>e.name,(e,n)=>{var i=F(),a=m(i),s=l(a,!0),u=c(a),d=l(u,!0),f=c(u),g=l(f,!0);r(i),p((e,r)=>{t(s,h(n).name),t(d,e),t(g,r)},[()=>h(n).fallback?.join(`, `)||``,()=>h(n).fallback_of?.join(`, `)||``]),o(e,i)}),r(x),r(y),o(e,a)},$$slots:{default:!0}});var J=c(q,2),Y=c(m(J));_(Y,{path:`fuzdev/fuz_ui/blob/main/src/lib/csp.ts`,children:(e,t)=>{n();var r=s(`source code`);o(e,r)},$$slots:{default:!0}});var X=c(Y,2);_(X,{path:`fuzdev/fuz_ui/tree/main/src/test`,children:(e,t)=>{n();var r=s(`src/test/csp.*.test.ts`);o(e,r)},$$slots:{default:!0}}),n(),r(J),o(e,d)},$$slots:{default:!0}}),e()}export{R as t};

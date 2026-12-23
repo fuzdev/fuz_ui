@@ -1,1 +1,0 @@
-export{t as component}from"../chunks/D82Txd-1.js";
