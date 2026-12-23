@@ -15,7 +15,8 @@ export interface SparklineOptions {
 	height: number;
 	/**
 	 * The value drawn at full height and full alpha, as is any above it. Defaults to the largest
-	 * of the values. Pass sparklines the same one to compare them.
+	 * of the values. Pass sparklines the same one to compare them. A max of 0 or less counts as
+	 * 1, so all zeros draw flat at the bottom.
 	 */
 	max?: number;
 	/**
@@ -39,7 +40,10 @@ export interface SparklineOptions {
 
 /** A gradient stop of the line's fade. */
 export interface SparklineStop {
-	/** From 0 to 1. */
+	/**
+	 * The position across `width`, from 0 to 1, for a gradient that spans `width` in
+	 * `userSpaceOnUse` units.
+	 */
 	offset: number;
 	/** From `alpha_floor` to 1. */
 	opacity: number;

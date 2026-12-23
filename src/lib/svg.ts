@@ -12,7 +12,8 @@ export interface SvgData {
 	paths?: Array<{ d: string } & SvelteHTMLElements['path']> | null;
 	/**
 	 * An inline `style` for the root `svg` element. The component's `style` prop is added after
-	 * it, so it wins where both set a property.
+	 * it, so it wins where both set a property. `Svg` sets `width`, `height`, `aspect-ratio`, and
+	 * `flex-shrink` itself, over both.
 	 */
 	style?: string | null;
 	/**
@@ -40,10 +41,6 @@ export interface SvgGradient {
 	 */
 	id: string;
 	stops: Array<SvgGradientStop>;
-	/**
-	 * Attributes of the gradient element, such as `gradientUnits`, `cx`, `cy`, and `r` for a
-	 * radial one, or `x1`, `y1`, `x2`, and `y2` for a linear one.
-	 */
 	attrs?: (SvelteHTMLElements['radialGradient'] & SvelteHTMLElements['linearGradient']) | null;
 }
 

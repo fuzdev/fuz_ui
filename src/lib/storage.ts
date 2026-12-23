@@ -38,7 +38,7 @@ export const save_to_storage = (key: string, value: any, is_json = false): void 
 
 /**
  * Loads a value from `localStorage`. The result is `null` when there's none, when it fails to
- * parse, and on the server.
+ * parse or `parse_fn` throws, on the server, and when the browser blocks storage.
  *
  * @param is_json - whether to parse the stored text as JSON, as it was saved
  * @param parse_fn - validates the value, returning `null` to reject it. Without it, the stored
@@ -54,10 +54,8 @@ export const load_from_storage = <T>(
 		const loaded = localStorage.getItem(key);
 		if (loaded === null) return null;
 
-		// First handle JSON parsing if requested
 		const value = is_json ? JSON.parse(loaded) : loaded;
 
-		// Then apply the custom parse function if provided
 		if (parse_fn) {
 			return parse_fn(value);
 		}

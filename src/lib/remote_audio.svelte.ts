@@ -25,10 +25,11 @@ import {
 import { to_media_access_error, type MediaAccessError } from './media_errors.ts';
 
 /**
- * Where playback is: `locked` until the first `unlock`, `running` while it
- * plays, `suspended` or `interrupted` when the browser paused it, `closed`
- * after `close`, or once the browser closed the context, which only the next
- * `unlock` replaces (`needs_resume` stays false).
+ * Where playback is: `locked` until the browser answers the first `unlock`,
+ * `running` while it plays, `suspended` or `interrupted` when the browser
+ * paused it, and `closed` after `close` or once the browser closed the
+ * context. From `closed`, only `unlock` plays again, and `needs_resume` is
+ * `false`.
  */
 export type RemoteAudioStatus = 'locked' | 'running' | 'suspended' | 'interrupted' | 'closed';
 
@@ -143,11 +144,11 @@ export class RemoteAudio {
 
 	/**
 	 * Opens the context if there isn't one, and resumes it. Call it
-	 * synchronously from a click (the Join handler), before any `await`: the
-	 * browser allows playback only inside the gesture. Resolves once the
-	 * browser has answered; `status` says how, and stays as it was until
-	 * then. A context the browser closed is replaced by a fresh one, with
-	 * every stream and the output device carried over.
+	 * synchronously from a click (the Join handler), before any `await`:
+	 * outside a gesture the browser can refuse playback, which leaves this
+	 * pending. Resolves once the browser has answered; `status` says how, and
+	 * stays as it was until then. A context the browser closed is replaced by
+	 * a fresh one, with every stream and the output device carried over.
 	 */
 	unlock(): Promise<void> {
 		// a context the browser closed under us can't resume: open a fresh one,
@@ -193,7 +194,7 @@ export class RemoteAudio {
 			const element = this.deps.create_audio_element();
 			element.muted = true;
 			element.srcObject = stream;
-			// muted playback is always allowed; a refusal only costs Chromium's pull
+			// a browser can refuse even muted playback, which only costs Chromium's pull
 			element.play().catch(noop);
 			entry.element = element;
 		}
@@ -268,18 +269,21 @@ export class RemoteAudio {
 
 	/**
 	 * Sends the call to the output device `device_id`, the empty string for
-	 * the default. Before `unlock`, or once the browser closed the context
-	 * (before or during the change), it's kept and applied at the next
-	 * `unlock`. A failure sets `output_error` and leaves `output_device_id`
-	 * on the device sound still plays on, except where a superseded change
-	 * lands after the failure. A change superseded by a later one resolves
-	 * `aborted` if it landed, or with its own refusal if it didn't.
+	 * the default. Before `unlock`, or once the browser closed the context,
+	 * it's kept and applied at the next `unlock`.
+	 *
+	 * A failure sets `output_error` and leaves `output_device_id` on the
+	 * device sound still plays on, except where a superseded change lands
+	 * after the failure.
+	 *
+	 * A change superseded by a later one resolves with an `aborted` error if
+	 * it landed, or with its own refusal if it didn't. So does one still
+	 * pending at `close`, or at an `unlock` that replaces a closed context, and
+	 * neither is kept. None of these sets `output_error`.
 	 */
 	async set_output(device_id: string): Promise<RemoteAudioOutputResult> {
 		const generation = ++this.#output_generation;
 		const context = this.context;
-		// before `unlock`, or once the browser closed the context, the next
-		// `unlock` applies it
 		if (!context || context.state === 'closed') {
 			this.output_device_id = device_id;
 			this.output_error = null;
@@ -422,9 +426,7 @@ export class RemoteAudio {
 			return { ok: false, error };
 		}
 		if (generation !== this.#output_generation || this.context !== context) {
-			// a later change, or a close, owns the output now; a context that took
-			// the sink itself plays on it regardless, so a later failure rolls back
-			// to it
+			// a later change, or a close, owns the output now (see `#playing`)
 			if (this.context === context && supports_sink_id(context)) {
 				this.#playing = { device_id, route: output.route };
 			}

@@ -24,9 +24,9 @@ export interface SidebarStateOptions {
 	narrow_query?: string | null;
 	/**
 	 * The sidebar element's `id`. Set it for a toggle outside `AppShell`, and give the toggle
-	 * `aria-controls` with it. Closing the overlay then finds the toggle to return the focus to,
-	 * which matters because some browsers don't focus a clicked button. `AppShell` generates an
-	 * `id` by default.
+	 * `aria-controls` with it. Closing the overlay with Escape, the scrim, or
+	 * `keyboard_shortcut` then finds the toggle to return the focus to, which matters because
+	 * some browsers don't focus a clicked button. `AppShell` generates an `id` by default.
 	 *
 	 * Shells mounted at the same time with one state render the same `id`.
 	 */
@@ -62,8 +62,8 @@ export class SidebarState {
 	#narrow_media: MediaQuery | null;
 
 	/**
-	 * @throws Error in DEV when `narrow_query` has no parentheses, which `MediaQuery` would add
-	 * and the `media` attribute of `AppShell`'s style wouldn't
+	 * @throws Error in DEV when `narrow_query` has no parentheses. `MediaQuery` would add them to a
+	 * bare `max-width: 900px`, and the `media` attribute of `AppShell`'s style wouldn't.
 	 */
 	constructor(options?: SidebarStateOptions) {
 		this.#get_enabled = options?.enabled;
@@ -108,7 +108,7 @@ export class SidebarState {
 		}
 	}
 
-	/** Flips `show`, for the current mode only. */
+	/** Flips `show`, for the current mode only. While disabled, it sets that mode's field to `true`. */
 	toggle(): void {
 		this.show = !this.show;
 	}

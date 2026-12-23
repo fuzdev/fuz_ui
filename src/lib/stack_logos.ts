@@ -1,9 +1,6 @@
 /**
- * Icons and name colors for the pieces of the Fuz stack page
- * (https://www.fuz.dev/stack), keyed by the page's names: a logo from
- * `logos.ts`, or a glyph for a piece without one, and the color class of its
- * name, from `project_items` or, for a piece `ProjectLinks` doesn't list,
- * its own.
+ * Icons and name colors for the pieces of the Fuz stack page (https://www.fuz.dev/stack), keyed by
+ * the page's names.
  *
  * @module
  */
@@ -69,7 +66,7 @@ const PROJECT_ITEM_NAMES: Readonly<Record<string, string>> = {
 	'fuz-stack': 'docs.fuz.dev'
 };
 
-/** The color classes of pieces that `project_items` doesn't list. */
+/** Color classes for pieces that `project_items` doesn't list. */
 const STACK_COLOR_CLASSES: Readonly<Record<string, string>> = {
 	zervo: 'color_g_60',
 	fuz_forge: 'color_c_60',

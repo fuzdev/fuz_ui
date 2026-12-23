@@ -7,9 +7,6 @@ tabs switch content in place and each of these goes to a page.
 The bar stays one row. Past its width it scrolls sideways, and an edge fades while it hides tabs.
 The selected tab scrolls into view, without scrolling the page.
 
-When a tab closes by its close button, the focus the button had goes to the next tab, or the one
-before if it was the last (see `Tab`'s `onclose`).
-
 A `class` of `unstyled` drops the line under the bar and the margin below it.
 
 Set the CSS variables with `style` or on an ancestor. Passed as `--name` props they make Svelte
@@ -37,7 +34,7 @@ wrap the nav in an element, where it loses the margin below it.
 	// unset until the script measures, for the fade that needs none
 	let bar_width: number | undefined = $state.raw();
 	let content_width = $state.raw(0);
-	/** How far the bar is scrolled from its start, the right end when right to left. */
+	// how far the bar is scrolled from its start, the right end when right to left
 	let scrolled = $state.raw(0);
 
 	const overflow = $derived(content_width - (bar_width ?? 0));

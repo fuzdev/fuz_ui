@@ -33,6 +33,12 @@ export class ThemeState {
 	/** Composed over `theme` where `ThemeRoot` renders it, so `theme` stays the one picked. */
 	contrast: ContrastPreference = $state.raw()!;
 
+	/**
+	 * `theme` defaults to the first of fuz_css's `default_themes`, `color_scheme` to `auto`, and
+	 * `contrast` to `default`. `theme` isn't validated.
+	 *
+	 * @throws Error when `color_scheme` or `contrast` isn't a known one
+	 */
 	constructor(options?: ThemeStateOptions) {
 		const theme = options?.theme ?? default_themes[0]!;
 		const color_scheme = options?.color_scheme ?? 'auto';
@@ -59,17 +65,16 @@ export class ThemeState {
 export const theme_state_context = create_context<() => ThemeState>();
 
 /**
- * Puts the page in a color scheme by setting the `dark` or `light` class on
- * the root element, which fuz_css' `COLOR_SCHEME_ROOTS` selects. The class
- * names are fixed: the inline no-flash script `COLOR_SCHEME_SCRIPT` sets the
- * same ones, and the library CSP admits it by hash. `auto` and `null` resolve
- * the OS preference once, when called.
+ * Puts the page in a color scheme by setting the `dark` or `light` class on the root element.
+ * `auto` and `null` resolve the OS preference once, when called. Does nothing on the server.
  */
 export const sync_color_scheme = (color_scheme: ColorSchemePreference | null): void => {
 	if (!BROWSER) return;
 	const dark =
 		color_scheme === 'dark' ||
 		(color_scheme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+	// fixed names: fuz_css' `COLOR_SCHEME_ROOTS` selects them, and the inline no-flash
+	// `COLOR_SCHEME_SCRIPT`, which the library CSP admits by hash, sets the same ones
 	document.documentElement.classList.add(dark ? 'dark' : 'light');
 	document.documentElement.classList.remove(dark ? 'light' : 'dark');
 };

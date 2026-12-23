@@ -70,7 +70,8 @@ place of the name's tooltip, and so does any ARIA name or description.
 		 */
 		selected?: boolean;
 		/**
-		 * Whether the text is italic, for a tab that opening something else replaces.
+		 * Whether the text is italic, for a preview tab: one that's replaced when something else
+		 * opens.
 		 * @default false
 		 */
 		preview?: boolean;
@@ -78,10 +79,10 @@ place of the name's tooltip, and so does any ARIA name or description.
 		 * Called by the tab's close button, which shows only with this. Removing the tab is the
 		 * caller's, now, later, or not at all.
 		 *
-		 * The focus goes to the next tab, or the one before, unless something else has it by then.
-		 * Closing the only tab leaves it nowhere. A SvelteKit navigation takes it away again, so
-		 * to navigate as well, call `goto` with `reset: false`, which also keeps the page's scroll,
-		 * or await `goto` and then remove the tab.
+		 * The focus the button had goes to the next tab, or the one before, unless something else
+		 * has it by then. Closing the only tab leaves it nowhere. A SvelteKit navigation takes it
+		 * away again, so to navigate as well, call `goto` with `reset: false`, which also keeps the
+		 * page's scroll, or await `goto` and then remove the tab.
 		 */
 		onclose?: () => void;
 		/**
@@ -105,11 +106,9 @@ place of the name's tooltip, and so does any ARIA name or description.
 		if (selected) scroll_bar_to_tab(tab);
 	};
 
-	/**
-	 * The bar's tabs as the close button was pressed with the focus on it, in the order they're
-	 * tried for the focus once the button goes: this one, those after it, then those before it,
-	 * nearest first.
-	 */
+	// The bar's tabs as the close button was pressed with the focus on it, in the order they're
+	// tried for the focus once the button goes: this one, those after it, then those before it,
+	// nearest first.
 	let focus_order: Array<HTMLElement> | undefined;
 
 	const close = (button: HTMLElement): void => {
