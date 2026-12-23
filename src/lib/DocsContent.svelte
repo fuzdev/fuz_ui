@@ -30,7 +30,7 @@ All of the docs on one page: the library's summary, then each tome.
 	} = $props();
 </script>
 
-<div {...rest} class="width_atmost_md {rest.class}">
+<div {...rest} class={['width_atmost_md', rest.class]}>
 	{#if header}
 		{@render header()}
 	{:else}

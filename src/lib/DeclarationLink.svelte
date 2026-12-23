@@ -83,7 +83,7 @@ When that library has no declaration of that name, it renders its content with n
 	<!-- eslint-disable svelte/no-navigation-without-resolve -->
 	<a
 		{...rest}
-		class="declaration-link {class_prop}"
+		class={['declaration-link', class_prop]}
 		{href}
 		{@attach contextmenu_attachment(contextmenu_entries)}
 	>

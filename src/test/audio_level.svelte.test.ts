@@ -35,7 +35,7 @@ describe('create_stream_level_probe', () => {
 		assert.strictEqual(probe.read(), 0);
 	});
 
-	test('reads silence while the context is suspended', () => {
+	test('reads silence before the context first runs', () => {
 		const context = new FakeAudioContext();
 		const stream = new FakeStream([new FakeTrack('audio')]);
 		stream.level = 0.25;
@@ -56,6 +56,22 @@ describe('create_stream_level_probe', () => {
 });
 
 describe('create_audio_level_probe', () => {
+	test.each(['suspended', 'interrupted', 'closed'] as const)(
+		'reads 0 once the context is %s, not the last level',
+		(state) => {
+			const context = new FakeAudioContext({ state: 'running' });
+			const stream = new FakeStream([new FakeTrack('audio')]);
+			stream.level = 0.25;
+			const source = context.createMediaStreamSource(stream.as_stream());
+			const probe = create_audio_level_probe(source as unknown as AudioNode);
+			assert.closeTo(probe.read(), 0.25, 1e-6);
+			context.set_state(state);
+			assert.strictEqual(probe.read(), 0);
+			context.set_state('running');
+			assert.closeTo(probe.read(), 0.25, 1e-6);
+		}
+	);
+
 	test('taps a node without sending anything downstream, and closes only its own edge', () => {
 		const context = new FakeAudioContext({ state: 'running' });
 		const stream = new FakeStream([new FakeTrack('audio')]);

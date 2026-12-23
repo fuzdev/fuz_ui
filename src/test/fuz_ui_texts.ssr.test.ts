@@ -38,7 +38,7 @@ describe('docs and API texts', () => {
 		assert.include(body, '<p>1 module · 2 declarations found</p>');
 		assert.include(body, '<p>2 modules found</p>');
 		assert.include(body, 'href="#Modules"');
-		assert.include(body, 'class="paste-from-clipboard ">paste</button>');
+		assert.include(body, 'class="paste-from-clipboard">paste</button>');
 		assert.include(body, '<p>redirect to <a href="https://fuz.test/x">fuz.test/x</a></p>');
 		assert.include(body, 'aria-controls="s1-aside">menu <span');
 	});
@@ -52,7 +52,7 @@ describe('docs and API texts', () => {
 		// "found" ends the line on the last count, which a translation inflects it with
 		assert.include(body, '<p>xx:api_module_count:1 · xx:docs_search_found_declarations:2</p>');
 		assert.include(body, '<p>xx:docs_search_found_modules:2</p>');
-		assert.include(body, 'class="paste-from-clipboard ">xx:paste</button>');
+		assert.include(body, 'class="paste-from-clipboard">xx:paste</button>');
 		assert.include(body, '<p>xx:redirect_to:<a href="https://fuz.test/x">fuz.test/x</a></p>');
 		assert.include(body, 'aria-controls="s1-aside">xx:column_layout_toggle <span');
 		assert.include(body, 'href="#Modules"');
@@ -73,7 +73,7 @@ describe("ApiModule's texts", () => {
 		assert.include(head, '<title>a.ts - API docs - pkg</title>');
 		assert.include(
 			body,
-			'<p class="mb_sm">everything from <a class="module-link chip " href="/docs/api/b.ts">b.ts</a></p>'
+			'<p class="mb_sm">everything from <a class="module-link chip" href="/docs/api/b.ts">b.ts</a></p>'
 		);
 		assert.include(body, '<p class="mb_sm">everything from <code>ext</code></p>');
 		assert.include(body, '<p class="mb_sm">from <code>ext2</code></p>');
@@ -92,12 +92,12 @@ describe("ApiModule's texts", () => {
 		assert.include(head, '<title>xx:api_module_title:a.ts,pkg</title>');
 		assert.include(
 			body,
-			'<p class="mb_sm"><a class="module-link chip " href="/docs/api/b.ts">b.ts</a> &lt;- xx:everything</p>'
+			'<p class="mb_sm"><a class="module-link chip" href="/docs/api/b.ts">b.ts</a> &lt;- xx:everything</p>'
 		);
 		assert.include(body, '<p class="mb_sm"><code>ext</code> &lt;- xx:everything</p>');
 		assert.include(
 			body,
-			'<p class="mb_sm"><a class="module-link chip " href="/docs/api/b.ts">b.ts</a> &lt;- xx:from</p>'
+			'<p class="mb_sm"><a class="module-link chip" href="/docs/api/b.ts">b.ts</a> &lt;- xx:from</p>'
 		);
 		assert.include(body, '<p class="mb_sm"><code>ext2</code> &lt;- xx:from</p>');
 		assert.include(body, '<small>xx:api_re_export_type</small>X');

@@ -56,7 +56,7 @@
 </script>
 
 <!-- TODO probably add a `nav` wrapper? around which? -->
-<aside {...rest} class="docs-tertiary-nav unstyled {rest.class}">
+<aside {...rest} class={['docs-tertiary-nav unstyled', rest.class]}>
 	{#if should_show_page_links}
 		<DocsPageLinks />
 	{/if}

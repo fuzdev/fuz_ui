@@ -41,7 +41,7 @@ by default
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
 
-<DocsList {...rest} margin={false} class="docs-menu {rest.class}">
+<DocsList {...rest} margin={false} class={['docs-menu', rest.class]}>
 	<ul class="unstyled">
 		{#each Object.entries(tomes_by_category) as [category, tomes] (category)}
 			<li class="category">

@@ -36,7 +36,7 @@
 	type="button"
 	{...tooltip(title ?? texts.paste_from_clipboard())}
 	{...rest}
-	class="paste-from-clipboard {rest.class}"
+	class={['paste-from-clipboard', rest.class]}
 	onclick={async (e) => {
 		onclick?.(e); // before the await, so it stays in the user gesture context
 		try {

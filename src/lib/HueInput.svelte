@@ -38,7 +38,7 @@
 </script>
 
 <!-- TODO consider making this a text input or otherwise editable directly -->
-<div {...rest} class="hue-input {rest.class}" style:--hue={value}>
+<div {...rest} class={['hue-input', rest.class]} style:--hue={value}>
 	<label class="unstyled">
 		{#if children}<div class="title">{@render children()}</div>{/if}
 		<div class="preview">

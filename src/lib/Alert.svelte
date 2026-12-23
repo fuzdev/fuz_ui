@@ -63,7 +63,7 @@ A message with the color and icon of its `status`. It's a `<div role="alert">`, 
 		type="button"
 		{...rest}
 		{...button_attrs}
-		class="alert {rest.class} {button_attrs?.class}"
+		class={['alert', rest.class, button_attrs?.class]}
 		style:--text_color={final_color}
 		{onclick}
 		disabled={disabled ?? button_attrs?.disabled}
@@ -75,7 +75,7 @@ A message with the color and icon of its `status`. It's a `<div role="alert">`, 
 		role="alert"
 		{...rest}
 		{...div_attrs}
-		class="alert panel {rest.class} {div_attrs?.class}"
+		class={['alert panel', rest.class, div_attrs?.class]}
 		style:--text_color={final_color}
 	>
 		{@render alert_content()}

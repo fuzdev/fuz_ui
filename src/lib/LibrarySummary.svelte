@@ -45,7 +45,7 @@ has that part. `npm_url` replaces the install command and leaves the `npm` link,
 	const texts = $derived(get_texts());
 </script>
 
-<div {...rest} class="library-summary {rest.class}">
+<div {...rest} class={['library-summary', rest.class]}>
 	<!-- TODO maybe continue this snippet pattern, or maybe simplify? -->
 	<header class="box mb_lg">
 		{#if repo_name}

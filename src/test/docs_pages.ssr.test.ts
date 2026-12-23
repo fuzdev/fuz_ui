@@ -14,6 +14,7 @@ import TomeHeader from '#lib/TomeHeader.svelte';
 import TomeSectionHeader from '#lib/TomeSectionHeader.svelte';
 import type { Tome } from '#lib/tome.ts';
 import DocsPageHarness from './DocsPageHarness.svelte';
+import { create_test_tome } from './docs_test_helpers.ts';
 import { create_test_library } from './library_test_helpers.ts';
 
 const mock_page = vi.hoisted(() => ({ url: new URL('https://fuz.test/docs') }));
@@ -27,19 +28,9 @@ beforeEach(() => {
 	mock_page.url = new URL('https://fuz.test/docs');
 });
 
-const create_tome = (slug: string, partial: Partial<Tome> = {}): Tome => ({
-	slug,
-	category: 'guide',
-	Component: undefined as any,
-	related_tomes: [],
-	related_modules: [],
-	related_declarations: [],
-	...partial
-});
-
 describe('ApiIndex', () => {
 	const library = create_test_library();
-	const tome = create_tome('api');
+	const tome = create_test_tome('api');
 	const render_index = (props: { minimal?: boolean; tome?: Tome }) =>
 		render(DocsPageHarness, {
 			props: { Component: ApiIndex, tomes: [props.tome ?? tome], props: { library, ...props } }
@@ -54,7 +45,7 @@ describe('ApiIndex', () => {
 	});
 
 	test('links its own tome when minimal', () => {
-		const { body } = render_index({ minimal: true, tome: create_tome('reference') });
+		const { body } = render_index({ minimal: true, tome: create_test_tome('reference') });
 		assert.match(body, /<a class="tome-link chip" href="\/docs\/reference">/);
 		assert.notInclude(body, 'href="/docs/api"');
 	});
@@ -65,7 +56,7 @@ describe('TomeHeader', () => {
 		test(`is an h1 without a link to itself at ${pathname}`, () => {
 			mock_page.url = new URL(pathname, 'https://fuz.test');
 			const { body } = render(DocsPageHarness, {
-				props: { Component: TomeHeader, tome: create_tome('a') }
+				props: { Component: TomeHeader, tome: create_test_tome('a') }
 			});
 			assert.match(body, /<h1 class="tome-header[ "]/);
 			assert.notInclude(body, 'href="/docs/a"');
@@ -74,7 +65,7 @@ describe('TomeHeader', () => {
 
 	test("keeps a caller's class beside its own", () => {
 		const { body } = render(DocsPageHarness, {
-			props: { Component: TomeHeader, tome: create_tome('a'), props: { class: 'custom' } }
+			props: { Component: TomeHeader, tome: create_test_tome('a'), props: { class: 'custom' } }
 		});
 		assert.match(body, /<h2 class="tome-header custom[ "]/);
 	});
@@ -100,7 +91,7 @@ describe('TomeSectionHeader', () => {
 });
 
 describe('DocsTertiaryNav', () => {
-	const tomes = [create_tome('a', { related_tomes: ['b'] }), create_tome('b')];
+	const tomes = [create_test_tome('a', { related_tomes: ['b'] }), create_test_tome('b')];
 	const render_nav = () =>
 		render(DocsPageHarness, {
 			props: {

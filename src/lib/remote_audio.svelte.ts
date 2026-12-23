@@ -261,8 +261,7 @@ export class RemoteAudio {
 	 */
 	read_level(id: string): number {
 		const entry = this.#entries.get(id);
-		// an analyser keeps its last samples while its context is paused
-		if (!entry?.source || this.context?.state !== 'running') return 0;
+		if (!entry?.source) return 0;
 		entry.probe ??= create_audio_level_probe(entry.source);
 		return entry.probe.read();
 	}

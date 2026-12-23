@@ -22,7 +22,7 @@ view.
 	const hash = $derived(page.url.hash.slice(1));
 </script>
 
-<DocsList {...rest} class="docs-page-links {rest.class}">
+<DocsList {...rest} class={['docs-page-links', rest.class]}>
 	<h4 class="mb_sm">{texts.docs_page_links()}</h4>
 	{@render content()}
 </DocsList>

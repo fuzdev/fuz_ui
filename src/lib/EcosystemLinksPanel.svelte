@@ -13,7 +13,7 @@
 	} = $props();
 </script>
 
-<section {...rest} class="panel p_lg {rest.class}">
+<section {...rest} class={['panel p_lg', rest.class]}>
 	{#if children}
 		{@render children()}
 	{:else}

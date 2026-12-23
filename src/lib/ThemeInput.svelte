@@ -42,7 +42,7 @@
 	const texts = $derived(get_texts());
 </script>
 
-<menu {...rest} class="theme-input unstyled {rest.class}">
+<menu {...rest} class={['theme-input unstyled', rest.class]}>
 	{#each themes as theme (theme.name)}
 		<!-- TODO @many proper equality check, won't work when we allow editing, need an id or unique names and a deep equality check -->
 		{@const selected = theme.name === selected_theme.theme.name}

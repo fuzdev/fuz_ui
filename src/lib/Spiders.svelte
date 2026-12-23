@@ -49,7 +49,7 @@ A row of spiders, one per color, in a random order and each turned at random.
 
 <!-- TODO animate each in randomly -->
 <!-- TODO show when intersected in viewport, maybe inline `svelte-intersect` in Fuz? -->
-<div {...rest} class="spiders {rest.class}" style:--spider_count={spiders.length}>
+<div {...rest} class={['spiders', rest.class]} style:--spider_count={spiders.length}>
 	{#each shuffled as color, i (i)}
 		<Svg data={logo_fuz} fill={color} style="transform: rotate({rotations[i]}deg)" />
 	{/each}

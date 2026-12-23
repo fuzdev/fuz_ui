@@ -11,4 +11,4 @@
 	} = $props();
 </script>
 
-<h4 {...rest} class="mb_sm {rest.class}">{@render children()}</h4>
+<h4 {...rest} class={['mb_sm', rest.class]}>{@render children()}</h4>

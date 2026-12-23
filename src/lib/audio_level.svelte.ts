@@ -9,8 +9,8 @@
 /** Reads a stream's loudness when asked. */
 export interface AudioLevelProbe {
 	/**
-	 * The root-mean-square of the latest samples, 0 (silence) to 1 (full scale). Once the context
-	 * is suspended or closed, it stays at the level of the last samples before that.
+	 * The root-mean-square of the latest samples, 0 (silence) to 1 (full scale). It's 0 while the
+	 * context isn't running.
 	 */
 	read: () => number;
 	/** Disconnects what the probe added to the graph. */
@@ -52,6 +52,8 @@ export const create_audio_level_probe = (
 	const samples = new Float32Array(analyser.fftSize);
 	return {
 		read: () => {
+			// an analyser keeps its last samples while its context is paused or closed
+			if (node.context.state !== 'running') return 0;
 			analyser.getFloatTimeDomainData(samples);
 			return to_rms(samples);
 		},

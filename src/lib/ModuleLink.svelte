@@ -50,7 +50,7 @@ that library has no module at that path, it renders its content with no link.
 	<!-- eslint-disable svelte/no-navigation-without-resolve -->
 	<a
 		{...rest}
-		class="module-link {class_prop} {color_class}"
+		class={['module-link', class_prop, color_class]}
 		href={url_api + (hash ? ensure_start(hash, '#') : '')}
 		{@attach contextmenu_attachment(contextmenu_entries)}
 	>

@@ -14,6 +14,7 @@ Wraps a tome's content under its header, and sets `tome_context` for them. Rende
 	import { tome_context, type Tome } from './tome.ts';
 	import { DOCS_PATH_DEFAULT, docs_links_context } from './docs_helpers.svelte.ts';
 	import { intersect } from './intersect.svelte.ts';
+	import { href_is_current_page } from './page_helpers.ts';
 
 	const {
 		tome,
@@ -39,12 +40,12 @@ Wraps a tome's content under its header, and sets `tome_context` for them. Rende
 
 	const fragment = $derived(tome.slug);
 
-	const at_root = $derived(page.url.pathname === resolve(docs_path as any));
+	const at_root = $derived(href_is_current_page(resolve(docs_path as any), page.url));
 </script>
 
 <section
 	{...rest}
-	class="tome-content width_atmost_md mb_xl9 {rest.class}"
+	class={['tome-content width_atmost_md mb_xl9', rest.class]}
 	{@attach intersect(() =>
 		at_root
 			? ({ intersecting }) => {

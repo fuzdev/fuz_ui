@@ -30,7 +30,7 @@
 	const texts = $derived(get_texts());
 </script>
 
-<footer {...rest} class="box {rest.class}">
+<footer {...rest} class={['box', rest.class]}>
 	{@render children?.()}
 	<div class="logo box panel p_lg shadow_inset_xs">
 		{@render logo_header?.()}

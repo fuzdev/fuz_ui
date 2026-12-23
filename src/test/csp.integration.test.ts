@@ -69,49 +69,49 @@ describe('real-world SvelteKit scenarios', () => {
 		const csp = create_csp_directives({
 			extend: [
 				{
-					'style-src': [GOOGLE_FONTS, GOOGLE_FONTS_STATIC],
+					'style-src-elem': [GOOGLE_FONTS, GOOGLE_FONTS_STATIC],
 					'font-src': [GOOGLE_FONTS, GOOGLE_FONTS_STATIC]
 				}
 			]
 		});
 
-		assert.include(csp['style-src']!, GOOGLE_FONTS);
-		assert.include(csp['style-src']!, GOOGLE_FONTS_STATIC);
+		assert.include(csp['style-src-elem']!, GOOGLE_FONTS);
+		assert.include(csp['style-src-elem']!, GOOGLE_FONTS_STATIC);
 		assert.include(csp['font-src']!, GOOGLE_FONTS);
 		assert.include(csp['font-src']!, GOOGLE_FONTS_STATIC);
 
-		// Doesn't leak into script-src
-		assert.notInclude(csp['script-src']! as Array<any>, GOOGLE_FONTS);
+		// Doesn't leak into script-src-elem
+		assert.notInclude(csp['script-src-elem']! as Array<any>, GOOGLE_FONTS);
 	});
 
 	test('Stripe payment integration', () => {
 		const csp = create_csp_directives({
 			extend: [
 				{
-					'script-src': [STRIPE],
+					'script-src-elem': [STRIPE],
 					'connect-src': [STRIPE],
 					'frame-src': [STRIPE]
 				}
 			]
 		});
 
-		assert.include(csp['script-src']!, STRIPE);
+		assert.include(csp['script-src-elem']!, STRIPE);
 		assert.include(csp['connect-src']!, STRIPE);
 		assert.include(csp['frame-src']!, STRIPE);
 		assert.notInclude(csp['img-src']! as Array<any>, STRIPE);
-		assert.notInclude(csp['style-src']! as Array<any>, STRIPE);
+		assert.notInclude(csp['style-src-elem']! as Array<any>, STRIPE);
 	});
 
 	test('nonce-based script execution preserves baseline', () => {
 		const nonce = src('nonce-abc123');
 
 		const csp = create_csp_directives({
-			extend: [{ 'script-src': [nonce] }]
+			extend: [{ 'script-src-elem': [nonce] }]
 		});
 
-		assert.include(csp['script-src']!, nonce);
-		assert.include(csp['script-src']!, 'self');
-		assert.include(csp['script-src']!, COLOR_SCHEME_SCRIPT_HASH);
+		assert.include(csp['script-src-elem']!, nonce);
+		assert.include(csp['script-src-elem']!, 'self');
+		assert.include(csp['script-src-elem']!, COLOR_SCHEME_SCRIPT_HASH);
 	});
 });
 
@@ -161,11 +161,11 @@ describe('common pitfalls and gotchas', () => {
 
 	test('to preserve defaults while adding sources, use extend', () => {
 		const correct_csp = create_csp_directives({
-			extend: [{ 'script-src': [ANALYTICS] }]
+			extend: [{ 'script-src-elem': [ANALYTICS] }]
 		});
 
-		assert.include(correct_csp['script-src']!, COLOR_SCHEME_SCRIPT_HASH);
-		assert.include(correct_csp['script-src']!, ANALYTICS);
+		assert.include(correct_csp['script-src-elem']!, COLOR_SCHEME_SCRIPT_HASH);
+		assert.include(correct_csp['script-src-elem']!, ANALYTICS);
 	});
 });
 

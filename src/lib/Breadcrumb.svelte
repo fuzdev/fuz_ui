@@ -74,7 +74,7 @@ The links from the site's root down to a path, one for each of its segments.
 	// `transition:slide={{axis: 'x'}}`
 </script>
 
-<div {...rest} class="breadcrumb {rest.class}">
+<div {...rest} class={['breadcrumb', rest.class]}>
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 	<a href={root_href} class={{ selected: root_href === final_base_path + final_selected_path }}>
 		{#if children}
