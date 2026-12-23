@@ -31,7 +31,7 @@ The line has the `color` in effect. It fades where values are low, linearly what
 		values: Array<number>;
 		/**
 		 * The value drawn at full height and full alpha, as is any above it. Defaults to the
-		 * largest of `values`.
+		 * largest of `values`. A max of 0 or less counts as 1.
 		 */
 		max?: number;
 		/**

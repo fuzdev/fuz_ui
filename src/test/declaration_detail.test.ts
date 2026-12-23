@@ -484,6 +484,21 @@ describe('to_member_signature_tokens', () => {
 			'0: string'
 		],
 		[
+			'a decimal key stays bare',
+			{ name: '1.5', kind: 'variable', typeSignature: 'string' },
+			'1.5: string'
+		],
+		[
+			'a name of digits that is not a number as JS prints it is quoted',
+			{ name: '007', kind: 'variable', typeSignature: 'string' },
+			"'007': string"
+		],
+		[
+			'a negative number is quoted',
+			{ name: '-1', kind: 'variable', typeSignature: 'string' },
+			"'-1': string"
+		],
+		[
 			'a dollar name is an identifier',
 			{ name: '$state', kind: 'variable', typeSignature: 'string' },
 			'$state: string'

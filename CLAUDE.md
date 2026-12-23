@@ -344,7 +344,8 @@ API:
 - `ApiIndex` — API overview with search; lists all modules and declarations
 - `ApiModule` — single module's declarations with full detail
 - `ApiModulesList` — module listing within the API index
-- `ApiDeclarationList` — declaration listing within a module
+- `ApiDeclarationList` — declaration listing, within a module or the API
+  index
 - `DeclarationDetail` — full detail view of a single declaration: each field
   (member, prop, parameter) under its signature after the way TypeScript
   declares it (`readonly name?: Type = default`, `name(a: A): R`,
@@ -355,8 +356,8 @@ API:
   which need svelte-docinfo 0.19.0 or later (its CSS custom property
   fields need 0.23.0). A component's CSS custom properties sort by
   `css_vocabulary_context`: documented and own names as hook rows, then
-  sorted name lists of shared hooks, local, tokens, and other reads. Each
-  rendered field carries a
+  sorted name lists of shared hooks, local, tokens, and other reads. Most
+  rendered fields carry a
   `Declaration.field` id (`SidebarState.toggle`,
   `SidebarState.constructor.options` for a member's parameter). Heading levels
   follow the enclosing `TomeSection`'s depth. The component comment and
@@ -638,7 +639,7 @@ plugin (exposing `virtual:svelte-docinfo`) and API routes; see
 - TypeScript strict mode
 - Svelte 5 with runes API
 - tsv (`gro format`) with tabs, 100 char width
-- Node >= 22.15
+- Node >= 24.14
 - Tests in `src/test/` (not co-located)
 
 ### Code style

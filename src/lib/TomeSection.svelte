@@ -25,7 +25,7 @@ A section with no header of its own leaves the sections inside it out of the pag
 </script>
 
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { onDestroy, type Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { DEV } from 'esm-env';
 
@@ -54,15 +54,22 @@ A section with no header of its own leaves the sections inside it out of the pag
 
 	section_id_context.set(section_id);
 
+	// kept when the header unmounts, so the section can still leave `fragments_onscreen`
 	let get_fragment: (() => string) | undefined = $state.raw();
+	let has_header = false;
 
 	register_section_header_context.set((gf) => {
-		if (DEV && get_fragment !== undefined) {
+		if (DEV && has_header) {
 			throw Error(
-				`TomeSection already has header "${get_fragment()}", cannot add "${gf()}". Did you forget to wrap a TomeSectionHeader in its own TomeSection?`
+				`TomeSection already has header "${get_fragment?.()}", cannot add "${gf()}". Did you forget to wrap a TomeSectionHeader in its own TomeSection?`
 			);
 		}
 		get_fragment = gf;
+		has_header = true;
+		// runs with the header, which calls this as it initializes
+		onDestroy(() => {
+			has_header = false;
+		});
 		return parent_section_id;
 	});
 </script>

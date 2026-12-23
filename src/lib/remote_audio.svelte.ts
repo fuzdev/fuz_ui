@@ -134,6 +134,8 @@ export class RemoteAudio {
 	 */
 	#playing: RemoteAudioPlaying = PLAYING_DEFAULT;
 	#output_generation = 0;
+	/** The `#output_generation` of the last change that failed while it was the latest. */
+	#output_failed_generation = -1;
 	#unlisten_context: (() => void) | null = null;
 
 	constructor(options?: RemoteAudioOptions) {
@@ -273,8 +275,7 @@ export class RemoteAudio {
 	 * it's kept and applied at the next `unlock`.
 	 *
 	 * A failure sets `output_error` and leaves `output_device_id` on the
-	 * device sound still plays on, except where a superseded change lands
-	 * after the failure.
+	 * device sound still plays on.
 	 *
 	 * A change superseded by a later one resolves with an `aborted` error if
 	 * it landed, or with its own refusal if it didn't. So does one still
@@ -420,6 +421,7 @@ export class RemoteAudio {
 				this.output_error = null;
 				return { ok: true };
 			}
+			this.#output_failed_generation = generation;
 			this.output_device_id = this.#playing.device_id;
 			this.output_route = this.#playing.route;
 			this.output_error = error;
@@ -429,6 +431,11 @@ export class RemoteAudio {
 			// a later change, or a close, owns the output now (see `#playing`)
 			if (this.context === context && supports_sink_id(context)) {
 				this.#playing = { device_id, route: output.route };
+				if (this.#output_failed_generation === this.#output_generation) {
+					// the latest change already rolled back, to where sound no longer goes
+					this.output_device_id = device_id;
+					this.output_route = output.route;
+				}
 			}
 			output.close();
 			return { ok: false, error: to_media_access_error({ name: 'AbortError' }, 'output') };

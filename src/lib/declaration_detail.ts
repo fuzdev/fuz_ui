@@ -104,12 +104,14 @@ export const to_default_block = (default_value: string | undefined): string | un
 const IDENTIFIER_MATCHER = /^[\p{ID_Start}_$][\p{ID_Continue}$]*$/u;
 
 /**
- * A member's or prop's name, quoted unless it's an identifier, all digits, or starts with
- * `[` (an index signature, a computed name). The source's own quote style isn't in the
- * data, so single quotes.
+ * A member's or prop's name, quoted unless it's an identifier, a non-negative number as JS
+ * prints it, or starts with `[` (an index signature, a computed name). The source's own quote
+ * style isn't in the data, so single quotes.
  */
 const to_key_text = (name: string): string =>
-	IDENTIFIER_MATCHER.test(name) || /^\d+$/.test(name) || name.startsWith('[')
+	IDENTIFIER_MATCHER.test(name) ||
+	(/^\d/.test(name) && String(Number(name)) === name) ||
+	name.startsWith('[')
 		? name
 		: `'${name.replace(/[\\']/g, '\\$&')}'`;
 

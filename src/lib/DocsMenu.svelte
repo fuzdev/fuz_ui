@@ -31,19 +31,27 @@ by default
 		children?: Snippet<[category: string]>;
 	} = $props();
 
-	const tomes_by_category = $derived(
-		tomes.reduce<Record<string, Array<DocsMenuTome>>>((result, c) => {
-			(result[c.category] ??= []).push(c);
-			return result;
-		}, {})
-	);
+	// a `Map` and not an object, which would put integer-like categories first
+	const tomes_by_category = $derived.by(() => {
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity
+		const result: Map<string, Array<DocsMenuTome>> = new Map();
+		for (const tome of tomes) {
+			const group = result.get(tome.category);
+			if (group) {
+				group.push(tome);
+			} else {
+				result.set(tome.category, [tome]);
+			}
+		}
+		return result;
+	});
 </script>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
 
 <DocsList {...rest} margin={false} class={['docs-menu', rest.class]}>
 	<ul class="unstyled">
-		{#each Object.entries(tomes_by_category) as [category, tomes] (category)}
+		{#each tomes_by_category as [category, tomes] (category)}
 			<li class="category">
 				{#if children}
 					{@render children(category)}

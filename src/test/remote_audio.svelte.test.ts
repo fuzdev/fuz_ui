@@ -555,6 +555,49 @@ describe('RemoteAudio output, where sound plays', () => {
 		assert.strictEqual(audio.output_error?.reason, 'not_found');
 	});
 
+	test('a superseded change that lands after the latest failed is the output in effect', async () => {
+		context_options.sink = true;
+		const audio = new RemoteAudio({ deps });
+		await audio.unlock();
+		const context = contexts[0]!;
+		context.hold_sinks = true;
+		const first = audio.set_output('a');
+		const second = audio.set_output('gone');
+		const [to_a, to_gone] = context.sink_requests;
+		assert.ok(to_a && to_gone);
+		to_gone.reject(dom_error('NotFoundError'));
+		await second;
+		assert.strictEqual(audio.output_device_id, '', 'nothing else has landed yet');
+		to_a.resolve();
+		const first_result = await first;
+		assert.ok(!first_result.ok);
+		assert.strictEqual(first_result.error.reason, 'aborted');
+		assert.strictEqual(context.sink_id, 'a');
+		assert.strictEqual(audio.output_device_id, 'a');
+		assert.strictEqual(audio.output_route, 'context');
+		assert.strictEqual(audio.output_error?.reason, 'not_found', 'the latest still failed');
+	});
+
+	test('a superseded change that lands while a later one is pending leaves the output as it was', async () => {
+		context_options.sink = true;
+		const audio = new RemoteAudio({ deps });
+		await audio.unlock();
+		const context = contexts[0]!;
+		context.hold_sinks = true;
+		const first = audio.set_output('a');
+		const second = audio.set_output('gone');
+		context.sink_requests[1]!.reject(dom_error('NotFoundError'));
+		await second;
+		const third = audio.set_output('b');
+		context.sink_requests[0]!.resolve();
+		await first;
+		assert.strictEqual(audio.output_device_id, '');
+		context.sink_requests[2]!.resolve();
+		await third;
+		assert.strictEqual(audio.output_device_id, 'b');
+		assert.isNull(audio.output_error);
+	});
+
 	test('a change that lands on a context already replaced is not rolled back to', async () => {
 		context_options.sink = true;
 		const audio = new RemoteAudio({ deps });

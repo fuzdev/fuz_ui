@@ -48,4 +48,25 @@ describe('TomeSectionHeader', () => {
 			expected
 		);
 	});
+
+	test('one that unmounts can mount again', () => {
+		mock_page.url = new URL('https://fuz.test/docs/a');
+		const docs_links = new DocsLinks();
+		mounted = mount_component(TomeSectionHeaderHarness as any, { docs_links, text: 'Section' });
+		flushSync();
+		mounted.instance.set_header_count(0);
+		flushSync();
+		assert.lengthOf(docs_links.docs_links, 0);
+		mounted.instance.set_header_count(1);
+		flushSync();
+		assert.lengthOf(docs_links.docs_links, 1);
+	});
+
+	test('a second in the same section throws', () => {
+		const props = { docs_links: new DocsLinks(), text: 'Section', initial_header_count: 2 };
+		assert.throws(
+			() => mount_component(TomeSectionHeaderHarness as any, props),
+			'TomeSection already has header "Section"'
+		);
+	});
 });

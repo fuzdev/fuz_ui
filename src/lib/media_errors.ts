@@ -21,7 +21,8 @@ export type MediaAccessKind = 'mic' | 'camera' | 'screen' | 'output';
  * - `in_use` — the device is there but couldn't be opened, usually because
  *   another app holds it
  * - `overconstrained` — no device satisfies the constraints
- * - `aborted` — the browser gave up for another reason
+ * - `aborted` — the browser gave up for another reason, or a later call superseded this one
+ *   (`RemoteAudio.set_output`)
  * - `play_refused` — the browser wouldn't start playback without a fresh
  *   gesture (its autoplay policy), so trying again from a click can work
  * - `unsupported` — the browser doesn't offer the API here (such as on an
