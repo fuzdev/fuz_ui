@@ -5,8 +5,9 @@ An `Svg` that sits with text: `1em` square, inline, and never squeezed by a flex
 `Svg` itself for a graphic that scales to its container or takes an explicit `size`. In an
 `icon_button`, use `Svg`, which fills the square.
 
-It's hidden from assistive tech unless it has a `label` or an `aria-label`. Pass one when the
-icon stands alone outside a button. For an icon-only button, name the button and not the icon.
+It's hidden from assistive tech unless it's given a `label` or `aria-label` prop. The data's own
+`label` doesn't count. Pass one when the icon stands alone outside a button. For an icon-only
+button, name the button and not the icon.
 -->
 <script lang="ts">
 	import type { ComponentProps } from 'svelte';

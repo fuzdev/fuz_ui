@@ -83,7 +83,6 @@ A message with the color and icon of its `status`. It's a `<div role="alert">`, 
 {/if}
 
 {#snippet alert_content()}
-	<!-- the status's icon by default, or one given, and none for `null` or an empty string -->
 	{#if icon === undefined || icon}
 		<div class="icon" aria-hidden="true">
 			{#if typeof icon === 'function'}

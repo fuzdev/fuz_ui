@@ -575,8 +575,8 @@ All contexts use the standardized pattern via `context_helpers.ts`:
   tome is the adoption guide, with a pseudo-locale demo. `FUZ_UI_TEXT_SET`'s
   TSDoc says how the keys are named (`docs_` for the docs, except
   `primary_nav` and `secondary_nav`, and `api_` for the API pages) and what
-  stays English (the Fuz ecosystem links, `LibrarySummary`'s npm link and
-  install command, code terms), and the comments on its keys say where each
+  stays English (such as the Fuz ecosystem links and the icon and logo
+  labels), and the comments on its keys say where each
   text shows. A text whose value renders as markup is split around a marker
   with fuz_util's `split_text` and rendered with `SplitText`; a `TomeSectionHeader`
   whose `text` is one of the texts passes `fragment`, so its anchor stays

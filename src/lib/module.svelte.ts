@@ -45,12 +45,7 @@ export class Module {
 	/** Typed as svelte-docinfo's input shape, for the reason `Declaration.declaration_json` gives. */
 	readonly module_json: ModuleJsonInput = $state.raw()!;
 
-	/**
-	 * The path relative to `src/lib` with the source extension, e.g. `helpers/foo.ts`.
-	 *
-	 * `DocsLink` links a reference to a module only when it equals this path, so
-	 * `./helpers/foo.ts`, `helpers/foo.js`, and `foo.ts` don't link to it.
-	 */
+	/** The path relative to `src/lib` with the source extension, e.g. `helpers/foo.ts`. */
 	get path(): string {
 		return this.module_json.path;
 	}
@@ -67,14 +62,12 @@ export class Module {
 		return this.module_json.moduleComment;
 	}
 
+	/** The text of the module comment's `@deprecated`, `''` for a bare tag. */
 	get deprecated_message(): string | undefined {
 		return this.module_json.deprecatedMessage;
 	}
 
-	/**
-	 * Internal-API marker from the module comment's `@internal` tag. Presence
-	 * means the tag was written; an empty string is a bare tag.
-	 */
+	/** The text of the module comment's `@internal`, `''` for a bare tag. */
 	get internal_message(): string | undefined {
 		return this.module_json.internalMessage;
 	}
@@ -91,12 +84,10 @@ export class Module {
 		return this.module_json.seeAlso ?? EMPTY_ARRAY;
 	}
 
-	// presence, not truthiness — a bare `@deprecated` (no message text) arrives as `''`
 	get is_deprecated(): boolean {
 		return this.deprecated_message !== undefined;
 	}
 
-	// presence, not truthiness — a bare `@internal` (no message text) arrives as `''`
 	get is_internal(): boolean {
 		return this.internal_message !== undefined;
 	}
@@ -133,11 +124,7 @@ export class Module {
 		return this.declarations.length > 0;
 	}
 
-	/**
-	 * Whether the module comment documents anything — prose or any doc field.
-	 * A tag-only comment (just `@see`, say) has no `module_comment` but still
-	 * counts.
-	 */
+	/** Whether the module comment has prose or a tag with a field here, such as a lone `@see`. */
 	get has_module_doc(): boolean {
 		return (
 			!!this.module_comment ||
@@ -149,16 +136,12 @@ export class Module {
 		);
 	}
 
-	/**
-	 * Modules this imports (paths relative to src/lib).
-	 */
+	/** Modules this imports (paths relative to src/lib). */
 	get dependencies(): NonNullable<ModuleJsonInput['dependencies']> {
 		return this.module_json.dependencies ?? EMPTY_ARRAY;
 	}
 
-	/**
-	 * Modules that import this (paths relative to src/lib).
-	 */
+	/** Modules that import this (paths relative to src/lib). */
 	get dependents(): NonNullable<ModuleJsonInput['dependents']> {
 		return this.module_json.dependents ?? EMPTY_ARRAY;
 	}
@@ -172,10 +155,8 @@ export class Module {
 	}
 
 	/**
-	 * Same-name re-export edges in this module's source (`ModuleJson.reExports`)
-	 * — the forward view of declarations' `alsoExportedFrom`, sorted by name
-	 * then module. Renamed re-exports appear as declarations with `aliasOf`
-	 * instead, and star exports in `star_exports`.
+	 * Same-name re-exports of the project's declarations, sorted by name then module.
+	 * svelte-docinfo's `ReExportJson` defines which ones are listed.
 	 */
 	get re_exports(): NonNullable<ModuleJsonInput['reExports']> {
 		return this.module_json.reExports ?? EMPTY_ARRAY;
@@ -199,10 +180,7 @@ export class Module {
 
 	#re_exports_by_module: Map<string, Array<ReExportJsonInput>> | undefined;
 
-	/**
-	 * Re-export edges grouped by canonical module path, groups sorted by path.
-	 * Entries within each group keep their name-sorted serialized order.
-	 */
+	/** `re_exports` grouped by module path, the groups sorted by path and the entries by name. */
 	get re_exports_by_module(): Map<string, Array<ReExportJsonInput>> {
 		return (this.#re_exports_by_module ??= group_sorted(this.re_exports, (entry) => entry.module));
 	}
@@ -223,9 +201,8 @@ export class Module {
 	#external_re_exports_by_specifier: Map<string, Array<ExternalReExportJsonInput>> | undefined;
 
 	/**
-	 * External re-exports grouped by package specifier, groups sorted by
-	 * specifier. Entries within each group keep their name-sorted serialized
-	 * order.
+	 * `external_re_exports` grouped by package specifier, the groups sorted by specifier and
+	 * the entries by name.
 	 */
 	get external_re_exports_by_specifier(): Map<string, Array<ExternalReExportJsonInput>> {
 		return (this.#external_re_exports_by_specifier ??= group_sorted(
@@ -248,8 +225,8 @@ export class Module {
 	}
 
 	/**
-	 * Whether the module re-exports anything in any form — same-name edges,
-	 * star exports, or the external variants of both.
+	 * Whether `re_exports`, `star_exports`, `external_re_exports`, or `external_star_exports`
+	 * has an entry. A renamed re-export of one of the project's declarations doesn't count.
 	 */
 	get has_any_re_exports(): boolean {
 		return (

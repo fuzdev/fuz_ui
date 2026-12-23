@@ -3,12 +3,15 @@
 
 A large box for `children` beside an optional `icon`. With an `href` it's a link.
 
+The card sets `--icon_size` and the `--icon_gap_*` variables on itself, so a value from an ancestor
+has no effect, and neither does `<Card --icon_size=…>`. Set them with `style`.
+
 @cssprop --card_width - width of the card
 @cssprop --border_radius - corner radius of the card
 @cssprop --shadow - box shadow of a linked card in every state, replacing its default inset shadows
-@cssprop --icon_size - size of the icon, set on the card itself
-@cssprop --icon_gap_inline - space between the icon and the content for `start` and `end`, set on the card itself
-@cssprop --icon_gap_block - space between the icon and the content for `top` and `bottom`, set on the card itself
+@cssprop --icon_size - size of the icon
+@cssprop --icon_gap_inline - space between the icon and the content for `start` and `end`
+@cssprop --icon_gap_block - space between the icon and the content for `top` and `bottom`
 -->
 <script lang="ts">
 	import { page } from '$app/state';
@@ -36,12 +39,15 @@ A large box for `children` beside an optional `icon`. With an `href` it's a link
 			 * page, ignoring a trailing slash, the query, and the hash.
 			 */
 			href?: string | undefined;
-			/** The element to render, defaulting to `a` with an `href` and `div` without. */
+			/**
+			 * The element to render, defaulting to `a` with an `href` and `div` without. With an
+			 * `href`, any tag but `a` logs an error in DEV.
+			 */
 			tag?: keyof HTMLElementTagNameMap | undefined;
 			/**
-			 * The card's layout: where the icon sits, at the inline start or end beside the
-			 * content or above or below it, and how the content aligns, toward the end for
-			 * `end` and centered for `top` and `bottom`.
+			 * Where the icon sits: beside the content at its inline start or end, above it, or
+			 * below it. The content aligns to the end for `end`, and is centered for `top` and
+			 * `bottom`.
 			 * @default 'start'
 			 */
 			align?: 'start' | 'end' | 'top' | 'bottom';
@@ -50,7 +56,7 @@ A large box for `children` beside an optional `icon`. With an `href` it's a link
 			 * or a snippet for anything else. None when absent, null, or empty.
 			 */
 			icon?: string | Snippet | null;
-			/** Anchor attributes, applied only when `href` renders the card as an `<a>`. */
+			/** Anchor attributes, applied only with an `href`. */
 			a_attrs?: SvelteHTMLElements['a'];
 			children: Snippet;
 		} = $props();
@@ -93,7 +99,7 @@ A large box for `children` beside an optional `icon`. With an `href` it's a link
 	{/if}
 </svelte:element>
 
-<!-- an empty string is no icon, so no empty element takes the icon's margin -->
+<!-- an empty element would still take the gap -->
 {#snippet icon_snippet()}
 	{#if icon}
 		<div class="icon" aria-hidden="true">

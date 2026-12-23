@@ -10,7 +10,7 @@ or use a plain `<details>`, when the closed content must be findable in the page
 	import { slide } from 'svelte/transition';
 
 	// TODO it may be possible to cleanly add the transition with eager rendering by intercepting the open user action
-	// in this case, lazy rendering is probably the better default to retain `ctrl+f` functionality
+	// in this case, eager rendering is probably the better default to retain `ctrl+f` functionality
 
 	let {
 		open = $bindable(),

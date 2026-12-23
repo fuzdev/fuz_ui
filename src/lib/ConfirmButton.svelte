@@ -200,8 +200,9 @@ click toggles the popover and goes no further.
 </PopoverButton>
 
 {#snippet button_default(popover: Popover)}
-	<!-- `aria-label` comes again after the props, which can hold it undefined -->
-	<!-- the content names a trigger with any; the tooltip is out of the way of an open popover -->
+	<!-- a trigger with content is named by it, not by the tooltip, which stays hidden while the
+		popover is open -->
+	<!-- `aria-label` is set again after `rest`, which can hold it undefined -->
 	{@const trigger_tooltip = title
 		? tooltip(title, {
 				label: !children && label === undefined,

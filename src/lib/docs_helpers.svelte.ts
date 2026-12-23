@@ -9,8 +9,9 @@ export const docs_links_context = create_context<DocsLinks>();
 
 /**
  * Converts text to a URL fragment, keeping its case, unlike `slugify` from
- * `@fuzdev/fuz_util/path.ts`. Whitespace becomes hyphens, and characters other than ASCII
- * letters and digits, `_`, `$`, and `-` are removed, so text with none of those gives `''`.
+ * `@fuzdev/fuz_util/path.ts`. Each run of whitespace and hyphens becomes one hyphen,
+ * dropped at either end. Characters other than ASCII letters and digits, `_`, `$`, and `-`
+ * are removed, so text without an ASCII letter or digit can give `''`.
  */
 export const docs_slugify = (str: string): string => {
 	return (
@@ -34,7 +35,10 @@ export const DOCS_PATH = resolve('/docs');
 export const DOCS_API_PATH = DOCS_PATH + '/api';
 
 /**
- * Relates the docs page `path_slug` to the current `pathname`.
+ * The path of the docs page `path_slug`, and whether the current `pathname` is on it.
+ *
+ * `path` goes through SvelteKit's `resolve`, as in `tome_to_pathname`. `path_segment` is the
+ * last segment of `pathname`.
  *
  * `path_is_selected` compares only the last segment of `pathname`, so it's true at any path
  * that ends in the slug, and false when the pathname has a trailing slash.
@@ -100,8 +104,9 @@ export class DocsLinks {
 	#order_counter = 0;
 
 	/**
-	 * The links in reading order, each followed by its children. A link whose `parent_id`
-	 * matches no link is left out, along with its children.
+	 * The links as a flattened tree: each is followed by its children, and siblings are in the
+	 * order first added. A link whose `parent_id` matches no link is left out, along with its
+	 * children.
 	 */
 	docs_links = $derived.by(() => {
 		// Build parent-child map
@@ -156,15 +161,12 @@ export class DocsLinks {
 		parent_id?: string,
 		explicit_id?: string
 	): string {
-		// Use explicit ID if provided, otherwise generate one
 		const id = explicit_id ?? 'docs_link_' + this.#next_id++;
 
-		// Use compound key (pathname#fragment) to preserve order across remounts
 		const page_fragment_key = `${pathname}#${fragment}`;
 		const existing_order = this.#fragment_to_order.get(page_fragment_key);
 		const order = existing_order ?? this.#order_counter++;
 
-		// Store order for new fragments only
 		if (existing_order === undefined) {
 			this.#fragment_to_order.set(page_fragment_key, order);
 		}
@@ -177,7 +179,7 @@ export class DocsLinks {
 		this.links.delete(id);
 	}
 
-	/** Returns an id unique to this instance, the same on the server and the client. */
+	/** Returns an id unique within this instance, the same on the server and the client. */
 	generate_section_id(): string {
 		return `section_${this.#section_counter++}`;
 	}

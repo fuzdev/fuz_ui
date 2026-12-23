@@ -21,9 +21,7 @@ import {
 	logo_docs_fuz_dev
 } from './logos.ts';
 
-/**
- * Metadata for a project in the fuz.dev ecosystem, rendered by `ProjectLinks`.
- */
+/** Metadata for a project in the fuz.dev ecosystem, rendered by `ProjectLinks`. */
 export interface ProjectItem {
 	name: string;
 	url: string;
@@ -42,8 +40,10 @@ export interface ProjectItem {
 export type ProjectStatus = 'early' | 'experimental';
 
 // TODO ideally this wouldn't duplicate metadata like descriptions, but adding fuz_repos to this repo is heavy
-// in the order of the Fuz stack page (https://www.fuz.dev/stack), top down from the apps,
-// with its taglines as the descriptions and its statuses short of ready
+/**
+ * The projects `ProjectLinks` lists, in the order of the Fuz stack page
+ * (https://www.fuz.dev/stack). The statuses and most of the descriptions are copied from there.
+ */
 // prettier-ignore
 export const project_items: Array<ProjectItem> = [
 	{name: 'cord', url: 'https://cord.fuz.dev/', logo: logo_cord, description: 'self-hosted voice, video, chat, and forums for connection with your people', glyph: '🔌', color_class: 'color_j_60', status: 'early'},

@@ -11,9 +11,7 @@ export const tomes_context = create_context<() => Map<string, Tome>>();
 /** The tome whose content is rendering, set by `TomeContent`. */
 export const tome_context = create_context<() => Tome>();
 
-/**
- * A documentation page registered with `Docs` and looked up through `tomes_context`.
- */
+/** A documentation page registered with `Docs` and looked up through `tomes_context`. */
 export interface Tome {
 	/** Identifies the tome, and is the last segment of its route, so it must be URL-safe. */
 	slug: string;

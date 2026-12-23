@@ -98,7 +98,6 @@ export class Library {
 
 	#repo_url: Url | undefined;
 
-	/** Non-null — the constructor rejects a `pkg_json` without a parseable `repository`. */
 	get repo_url(): Url {
 		return (this.#repo_url ??= repo_url_parse(this.pkg_json.repository)!);
 	}
@@ -111,6 +110,10 @@ export class Library {
 		return this.pkg_json.homepage ?? null;
 	}
 
+	/**
+	 * `null` without a `homepage_url`. Without a `pkg_json.logo` it's the homepage's
+	 * `favicon.png`.
+	 */
 	get logo_url(): Url | null {
 		return url_logo(this.homepage_url, this.pkg_json.logo);
 	}
@@ -119,19 +122,22 @@ export class Library {
 		return this.pkg_json.logo_alt ?? `logo for ${this.repo_name}`;
 	}
 
+	/** Whether the package looks published, a guess that doesn't ask npm (`package_is_published`). */
 	get published(): boolean {
 		return package_is_published(this.pkg_json);
 	}
 
+	/** The package's page on npmjs.com, `null` when it isn't `published`. */
 	get npm_url(): Url | null {
 		return this.published ? url_npm_package(this.name) : null;
 	}
 
+	/** The repo's `CHANGELOG.md` as a GitHub-style url, `null` when the package isn't `published`. */
 	get changelog_url(): Url | null {
 		return this.published ? url_github_file(this.repo_url, 'CHANGELOG.md') : null;
 	}
 
-	/** The owner's GitHub page, `null` when the repo isn't on GitHub. */
+	/** The owner's GitHub page, `null` when `repo_url` isn't an `https://github.com/` URL. */
 	get org_url(): string | null {
 		const { owner_name } = this;
 		return owner_name ? 'https://github.com/' + owner_name : null;
@@ -199,7 +205,8 @@ export class Library {
 	}
 
 	/**
-	 * The modules in a directory at any depth, sorted by path, or `null` if there are none.
+	 * The modules under a directory, nested ones included, sorted by path, or `null` if there
+	 * are none.
 	 *
 	 * @param path - relative to `src/lib`, without a trailing slash
 	 */

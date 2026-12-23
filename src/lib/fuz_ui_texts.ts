@@ -12,9 +12,10 @@ import { create_context } from './context_helpers.ts';
  * root. `extend_texts` requires every key, `null` for a text not yet translated, so a text
  * that fuz_ui adds is a type error in the app and not English left on its pages.
  *
- * Some text isn't in the set and stays English: that of `EcosystemLinks`,
+ * Some text isn't in the set and stays English, such as that of `EcosystemLinks`,
  * `EcosystemLinksPanel`, and `ProjectLinks`, `LibrarySummary`'s `npm` link and install
- * command, and code terms like `bindable`.
+ * command, the default of `Library.logo_alt`, the labels in `icons.ts` and `logos.ts`, and
+ * code terms like `bindable`.
  *
  * A variant that carries more than a bare text has the bare text's key and a suffix
  * (`contextmenu_error`, `contextmenu_error_message`). The keys of the docs start with `docs_`,
@@ -29,21 +30,24 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	/** `PasteFromClipboard`'s tooltip. */
 	paste_from_clipboard: { en: 'paste from clipboard' },
 	/**
-	 * `DialogContent`'s close button, its accessible name, and `Tab`'s, its tooltip and name,
-	 * without a `close_label`.
+	 * The accessible name of `DialogContent`'s close button, and the tooltip and name of
+	 * `Tab`'s without a `close_label`.
 	 */
 	close: { en: 'close' },
 	/**
-	 * `ConfirmButton`'s confirm button, its tooltip and name, given neither a `title` nor a
-	 * `label`.
+	 * `ConfirmButton`'s confirm button, given neither a `title` nor a `label`: its tooltip,
+	 * and its name without `popover_button_content`.
 	 */
 	confirm: { en: 'confirm' },
 	/**
-	 * `ConfirmButton`'s confirm button, its tooltip and name, given the `title`, or the
-	 * `label` without one.
+	 * `ConfirmButton`'s text in place of `confirm` when it has a `title` or a `label`. It's
+	 * given the `title`, or the `label` without one.
 	 */
 	confirm_action: { en: 'confirm {title}' },
-	/** `AppShell`'s sidebar, its accessible name, unless the caller passes `sidebar_label`. */
+	/**
+	 * The accessible name of `AppShell`'s toggle, and of its sidebar while it's an overlay,
+	 * without a `sidebar_label`.
+	 */
 	sidebar: { en: 'sidebar' },
 	/** `AppShell`'s toggle tooltip while the sidebar is hidden. */
 	show_sidebar: { en: 'show sidebar' },
@@ -101,10 +105,7 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	theme_option: { en: '{theme} theme' },
 	/** `PasteFromClipboard`'s text with no `children`. */
 	paste: { en: 'paste' },
-	/**
-	 * `Redirect`'s line with no `children`: `url` stands where the link to the
-	 * target renders (see `split_text`).
-	 */
+	/** `Redirect`'s line with no `children`: `url` stands where the link to the target renders. */
 	redirect_to: { en: 'redirect to {url}' },
 	/** `ColumnLayout`'s toggle for its stacked aside, unless the caller passes `toggle_label`. */
 	column_layout_toggle: { en: 'menu' },
@@ -146,10 +147,7 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	api_declaration_count: { en: { one: '{count} declaration', other: '{count} declarations' } },
 	/** `ApiIndex`'s page title, given the package's name. */
 	api_docs_title: { en: 'API docs - {package_name}' },
-	/**
-	 * `ApiIndex`'s minimal content: `tome` stands where the link to the API
-	 * tome renders (see `split_text`).
-	 */
+	/** `ApiIndex`'s minimal content: `tome` stands where the link to the API tome renders. */
 	api_browse_full: { en: 'Browse the full {tome} docs.' },
 	/** `ApiModule`'s page title, given the module's path and the package's name. */
 	api_module_title: { en: '{module} - API docs - {package_name}' },
@@ -165,9 +163,9 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	api_re_exports: { en: 'Re-exports' },
 	api_depends_on: { en: 'Depends on' },
 	api_imported_by: { en: 'Imported by' },
-	/** A star re-export: `module` stands where its module renders (see `split_text`). */
+	/** A star re-export: `module` stands where its module renders. */
 	api_everything_from: { en: 'everything from {module}' },
-	/** Named re-exports: `module` stands where their module renders (see `split_text`). */
+	/** Named re-exports: `module` stands where their module renders. */
 	api_from: { en: 'from {module}' },
 	/** A re-export of a type only. */
 	api_re_export_type: { en: 'type' },
@@ -204,8 +202,7 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	api_css_custom_properties: { en: 'CSS custom properties' },
 	/**
 	 * The note on inferred CSS custom properties: each value stands where its
-	 * markup renders (see `split_text`), `inferred` the chip and `cssprop_tag`
-	 * code.
+	 * markup renders, `inferred` the chip and `cssprop_tag` code.
 	 */
 	api_css_inferred_note: {
 		en: "Properties marked {inferred} are read from the component's styles, not documented with {cssprop_tag}."
@@ -217,10 +214,7 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	 * itself, and the label of the list of undocumented ones.
 	 */
 	api_css_local: { en: 'local' },
-	/**
-	 * The note on local CSS custom properties, `local` standing where the chip
-	 * renders (see `split_text`).
-	 */
+	/** The note on local CSS custom properties, `local` standing where the chip renders. */
 	api_css_local_note: {
 		en: 'Properties marked {local} are set by the component itself, so a value from an ancestor is shadowed where the component sets it.'
 	},
@@ -228,8 +222,7 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	api_css_registered: { en: 'registered' },
 	/**
 	 * The note on registered CSS custom properties: `registered` stands where
-	 * the chip renders and `property_rule` where the code does (see
-	 * `split_text`).
+	 * the chip renders and `property_rule` where the code does.
 	 */
 	api_css_registered_note: {
 		en: 'Properties marked {registered} are registered by an {property_rule} rule, which gives them a type and applies to the whole page.'
@@ -245,10 +238,8 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	 */
 	api_css_tokens: { en: 'tokens' },
 	/**
-	 * The label of the list of CSS custom properties a component reads that
-	 * are neither hooks nor in the design system's vocabulary, like an own
-	 * name read only inside another read's fallback; every non-hook read
-	 * when `css_vocabulary_context` is `null`.
+	 * The label of the list of the other CSS custom properties a component reads
+	 * (`CssCustomPropertyRoles`).
 	 */
 	api_css_reads: { en: 'reads' },
 	/** Before a CSS custom property's syntax, like `<length>`. */

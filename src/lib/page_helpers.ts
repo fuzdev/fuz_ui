@@ -13,7 +13,6 @@ const strip_trailing_slash = (pathname: string): string =>
  * trailing slash, the query, and the hash ignored. A relative `href` resolves
  * against `url`, as a browser resolves it.
  *
- * @param href - a link's `href`, absolute or relative
  * @param url - the current page's url, e.g. SvelteKit's readonly `page.url`
  * @returns `false` for an `href` that isn't a valid url
  */
@@ -30,11 +29,10 @@ export const href_is_current_page = (
 };
 
 /**
- * Whether `href` leads to the page at `url` or to a page beneath it, by
+ * Whether `href` leads to the page at `url` or to a page above it, by
  * pathname segments: `/docs` contains `/docs` and `/docs/api`, not
  * `/docsite`. Resolved and compared as `href_is_current_page` does.
  *
- * @param href - a link's `href`, absolute or relative
  * @param url - the current page's url, e.g. SvelteKit's readonly `page.url`
  * @returns `false` for an `href` that isn't a valid url
  */

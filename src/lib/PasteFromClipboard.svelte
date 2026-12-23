@@ -22,7 +22,10 @@
 		 * content names it. Defaults to the `paste_from_clipboard` text.
 		 */
 		title?: string | undefined;
-		/** Called when the clipboard can't be read, or when `onclipboardtext` throws. */
+		/**
+		 * Called when the clipboard can't be read, or when `onclipboardtext` throws. Without it,
+		 * either error is swallowed.
+		 */
 		onerror?: (error: Error) => void;
 	} = $props();
 

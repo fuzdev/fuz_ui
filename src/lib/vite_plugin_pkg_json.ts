@@ -57,7 +57,6 @@ export const vite_plugin_pkg_json = (options: VitePluginPkgJsonOptions = {}): Pl
 	const { keys = pkg_json_keys } = options;
 	let root = '';
 	let is_dev = false;
-	/** Curated JSON cached for build; left `null` in dev so `load` re-reads. */
 	let cached: string | null = null;
 
 	/**
@@ -71,7 +70,6 @@ export const vite_plugin_pkg_json = (options: VitePluginPkgJsonOptions = {}): Pl
 		try {
 			raw = JSON.parse(readFileSync(package_json_path, 'utf8')) as PackageJson;
 		} catch (err) {
-			// ctx.error throws, so this never returns
 			return ctx.error(
 				`vite_plugin_pkg_json: failed to read or parse ${package_json_path}: ${
 					(err as Error).message

@@ -27,7 +27,12 @@ either. Its hidden content stays its accessible name, and the animation is
 		...rest
 	}: SvelteHTMLElements['button'] & {
 		pending: boolean;
+		/**
+		 * Whether the default animation moves. Ignored with `animation`.
+		 * @default true
+		 */
 		running?: boolean;
+		/** Replaces the default `PendingAnimation`. */
 		animation?: Snippet;
 		children: Snippet;
 	} = $props();
@@ -38,9 +43,9 @@ either. Its hidden content stays its accessible name, and the animation is
 
 	// a listener on the button itself, because Svelte delegates `onclick` to
 	// the mount root, past any ancestor listening in between; in the capture
-	// phase, so it also runs before every other listener on the button,
-	// whatever attached first (`Popover.trigger`'s, when `ConfirmButton`
-	// passes it in), and swallowing stops them and `onclick`, like `disabled`
+	// phase, so it also runs before the button's bubbling listeners, whatever
+	// attached first (`Popover.trigger`'s, when `ConfirmButton` passes it in),
+	// and swallowing stops them and `onclick`, like `disabled`
 	const swallow_while_pending: Attachment<HTMLButtonElement> = (node) =>
 		on(
 			node,

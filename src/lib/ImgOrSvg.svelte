@@ -16,7 +16,7 @@ otherwise.
 		svg_attrs,
 		img_attrs,
 		...rest
-	}: // the intersection makes rest shared attributes valid for whichever branch renders. branch-specific attributes go in `svg_attrs`/`img_attrs`
+	}: // `rest` takes attributes for whichever element renders; one element's own go in `svg_attrs` or `img_attrs`
 		SvelteHTMLElements['img'] &
 			SvelteHTMLElements['svg'] & {
 				src: string;
