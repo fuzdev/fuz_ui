@@ -22,7 +22,7 @@
 		icon?: SvgData | string | Snippet;
 		children?: Snippet; // TODO @many rethink this API
 		disabled?: boolean;
-		/** The `rel` of a link to another site. Others get none. */
+		/** The `rel` of a link to another origin. Others get none. */
 		external_rel?: string;
 	} = $props();
 

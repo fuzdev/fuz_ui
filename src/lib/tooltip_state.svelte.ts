@@ -10,8 +10,9 @@
  *   trigger takes the keyboard's focus (`:focus-visible`). Focus that follows a press or an
  *   Escape shows none, as when a click lands in a text field or an Escape closes a dialog.
  * - A touch shows none, since a long press belongs to the context menu.
- * - It stays while the pointer is over the trigger or the tooltip, or focus that shows it is on the
- *   trigger, with no timeout. The pointer has `TOOLTIP_HIDE_DELAY` to cross the gap between them.
+ * - It stays while the pointer is over the trigger or the tooltip, or the trigger keeps the
+ *   focus that shows it, with no timeout. Once it hides, that focus no longer counts. The
+ *   pointer has `TOOLTIP_HIDE_DELAY` to cross the gap between the trigger and the tooltip.
  * - Escape hides it, and so does pressing or activating the trigger. Then it stays hidden
  *   until the pointer or the focus leaves and returns.
  * - One tooltip shows at a time, across the page. While one shows, and for

@@ -111,8 +111,9 @@
 				included, and neither does focus an Escape hands back, as when a dialog closes.
 			</li>
 			<li>
-				It stays for as long as the pointer is on the element or on the tooltip itself, or focus
-				that shows it is on the element. There is no timeout.
+				It stays for as long as the pointer is on the element or on the tooltip itself, or the
+				element keeps the focus that shows it. There is no timeout. Once it hides, that focus no
+				longer counts.
 			</li>
 			<li>
 				Escape hides it without moving the pointer or the focus. A dialog it sits in stays open for

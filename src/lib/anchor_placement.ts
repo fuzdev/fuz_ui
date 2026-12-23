@@ -3,8 +3,8 @@
  *
  * `place_at_anchor` measures on every frame while attached, so the element follows its
  * anchor through a scroll, a resize, or the page's own layout. The element takes the
- * opposite side when it doesn't fit on its own and that one has more room, and slides along
- * its side to stay in the viewport. The geometry is in `position_helpers.ts`.
+ * opposite side when it doesn't fit on the side asked for and the other has more room, and
+ * slides along its side to stay in the viewport. The geometry is in `position_helpers.ts`.
  *
  * It's modeled on CSS anchor positioning (https://drafts.csswg.org/css-anchor-position-1/),
  * which could replace it:
@@ -16,11 +16,13 @@
  * - A margin also insets an aligned edge: with `align` at `start`, the element starts its
  *   margin in from the anchor's start.
  *
- * Nothing limits the element's height. Its width is the `fit-content` of the browser's
- * `[popover]` style, which wraps text at the viewport's edge. Set `width: max-content` to
- * have it slide instead. The room on its side, less its margins, is set on it
- * as `--anchor_available_width` and `--anchor_available_height`. Content that can outgrow
- * the viewport takes a `max-height` of `var(--anchor_available_height)` with an `overflow`.
+ * At `overlay` the element's `width` and `height` are set to those of the anchor's part in
+ * view, less the element's margins. Elsewhere nothing limits its height, and its width is
+ * the `fit-content` of the browser's `[popover]` style, which wraps text at the viewport's
+ * edge. Set `width: max-content` to have it slide instead. The room on its side, less its
+ * margins, is set on it as `--anchor_available_width` and `--anchor_available_height`.
+ * Content that can outgrow the viewport takes a `max-height` of
+ * `var(--anchor_available_height)` with an `overflow`.
  *
  * @module
  */

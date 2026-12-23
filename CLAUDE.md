@@ -169,8 +169,8 @@ the SvelteKit runtime.
   (`popover="manual"`, so nothing clips it and it paints over a modal
   `<dialog>`) and holds it `fixed` against an anchor element, measuring
   every frame while attached. It places as CSS anchor positioning does, so
-  that can replace it: it takes the other side when it doesn't fit on its
-  own and the other has more room, slides along its side to stay in the
+  that can replace it: it takes the other side when it doesn't fit on the
+  side asked for and the other has more room, slides along its side to stay in the
   viewport, and the element's own `margin` is the gap, from the anchor and from the viewport's edges (the
   margins of an axis trade places on the other side). It hangs from the
   part of the anchor in view and hides once none is, and publishes the
@@ -193,9 +193,9 @@ the SvelteKit runtime.
   and detaching the content, or the trigger with no other in its place,
   hides it
 - `PopoverButton` - a `Popover` with a button (or a `button` snippet as a
-  custom trigger), its own or one passed as `popover`; it sets `position`,
-  `align`, and `disabled` on the popover from its props in one effect; it
-  renders the button and, while open, the content beside it, with no
+  custom trigger), its own or one passed as `popover`; it keeps
+  `position`, `align`, and `disabled` on the popover at its props while
+  they're set; it renders the button and, while open, the content beside it, with no
   wrapper, safe inside a `<p>` (the content renders only while open); the
   content takes its own width up to `--distance_md` or the viewport less a
   margin, and resets the `[popover]` style in fuz_css's `fuz.components`
@@ -217,7 +217,8 @@ the SvelteKit runtime.
   the last input was a press or an Escape, so not on a click into a text
   field or on focus a dialog returns when Escape or a press closes it), not
   from a touch; stays while the pointer is on the trigger or the tooltip, or
-  focus that shows it is on the trigger, with no timeout; Escape (a capture
+  the trigger keeps the focus that shows it, which stops counting once it
+  hides, with no timeout; Escape (a capture
   listener that prevents the default, so an `AppShell` overlay or `<dialog>` around it stays open,
   except inside a popover, which closes on the same key) and pressing the
   trigger hide it. One shows at a time page-wide, and the next skips its

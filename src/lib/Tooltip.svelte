@@ -9,8 +9,9 @@ nothing to interact with, since a tooltip takes no focus.
 
 It sits against the trigger wherever it renders. An open modal `<dialog>` makes everything
 outside it inert, so render it in the same dialog as the trigger. It counts as a sibling:
-after a trigger that was the `:last-child`, it takes that from it. It's a `<span>`, safe inside a `<p>`, and it stays in the
-document while hidden, so the trigger's ARIA reference has its target.
+placed after a trigger that was the `:last-child`, it becomes the last child instead. It's a
+`<span>`, safe inside a `<p>`, and it stays in the document while hidden, so the trigger's
+ARIA reference has its target.
 
 Its `margin` is its gap from the trigger and from the viewport's edges (see
 `anchor_placement.ts`). The default styles sit in fuz_css's `fuz.components` layer, so a
