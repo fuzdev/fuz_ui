@@ -40,6 +40,8 @@ export interface CreateCspDirectivesOptions {
 	 * Only directives with array values can be extended: the type excludes boolean ones like
 	 * `upgrade-insecure-requests`. Adding sources to a directive whose value is `['none']`
 	 * throws. Put them in `overrides` instead, or start from your own `replace_defaults`.
+	 * An empty array adds nothing, so set an empty `sandbox` or `trusted-types`, their
+	 * strictest value, with `overrides`.
 	 *
 	 * A key set to `undefined` is skipped, so `{'connect-src': is_prod ? [API_URL] : undefined}`
 	 * works. A key set to `null` throws: `extend` only appends, and `overrides: {'X': null}`
@@ -69,8 +71,8 @@ export interface CreateCspDirectivesOptions {
  * On a prerendered page SvelteKit puts the policy in a `<meta>` tag, where `frame-ancestors`
  * and `sandbox` don't work, so it leaves them out. Set those in a header from the host.
  *
- * @throws Error if an option is invalid, or if a directive in the result is, such as an empty
- * array or `'none'` beside other sources
+ * @throws Error if an option is invalid, or if a directive in the result is, such as `'none'`
+ * beside other sources
  */
 export const create_csp_directives = (options: CreateCspDirectivesOptions = {}): CspDirectives => {
 	const { replace_defaults = csp_directive_value_defaults, extend, overrides } = options;
@@ -163,8 +165,14 @@ export const create_csp_directives = (options: CreateCspDirectivesOptions = {}):
 		});
 	}
 
-	// Stage 4: check the result. An empty array blocks everything and `'none'` beside other
-	// sources blocks nothing, so each says something other than what it looks like.
+	// Stage 4: check the result. An empty array of sources blocks everything and `'none'` beside
+	// other sources blocks nothing, so each says something other than what it looks like.
+
+	// The directive that governs inline scripts is the first one present.
+	const inline_script_directive = (['script-src-elem', 'script-src', 'default-src'] as const).find(
+		(d) => directives[d]
+	);
+
 	for (const [key, value] of Object.entries(directives)) {
 		if (typeof value === 'boolean') continue;
 		if (!Array.isArray(value)) {
@@ -173,7 +181,7 @@ export const create_csp_directives = (options: CreateCspDirectivesOptions = {}):
 					`got ${value === null ? 'null' : typeof value}.`
 			);
 		}
-		if (value.length === 0) {
+		if (value.length === 0 && !EMPTY_DIRECTIVES.has(key)) {
 			throw new Error(
 				`Directive '${key}' has an empty array. ` +
 					`Use ['none'] to forbid all sources, or omit the directive entirely.`
@@ -198,6 +206,22 @@ export const create_csp_directives = (options: CreateCspDirectivesOptions = {}):
 					`'none' must appear alone in CSP.`
 			);
 		}
+		// Browsers ignore `'unsafe-inline'` beside a hash or nonce. SvelteKit sees it and, without
+		// `'strict-dynamic'`, doesn't add the hash or nonce of its own start script, so the page
+		// wouldn't hydrate.
+		if (
+			key === inline_script_directive &&
+			(value as Array<string>).includes('unsafe-inline') &&
+			!(value as Array<string>).includes('strict-dynamic') &&
+			(value as Array<string>).some((v) => HASH_OR_NONCE_MATCHER.test(v))
+		) {
+			throw new Error(
+				`Directive '${key}' has 'unsafe-inline' alongside a hash or nonce (${value.join(', ')}). ` +
+					`Browsers ignore 'unsafe-inline' beside a hash or nonce, so remove it. ` +
+					`To allow every inline script instead, use \`overrides: { '${key}': [...] }\` ` +
+					`with 'unsafe-inline' and no hash or nonce.`
+			);
+		}
 	}
 
 	return directives;
@@ -211,6 +235,11 @@ export const parse_csp_directive = (directive: unknown): CspDirective | null =>
 		: null;
 
 export type CspDirectiveValue<T extends CspDirective> = Defined<CspDirectives[T]>;
+
+/** The directives whose strictest value is an empty array, so it isn't refused. */
+const EMPTY_DIRECTIVES: ReadonlySet<string> = new Set(['sandbox', 'trusted-types']);
+
+const HASH_OR_NONCE_MATCHER = /^(nonce|sha256|sha384|sha512)-/;
 
 const is_none = (value: unknown): boolean =>
 	Array.isArray(value) && value.length === 1 && value[0] === 'none';
@@ -275,9 +304,8 @@ export const COLOR_SCHEME_SCRIPT_HASH = 'sha256-CkhymyixntvSTuePGizI3BFtnRFlWWg9
  * - The origin of a script or stylesheet in `script-src` or `style-src` has no effect. Browsers
  *   check a loaded file against `script-src-elem` or `style-src-elem`, which are set too, so add
  *   it there.
- * - `'unsafe-inline'` in `script-src` or `script-src-elem` allows nothing, because browsers ignore
- *   it beside a hash and both hold `COLOR_SCHEME_SCRIPT_HASH`. In `script-src-elem` it also stops
- *   SvelteKit from admitting its own inline script, so the page doesn't hydrate.
+ * - `'unsafe-inline'` in `script-src` allows nothing, because browsers ignore it beside a hash and
+ *   `script-src` holds `COLOR_SCHEME_SCRIPT_HASH`.
  *
  * `report-to`, `require-trusted-types-for`, `trusted-types`, and `sandbox` have no default,
  * on purpose. Set one with `extend`, `overrides`, or your own `replace_defaults`.

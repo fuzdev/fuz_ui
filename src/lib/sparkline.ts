@@ -65,8 +65,7 @@ const round = (n: number): number => Math.round(n * 100) / 100;
  * Computes the points, fade, and end of a sparkline's line, or `null` for fewer than two
  * values.
  *
- * @param values - numbers from 0 up; a negative one can turn into `NaN` coordinates with a
- * nonlinear scale
+ * @param values - numbers from 0 up; a negative one is drawn as 0
  */
 export const sparkline_geometry = (
 	values: Array<number>,
@@ -87,10 +86,11 @@ export const sparkline_geometry = (
 	const dot_radius = stroke_width;
 	// inset by half the stroke (or the dot radius) so the extremes aren't clipped
 	const pad = end_dot ? Math.max(stroke_width / 2, dot_radius) : stroke_width / 2;
+	const clamp = (value: number): number => Math.max(0, Math.min(value, scale_max));
 	const x_coord = (index: number): number =>
 		pad + (index * (width - 2 * pad)) / (values.length - 1);
 	const y_coord = (value: number): number => {
-		const clamped = Math.min(value, scale_max);
+		const clamped = clamp(value);
 		const ratio = clamped / scale_max;
 		const scaled =
 			scale === 'linear'
@@ -103,7 +103,7 @@ export const sparkline_geometry = (
 		return height - pad - scaled * (height - 2 * pad);
 	};
 	const alpha = (value: number): number =>
-		alpha_floor + (1 - alpha_floor) * (Math.min(value, scale_max) / scale_max);
+		alpha_floor + (1 - alpha_floor) * (clamp(value) / scale_max);
 
 	const points = values
 		.map((value, index) => `${round(x_coord(index))},${round(y_coord(value))}`)

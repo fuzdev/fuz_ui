@@ -277,6 +277,20 @@ describe('RemoteAudio streams', () => {
 		assert.strictEqual(audio.read_level('nobody'), 0);
 	});
 
+	test.each(['suspended', 'interrupted', 'closed'] as const)(
+		'read_level is 0 while the context is %s, and reads again once it runs',
+		async (state) => {
+			const audio = new RemoteAudio({ deps });
+			await audio.unlock();
+			audio.add('ada', peer_stream(0.2).as_stream());
+			assert.closeTo(audio.read_level('ada'), 0.2, 1e-6);
+			contexts[0]!.set_state(state);
+			assert.strictEqual(audio.read_level('ada'), 0);
+			await audio.unlock();
+			assert.closeTo(audio.read_level('ada'), 0.2, 1e-6);
+		}
+	);
+
 	test('clear removes every stream and keeps the context', async () => {
 		const audio = new RemoteAudio({ deps });
 		await audio.unlock();

@@ -37,6 +37,16 @@ describe('sparkline_geometry', () => {
 		assert.strictEqual(geometry.end_alpha, 1);
 	});
 
+	test.each(['linear', 'sqrt', 'log', 1 / 3] as const)(
+		'draws values below 0 as 0 with scale %s',
+		(scale) => {
+			assert.deepEqual(
+				sparkline_geometry([-2, 5, -0.5], { ...OPTIONS, scale }),
+				sparkline_geometry([0, 5, 0], { ...OPTIONS, scale })
+			);
+		}
+	);
+
 	test('renders all-zero values as a flat floor-alpha baseline', () => {
 		const geometry = sparkline_geometry([0, 0, 0], OPTIONS);
 		assert.ok(geometry);

@@ -90,23 +90,25 @@ describe('defense in depth with styles', () => {
 		assert.include(csp['style-src']!, 'self');
 	});
 
-	test('external stylesheets must be explicitly added to style-src', () => {
+	test('external stylesheets must be explicitly added to style-src-elem', () => {
+		// Browsers check a stylesheet against `style-src` only when `style-src-elem` is absent,
+		// and the defaults set both.
 		const external_styles = src('blog.fuz.dev');
 
 		const csp_default = create_csp_directives();
-		assert.notInclude(csp_default['style-src']! as Array<any>, external_styles);
+		assert.notInclude(csp_default['style-src-elem']! as Array<any>, external_styles);
 
-		// Adding to img-src doesn't grant style-src.
+		// Adding to img-src doesn't grant style-src-elem.
 		const csp_img = create_csp_directives({
 			extend: [{ 'img-src': [external_styles] }]
 		});
-		assert.notInclude(csp_img['style-src']! as Array<any>, external_styles);
+		assert.notInclude(csp_img['style-src-elem']! as Array<any>, external_styles);
 
-		// Explicit extend on style-src is required.
+		// Explicit extend on style-src-elem is required.
 		const csp_style = create_csp_directives({
-			extend: [{ 'style-src': [external_styles] }]
+			extend: [{ 'style-src-elem': [external_styles] }]
 		});
-		assert.include(csp_style['style-src']!, external_styles);
+		assert.include(csp_style['style-src-elem']!, external_styles);
 	});
 });
 

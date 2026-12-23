@@ -318,7 +318,16 @@ create_csp_directives({replace_defaults: {}, overrides: {/* ... */}});`}
 			</li>
 			<li>
 				A result with an empty array throws. A directive with no sources blocks everything, so say
-				that with <code>['none']</code>, or omit the directive.
+				that with <code>['none']</code>, or omit the directive. <code>sandbox</code> and
+				<code>trusted-types</code> can be empty, which is their strictest value.
+			</li>
+			<li>
+				A result with <code>'unsafe-inline'</code> beside a hash or nonce throws, in the directive
+				that governs inline scripts: <code>script-src-elem</code>, or <code>script-src</code> or
+				<code>default-src</code> when it's absent. A browser ignores <code>'unsafe-inline'</code>
+				there, and SvelteKit's own inline script would be blocked. The defaults hold a hash, so to
+				allow every inline script, replace the directive with <code>overrides</code>.
+				<code>'strict-dynamic'</code> beside them is allowed.
 			</li>
 			<li>
 				A source that isn't a string throws. One can get in through <code>as any</code>, and would

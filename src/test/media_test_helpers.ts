@@ -260,9 +260,11 @@ export class FakeGainNode extends FakeAudioNode {
 
 export class FakeAnalyserNode extends FakeAudioNode {
 	fftSize = 2048;
+	#last_level = 0;
+	/** A constant signal, whose RMS is its value. Unless the context runs, it's the last one read. */
 	getFloatTimeDomainData(samples: Float32Array): void {
-		// a constant signal, whose RMS is its value
-		samples.fill(this.input_level());
+		if (this.context.state === 'running') this.#last_level = this.input_level();
+		samples.fill(this.#last_level);
 	}
 }
 

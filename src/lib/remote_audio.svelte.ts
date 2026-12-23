@@ -256,12 +256,13 @@ export class RemoteAudio {
 	/**
 	 * `id`'s level now, as RMS from 0 to 1, read before its volume and mute,
 	 * so a speaking indicator shows someone muted here too. 0 for an unknown
-	 * id or a stream not yet wired. While the context is paused, it stays at the last level
-	 * before the pause. Pair it with an `AudioLevelState` for a reactive indicator.
+	 * id, a stream not yet wired, or a context that isn't running. Pair it with an
+	 * `AudioLevelState` for a reactive indicator.
 	 */
 	read_level(id: string): number {
 		const entry = this.#entries.get(id);
-		if (!entry?.source) return 0;
+		// an analyser keeps its last samples while its context is paused
+		if (!entry?.source || this.context?.state !== 'running') return 0;
 		entry.probe ??= create_audio_level_probe(entry.source);
 		return entry.probe.read();
 	}

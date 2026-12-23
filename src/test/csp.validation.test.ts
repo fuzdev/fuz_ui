@@ -4,7 +4,9 @@ import {
 	create_csp_directives,
 	parse_csp_directive,
 	csp_directive_specs,
-	csp_directive_spec_by_name
+	csp_directive_spec_by_name,
+	type CreateCspDirectivesOptions,
+	type CspDirectives
 } from '#lib/csp.ts';
 import { src } from './csp_test_helpers.ts';
 
@@ -140,6 +142,83 @@ describe('stage-4 output validation', () => {
 			() => create_csp_directives({ replace_defaults: { 'img-src': [] } }),
 			/has an empty array/
 		);
+	});
+
+	test('an empty array is kept for the directives it makes strictest', () => {
+		// An empty `sandbox` applies every restriction, and an empty `trusted-types` allows no
+		// policy (the HTML and Trusted Types specs).
+		const strictest = { sandbox: [], 'trusted-types': [] };
+		assert.deepEqual(
+			create_csp_directives({ replace_defaults: {}, overrides: strictest }),
+			strictest
+		);
+		assert.deepEqual(create_csp_directives({ replace_defaults: strictest }), strictest);
+	});
+
+	test('`unsafe-inline` beside a hash in script-src-elem throws', () => {
+		assert.throws(
+			() => create_csp_directives({ extend: [{ 'script-src-elem': ['unsafe-inline'] }] }),
+			/Directive 'script-src-elem' has 'unsafe-inline' alongside a hash/
+		);
+		for (const hash of ['sha256-a', 'sha384-a', 'sha512-a'] as const) {
+			assert.throws(
+				() => create_csp_directives({ overrides: { 'script-src-elem': [hash, 'unsafe-inline'] } }),
+				/Directive 'script-src-elem' has 'unsafe-inline' alongside a hash/
+			);
+		}
+	});
+
+	// The directive that governs inline scripts is the first present of `script-src-elem`,
+	// `script-src`, and `default-src`.
+	test.each<[string, string, CreateCspDirectivesOptions]>([
+		[
+			'script-src',
+			'script-src without script-src-elem',
+			{ replace_defaults: { 'script-src': ['self', 'unsafe-inline', 'sha256-a'] } }
+		],
+		[
+			'script-src',
+			'script-src with script-src-elem removed',
+			{
+				extend: [{ 'script-src': ['unsafe-inline'] }],
+				overrides: { 'script-src-elem': null }
+			}
+		],
+		[
+			'default-src',
+			'default-src alone',
+			{ replace_defaults: { 'default-src': ['self', 'unsafe-inline', 'sha256-a'] } }
+		],
+		[
+			'script-src-elem',
+			'script-src-elem with a nonce',
+			{ overrides: { 'script-src-elem': ['self', 'unsafe-inline', 'nonce-a'] } }
+		]
+	])('`unsafe-inline` beside a hash or nonce throws for %s: %s', (directive, _, options) => {
+		assert.throws(
+			() => create_csp_directives(options),
+			`Directive '${directive}' has 'unsafe-inline' alongside a hash or nonce`
+		);
+	});
+
+	test('`unsafe-inline` beside a hash is kept with `strict-dynamic`', () => {
+		// SvelteKit adds its own script's hash or nonce beside `strict-dynamic`.
+		const directives: CspDirectives = {
+			'script-src': ['strict-dynamic', 'unsafe-inline', 'sha256-a']
+		};
+		assert.deepEqual(create_csp_directives({ replace_defaults: directives }), directives);
+	});
+
+	test('`unsafe-inline` beside a hash is kept where another directive governs scripts', () => {
+		const csp = create_csp_directives({ extend: [{ 'script-src': ['unsafe-inline'] }] });
+		assert.include(csp['script-src']!, 'unsafe-inline');
+	});
+
+	test('`unsafe-inline` without a hash in script-src-elem is kept', () => {
+		const csp = create_csp_directives({
+			overrides: { 'script-src-elem': ['self', 'unsafe-inline'] }
+		});
+		assert.deepEqual(csp['script-src-elem'], ['self', 'unsafe-inline']);
 	});
 
 	test('overrides producing `none` alongside other tokens throws', () => {
