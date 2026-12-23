@@ -1,5 +1,38 @@
 # @fuzdev/fuz_ui
 
+## 0.246.0
+
+### Minor Changes
+
+- feat: `ConfirmButton`'s confirm button uses the `label` when there's no `title`, "confirm log out" for `label="log out"`, so a `title` that repeats the `label` can go ([8825bfd](https://github.com/fuzdev/fuz_ui/commit/8825bfd))
+- Update dependencies (BREAKING CHANGES) ([e23bfdd](https://github.com/fuzdev/fuz_ui/commit/e23bfdd))
+  
+  Breaking dependency changes:
+  - svelte-docinfo: 0.23.0 → 0.24.0 (minor)
+  - @fuzdev/fuz_util: 0.87.0 → 0.89.0 (minor)
+  - @fuzdev/fuz_css: 0.88.0 → 0.89.0 (minor)
+  - @fuzdev/mdz: 0.14.0 → 0.15.0 (minor)
+  - @fuzdev/fuz_code: 0.62.0 → 0.63.0 (minor)
+  - @fuzdev/gro: 0.242.0 → 0.248.0 (minor)
+- break: `MenuLink` with `selected={false}` has no `aria-current` on its own page, where it used to keep `aria-current="page"` ([c320499](https://github.com/fuzdev/fuz_ui/commit/c320499))
+- feat: `Tabs` and `Tab`, a bar of links between routes in a plain `<nav>`: one row that scrolls sideways and fades the edge that hides tabs, with the selected tab scrolled into view, a tooltip for a name cut short, and optionally an italic preview tab and a close button on each, whose focus goes to a neighboring tab when the tab closes ([e8c6c81](https://github.com/fuzdev/fuz_ui/commit/e8c6c81))
+- feat: `get_local_storage` in `storage.ts` answers `localStorage`, or `null` on the server or when the browser blocks storage, and `save_to_storage` no longer throws when it's blocked ([f3664fa](https://github.com/fuzdev/fuz_ui/commit/f3664fa))
+
+### Patch Changes
+
+- fix: a contextmenu no longer opens with only "copy text", so selected text over an element with no entries gets the browser's menu ([ed62421](https://github.com/fuzdev/fuz_ui/commit/ed62421))
+- fix: `ContextmenuCopyEntry` keeps the menu open and marks the entry failed when the browser refuses the write, instead of closing as if it copied ([ed62421](https://github.com/fuzdev/fuz_ui/commit/ed62421))
+- fix: a contextmenu entry stops showing a failure when a retry succeeds, `ContextmenuState.error` clears on a retry and on close, and a run still pending when the menu reopens or its entry runs again no longer acts on the menu ([ed62421](https://github.com/fuzdev/fuz_ui/commit/ed62421))
+- fix: `ContextmenuLinkEntry` treats only a link to another origin as external, so `#x`, `?q`, `x/y`, and `mailto:` get no `external_rel` and the plain link icon ([ed62421](https://github.com/fuzdev/fuz_ui/commit/ed62421))
+- fix: `ContextmenuRootForSafariCompatibility` lets the browser's menu show after a longpress that opened nothing ([ed62421](https://github.com/fuzdev/fuz_ui/commit/ed62421))
+- fix: `Dialog`'s `onbeforeclose` can refuse Escape every time, where the browser used to close the dialog on a second one. With `onbeforeclose` the dialog takes the key itself, so in Chromium an Escape in a search field asks to close instead of clearing the field ([ed62421](https://github.com/fuzdev/fuz_ui/commit/ed62421))
+- fix: canceling a file picker inside a `Dialog` no longer closes the dialog ([ed62421](https://github.com/fuzdev/fuz_ui/commit/ed62421))
+- fix: `Dialog` calls `onclose` when the browser closes it, as for the submit of a `<form method="dialog">`, so `show` no longer stays `true` over a closed dialog ([ed62421](https://github.com/fuzdev/fuz_ui/commit/ed62421))
+- fix: a press outside a `Dialog` rendered inside a `.pane` closes it ([ed62421](https://github.com/fuzdev/fuz_ui/commit/ed62421))
+- fix: `intersect` reports the newest of several changes delivered together, stays off after `count` is reached or `disconnect` is called until its `count` or `options` change or it's disabled and enabled again, calls `ondisconnect` when its params turn nullish, and follows a new `root` of the same element class ([ed62421](https://github.com/fuzdev/fuz_ui/commit/ed62421))
+- fix: `PopoverButton` keeps the `position`, `align`, or `disabled` its `popover`'s owner sets later, where a change to another of its props used to reset it. A prop that is set wins over what the owner sets, so the popover of a disabled button can't be enabled ([ed62421](https://github.com/fuzdev/fuz_ui/commit/ed62421))
+- fix: declare `svelte-docinfo` as an optional peer dependency at `>=0.23.0`, so npm reports an older one at install. The API docs components have needed 0.23.0 since 0.244.0, and an app with an older one failed to build with a missing `groupCssCustomProperties` export ([5477128](https://github.com/fuzdev/fuz_ui/commit/5477128))
+
 ## 0.245.0
 
 ### Minor Changes
