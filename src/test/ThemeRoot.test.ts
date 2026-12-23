@@ -197,4 +197,24 @@ describe('ThemeRoot', () => {
 			'saves against the current registry'
 		);
 	});
+
+	test('a new themes array keeps the default theme state', () => {
+		const save_theme = vi.fn();
+		const themes = writable(default_themes);
+		const themes_ref = fromStore(themes);
+		const container = mount_root({
+			save_theme,
+			load_theme: () => ledger_theme,
+			// a second load differs, so a state made again would show
+			load_contrast: vi.fn(() => 'default').mockReturnValueOnce('high'),
+			get themes() {
+				return themes_ref.current;
+			}
+		});
+		assert.include(get_style(container), '--contrast: ');
+		themes.set([...default_themes]);
+		flushSync();
+		assert.include(get_style(container), '--contrast: ', 'the state is the one made on mount');
+		assert.equal(save_theme.mock.calls.length, 0);
+	});
 });

@@ -57,11 +57,15 @@ once, around the whole page.
 		themes = default_themes,
 		resolve_theme,
 		theme_fallback,
-		theme_state = new ThemeState({
-			theme: load_theme(themes, theme_fallback),
-			color_scheme: load_color_scheme(),
-			contrast: load_contrast()
-		}),
+		// `untrack`, because a prop's default reruns when a prop it read changes
+		theme_state = untrack(
+			() =>
+				new ThemeState({
+					theme: load_theme(themes, theme_fallback),
+					color_scheme: load_color_scheme(),
+					contrast: load_contrast()
+				})
+		),
 		children
 	}: {
 		sync_color_scheme?: typeof default_sync_color_scheme;
