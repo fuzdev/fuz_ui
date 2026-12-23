@@ -16,8 +16,8 @@ import TooltipPropsHarness from './TooltipPropsHarness.svelte';
 
 /** The rendered markup without Svelte's hydration comments. */
 const render_tooltip = (props: Record<string, unknown>): string =>
-	render(Tooltip, { props: { tooltip: new TooltipState(), ...props } as any }).body
-		.replace(/<!--.*?-->/g, '')
+	render(Tooltip, { props: { tooltip: new TooltipState(), ...props } as any })
+		.body.replace(/<!--.*?-->/g, '')
 		.trim();
 
 test('renders a hidden tooltip with its text', () => {
