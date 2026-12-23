@@ -416,6 +416,29 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			assert.strictEqual(contextmenu.opened, true);
 		});
 
+		test('lets the native contextmenu through after a longpress that opened nothing', async () => {
+			mounted = mount_contextmenu_root(ContextmenuRootForSafariCompatibility);
+			const { container, contextmenu } = mounted;
+			flushSync();
+
+			// no entries registered
+			const target = document.createElement('div');
+			container.appendChild(target);
+
+			const touchstart = create_touch_event('touchstart', [{ clientX: 100, clientY: 200, target }]);
+			set_event_target(touchstart, target);
+			window.dispatchEvent(touchstart);
+			vi.advanceTimersByTime(CONTEXTMENU_DEFAULT_LONGPRESS_DURATION);
+			await tick();
+			assert.strictEqual(contextmenu.opened, false);
+
+			const ctxmenu = create_contextmenu_event(100, 200);
+			target.dispatchEvent(ctxmenu);
+
+			assert.strictEqual(ctxmenu.defaultPrevented, false);
+			assert.strictEqual(contextmenu.opened, false);
+		});
+
 		test('resets state when native contextmenu opens menu', async () => {
 			mounted = mount_contextmenu_root(ContextmenuRootForSafariCompatibility);
 

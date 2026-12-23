@@ -4,7 +4,7 @@
 import { test, assert, describe, beforeEach, afterEach, vi } from 'vitest';
 import { flushSync } from 'svelte';
 
-import { intersect } from '#lib/intersect.svelte.ts';
+import { intersect, type DisconnectState } from '#lib/intersect.svelte.ts';
 
 // Mock IntersectionObserver
 let observer_callback: IntersectionObserverCallback | null = null;
@@ -45,13 +45,13 @@ class MockIntersectionObserver implements IntersectionObserver {
 }
 
 // Helper to trigger intersection callback
-const trigger_intersection = (isIntersecting: boolean): void => {
+const trigger_intersection = (...batch: Array<boolean>): void => {
 	if (!observer_callback) throw new Error('No observer callback');
-	const entry = {
-		isIntersecting,
-		target: observed_elements[0]
-	} as IntersectionObserverEntry;
-	observer_callback([entry], observer_callback as any);
+	const entries = batch.map(
+		(isIntersecting) =>
+			({ isIntersecting, target: observed_elements[0] }) as IntersectionObserverEntry
+	);
+	observer_callback(entries, observer_callback as any);
 };
 
 // Install mock globally
@@ -131,6 +131,19 @@ describe('intersect', () => {
 				// Leave again
 				trigger_intersection(false);
 				assert.strictEqual(callback.mock.calls[3]![0].intersections, 2);
+			});
+		});
+
+		test('changes delivered together report the last one', () => {
+			effect_cleanup = $effect.root(() => {
+				const callback = vi.fn();
+				cleanup = intersect(() => callback)(el);
+				flushSync();
+
+				trigger_intersection(true, false);
+
+				assert.strictEqual(callback.mock.calls.length, 1);
+				assert.strictEqual(callback.mock.calls[0]![0].intersecting, false);
 			});
 		});
 
@@ -258,6 +271,34 @@ describe('intersect', () => {
 			});
 		});
 
+		test('a rerun after the count is reached does not start over', () => {
+			effect_cleanup = $effect.root(() => {
+				let version = $state(1);
+				let count = $state(1);
+				const callback = vi.fn();
+				cleanup = intersect(() => ({
+					onintersect: version ? callback : undefined,
+					count,
+					options: { threshold: 0.5 }
+				}))(el);
+				flushSync();
+
+				trigger_intersection(true);
+				trigger_intersection(false);
+				assert.strictEqual(observer_callback, null);
+
+				version = 2;
+				flushSync();
+				assert.strictEqual(observer_callback, null, 'nothing about the observing changed');
+
+				count = 2;
+				flushSync();
+				assert.ok(observer_callback, 'a new count starts over');
+				trigger_intersection(true);
+				assert.strictEqual(callback.mock.lastCall![0].intersections, 0);
+			});
+		});
+
 		test('negative count never disconnects', () => {
 			effect_cleanup = $effect.root(() => {
 				const callback = vi.fn();
@@ -323,6 +364,34 @@ describe('intersect', () => {
 				flushSync();
 
 				assert.strictEqual(disconnected, true, 'observer should be disconnected');
+			});
+		});
+
+		test('changing to null calls ondisconnect, whose reads are not tracked', () => {
+			effect_cleanup = $effect.root(() => {
+				let enabled = $state(true);
+				let read_on_disconnect = $state(0);
+				const ondisconnect = vi.fn((_state: DisconnectState) => read_on_disconnect);
+				const get_params = vi.fn(() => (enabled ? { ondisconnect } : null));
+				cleanup = intersect(get_params)(el);
+				flushSync();
+				trigger_intersection(true);
+
+				enabled = false;
+				flushSync();
+				assert.strictEqual(ondisconnect.mock.calls.length, 1);
+				assert.deepInclude(ondisconnect.mock.calls[0]![0], {
+					intersecting: true,
+					intersections: 1
+				});
+
+				const runs = get_params.mock.calls.length;
+				read_on_disconnect++;
+				flushSync();
+				assert.strictEqual(get_params.mock.calls.length, runs);
+
+				cleanup!();
+				assert.strictEqual(ondisconnect.mock.calls.length, 1, 'once');
 			});
 		});
 
@@ -455,6 +524,21 @@ describe('intersect', () => {
 			});
 		});
 
+		test('changing the root to another element of the same class recreates observer', () => {
+			effect_cleanup = $effect.root(() => {
+				const root_a = document.createElement('div');
+				const root_b = document.createElement('div');
+				let root = $state.raw(root_a);
+				cleanup = intersect(() => ({ options: { root } }))(el);
+				flushSync();
+				assert.strictEqual(observer_options?.root, root_a);
+
+				root = root_b;
+				flushSync();
+				assert.strictEqual(observer_options?.root, root_b);
+			});
+		});
+
 		test('changing options resets intersections count', () => {
 			effect_cleanup = $effect.root(() => {
 				let threshold = $state(0.5);
@@ -578,6 +662,60 @@ describe('intersect', () => {
 	});
 
 	describe('edge cases', () => {
+		test('a rerun after disconnect does not start over, until it is disabled between', () => {
+			effect_cleanup = $effect.root(() => {
+				let version = $state(1);
+				const callback = vi.fn(({ disconnect }) => disconnect());
+				cleanup = intersect(() => (version === 3 ? null : callback))(el);
+				flushSync();
+				trigger_intersection(true);
+				assert.strictEqual(observer_callback, null);
+
+				version = 2;
+				flushSync();
+				assert.strictEqual(observer_callback, null);
+
+				version = 3;
+				flushSync();
+				version = 4;
+				flushSync();
+				assert.ok(observer_callback);
+			});
+		});
+
+		test('new options start over after a disconnect', () => {
+			effect_cleanup = $effect.root(() => {
+				let threshold = $state(0.5);
+				const callback = vi.fn(({ disconnect }) => disconnect());
+				cleanup = intersect(() => ({ onintersect: callback, options: { threshold } }))(el);
+				flushSync();
+				trigger_intersection(true);
+				assert.strictEqual(observer_callback, null);
+
+				threshold = 0.8;
+				flushSync();
+				assert.ok(observer_callback);
+			});
+		});
+
+		test('a count of 0 between starts over after a disconnect', () => {
+			effect_cleanup = $effect.root(() => {
+				let version = $state(1);
+				const callback = vi.fn(({ disconnect }) => disconnect());
+				cleanup = intersect(() => (version === 2 ? { count: 0 } : callback))(el);
+				flushSync();
+				trigger_intersection(true);
+
+				version = 2;
+				flushSync();
+				assert.strictEqual(observer_callback, null);
+
+				version = 3;
+				flushSync();
+				assert.ok(observer_callback);
+			});
+		});
+
 		test('changing count does not recreate observer', () => {
 			effect_cleanup = $effect.root(() => {
 				let count = $state(2);

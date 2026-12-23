@@ -2,11 +2,16 @@
  * @vitest-environment jsdom
  */
 import { describe, test, assert, vi, afterEach } from 'vitest';
-import { flushSync } from 'svelte';
+import { createRawSnippet, flushSync } from 'svelte';
 
 import './dialog_test_helpers.ts'; // polyfills `<dialog>` modal methods for jsdom
 import Dialog from '#lib/Dialog.svelte';
-import { mount_component, unmount_component, create_mouse_event } from './test_helpers.ts';
+import {
+	mount_component,
+	unmount_component,
+	create_keyboard_event,
+	create_mouse_event
+} from './test_helpers.ts';
 
 let mounted: { instance: any; container: HTMLElement } | null = null;
 
@@ -15,6 +20,7 @@ afterEach(async () => {
 		await unmount_component(mounted.instance, mounted.container);
 		mounted = null;
 	}
+	vi.restoreAllMocks();
 });
 
 // an empty no-op children snippet, matching the contextmenu test pattern
@@ -26,6 +32,14 @@ const mount_dialog = (props: Record<string, any> = {}): HTMLDialogElement => {
 	const dialog = mounted.container.querySelector('dialog');
 	assert(dialog instanceof HTMLDialogElement);
 	return dialog;
+};
+
+/** Presses Escape in the dialog, returning whether its default was prevented. */
+const press_escape = (dialog: HTMLDialogElement): boolean => {
+	const event = create_keyboard_event('Escape');
+	dialog.dispatchEvent(event);
+	flushSync();
+	return event.defaultPrevented;
 };
 
 describe('Dialog', () => {
@@ -82,5 +96,165 @@ describe('Dialog', () => {
 		wrapper.dispatchEvent(create_mouse_event('mousedown'));
 		flushSync();
 		assert.equal(onclose.mock.calls.length, 0);
+	});
+
+	test('a press outside closes a dialog rendered inside a match of `content_selector`', () => {
+		const onclose = vi.fn();
+		mount_dialog({ onclose });
+		mounted!.container.className = 'pane';
+		const wrapper = mounted!.container.querySelector('.dialog-wrapper');
+		assert(wrapper instanceof HTMLElement);
+		wrapper.dispatchEvent(create_mouse_event('mousedown'));
+		flushSync();
+		assert.equal(onclose.mock.calls.length, 1);
+	});
+
+	test('a press inside a match of `content_selector` in `children` does not close', () => {
+		const onclose = vi.fn();
+		const children = createRawSnippet(() => ({
+			render: () => '<div class="pane"><p>content</p></div>'
+		}));
+		const dialog = mount_dialog({ onclose, children });
+		dialog.querySelector('p')!.dispatchEvent(create_mouse_event('mousedown'));
+		flushSync();
+		assert.equal(onclose.mock.calls.length, 0);
+	});
+
+	test('a close by the browser calls onclose once, without onbeforeclose', () => {
+		const onclose = vi.fn();
+		const onbeforeclose = vi.fn(() => false);
+		const dialog = mount_dialog({ onclose, onbeforeclose });
+		// what the submit of a `<form method="dialog">` does
+		dialog.close();
+		assert.equal(onclose.mock.calls.length, 1);
+		assert.equal(onbeforeclose.mock.calls.length, 0);
+	});
+
+	test('unmounting closes without calling onclose', async () => {
+		const onclose = vi.fn();
+		const dialog = mount_dialog({ onclose });
+		await unmount_component(mounted!.instance, mounted!.container);
+		mounted = null;
+		assert(!dialog.open);
+		assert.equal(onclose.mock.calls.length, 0);
+	});
+
+	test('a cancel that bubbles from the content, like a file picker’s, does not close', () => {
+		const onclose = vi.fn();
+		const children = createRawSnippet(() => ({ render: () => '<input type="file" />' }));
+		const dialog = mount_dialog({ onclose, children });
+		dialog.querySelector('input')!.dispatchEvent(new Event('cancel', { bubbles: true }));
+		flushSync();
+		assert.equal(onclose.mock.calls.length, 0);
+		assert(dialog.open);
+	});
+
+	// past a browser's limit of refusals, the `cancel` that follows the key can't be canceled
+	test('onbeforeclose vetoes Escape on the key itself, every time', () => {
+		const onclose = vi.fn();
+		const onbeforeclose = vi.fn(() => false);
+		const dialog = mount_dialog({ onclose, onbeforeclose });
+		assert(press_escape(dialog));
+		assert(press_escape(dialog));
+		assert.equal(onbeforeclose.mock.calls.length, 2);
+		assert.equal(onclose.mock.calls.length, 0);
+		assert(dialog.open);
+	});
+
+	test('Escape allowed by onbeforeclose closes, asking once', () => {
+		const onclose = vi.fn();
+		const onbeforeclose = vi.fn();
+		const dialog = mount_dialog({ onclose, onbeforeclose });
+		assert(press_escape(dialog));
+		assert.equal(onbeforeclose.mock.calls.length, 1);
+		assert.equal(onclose.mock.calls.length, 1);
+		assert(!dialog.open);
+	});
+
+	test('Escape without onbeforeclose is left to the browser', () => {
+		const onclose = vi.fn();
+		const dialog = mount_dialog({ onclose });
+		assert(!press_escape(dialog));
+		assert.equal(onclose.mock.calls.length, 0);
+	});
+
+	test('an Escape that the content prevented is left alone', () => {
+		const onbeforeclose = vi.fn(() => false);
+		const dialog = mount_dialog({ onbeforeclose });
+		dialog.firstElementChild!.addEventListener('keydown', (e) => e.preventDefault());
+		dialog.firstElementChild!.dispatchEvent(create_keyboard_event('Escape'));
+		assert.equal(onbeforeclose.mock.calls.length, 0);
+	});
+
+	test('Escape is left to a layer opened over the dialog', () => {
+		const onbeforeclose = vi.fn(() => false);
+		const dialog = mount_dialog({ onbeforeclose });
+		// jsdom never matches `:modal`, so this names the open layers
+		const over = document.createElement('dialog');
+		const query = vi.spyOn(document, 'querySelectorAll').mockReturnValue([dialog, over] as any);
+		assert(!press_escape(dialog));
+		assert.equal(onbeforeclose.mock.calls.length, 0);
+		query.mockReturnValue([dialog] as any);
+		assert(press_escape(dialog));
+		assert.equal(onbeforeclose.mock.calls.length, 1);
+	});
+
+	test('Escape is not left to a layer the dialog opened over', () => {
+		// jsdom never matches `:modal`, so this names the open layers
+		const below = document.createElement('dialog');
+		const query = vi.spyOn(document, 'querySelectorAll').mockReturnValue([below] as any);
+		const onbeforeclose = vi.fn(() => false);
+		const dialog = mount_dialog({ onbeforeclose });
+		query.mockReturnValue([below, dialog] as any);
+		assert(press_escape(dialog));
+		assert.equal(onbeforeclose.mock.calls.length, 1);
+	});
+
+	test.each(['any', 'closerequest'])(
+		'Escape is left to a non-modal dialog with closedby="%s" opened over the dialog',
+		(closedby) => {
+			const onbeforeclose = vi.fn(() => false);
+			const children = createRawSnippet(() => ({
+				render: () => `<dialog closedby="${closedby}"></dialog>`
+			}));
+			const dialog = mount_dialog({ onbeforeclose, children });
+			const inner = dialog.querySelector('dialog')!;
+			assert(press_escape(dialog), 'closed, it takes nothing');
+			inner.show();
+			assert(!press_escape(dialog));
+			assert.equal(onbeforeclose.mock.calls.length, 1);
+		}
+	);
+
+	test('Escape is left to a layer in a shadow root that has the focus', () => {
+		const onbeforeclose = vi.fn(() => false);
+		const dialog = mount_dialog({ onbeforeclose });
+		const host = dialog.appendChild(document.createElement('div'));
+		const inner = document.createElement('dialog');
+		inner.setAttribute('closedby', 'any');
+		host.attachShadow({ mode: 'open' }).append(inner);
+		inner.show();
+		const event = create_keyboard_event('Escape', { composed: true });
+		inner.dispatchEvent(event);
+		assert(!event.defaultPrevented);
+		assert.equal(onbeforeclose.mock.calls.length, 0);
+	});
+
+	test('an Escape that cancels an IME composition does not close', () => {
+		const onbeforeclose = vi.fn();
+		const dialog = mount_dialog({ onbeforeclose });
+		const event = create_keyboard_event('Escape', { isComposing: true });
+		dialog.dispatchEvent(event);
+		assert(!event.defaultPrevented);
+		assert.equal(onbeforeclose.mock.calls.length, 0);
+	});
+
+	test('closedby="none" keeps Escape from closing', () => {
+		const onbeforeclose = vi.fn();
+		const dialog = mount_dialog({ onbeforeclose, closedby: 'none' });
+		// jsdom has no `closedBy`
+		Object.defineProperty(dialog, 'closedBy', { value: 'none' });
+		assert(!press_escape(dialog));
+		assert.equal(onbeforeclose.mock.calls.length, 0);
 	});
 });

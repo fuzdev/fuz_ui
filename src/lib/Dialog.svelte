@@ -15,6 +15,7 @@ The dialog fills the viewport and scrolls, and its content surface is yours. Put
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
+	import { on } from 'svelte/events';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { swallow } from '@fuzdev/fuz_util/dom.ts';
 
@@ -55,24 +56,24 @@ The dialog fills the viewport and scrolls, and its content surface is yours. Put
 		 * a match doesn't dismiss the dialog. With no match, a press anywhere does, so match
 		 * your surface's outermost element. `DialogContent` registers its own surface and needs
 		 * none.
-		 *
-		 * An ancestor of the dialog that matches counts too: with the default, a press outside
-		 * doesn't dismiss a `Dialog` rendered inside a `.pane`.
 		 * @default '.pane'
 		 */
 		content_selector?: string;
 		/**
 		 * Called before a close by Escape, a press outside, or `DialogContext.close`. Return
-		 * `false` to keep the dialog open, like to confirm discarding unsaved changes. A second
-		 * Escape with no click or key press between closes it anyway, without calling `onclose`.
+		 * `false` to keep the dialog open, like to confirm discarding unsaved changes.
+		 *
+		 * The browser limits how often a page can refuse a close request that comes some other
+		 * way, like Android's back gesture, or an Escape whose propagation the content stopped.
+		 * Past that the dialog closes anyway, and `onclose` is called.
 		 */
 		onbeforeclose?: () => boolean | void;
 		/**
 		 * Called when Escape, a press outside, or `DialogContext.close` closes the dialog. Sync
 		 * your own state here: `onclose={() => (opened = false)}`.
 		 *
-		 * A close by the browser itself, like the submit of a `<form method="dialog">`, doesn't
-		 * call it, which leaves `show` at `true` over a closed dialog.
+		 * A close by the browser itself, like the submit of a `<form method="dialog">`, calls it
+		 * too, without `onbeforeclose`.
 		 */
 		onclose?: () => void;
 		children: Snippet<[dialog: DialogContext]>;
@@ -118,20 +119,64 @@ The dialog fills the viewport and scrolls, and its content surface is yours. Put
 	const context: DialogContext = { close, register_surface };
 	dialog_context.set(context);
 
+	// What takes Escape ahead of a dialog it opened over: a modal, a non-modal dialog whose
+	// `closedby` lets Escape close it, a popover that isn't `manual`, and a `<select>`'s
+	// picker. In `:is()` so a browser that lacks one of the selectors skips it instead of
+	// throwing.
+	const escape_layer_selector =
+		':is(:modal, dialog[open]:is([closedby="any" i], [closedby="closerequest" i]), [popover]:not([popover="manual" i]):popover-open, select:open)';
+
 	const setup_dialog = (el: HTMLDialogElement) => {
 		dialog_el = el;
 		closing = false;
 		// Esc (and any platform close request) fires `cancel`. We swallow it and
 		// close the dialog ourselves (above, while connected) so focus is restored,
-		// and so the consumer's state stays in sync and we unmount.
+		// and so the consumer's state stays in sync and we unmount. A file input in the
+		// content fires a `cancel` that bubbles here when its picker is canceled.
 		const oncancel = (e: Event) => {
+			if (e.target !== el) return;
 			swallow(e);
 			request_close();
 		};
+		// The browser closed it, as for a `<form method="dialog">` or a `cancel` it didn't let us
+		// refuse. Our own closes have set `closing`.
+		const onclose_native = (e: Event) => {
+			if (e.target !== el || closing) return;
+			closing = true;
+			onclose?.();
+		};
+		const layers_below = new Set(document.querySelectorAll(escape_layer_selector));
+		// A veto takes the key itself, since the browser makes `cancel` non-cancelable once the
+		// page has refused too often. Without `onbeforeclose` Escape stays the browser's, which
+		// in Chromium clears a search field first. It listens on the window so the content can
+		// prevent the key before it.
+		const onkeydown = (e: KeyboardEvent) => {
+			if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || !onbeforeclose) return;
+			if (el.closedBy === 'none') return;
+			for (const layer of document.querySelectorAll(escape_layer_selector)) {
+				if (layer !== el && !layers_below.has(layer)) return;
+			}
+			// one in an open shadow root, which the query misses, shows in the path when it has the focus
+			const path = e.composedPath();
+			const inner = path.slice(0, path.indexOf(el));
+			if (
+				inner.some(
+					(t) => t instanceof Element && !layers_below.has(t) && t.matches(escape_layer_selector)
+				)
+			) {
+				return;
+			}
+			e.preventDefault();
+			request_close();
+		};
 		el.addEventListener('cancel', oncancel);
+		el.addEventListener('close', onclose_native);
+		const off_keydown = on(window, 'keydown', onkeydown);
 		if (!el.open) el.showModal();
 		return () => {
 			el.removeEventListener('cancel', oncancel);
+			el.removeEventListener('close', onclose_native);
+			off_keydown();
 			dialog_el = undefined;
 			// fallback for programmatic unmount (e.g. `show` set false directly)
 			if (el.open) el.close();
@@ -156,7 +201,8 @@ The dialog fills the viewport and scrolls, and its content surface is yours. Put
 					if (surface.contains(target)) return;
 				}
 				// fallback for surfaces rendered in `children`: match `content_selector`
-				if (content_selector && target.closest(content_selector)) return;
+				// inside the dialog, not around it
+				if (content_selector && dialog_el?.contains(target.closest(content_selector))) return;
 				close(e);
 			}}
 		>

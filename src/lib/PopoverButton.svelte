@@ -65,9 +65,10 @@ button, and content that can outgrow the viewport takes a `max-height` (see
 		...rest
 	}: OmitStrict<SvelteHTMLElements['button'], 'children' | 'onclick' | 'popover'> & {
 		/**
-		 * A `Popover` you own, to show, hide, or read it from outside. Read once, at creation,
-		 * its settings included. A `position` or `align` here overrides its own, and `disabled`
-		 * on either disables it. Takes the place of the button's HTML `popover` attribute.
+		 * A `Popover` you own, to show, hide, or read it from outside. Read once, at creation.
+		 * A `position` or `align` here overrides its own while set, and `disabled` here
+		 * disables it whatever its own. A setting you write on it that equals its prop is lost
+		 * when the prop is unset. Takes the place of the button's HTML `popover` attribute.
 		 */
 		popover?: Popover | undefined;
 		/**
@@ -105,20 +106,30 @@ button, and content that can outgrow the viewport takes a `max-height` (see
 	// svelte-ignore state_referenced_locally
 	const popover = popover_prop ?? new Popover();
 
-	// the popover's own settings, which an unset prop falls back to
-	const defaults = {
-		position: popover.position,
-		align: popover.align,
-		disabled: popover.disabled
+	/**
+	 * Keeps one of the popover's settings at its prop while the prop is set, and at the
+	 * popover's own otherwise. It reads the setting too, so it puts the prop back after the
+	 * owner writes. A value that isn't the one written here is the owner's.
+	 */
+	const sync_setting = <K extends 'position' | 'align' | 'disabled'>(
+		key: K,
+		get_prop: () => Popover[K] | undefined
+	): void => {
+		let own: Popover[K];
+		let written: Popover[K] | undefined;
+		$effect.pre(() => {
+			const value = get_prop();
+			const current = popover[key];
+			if (current !== written) own = current;
+			written = value;
+			popover[key] = value ?? own;
+		});
 	};
 
-	// the props reach the popover here
-	$effect.pre(() => {
-		popover.position = position ?? defaults.position;
-		popover.align = align ?? defaults.align;
-		// a disabled button can't open it, and closes it if open
-		popover.disabled = !!rest.disabled || defaults.disabled;
-	});
+	sync_setting('position', () => position);
+	sync_setting('align', () => align);
+	// a disabled button can't open it, and closes it if open
+	sync_setting('disabled', () => rest.disabled || undefined);
 </script>
 
 {#if button}

@@ -52,7 +52,15 @@
 	};
 
 	const text = $derived(print_url(href));
-	const external = $derived(!(text[0] === '.' || (text[0] === '/' && text[1] !== '/')));
+
+	/** Whether `href` leads to another origin, `false` for a scheme without one like `mailto:`. */
+	const is_external = (href: string): boolean => {
+		if (!URL.canParse(href, location.href)) return false;
+		const { origin } = new URL(href, location.href);
+		return origin !== 'null' && origin !== location.origin;
+	};
+
+	const external = $derived(is_external(href));
 	const rel = $derived(external ? external_rel : undefined);
 
 	const current_page = $derived(href_is_current_page(href, page.url));

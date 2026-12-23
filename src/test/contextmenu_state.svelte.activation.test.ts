@@ -460,6 +460,61 @@ describe('ContextmenuState - Activation', () => {
 			assert.strictEqual(contextmenu.error, '');
 		});
 
+		test('a synchronous retry that succeeds clears the failure', () => {
+			let ok = false;
+			const entry = add_test_entry(contextmenu.root_menu, () =>
+				ok ? { ok: true, close: false } : { ok: false, message: 'failed' }
+			);
+
+			contextmenu.open([], 0, 0);
+			void contextmenu.activate(entry);
+			assert.isTrue(entry.failed);
+			assert.strictEqual(contextmenu.error, 'failed');
+
+			ok = true;
+			assert.strictEqual(contextmenu.activate(entry), true);
+			assert.isFalse(entry.failed);
+			assert.strictEqual(entry.error_message, null);
+			assert.strictEqual(contextmenu.error, undefined);
+			assert.strictEqual(contextmenu.opened, true);
+		});
+
+		test('an asynchronous retry clears the menu’s error as it starts', async () => {
+			let ok = false;
+			const entry = add_test_entry(contextmenu.root_menu, async () =>
+				ok ? { ok: true, close: false } : { ok: false, message: 'failed' }
+			);
+
+			contextmenu.open([], 0, 0);
+			await contextmenu.activate(entry);
+			assert.strictEqual(contextmenu.error, 'failed');
+
+			ok = true;
+			const retry = contextmenu.activate(entry);
+			assert.strictEqual(contextmenu.error, undefined);
+			await retry;
+			assert.strictEqual(contextmenu.error, undefined);
+		});
+
+		test('a synchronous run drops an earlier one still pending', async () => {
+			let resolve!: (result: { ok: false; message: string }) => void;
+			const pending = new Promise<{ ok: false; message: string }>((r) => (resolve = r));
+			let runs = 0;
+			const entry = add_test_entry(contextmenu.root_menu, () =>
+				runs++ ? { ok: true, close: false } : pending
+			);
+
+			contextmenu.open([], 0, 0);
+			const first = contextmenu.activate(entry);
+			assert.strictEqual(contextmenu.activate(entry), true);
+			assert.isFalse(entry.pending);
+
+			resolve({ ok: false, message: 'late' });
+			assert.strictEqual(await first, undefined);
+			assert.isFalse(entry.failed);
+			assert.strictEqual(contextmenu.error, undefined);
+		});
+
 		test('activate() marks a sync {ok: false} without message failed with no message', () => {
 			const entry = new EntryState(contextmenu.root_menu, () => () => {
 				return { ok: false };

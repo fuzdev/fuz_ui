@@ -199,6 +199,28 @@ describe('contextmenu_open copy-text entry', () => {
 		assert.strictEqual(contextmenu.opened, false);
 	});
 
+	test('adds no copy-text entry to an empty registration', () => {
+		const el = document.createElement('div');
+		root.appendChild(el);
+		const cleanup = contextmenu_attachment([])(el);
+		stub_selection('selected text');
+
+		assert.strictEqual(contextmenu_open(el, 0, 0, contextmenu), false);
+		assert.strictEqual(contextmenu.opened, false);
+
+		cleanup?.();
+	});
+
+	test('adds no copy-text entry when the options drop every other one', () => {
+		const anchor = document.createElement('a');
+		anchor.href = '/somewhere';
+		root.appendChild(anchor);
+		stub_selection('selected text');
+
+		assert.strictEqual(contextmenu_open(anchor, 0, 0, contextmenu, { link_enabled: false }), false);
+		assert.strictEqual(contextmenu.opened, false);
+	});
+
 	test('text_enabled: false drops the copy-text entry', () => {
 		const el = document.createElement('div');
 		root.appendChild(el);

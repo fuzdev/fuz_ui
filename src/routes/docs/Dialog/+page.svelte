@@ -203,8 +203,7 @@
 		<TomeSectionHeader text="Guarding close" />
 		<p>
 			To intercept closing, pass <code>onbeforeclose</code> and return <code>false</code> to keep
-			the dialog open, which is useful for confirming unsaved changes. A second <kbd>Escape</kbd>
-			with no click or key press between closes it anyway. Closing programmatically via
+			the dialog open, which is useful for confirming unsaved changes. Closing programmatically via
 			<code>show={'{false}'}</code> bypasses it:
 		</p>
 		<button

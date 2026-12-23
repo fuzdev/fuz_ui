@@ -97,6 +97,17 @@ describe('ContextmenuState - Lifecycle', () => {
 			resolve({ ok: true });
 		});
 
+		test('close clears the error', () => {
+			const entry = add_test_entry(contextmenu.root_menu, () => ({ ok: false, message: 'failed' }));
+
+			contextmenu.open([], 0, 0);
+			void contextmenu.activate(entry);
+			assert.strictEqual(contextmenu.error, 'failed');
+
+			contextmenu.close();
+			assert.strictEqual(contextmenu.error, undefined);
+		});
+
 		test('close does nothing when already closed', () => {
 			assert.strictEqual(contextmenu.opened, false);
 			contextmenu.close(); // Should not throw
@@ -172,6 +183,35 @@ describe('ContextmenuState - Lifecycle', () => {
 
 			// Old params should be replaced
 			assert.notStrictEqual(contextmenu.params, params1);
+		});
+
+		test('reopening while open drops a pending run of the replaced menu', async () => {
+			let resolve!: () => void;
+			let reject!: (error: Error) => void;
+			const resolved = add_test_entry(
+				contextmenu.root_menu,
+				() => new Promise<void>((r) => (resolve = r))
+			);
+			const rejected = add_test_entry(
+				contextmenu.root_menu,
+				() => new Promise<void>((_, r) => (reject = r))
+			);
+
+			contextmenu.open([], 0, 0);
+			const resolved_run = contextmenu.activate(resolved);
+			const rejected_run = contextmenu.activate(rejected);
+
+			contextmenu.open([], 10, 10);
+			// the replaced menu's entries unregister as it unmounts
+			contextmenu.root_menu.remove_item(resolved);
+			contextmenu.root_menu.remove_item(rejected);
+
+			resolve();
+			reject(new Error('late'));
+			assert.strictEqual(await resolved_run, undefined);
+			assert.strictEqual(await rejected_run, undefined);
+			assert.strictEqual(contextmenu.opened, true);
+			assert.strictEqual(contextmenu.error, undefined);
 		});
 
 		test("opening doesn't leak old state", () => {

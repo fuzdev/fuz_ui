@@ -5,7 +5,8 @@ A contextmenu entry that copies text to the clipboard, labeled with a preview of
 copies.
 
 Without `load_content`, the click writes `content` with no await before the write, so the
-browser still sees the click's user activation.
+browser still sees the click's user activation. A write the browser refuses is logged, keeps
+the menu open, and marks the entry failed.
 -->
 <script lang="ts">
 	import type { ComponentProps, Snippet } from 'svelte';
@@ -74,19 +75,26 @@ browser still sees the click's user activation.
 	 */
 	let loaded: string | null = null;
 
-	/** The browser's own error, which the entry shows nowhere: at most it asks to copy again. */
+	/** The browser's own error, which the entry shows nowhere, only that the copy failed. */
 	const log_copy_error = (error: unknown): void => {
 		console.error('failed to copy text: ', error); // eslint-disable-line no-console
 	};
 
 	/** Writes `c` with no await before the write. */
-	const write = (c: string, onwritten?: () => void): Promise<ContextmenuActivateResult> | void => {
+	const write = (
+		c: string,
+		onwritten?: () => void
+	): ContextmenuActivateResult | Promise<ContextmenuActivateResult> => {
+		const onerror = (error: unknown): ContextmenuActivateResult => {
+			log_copy_error(error);
+			return { ok: false };
+		};
 		try {
 			return navigator.clipboard.writeText(c).then(() => {
 				onwritten?.();
-			}, log_copy_error);
+			}, onerror);
 		} catch (error) {
-			log_copy_error(error);
+			return onerror(error); // there's no `clipboard` on an insecure origin
 		}
 	};
 

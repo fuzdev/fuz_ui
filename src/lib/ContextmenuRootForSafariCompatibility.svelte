@@ -171,20 +171,16 @@ browsers block its haptic feedback (`navigator.vibrate()`), which runs from the 
 
 		if (longpress_timeout !== null) reset_longpress_timeout();
 		longpress_timeout = setTimeout(() => {
-			longpress_opened = true;
 			remove_contextmenu_pending_class(); // Tracking complete, menu opening
-			if (
-				contextmenu_open(
-					target,
-					touch_x + open_offset_x,
-					touch_y + open_offset_y,
-					contextmenu,
-					open_options
-				)
-			) {
-				// guard the release of this gesture from interacting with the menu
-				open_guard.opened();
-			}
+			longpress_opened = contextmenu_open(
+				target,
+				touch_x + open_offset_x,
+				touch_y + open_offset_y,
+				contextmenu,
+				open_options
+			);
+			// guard the release of this gesture from interacting with the menu
+			if (longpress_opened) open_guard.opened();
 		}, longpress_duration);
 	};
 

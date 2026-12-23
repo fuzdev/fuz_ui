@@ -112,4 +112,39 @@ describe('ContextmenuCopyEntry', () => {
 		assert.equal(load_content.mock.calls.length, 1, 'the second click does not load again');
 		assert.deepEqual(write_text.mock.calls, [['loaded text'], ['loaded text']]);
 	});
+
+	test('a refused write shows a failure on the entry, and the next click clears it', async () => {
+		write_text.mockImplementationOnce(() => Promise.reject(new Error('not allowed')));
+		const entry = mount_copy({ content: 'hello' });
+
+		await click_entry(entry);
+		assert.equal(entry.title, 'Error');
+
+		await click_entry(entry);
+		assert.equal(entry.title, '');
+		assert.deepEqual(write_text.mock.calls, [['hello'], ['hello']]);
+	});
+
+	test('a browser with no clipboard, as on an insecure origin, shows a failure', async () => {
+		delete (navigator as any).clipboard;
+		const entry = mount_copy({ content: 'hello' });
+		await click_entry(entry);
+		assert.equal(entry.title, 'Error');
+	});
+
+	test('a loaded text whose second write is refused too is kept for the next click', async () => {
+		const load_content = vi.fn(() => Promise.resolve('loaded text'));
+		const refuse = () => Promise.reject(new Error('not allowed'));
+		write_text.mockImplementationOnce(refuse).mockImplementationOnce(refuse);
+		const entry = mount_copy({ content: 'stale', load_content });
+
+		await click_entry(entry);
+		await click_entry(entry);
+		assert.equal(entry.title, 'Error');
+
+		await click_entry(entry);
+		assert.equal(entry.title, '');
+		assert.equal(load_content.mock.calls.length, 1);
+		assert.equal(write_text.mock.calls.length, 3);
+	});
 });

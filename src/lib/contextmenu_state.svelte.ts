@@ -44,10 +44,7 @@ export class EntryState {
 
 	selected: boolean = $state.raw(false);
 	pending: boolean = $state.raw(false);
-	/**
-	 * Whether the last activation failed. A synchronous retry that succeeds with
-	 * `close: false` doesn't clear it.
-	 */
+	/** Whether the last activation failed. */
 	failed: boolean = $state.raw(false);
 	/** The last failure's own message, or `null` when it carried none or an empty one. */
 	error_message: string | null = $state.raw(null);
@@ -152,6 +149,7 @@ export class ContextmenuState {
 	x: number = $state.raw(0);
 	y: number = $state.raw(0);
 	params: ReadonlyArray<ContextmenuParams> = $state.raw([]);
+	/** The last failed run's message, until an entry runs again or the menu opens or closes. */
 	error: string | undefined = $state.raw();
 
 	/**
@@ -220,6 +218,7 @@ export class ContextmenuState {
 		this.reset_items(this.root_menu.items);
 		this.#clear_selections();
 		this.opened = false;
+		this.error = undefined;
 		this.target = undefined;
 	}
 
@@ -279,9 +278,9 @@ export class ContextmenuState {
 	 * Activates `item`: expands a submenu, or runs an entry.
 	 *
 	 * @returns for an async run, a promise of its result that never rejects. It resolves to
-	 * `undefined` when the run rejects, or when the menu closes or the entry runs again first.
-	 * Otherwise `false` when the entry was disabled or failed (a throw or `{ok: false}`), else
-	 * `true`
+	 * `undefined` when the run rejects, or when the entry runs again or the menu closes or
+	 * reopens first. Otherwise `false` when the entry was disabled or failed (a throw or
+	 * `{ok: false}`), else `true`
 	 */
 	activate(item: ItemState): boolean | Promise<ContextmenuActivateResult> {
 		if (item.is_menu) {
@@ -292,6 +291,11 @@ export class ContextmenuState {
 			return true;
 		}
 		if (item.disabled()) return false;
+		// clears the last run's failure, and drops the run if it's still pending
+		this.reset_items([item]);
+		this.error = undefined;
+		// each opening has its own `params`, so a reopened menu isn't the one this runs in
+		const { params } = this;
 		let returned;
 		try {
 			returned = item.run()();
@@ -302,17 +306,16 @@ export class ContextmenuState {
 		}
 		if (is_promise(returned)) {
 			item.pending = true;
-			item.failed = false;
-			item.error_message = null;
+			const is_stale = (): boolean => promise !== item.promise || params !== this.params;
 			const promise = (item.promise = returned
 				.then(
 					(result) => {
-						if (promise !== item.promise) return;
+						if (is_stale()) return;
 						this.#handle_result(item, result);
 						return result;
 					},
 					(err) => {
-						if (promise !== item.promise) return;
+						if (is_stale()) return;
 						this.#handle_error(item, to_error_message(err));
 					}
 				)
@@ -524,6 +527,21 @@ export const contextmenu_open = (
 	// No-op if empty
 	if (!params?.length) return false;
 
+	// after the filter, so "copy text" never opens a menu alone
+	const text = text_enabled && window.getSelection()?.toString();
+	if (text) {
+		params.unshift({
+			snippet: 'text',
+			props: {
+				content: 'copy text',
+				icon: icon_copy,
+				run: async () => {
+					await navigator.clipboard.writeText(text);
+				}
+			}
+		});
+	}
+
 	contextmenu.open(params, x, y, target);
 
 	// `navigator.vibrate()` works with `ContextmenuRoot` but gets blocked by some browsers
@@ -563,22 +581,6 @@ const contextmenu_query_params = (
 			});
 		}
 		el = el.parentElement;
-	}
-	// add "copy text" entry if anything is selected and we have any other entries
-	if (params) {
-		const text = window.getSelection()?.toString();
-		if (text) {
-			params.unshift({
-				snippet: 'text',
-				props: {
-					content: 'copy text',
-					icon: icon_copy,
-					run: async () => {
-						await navigator.clipboard.writeText(text);
-					}
-				}
-			});
-		}
 	}
 	return params;
 };
