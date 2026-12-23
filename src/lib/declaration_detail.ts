@@ -6,7 +6,8 @@
  *
  * A signature is composed from the structured fields (`parameters`,
  * `returnType`, `genericParams`) instead of the flat `typeSignature`, so each
- * type in it renders through `TypeLink` and links on its own.
+ * type in it renders through `TypeLink` and links on its own. A `defaultValue` that spans
+ * lines is left out of a signature, and `to_default_block` gives it.
  *
  * @module
  */
@@ -29,9 +30,9 @@ import { dedent_continuation_lines } from './helpers.ts';
  * One piece of a rendered signature line. Spacing lives in the token text, so
  * a renderer emits the tokens adjacent with nothing between them.
  *
- * - `keyword` - a TypeScript keyword around the name (`readonly `, `new `, ` extends `)
- * - `name` - the name the line declares, rendered as its heading
- * - `text` - punctuation and parameter names
+ * - `keyword` - a TypeScript keyword with its spaces (`readonly `, `new `, ` extends `)
+ * - `name` - the name the line declares
+ * - `text` - punctuation, and the names of parameters and type parameters
  * - `type` - a type, with its structured tree when the analysis emitted one
  * - `value` - a default's source text
  */
@@ -42,12 +43,6 @@ export type SignatureToken =
 	| { kind: 'type'; type: string; type_info?: TypeJson }
 	| { kind: 'value'; text: string };
 
-/**
- * The callable fields a signature is composed from, shared by function
- * declarations, function members, constructors, and overloads: the
- * parameters, the return type or its predicate (`x is A`), the generics,
- * and a declared `this` parameter.
- */
 export type SignatureCallable = Partial<
 	Pick<
 		OverloadJsonInput,
@@ -92,10 +87,7 @@ const push_type = (tokens: Array<SignatureToken>, type: string, type_info?: Type
 	tokens.push(type_info ? { kind: 'type', type, type_info } : { kind: 'type', type });
 };
 
-/**
- * Leaves out a default that spans lines, which can't sit in a signature line.
- * `to_default_block` gives it to the renderer as a block.
- */
+/** Leaves out a default that spans lines, which can't sit in a signature line. */
 const push_default = (tokens: Array<SignatureToken>, default_value: string | undefined): void => {
 	if (default_value === undefined || default_value.includes('\n')) return;
 	push_text(tokens, ' = ');
@@ -103,10 +95,8 @@ const push_default = (tokens: Array<SignatureToken>, default_value: string | und
 };
 
 /**
- * A default that spans lines, dedented for a block of its own beneath the
- * signature, which carries only single-line defaults.
- *
- * @returns `undefined` for an absent or single-line default
+ * A default that spans lines, dedented for a block beneath the signature. `undefined` for an
+ * absent or single-line one.
  */
 export const to_default_block = (default_value: string | undefined): string | undefined =>
 	default_value?.includes('\n') ? dedent_continuation_lines(default_value) : undefined;
@@ -114,10 +104,9 @@ export const to_default_block = (default_value: string | undefined): string | un
 const IDENTIFIER_MATCHER = /^[\p{ID_Start}_$][\p{ID_Continue}$]*$/u;
 
 /**
- * A member's or prop's name as TypeScript writes it as a key: quoted unless
- * it's an identifier, a number, or a bracketed form (an index signature, a
- * computed name). The source's own quote style isn't in the data, so single
- * quotes.
+ * A member's or prop's name, quoted unless it's an identifier, all digits, or starts with
+ * `[` (an index signature, a computed name). The source's own quote style isn't in the
+ * data, so single quotes.
  */
 const to_key_text = (name: string): string =>
 	IDENTIFIER_MATCHER.test(name) || /^\d+$/.test(name) || name.startsWith('[')
@@ -256,11 +245,7 @@ export const to_parameter_signature_tokens = (param: ParameterJsonInput): Array<
 	return tokens;
 };
 
-/**
- * Whether a type is a bare function type, `(…) => R`, and not a function type
- * inside a union or intersection (`((a: A) => R) | null`), a generic one, or
- * no function at all.
- */
+/** Whether a type is a bare function type: not generic, and not in a union or intersection. */
 const is_bare_function_type = (type: string): boolean => {
 	if (type[0] !== '(') return false;
 	let depth = 0;
@@ -280,8 +265,6 @@ const is_bare_function_type = (type: string): boolean => {
  * `returnType` without losing anything: its flat type is a bare function
  * type. Any other type a callback prop has (a union with a function type, a
  * generic function type, a named function type) stays as written.
- * Composed, each parameter's type links and keeps the alias names the flat
- * string expands.
  */
 export const prop_is_composable = (prop: ComponentPropJsonInput): boolean =>
 	prop.returnType !== undefined && is_bare_function_type(prop.type);
@@ -418,8 +401,7 @@ export const to_parameter_fragment_name = (
 
 /**
  * Whether a parameter says more than a composed signature already shows: a
- * description, a default, or documented properties. One that doesn't gets no
- * row of its own.
+ * description, a default, or documented properties.
  */
 export const parameter_has_detail = (param: ParameterJsonInput): boolean =>
 	!!param.description ||
@@ -438,7 +420,6 @@ const FRAGMENT_PART_MATCHER = /^[^\s.()[\]]+$/;
  * member, prop, or parameter, and `SidebarState.constructor.options` for a parameter of a
  * member.
  *
- * @param declaration_name - the declaration the field belongs to
  * @param path - the field's name, preceded by its owning member's when nested
  * @returns `undefined` when a name has whitespace, a `.`, a bracket, or a paren, like an
  * index signature's `[key: string]`
@@ -451,10 +432,7 @@ export const to_declaration_field_fragment = (
 		? declaration_name + '.' + path.join('.')
 		: undefined;
 
-/**
- * Sorts CSS custom properties by name, in a new array, for the lists of names
- * `DeclarationDetail` renders, which the wire gives in source order.
- */
+/** Sorts CSS custom properties by name, in a new array. */
 export const sort_css_properties_by_name = <T extends ComponentCssPropertyJsonInput>(
 	properties: ReadonlyArray<T>
 ): Array<T> => [...properties].sort((a, b) => a.name.localeCompare(b.name));
@@ -464,7 +442,6 @@ export const sort_css_properties_by_name = <T extends ComponentCssPropertyJsonIn
  * its `fallback` or documented `default`, as `var(--b)` in
  * `var(--a, var(--b))` does: a read nested there is already in view.
  *
- * @param hook - the hook whose row is checked
  * @param name - a custom property's name, `--` included
  */
 export const css_hook_value_names = (

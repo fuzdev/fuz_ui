@@ -32,7 +32,6 @@ Links to a tome's page, with the tome's title as its default text. In DEV it thr
 		});
 	}
 
-	// Default link text is the tome's display title, falling back to its `slug`.
 	const get_tomes = tomes_context.get_maybe();
 	const label = $derived.by(() => {
 		const tome = get_tomes?.().get(slug);

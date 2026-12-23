@@ -65,9 +65,8 @@ export class Declaration {
 	}
 
 	/**
-	 * The path of the module that declares this, relative to `src/lib`. For a renamed
-	 * re-export (`alias_of`) that's the re-exporting module, and for a same-name one the
-	 * original (`also_exported_from` has the others).
+	 * The path of the module that declares this, relative to `src/lib`. With an `alias_of`,
+	 * that's the re-exporting module.
 	 */
 	get module_path(): string {
 		return this.module.path;
@@ -143,18 +142,17 @@ export class Declaration {
 	}
 
 	/**
-	 * Structured type tree beside `type_signature`, absent when the flat string
-	 * is the whole story. Present on `variable` and `type` kinds only.
+	 * Structured type tree beside `type_signature`, often absent. `type A = {a: 1}` has none,
+	 * though its `type_signature` is only `A`: `members` describes it. Present on `variable`
+	 * and `type` kinds only.
 	 */
 	get type_info(): TypeJson | undefined {
 		return field(this.declaration_json, 'typeInfo');
 	}
 
 	/**
-	 * `type_info` for rendering at the declaration itself. The tree of a union or
-	 * intersection alias carries the alias's name at its root, and `typeJsonToTokens` renders
-	 * that name alone. That suits `A` inside another type, but at `A`'s own declaration it
-	 * says nothing, so this drops the root's name.
+	 * `type_info` without the declaration's own name at the root of a union or intersection,
+	 * where `typeJsonToTokens` would render that name alone.
 	 */
 	get type_info_expanded(): TypeJson | undefined {
 		const type_info = this.type_info;
@@ -180,6 +178,7 @@ export class Declaration {
 		return this.declaration_json.docComment;
 	}
 
+	/** The text of the `@deprecated` tag, `''` for a bare one. */
 	get deprecated_message(): string | undefined {
 		return this.declaration_json.deprecatedMessage;
 	}
@@ -263,16 +262,14 @@ export class Declaration {
 		return this.declaration_json.seeAlso ?? EMPTY_ARRAY;
 	}
 
-	/**
-	 * Nested members for classes, interfaces, types, and enums.
-	 */
+	/** Nested members of classes, interfaces, types, and enums. */
 	get members(): Array<MemberJsonInput> | undefined {
 		return field(this.declaration_json, 'members');
 	}
 
 	/**
 	 * The external types whose props or members aren't listed, like the attribute types a
-	 * component forwards. On `interface` and `class` kinds, those their heritage reaches.
+	 * component forwards. On `interface` and `class` kinds, those their `extends` reaches.
 	 * Present on `component`, `type`, `interface`, and `class` kinds.
 	 */
 	get external_types(): Array<string> | undefined {
@@ -300,10 +297,11 @@ export class Declaration {
 	}
 
 	/**
-	 * The component's custom properties split by role (`to_css_custom_property_roles`),
-	 * each entry in exactly one group; all empty on a declaration with none.
+	 * The component's custom properties split by role (`to_css_custom_property_roles`). Every
+	 * group is empty on a declaration with none.
 	 *
-	 * @param vocabulary - what sorts the names, usually `css_vocabulary_context`'s
+	 * @param vocabulary - usually `css_vocabulary_context`'s; `null` leaves the sorting to
+	 * svelte-docinfo
 	 */
 	to_css_custom_property_roles(
 		vocabulary: CssVocabulary | null
@@ -324,14 +322,14 @@ export class Declaration {
 		return field(this.declaration_json, 'overloads');
 	}
 
-	/** The original name and module of a renamed re-export. */
+	/** What this declaration re-exports, by name and module. */
 	get alias_of(): DeclarationJsonInput['aliasOf'] {
 		return this.declaration_json.aliasOf;
 	}
 
 	/**
-	 * The other modules that export this under the same name, by path relative to `src/lib`.
-	 * Absent when there are none. `Module.re_exports` is the same relation from their side.
+	 * The other modules that list this in their `Module.re_exports`, by path relative to
+	 * `src/lib`. Absent when there are none.
 	 */
 	get also_exported_from(): DeclarationJsonInput['alsoExportedFrom'] {
 		return this.declaration_json.alsoExportedFrom;
@@ -345,11 +343,7 @@ export class Declaration {
 		return this.declaration_json.mutates;
 	}
 
-	/**
-	 * Internal-API marker from the `@internal` tag. Presence means the tag was
-	 * written; an empty string is a bare tag with no trailing prose. A marker,
-	 * not an exclusion — the declaration stays documented.
-	 */
+	/** The text of the `@internal` tag, `''` for a bare one. */
 	get internal_message(): string | undefined {
 		return this.declaration_json.internalMessage;
 	}
@@ -367,7 +361,7 @@ export class Declaration {
 	 * Whether `name` is one of this declaration's members, props, or styling hooks (the
 	 * `hooks` of `to_css_custom_property_roles`). `DeclarationDetail` renders each of those
 	 * under a `Declaration.field` anchor, unless `to_declaration_field_fragment` rejects the
-	 * name. It lists any other custom property without an anchor.
+	 * name.
 	 *
 	 * @param vocabulary - what sorts custom property names, as `DeclarationDetail` sorts them
 	 */
@@ -386,12 +380,10 @@ export class Declaration {
 		return this.examples.length > 0;
 	}
 
-	// presence, not truthiness — a bare `@deprecated` (no message text) arrives as `''`
 	get is_deprecated(): boolean {
 		return this.deprecated_message !== undefined;
 	}
 
-	// presence, not truthiness — a bare `@internal` (no message text) arrives as `''`
 	get is_internal(): boolean {
 		return this.internal_message !== undefined;
 	}

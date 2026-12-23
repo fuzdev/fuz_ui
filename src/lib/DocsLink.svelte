@@ -41,10 +41,14 @@ Any other reference renders as `<code>`.
 			 */
 			hash?: string;
 			display_text?: string | null;
-			/** Anchor attributes, applied only when the reference resolves to a declaration or module link. */
+			/** Anchor attributes, applied only when the reference resolves to a link. */
 			a_attrs?: SvelteHTMLElements['a'];
 			/** Code attributes, applied only to the fallback `<code>` when the reference doesn't resolve. */
 			code_attrs?: SvelteHTMLElements['code'];
+			/**
+			 * Gets a declaration and its module, a module alone, or for a field the declaration
+			 * alone. Both are `undefined` when the reference doesn't resolve.
+			 */
 			children?: Snippet<[Declaration | undefined, Module | undefined]>;
 		} = $props();
 
@@ -52,13 +56,11 @@ Any other reference renders as `<code>`.
 	const css_vocabulary = css_vocabulary_context.get();
 	const library = $derived(get_library());
 
-	// Try to find as declaration first, then module
 	const declaration = $derived(library.declaration_by_name.get(reference));
 	const module = $derived(declaration ? declaration.module : library.module_by_path.get(reference));
 
-	// then as a field of a declaration: `Name.field`, or `Name.method()` as
-	// prose writes a call. Only a field the docs always render an anchor for
-	// links, so the link never lands nowhere.
+	// Only a field the docs always render an anchor for links, so the link never
+	// lands nowhere.
 	const field_reference = $derived.by(() => {
 		if (declaration || module) return undefined;
 		const dot = reference.indexOf('.');

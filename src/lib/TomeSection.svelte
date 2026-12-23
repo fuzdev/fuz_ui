@@ -41,7 +41,6 @@ A section with no header of its own leaves the sections inside it out of the pag
 
 	const docs_links = docs_links_context.get();
 
-	// Get parent depth and increment for children
 	const parent_depth = section_depth_context.get();
 	const current_depth = parent_depth + 1;
 	section_depth_context.set(current_depth);
@@ -53,7 +52,6 @@ A section with no header of its own leaves the sections inside it out of the pag
 	// Uses the counter in docs_links so the server and the client generate the same id
 	const section_id = docs_links.generate_section_id();
 
-	// Provide own section ID to direct children (header) via context
 	section_id_context.set(section_id);
 
 	let get_fragment: (() => string) | undefined = $state.raw();
@@ -65,7 +63,7 @@ A section with no header of its own leaves the sections inside it out of the pag
 			);
 		}
 		get_fragment = gf;
-		return parent_section_id; // Return parent section ID to header
+		return parent_section_id;
 	});
 </script>
 

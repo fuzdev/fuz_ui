@@ -3,8 +3,7 @@
 
 A library's name, logo, tagline, description, and links, from its `pkg_json`. A snippet
 replaces the default markup of the part it's named for, and renders only when the library
-has that part. `npm_url` replaces the install command and leaves the `npm` link, and
-`children` renders after the description.
+has that part.
 
 @cssprop --max_width - maximum width of the summary, `--distance_sm` by default
 -->
@@ -34,8 +33,10 @@ has that part. `npm_url` replaces the install command and leaves the `npm` link,
 		logo?: Snippet<[logo_url: string, logo_alt: string]>;
 		tagline?: Snippet<[tagline: string, glyph?: string]>;
 		description?: Snippet<[description: string, glyph?: string]>;
+		/** Replaces the install command, and leaves the `npm` link. */
 		npm_url?: Snippet<[npm_url: string]>;
 		homepage_url?: Snippet<[homepage_url: string]>;
+		/** Rendered after the description. */
 		children?: Snippet;
 	} = $props();
 

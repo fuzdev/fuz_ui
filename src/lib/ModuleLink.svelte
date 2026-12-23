@@ -37,8 +37,6 @@ that library has no module at that path, it renders its content with no link.
 
 	const module = $derived(library.module_by_path.get(module_path));
 
-	// When linking a foreign library's docs, prefer its full URL; fall back to
-	// the site-local path if `homepage_url` is unavailable.
 	const url_api = $derived((full && module?.url_api_full) || module?.url_api);
 
 	const color_class = $derived(module_path.endsWith('.svelte') ? 'palette_h' : '');

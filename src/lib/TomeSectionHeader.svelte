@@ -52,17 +52,13 @@ links, except on the docs root. It throws outside a `TomeSection`.
 	// the tag renders through `svelte:element`, so declare it for fuz_css extraction
 	// @fuz-elements h2 h3 h4
 
-	// Auto-detect tag based on depth if not explicitly provided
 	const depth = section_depth_context.get();
 	const final_tag = $derived(tag ?? (depth === 1 ? 'h2' : depth === 2 ? 'h3' : 'h4'));
 
-	// Get own section's ID from context
 	const my_section_id = section_id_context.get();
 
-	// Register with parent section to get parent's ID back
 	const parent_section_id = register_section_header(() => fragment);
 
-	// Register with docs_links — re-registers when reactive values change
 	$effect(() => {
 		if (href_is_current_page(resolve(docs_links.root_path as any), page.url)) return;
 		const id = docs_links.add(

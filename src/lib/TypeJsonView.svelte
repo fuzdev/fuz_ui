@@ -2,8 +2,7 @@
 @component
 
 Renders svelte-docinfo's `TypeJson` tree as inline code, linking the names that resolve in
-the library. `TypeLink` renders flat type strings, and delegates here when it's given a
-tree.
+the library of `library_context`, which it requires.
 
 A name that the tree places in a module resolves in that module only, and any other resolves
 in the whole library. Names inside the tree's terminal text, like a function type's, link as

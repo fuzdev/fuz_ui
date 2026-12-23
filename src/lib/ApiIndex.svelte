@@ -21,10 +21,7 @@ of each declaration. Render it inside `Docs`.
 		tome = tome_get_by_slug('api'),
 		minimal = false
 	}: {
-		/**
-		 * The library to render. Defaults to the one in `library_context`, and throws if there's
-		 * neither.
-		 */
+		/** The library to render. Defaults to the one in `library_context`. */
 		library?: Library;
 		/**
 		 * The tome the page renders as. Defaults to the one with the slug `api`, and throws if

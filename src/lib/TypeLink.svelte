@@ -5,8 +5,8 @@ Renders a type as code, linking the names in it that resolve to declarations of 
 in `library_context`, which it requires.
 
 With `type_info` it renders the tree through `TypeJsonView`. Without it, a `type` that is a
-declaration's name is one link, and any other links the names that `to_type_text_tokens`
-finds, so `(a: Options) => Result` links `Options` and `Result`.
+declaration's name is one link, unless it's a keyword like `string`, and any other links the
+names that `to_type_text_tokens` finds, so `(a: Options) => Result` links `Options` and `Result`.
 -->
 <script lang="ts">
 	import Code from '@fuzdev/fuz_code/Code.svelte';

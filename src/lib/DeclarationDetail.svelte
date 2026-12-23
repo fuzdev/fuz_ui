@@ -78,15 +78,13 @@ as an `id`, except for an overload's parameters and names that
 	// `TomeSectionHeader` picks); outside any section they match a module page
 	const section_depth = section_depth_context.get();
 	const declaration_level = section_depth === 0 ? 3 : Math.min(section_depth + 1, 4);
-	/** A section label (`parameters`, `members`). */
+	// a section label (`parameters`, `members`)
 	const label_tag = to_heading_tag(declaration_level + 1);
-	/** A field's name. */
+	// a field's name
 	const field_tag = to_heading_tag(declaration_level + 2);
-	/** A parameter of a field. */
+	// a parameter of a field
 	const nested_tag = to_heading_tag(declaration_level + 3);
 
-	// functions and snippets get their signature composed from the structured
-	// fields, linking each type; a failed extraction keeps the flat one
 	const signature_tokens = $derived.by(() => {
 		const { kind } = declaration;
 		if ((kind !== 'function' && kind !== 'snippet') || declaration.declaration_json.partial) {
@@ -114,8 +112,6 @@ as an `id`, except for an overload's parameters and names that
 		return type_signature;
 	});
 
-	// a composed signature already shows each parameter's name and type, so
-	// only the ones with more to say get a row
 	const parameters_shown = $derived(
 		signature_tokens ? declaration.parameters?.filter(parameter_has_detail) : declaration.parameters
 	);
@@ -132,8 +128,6 @@ as an `id`, except for an overload's parameters and names that
 		return filtered.length ? filtered : undefined;
 	});
 
-	// a component's custom properties by role: the styling hooks get a row
-	// each, the rest list by name
 	const css_vocabulary = css_vocabulary_context.get();
 	const css_roles = $derived(declaration.to_css_custom_property_roles(css_vocabulary));
 	const css_hooks = $derived(css_roles.hooks);
@@ -286,8 +280,7 @@ as an `id`, except for an overload's parameters and names that
 	</section>
 {/snippet}
 
-<!-- What a callable field (method, constructor, callback prop, overload) adds
-	beneath its signature: the parameters with more to say, and the `@returns` prose. -->
+<!-- What a callable field adds beneath its signature: the parameters with more to say, and the `@returns` prose. -->
 {#snippet callable_detail(
 	parameters: Array<ParameterJsonInput> | undefined,
 	return_description: string | undefined,
@@ -377,7 +370,6 @@ as an `id`, except for an overload's parameters and names that
 	{/each}
 {/snippet}
 
-<!-- Compact prose metadata for props and members (deprecated, internal, since, examples, see also, throws, mutates). -->
 {#snippet doc_extras(item: DocExtras)}
 	<!-- eslint-disable-next-line @typescript-eslint/no-deprecated -->
 	{#if item.deprecatedMessage !== undefined}
@@ -517,9 +509,7 @@ as an `id`, except for an overload's parameters and names that
 {/if}
 
 <!-- structured type (variables and type aliases; carries what the flat
-	signature lost — union members, recovered alias names — with links);
-	`type_info_expanded` strips a self-aliased root so a union alias expands
-	into its members here instead of linking circularly to itself -->
+	signature lost — union members, recovered alias names — with links) -->
 {#if declaration.type_info_expanded}
 	<p class="row gap_md">
 		<strong>{texts.api_type()}</strong>
@@ -527,7 +517,7 @@ as an `id`, except for an overload's parameters and names that
 	</p>
 {/if}
 
-<!-- default (top-level variables; params, props, and members carry theirs in their signature) -->
+<!-- default -->
 {#if declaration.default_value}
 	<p class="row gap_md">
 		<strong>{texts.api_default()}</strong>
@@ -594,13 +584,7 @@ as an `id`, except for an overload's parameters and names that
 	</section>
 {/if}
 
-<!-- CSS custom properties (for Svelte components). The styling hooks, which
-	a consumer sets on the component or an ancestor, get a row each:
-	`documented` entries come from `@cssprop` tags and arrive first, the rest
-	are inferred from the component's styles, each marked inferred, and
-	`css_vocabulary_context` sorts the names a design system defines out of
-	them. Then, each a sorted list of names: the shared hooks it reads, the
-	names it sets itself, the theme tokens it reads, and any other reads -->
+<!-- CSS custom properties: a row for each styling hook, then the lists of names -->
 {#if css_hooks.length ||
 	css_shared_hooks.length ||
 	css_local_properties.length ||

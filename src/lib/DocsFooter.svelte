@@ -18,7 +18,7 @@
 	}: SvelteHTMLElements['footer'] & {
 		/** Where the logo links. Without it the logo isn't a link. */
 		repo_url?: Url | null;
-		/** Linked below the logo, with the url as its text. */
+		/** Linked below the logo, with the url shortened as its text, e.g. `fuz.dev`. */
 		root_url?: Url | null;
 		/** Replaces the GitHub logo, e.g. for a repo hosted elsewhere. */
 		logo?: Snippet;

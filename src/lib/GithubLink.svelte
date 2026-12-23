@@ -15,7 +15,7 @@
 	}: SvelteHTMLElements['a'] & {
 		/**
 		 * A path on GitHub, like `owner/repo` or `owner/repo/blob/main/file.ts`, or a full
-		 * GitHub url. It's required unless `href` is given.
+		 * GitHub url. It's required unless `href` is given, which wins as the link.
 		 *
 		 * The default text is shortened from it: a file's path in its repo, or `owner/repo#123`
 		 * for an issue or a pull request.
@@ -42,7 +42,6 @@
 				: '')) + (hash ? ensure_start(hash, '#') : '')
 	);
 
-	// extract meaningful display text from the path
 	const final_children = $derived(
 		children ??
 			(() => {

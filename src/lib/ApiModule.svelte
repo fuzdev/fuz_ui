@@ -62,12 +62,10 @@ message for any other path. Render it inside `Docs`.
 	mdz_set_context_with_fallback(mdz_code_context, () => DocsLink);
 	mdz_set_context_with_fallback(mdz_codeblock_context, () => Code);
 
-	// normalize module_path to string (could be array from [...module_path] route param)
 	const module_path = $derived(
 		Array.isArray(module_path_param) ? module_path_param.join('/') : module_path_param
 	);
 
-	// find the module using the lookup helper
 	const module = $derived(library.module_by_path.get(module_path));
 
 	// check if this is a directory prefix containing child modules
@@ -84,7 +82,6 @@ message for any other path. Render it inside `Docs`.
 
 	const search = $derived(new DeclarationSearchState(module?.declarations ?? []));
 
-	// GitHub source URL for the module
 	const source_url = $derived(module?.url_github);
 </script>
 

@@ -25,8 +25,8 @@ When that library has no declaration of that name, it renders its content with n
 		name: string;
 		/**
 		 * The declaration's `Declaration.module_path`, e.g. `helpers/foo.ts`, for a name that
-		 * several modules declare. A module that only re-exports it under the same name
-		 * doesn't resolve. Without this, the last one in the library wins.
+		 * several modules declare. A module that re-exports it under the same name may not
+		 * resolve. Without this, the last one in the library wins.
 		 */
 		module_path?: string;
 		/**
@@ -57,8 +57,6 @@ When that library has no declaration of that name, it renders its content with n
 			: library.module_by_path.get(module_path)?.get_declaration_by_name(name)
 	);
 
-	// When linking a foreign library's docs, prefer its full URL; fall back to
-	// the site-local path if `homepage_url` is unavailable.
 	const url_api = $derived((full && declaration?.url_api_full) || declaration?.url_api);
 
 	// the declaration's url already ends in its own fragment, which a `hash`

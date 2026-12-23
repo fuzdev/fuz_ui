@@ -24,7 +24,10 @@ Wraps a tome's content under its header, and sets `tome_context` for them. Rende
 		...rest
 	}: SvelteHTMLElements['section'] & {
 		tome: Tome;
-		/** The docs root as a route, without the app's base path. */
+		/**
+		 * The docs root as a route, without the app's base path. `TomeHeader` ignores it and
+		 * links under `/docs`.
+		 */
 		docs_path?: string;
 		/**
 		 * Replaces the `TomeHeader`. The tome is then missing from the page links, since

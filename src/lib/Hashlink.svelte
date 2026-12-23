@@ -1,9 +1,9 @@
 <!--
 @component
 
-A `#` link to a section, with an invisible element that it renders beside the link and gives
-`fragment` as its `id`. Give the parent `position: relative` to anchor that element, and
-reveal the link when the parent is hovered with `.parent:hover { --hashlink_opacity: 1; }`.
+A `#` link to a section, and beside it the link's target, an invisible element with
+`fragment` as its `id`. Give the parent `position: relative` to anchor the target, and reveal
+the link when the parent is hovered with `.parent:hover { --hashlink_opacity: 1; }`.
 
 @cssprop --hashlink_opacity - opacity at rest, `0` by default; focus and narrow screens show
 the link regardless

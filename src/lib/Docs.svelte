@@ -5,8 +5,8 @@ The docs layout: a primary nav with the breadcrumb, the tome menu in an `AppShel
 the page, and on wide screens a column of the page's links and related docs. It needs
 `site_context` and `library_context`.
 
-When `SIDEBAR_NARROW_QUERY_DEFAULT` matches, the menu is an overlay that a button in the
-primary nav opens. At or below 1000px the page links move from their column into the
+At or below 800px (`SIDEBAR_NARROW_QUERY_DEFAULT`), the menu is an overlay that a button in
+the primary nav opens. At or below 1000px the page links move from their column into the
 sidebar, under the menu. Both are CSS, so the server renders the right layout for any width.
 
 Inside an outer `AppShell`, `Docs` renders only the page and its column of links, so
@@ -24,8 +24,8 @@ To override a `@cssprop` below that `Docs` sets itself, use a selector more spec
 
 @cssprop --docs_content_max_width - maximum width of the page, padding included; `Docs` sets
 it, and the centered menu follows it
-@cssprop --docs_content_padding - padding of the page; `Docs` sets it, smaller at or below
-1000px
+@cssprop --docs_content_padding - side and bottom padding of the page; `Docs` sets it, smaller
+at or below 1000px
 @cssprop --docs_sticky_top - where the column of links sticks. `Docs` sets it to clear its own
 primary nav. Inside an outer `AppShell` it's `0px` unless you set it, to clear an outer header
 -->
@@ -77,10 +77,7 @@ primary nav. Inside an outer `AppShell` it's `0px` unless you set it, to clear a
 		 * site's other sections.
 		 */
 		primary_nav?: Snippet;
-		/**
-		 * Rendered above the tome menu in the sidebar, which is the overlay on narrow
-		 * screens, where the primary nav has little room.
-		 */
+		/** Rendered above the tome menu in the sidebar, e.g. links to the site's other sections. */
 		secondary_nav_header?: Snippet;
 		/** Rendered below the tome menu in the sidebar. */
 		secondary_nav_footer?: Snippet;
