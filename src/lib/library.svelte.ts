@@ -51,11 +51,12 @@ export const set_library_context_with_fallback = (
 
 /**
  * Strips a trailing `/` from a url prefix, then adds a leading one if it's missing. A falsy
- * or non-string value gives `''`.
+ * or non-string value gives `''`, and so does `/`.
  */
 export const parse_library_url_prefix = (value: unknown): string => {
 	if (!value || typeof value !== 'string') return '';
-	return ensure_start(strip_end(value, '/'), '/');
+	const prefix = ensure_start(strip_end(value, '/'), '/');
+	return prefix === '/' ? '' : prefix;
 };
 
 /**

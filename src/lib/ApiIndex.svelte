@@ -32,8 +32,8 @@ of each declaration. Render it inside `Docs`.
 		 */
 		tome?: Tome;
 		/**
-		 * Renders only a link to the full API docs, for a page that lists the API among other
-		 * tomes.
+		 * Renders only the tome's header and a link to its page, for a page that lists the API
+		 * among other tomes, and leaves the page's title alone.
 		 */
 		minimal?: boolean;
 	} = $props();
@@ -48,7 +48,9 @@ of each declaration. Render it inside `Docs`.
 </script>
 
 <svelte:head>
-	<title>{texts.api_docs_title({ package_name: library.pkg_json.name })}</title>
+	{#if !minimal}
+		<title>{texts.api_docs_title({ package_name: library.pkg_json.name })}</title>
+	{/if}
 </svelte:head>
 
 <TomeContent {tome}>
@@ -56,7 +58,7 @@ of each declaration. Render it inside `Docs`.
 		<section>
 			<p>
 				<SplitText text={texts.api_browse_full} slots={['tome']}>
-					<TomeLink slug="api" />
+					<TomeLink slug={tome.slug} />
 				</SplitText>
 			</p>
 		</section>

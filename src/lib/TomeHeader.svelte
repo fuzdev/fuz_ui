@@ -5,8 +5,8 @@ The title of the tome in `tome_context`: an `h1` on the tome's own page, and els
 `h2` that links to it. It adds the tome to the page links.
 -->
 <script lang="ts">
+	import { strip_end } from '@fuzdev/fuz_util/string.ts';
 	import { page } from '$app/state';
-	import { DEV } from 'esm-env';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
 	import { tome_context, tome_to_title } from './tome.ts';
@@ -16,8 +16,7 @@ The title of the tome in `tome_context`: an `h1` on the tome's own page, and els
 	// eslint-disable-next-line @typescript-eslint/no-duplicate-type-constituents
 	const props: SvelteHTMLElements['h1'] | SvelteHTMLElements['h2'] = $props();
 
-	const get_tome = tome_context.get();
-	if (DEV && !get_tome) throw Error('TomeHeader expects a tome in context');
+	const get_tome = tome_context.get('TomeHeader expects a tome in context');
 	const tome = $derived(get_tome());
 
 	const docs_links = docs_links_context.get();
@@ -32,10 +31,16 @@ The title of the tome in `tome_context`: an `h1` on the tome's own page, and els
 
 	// the tag renders through `svelte:element`, so declare it for fuz_css extraction
 	// @fuz-elements h1 h2
-	const { path, path_is_selected } = $derived(to_docs_path_info(fragment, page.url.pathname));
+	const { path, path_is_selected } = $derived(
+		to_docs_path_info(fragment, strip_end(page.url.pathname, '/'))
+	);
 </script>
 
-<svelte:element this={path_is_selected ? 'h1' : 'h2'} {...props} class="tome-header">
+<svelte:element
+	this={path_is_selected ? 'h1' : 'h2'}
+	{...props}
+	class={['tome-header', props.class]}
+>
 	{#if path_is_selected}
 		{@render content(title)}
 	{:else}

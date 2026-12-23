@@ -1,4 +1,4 @@
-import type { Library } from '#lib/library.svelte.ts';
+import { Library } from '#lib/library.svelte.ts';
 
 /**
  * A minimal fake `Library` for mounting docs components in tests:
@@ -30,3 +30,13 @@ export const fake_library = (
 		)
 	} as unknown as Library;
 };
+
+/** A real `Library` of a package `pkg` with one empty module, `z.ts`. */
+export const create_test_library = (url_prefix?: string): Library =>
+	new Library(
+		{
+			pkg_json: { name: 'pkg', version: '0.0.0', repository: 'https://github.com/fuzdev/pkg' },
+			source_json: { name: 'pkg', version: '0.0.0', modules: [{ path: 'z.ts' }] }
+		} as any,
+		url_prefix
+	);

@@ -17,6 +17,7 @@ links, except on the docs root. It throws outside a `TomeSection`.
 		section_id_context
 	} from './TomeSection.svelte';
 	import { docs_links_context, docs_slugify, type DocsLinkTag } from './docs_helpers.svelte.ts';
+	import { href_is_current_page } from './page_helpers.ts';
 
 	const {
 		text,
@@ -42,10 +43,9 @@ links, except on the docs root. It throws outside a `TomeSection`.
 
 	const fragment = $derived(fragment_prop ?? docs_slugify(text));
 
-	const register_section_header = register_section_header_context.get();
-	if (!register_section_header) {
-		throw Error('TomeSectionHeader must be a child of TomeSection');
-	}
+	const register_section_header = register_section_header_context.get(
+		'TomeSectionHeader must be a child of TomeSection'
+	);
 
 	const docs_links = docs_links_context.get();
 
@@ -64,7 +64,7 @@ links, except on the docs root. It throws outside a `TomeSection`.
 
 	// Register with docs_links — re-registers when reactive values change
 	$effect(() => {
-		if (page.url.pathname === resolve(docs_links.root_path as any)) return;
+		if (href_is_current_page(resolve(docs_links.root_path as any), page.url)) return;
 		const id = docs_links.add(
 			fragment,
 			text,

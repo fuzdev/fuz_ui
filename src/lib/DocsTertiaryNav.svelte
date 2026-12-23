@@ -4,6 +4,7 @@
 
 	import DocsPageLinks from './DocsPageLinks.svelte';
 	import { tome_to_pathname, type Tome } from './tome.ts';
+	import { href_is_current_page } from './page_helpers.ts';
 	import { docs_links_context } from './docs_helpers.svelte.ts';
 	import { library_context } from './library.svelte.ts';
 	import TomeLink from './TomeLink.svelte';
@@ -21,7 +22,9 @@
 		tomes_by_slug: Map<string, Tome>;
 	} = $props();
 
-	const selected_tome = $derived(tomes.find((t) => tome_to_pathname(t) === page.url.pathname));
+	const selected_tome = $derived(
+		tomes.find((t) => href_is_current_page(tome_to_pathname(t), page.url))
+	);
 
 	const tomes_related_to_selected = $derived(
 		selected_tome?.related_tomes

@@ -1,0 +1,51 @@
+// @vitest-environment jsdom
+
+import { describe, test, assert, afterEach, beforeEach, vi } from 'vitest';
+import { flushSync } from 'svelte';
+
+import { DocsLinks } from '#lib/docs_helpers.svelte.ts';
+import TomeSectionHeaderHarness from './TomeSectionHeaderHarness.svelte';
+import { mount_component, unmount_component } from './test_helpers.ts';
+
+const mock_page = vi.hoisted(() => ({ url: new URL('https://fuz.test/docs') }));
+vi.mock('$app/state', () => ({ page: mock_page }));
+vi.mock('$app/paths', () => ({ resolve: (path: string) => path }));
+
+class IntersectionObserverMock {
+	observe = vi.fn();
+	unobserve = vi.fn();
+	disconnect = vi.fn();
+}
+
+let mounted: { instance: any; container: HTMLElement } | null = null;
+
+beforeEach(() => {
+	vi.stubGlobal('IntersectionObserver', IntersectionObserverMock);
+});
+
+afterEach(async () => {
+	if (mounted) {
+		await unmount_component(mounted.instance, mounted.container);
+		mounted = null;
+	}
+	vi.unstubAllGlobals();
+});
+
+describe('TomeSectionHeader', () => {
+	const cases: Array<[pathname: string, expected: Array<string>]> = [
+		['/docs/a', ['Section']],
+		['/docs/a/', ['Section']],
+		['/docs', []],
+		['/docs/', []]
+	];
+	test.each(cases)('its page links at %s', (pathname, expected) => {
+		mock_page.url = new URL(pathname, 'https://fuz.test');
+		const docs_links = new DocsLinks();
+		mounted = mount_component(TomeSectionHeaderHarness as any, { docs_links, text: 'Section' });
+		flushSync();
+		assert.deepEqual(
+			docs_links.docs_links.map((l) => l.text),
+			expected
+		);
+	});
+});
