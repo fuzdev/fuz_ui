@@ -52,7 +52,7 @@ export interface MediaDevicesStateDeps {
 
 /**
  * `MediaDevicesStateDeps` over the given platform objects, by default the
- * page's; each method is read when it's called.
+ * page's.
  *
  * @param media_devices - `navigator.mediaDevices`, missing on insecure pages
  * @param permissions - `navigator.permissions`
@@ -192,8 +192,7 @@ export class MediaDevicesState {
 	 * Refreshes now and follows changes (`devicechange`, permission `change`)
 	 * until the returned stop, for an `$effect` or `onMount`. A granted
 	 * permission reveals labels, so the devices are re-read with it. Several
-	 * components may listen at once: permissions are followed until the last
-	 * one stops, and each stop counts once.
+	 * components may listen at once, and calling a stop twice is harmless.
 	 */
 	listen(): () => void {
 		this.#listen_count++;
@@ -219,7 +218,10 @@ export class MediaDevicesState {
 		this.#on_select?.(this.selection);
 	}
 
-	/** The listed device picked for `kind`, or `null` for the default or a device that's away. */
+	/**
+	 * The listed device picked for `kind`, or `null` for the default or a pick that isn't in the
+	 * list. `missing` says whether that pick is known to be away.
+	 */
 	selected(kind: MediaDeviceKind): MediaDeviceInfo | null {
 		const id = this.selection[kind];
 		if (!id) return null;

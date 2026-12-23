@@ -9,7 +9,8 @@ nothing moves on a swap. It stays one element, so it keeps focus, which swapping
 `{#if}` drops.
 
 The shown form names the button, so name each form's action ("reset", "restore"). For icon forms,
-leave the icons decorative and give each form a `title`, the swapped one through `swapped_attrs`.
+hide each icon with `aria-hidden` and give each form a `title`, the swapped one through
+`swapped_attrs`.
 A `title` beside an `aria-label` or a labelled icon becomes the button's description, which
 announces the name twice when both say the same.
 

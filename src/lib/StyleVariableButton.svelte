@@ -18,7 +18,10 @@ A button that shows the name of a fuz_css style variable. A click selects the va
 		children,
 		...rest
 	}: SvelteHTMLElements['button'] & {
-		/** A name in fuz_css's `default_variables`. The component throws on any other. */
+		/**
+		 * A name in fuz_css's `default_variables`. With any other, the button renders and a click
+		 * throws.
+		 */
 		name: string; // TODO type? generate from `tomes`? or keep extensible?
 		inline?: boolean;
 		plain?: boolean;

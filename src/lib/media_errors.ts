@@ -15,7 +15,7 @@ export type MediaAccessKind = 'mic' | 'camera' | 'screen' | 'output';
  * Why a media request failed:
  *
  * - `denied` — the person, the browser, or the page's permissions policy refused the
- *   permission, or the person cancelled the screen picker (browsers don't tell these apart)
+ *   permission, or the person cancelled a picker, such as the screen's
  * - `blocked` — the browser refused with a `SecurityError`
  * - `not_found` — no device matches
  * - `in_use` — the device is there but couldn't be opened, usually because
@@ -24,8 +24,8 @@ export type MediaAccessKind = 'mic' | 'camera' | 'screen' | 'output';
  * - `aborted` — the browser gave up for another reason
  * - `play_refused` — the browser wouldn't start playback without a fresh
  *   gesture (its autoplay policy), so trying again from a click can work
- * - `unsupported` — the browser doesn't offer the API here (an insecure
- *   page, or an older browser)
+ * - `unsupported` — the browser doesn't offer the API here (such as on an
+ *   insecure page, or screen sharing on a phone)
  * - `ended` — a live track ended on its own: unplugged, or the permission
  *   was taken back
  * - `unknown` — anything else
@@ -81,7 +81,6 @@ const REASONS_BY_NAME: ReadonlyMap<string, MediaAccessErrorReason> = new Map([
 /**
  * Reads a thrown value from a media request as a `MediaAccessError`.
  *
- * @param error - what `getUserMedia`, `getDisplayMedia`, or `setSinkId` threw
  * @param kind - what the request was for, which picks the words
  */
 export const to_media_access_error = (error: unknown, kind: MediaAccessKind): MediaAccessError => {
@@ -102,8 +101,6 @@ const NOUNS: Record<MediaAccessKind, string> = {
 /**
  * Default words for a failed media request, plain enough to show as is.
  *
- * @param reason - why it failed
- * @param kind - what it was for
  * @param detail - the browser's own message, shown only for `unknown`
  */
 export const media_access_error_message = (

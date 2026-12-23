@@ -11,10 +11,8 @@ export type CspDirectiveSourcesMap = {
 };
 
 /**
- * Options for `create_csp_directives`, applied as three stages in order:
- * 1. `replace_defaults` sets the starting state, `csp_directive_value_defaults` when omitted.
- * 2. `extend` appends sources per directive, its entries applied left to right.
- * 3. `overrides` replaces or removes directives as the last step.
+ * Options for `create_csp_directives`, applied in order: `replace_defaults`, `extend`,
+ * `overrides`.
  */
 export interface CreateCspDirectivesOptions {
 	/**
@@ -26,26 +24,20 @@ export interface CreateCspDirectivesOptions {
 	 *   the rest, use `extend` (append) or `overrides` (replace) instead.
 	 * - `{}`: no directives.
 	 *
-	 * `null` throws, for the option and for any key in it: omit the option for the library
-	 * defaults, pass `{}` to start blank, or remove one directive with `overrides`.
-	 * A key set to `undefined` is skipped.
+	 * `null` throws, for the option and for any key in it. A key set to `undefined` is skipped.
 	 */
 	replace_defaults?: typeof csp_directive_value_defaults;
 
 	/**
-	 * Sources to append per directive. Entries apply left to right, each appending to the
-	 * result of `replace_defaults` and the entries before it, and a source listed twice
-	 * appears once.
+	 * Sources to append per directive. Entries apply left to right, on top of
+	 * `replace_defaults`, and a source listed twice appears once.
 	 *
-	 * Only directives with array values can be extended: the type excludes boolean ones like
-	 * `upgrade-insecure-requests`. Adding sources to a directive whose value is `['none']`
-	 * throws. Put them in `overrides` instead, or start from your own `replace_defaults`.
-	 * An empty array adds nothing, so set an empty `sandbox` or `trusted-types`, their
+	 * Adding sources to a directive whose value is `['none']` throws: put them in `overrides`
+	 * instead. An empty array adds nothing, so set an empty `sandbox` or `trusted-types`, their
 	 * strictest value, with `overrides`.
 	 *
 	 * A key set to `undefined` is skipped, so `{'connect-src': is_prod ? [API_URL] : undefined}`
-	 * works. A key set to `null` throws: `extend` only appends, and `overrides: {'X': null}`
-	 * removes a directive.
+	 * works. A key set to `null` throws.
 	 */
 	extend?: ReadonlyArray<CspDirectiveSourcesMap>;
 
@@ -97,7 +89,6 @@ export const create_csp_directives = (options: CreateCspDirectivesOptions = {}):
 	};
 
 	// Stage 1: starting state from `replace_defaults`.
-	// `{}` starts blank — every directive must come from `extend`/`overrides`.
 	for_each_directive(replace_defaults, 'replace_defaults', (directive, value) => {
 		if (value === null) {
 			throw new Error(
@@ -114,11 +105,7 @@ export const create_csp_directives = (options: CreateCspDirectivesOptions = {}):
 	if (extend?.length) {
 		for (const layer of extend) {
 			for_each_directive(layer, 'extend', (directive, value) => {
-				// `undefined` is treated as omitted, matching `replace_defaults`/`overrides`.
-				// Lets callers write `{'connect-src': cond ? [API] : undefined}` naturally.
 				if (value === undefined) return;
-				// `null` is meaningful enough to deserve its own error — users reaching for null
-				// in extend almost always want removal, which lives on `overrides`.
 				if (value === null) {
 					throw new Error(
 						`Cannot extend directive '${directive}' with null. ` +
@@ -269,13 +256,12 @@ const for_each_directive = <V>(
 };
 
 /**
- * The exact body of the color-scheme loader `<script>` in `app.html`, the inline script
- * `COLOR_SCHEME_SCRIPT_HASH` admits.
+ * The exact body of the color-scheme loader `<script>` in `app.html`, which runs before the first
+ * paint to avoid a flash of the wrong scheme.
  *
- * The loader runs before the first paint, to avoid a flash of the wrong scheme. CSP admits it by
- * its hash, so every byte counts, whitespace included. A formatter that reflows `app.html` brings
- * the flash back, with only a console violation to show for it. Test that your own `app.html`
- * contains this constant.
+ * CSP admits it by `COLOR_SCHEME_SCRIPT_HASH`, so every byte counts, whitespace included. A
+ * formatter that reflows `app.html` brings the flash back, with only a console violation to show
+ * for it. Test that your own `app.html` contains this constant.
  */
 export const COLOR_SCHEME_SCRIPT = `
 			document.documentElement.classList.add(
@@ -296,9 +282,7 @@ export const COLOR_SCHEME_SCRIPT_HASH = 'sha256-CkhymyixntvSTuePGizI3BFtnRFlWWg9
 
 /**
  * The library defaults: the directives set when `replace_defaults` is omitted.
- * Safety comes first. Media and styles are looser, relying on the other directives for
- * defense in depth. WASM compilation is allowed (`'wasm-unsafe-eval'` on `script-src`) and
- * `eval` is not.
+ * WASM compilation is allowed (`'wasm-unsafe-eval'` on `script-src`) and `eval` is not.
  *
  * Two additions don't do what they look like, and don't throw:
  * - The origin of a script or stylesheet in `script-src` or `style-src` has no effect. Browsers
@@ -307,8 +291,7 @@ export const COLOR_SCHEME_SCRIPT_HASH = 'sha256-CkhymyixntvSTuePGizI3BFtnRFlWWg9
  * - `'unsafe-inline'` in `script-src` allows nothing, because browsers ignore it beside a hash and
  *   `script-src` holds `COLOR_SCHEME_SCRIPT_HASH`.
  *
- * `report-to`, `require-trusted-types-for`, `trusted-types`, and `sandbox` have no default,
- * on purpose. Set one with `extend`, `overrides`, or your own `replace_defaults`.
+ * `report-to`, `require-trusted-types-for`, `trusted-types`, and `sandbox` have no default.
  */
 export const csp_directive_value_defaults: Partial<{
 	[K in CspDirective]: CspDirectiveValue<K>;
@@ -320,23 +303,23 @@ export const csp_directive_value_defaults: Partial<{
 	'script-src-elem': ['self', COLOR_SCHEME_SCRIPT_HASH], // Block script elements except for self and the color scheme loader (WASM compile is gated by script-src, not script-src-elem)
 	'script-src-attr': ['none'], // Block scripts in HTML attributes
 	'style-src': ['self', 'unsafe-inline'], // Main style directive (uses unsafe-inline but network connections are disallowed by other directives)
-	'style-src-elem': ['self', 'unsafe-inline'], // Style elements and stylesheets
-	'style-src-attr': ['unsafe-inline'], // Style attributes
-	'img-src': ['self', 'data:', 'blob:', 'filesystem:'], // Images
-	'media-src': ['self', 'data:', 'blob:', 'mediastream:', 'filesystem:'], // Audio/video
-	'font-src': ['self', 'data:'], // Fonts
-	'manifest-src': ['self'], // Web app manifests
+	'style-src-elem': ['self', 'unsafe-inline'],
+	'style-src-attr': ['unsafe-inline'],
+	'img-src': ['self', 'data:', 'blob:', 'filesystem:'],
+	'media-src': ['self', 'data:', 'blob:', 'mediastream:', 'filesystem:'],
+	'font-src': ['self', 'data:'],
+	'manifest-src': ['self'],
 	'child-src': ['none'], // Not trusted. It's the fallback of worker-src and frame-src, which are both set here
-	'connect-src': ['self'], // Fetch, WebSockets
-	'frame-src': ['self'], // Frames/iframes
+	'connect-src': ['self'],
+	'frame-src': ['self'],
 	'frame-ancestors': ['self'], // Control what can embed this page
-	'form-action': ['self'], // Form submission targets
+	'form-action': ['self'],
 	// `'wasm-unsafe-eval'` has no effect here, because browsers read it from `script-src`,
 	// also for WASM compiled in a worker.
-	'worker-src': ['self', 'blob:', 'wasm-unsafe-eval'], // Web workers
+	'worker-src': ['self', 'blob:', 'wasm-unsafe-eval'],
 	'object-src': ['none'], // Block plugins (Flash, Java, etc.)
 	'base-uri': ['none'], // Prevent base tag hijacking
-	'upgrade-insecure-requests': true // Upgrade http to https
+	'upgrade-insecure-requests': true
 };
 
 export interface CspDirectiveSpec {
@@ -348,8 +331,8 @@ export interface CspDirectiveSpec {
 }
 
 /**
- * Data about each CSP directive: its name and its fallbacks in both directions.
- * Deprecated directives are left out on purpose.
+ * Data about each directive in `CspDirectives`: its name and its fallbacks in both directions.
+ * Deprecated directives are left out.
  *
  * The fallbacks of `frame-src`, `worker-src`, and the `-elem` and `-attr` directives follow
  * the fallback lists in the CSP Level 3 editor's draft.

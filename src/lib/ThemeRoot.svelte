@@ -24,10 +24,7 @@ once, around the whole page.
 
 	let mounted = false;
 
-	/**
-	 * The theme each contrast preference composes over the selected one. The type makes a new
-	 * preference an error until it names its theme.
-	 */
+	/** The theme each contrast preference composes over the selected one. */
 	const contrast_modifier_themes: Record<Exclude<ContrastPreference, 'default'>, Theme> = {
 		high: high_contrast_theme
 	};
@@ -90,7 +87,7 @@ once, around the whole page.
 		 */
 		resolve_theme?: (theme: Theme) => ResolvedTheme;
 		/**
-		 * The theme used when storage holds none. When absent, `load_theme` falls
+		 * The theme used when storage holds none that resolves. When absent, `load_theme` falls
 		 * back to the first of `themes`, or the first of `default_themes` when `themes`
 		 * is empty.
 		 */
@@ -110,7 +107,6 @@ once, around the whole page.
 		>;
 	} = $props();
 
-	// In dev mode only, warn about misuse of the singleton `ThemeRoot`.
 	if (DEV) {
 		onMount(() => {
 			if (mounted) {
@@ -154,7 +150,7 @@ once, around the whole page.
 	const style = $derived.by(() => {
 		const { theme, contrast } = theme_state;
 		const modifier = contrast === 'default' ? null : contrast_modifier_themes[contrast];
-		// the bundled CSS already renders the registry's default theme, compared by
+		// the bundled CSS already renders fuz_css's default theme, compared by
 		// reference because a custom theme may share its name
 		if (theme === default_themes[0] && !modifier) return null;
 		if (resolve_theme) {

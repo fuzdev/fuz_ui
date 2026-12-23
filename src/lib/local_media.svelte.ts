@@ -2,7 +2,6 @@
  * The mic, the camera, or the screen as reactive state, turned on and off.
  *
  * Turning a source off releases its device, so the browser's recording indicator goes out.
- * Nothing is held muted in between.
  *
  * A mic's track arrives before its device delivers sound. So a mic stays `starting` until its
  * first sample above digital silence, and a UI that waits for `live` doesn't tell someone they're
@@ -91,9 +90,8 @@ export const create_local_media_deps = (
 });
 
 /**
- * RMS above which a mic's sample counts as heard, about -100 dBFS: below
- * any real mic's noise floor, so only the digital silence a device sends
- * before it starts reads lower.
+ * The default `heard_rms`, about -100 dBFS: above digital silence, and below a mic's usual
+ * noise floor.
  */
 export const LOCAL_MEDIA_HEARD_RMS = 0.00001;
 
@@ -101,10 +99,9 @@ export const LOCAL_MEDIA_HEARD_RMS = 0.00001;
 export const LOCAL_MEDIA_PROBE_INTERVAL = 20;
 
 /**
- * How long a mic's track may be sendable with nothing heard before it reads
- * `silent`, in milliseconds. Measured on a phone, the first non-silent sample came about 0.16 s
- * after the track. 2 s leaves room for a slower device, and is still soon enough to tell someone
- * why nobody hears them.
+ * The default `silent_after`, in milliseconds. Measured on a phone, the first non-silent sample
+ * came about 0.16 s after the track. 2 s leaves room for a slower device, and is still soon
+ * enough to tell someone why nobody hears them.
  */
 export const LOCAL_MEDIA_SILENT_AFTER = 2000;
 
@@ -132,18 +129,14 @@ export interface LocalMediaOptions {
 	 */
 	heard_rms?: number;
 	/**
-	 * How long a mic's track may be sendable with nothing heard before it
-	 * reads `silent`, in milliseconds.
+	 * How long after a mic's track arrives it reads `silent`, if nothing is heard, in
+	 * milliseconds.
 	 * @default LOCAL_MEDIA_SILENT_AFTER
 	 */
 	silent_after?: number;
 }
 
-/**
- * One local source, off until `start`, released by `stop`. Call `start`
- * from a click: browsers ask for the permission then, and the screen picker
- * opens only during a gesture.
- */
+/** One local source, off until `start`, released by `stop`. */
 export class LocalMedia {
 	readonly kind: LocalMediaKind;
 	readonly deps: LocalMediaDeps;
@@ -174,7 +167,7 @@ export class LocalMedia {
 	track_muted: boolean = $state.raw(false);
 
 	/**
-	 * Whether a `starting` mic's track has been sendable for `silent_after`
+	 * Whether `silent_after` has passed since a `starting` mic's track arrived,
 	 * with no sample heard: likely muted outside the browser, or sending
 	 * only digital silence. It stays `starting`, and the first sample heard
 	 * makes it `live` and clears this. Default words:
@@ -214,6 +207,9 @@ export class LocalMedia {
 	 * Acquires the device. A no-op unless `off`. Resolves once the track has
 	 * arrived or the start failed (see `error`); a mic may still be
 	 * `starting` then, until it's heard.
+	 *
+	 * Call it from a click: browsers ask for the permission then, and the screen picker opens
+	 * only during a gesture.
 	 */
 	async start(): Promise<void> {
 		if (this.status !== 'off') return;

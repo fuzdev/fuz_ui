@@ -9,8 +9,8 @@
 /** Reads a stream's loudness when asked. */
 export interface AudioLevelProbe {
 	/**
-	 * The root-mean-square of the latest samples, 0 (silence) to 1 (full scale). It's 0 while the
-	 * context isn't running.
+	 * The root-mean-square of the latest samples, where 0 is silence and 1 is full scale. It's 0
+	 * while the context isn't running.
 	 */
 	read: () => number;
 	/** Disconnects what the probe added to the graph. */
@@ -19,8 +19,8 @@ export interface AudioLevelProbe {
 
 export interface AudioLevelProbeOptions {
 	/**
-	 * The analyser's window in samples, a power of two from 32. 1024 is about
-	 * 21 ms at 48 kHz.
+	 * The analyser's window in samples, a power of two from 32 to 32768. 1024 is
+	 * about 21 ms at 48 kHz.
 	 * @default 1024
 	 */
 	fft_size?: number;
@@ -32,7 +32,7 @@ export const AUDIO_LEVEL_FFT_SIZE = 1024;
 /**
  * The root-mean-square of `samples`, 0 for an empty array.
  *
- * @param samples - time-domain samples in -1 to 1
+ * @param samples - time-domain samples, with full scale at -1 and 1
  */
 export const to_rms = (samples: Float32Array): number => {
 	if (!samples.length) return 0;
@@ -41,7 +41,7 @@ export const to_rms = (samples: Float32Array): number => {
 	return Math.sqrt(sum / samples.length);
 };
 
-/** Taps `node` with an analyser in the node's own context, which adds nothing to the output. */
+/** Taps `node` with an analyser in the node's own context. The tap adds nothing to the output. */
 export const create_audio_level_probe = (
 	node: AudioNode,
 	options?: AudioLevelProbeOptions
@@ -68,11 +68,10 @@ export const create_audio_level_probe = (
 };
 
 /**
- * A probe on `stream` in `context`, through a source node of its own.
- * Closing it disconnects the source and leaves the context open, since
- * the caller may share it.
+ * A probe on `stream` in `context`. Closing it leaves the context open, since the caller may
+ * share it.
  *
- * @param context - the context to measure in; share the page's when it has one
+ * @param context - share the page's when it has one
  * @throws DOMException `InvalidStateError` when `stream` has no audio track
  */
 export const create_stream_level_probe = (
@@ -109,7 +108,7 @@ export const create_audio_level_state_deps = (): AudioLevelStateDeps => ({
 export const AUDIO_LEVEL_SPEAKING_RMS = 0.01;
 
 export interface AudioLevelStateOptions {
-	/** The current RMS, 0 to 1: a probe's `read`, or any other source. */
+	/** The current RMS: a probe's `read`, or any other source. */
 	read: () => number;
 	/** @default create_audio_level_state_deps() */
 	deps?: AudioLevelStateDeps;
@@ -140,7 +139,7 @@ export interface AudioLevelStateOptions {
 export class AudioLevelState {
 	readonly deps: AudioLevelStateDeps;
 
-	/** The latest RMS, 0 to 1. */
+	/** The latest RMS from `read`, and 0 while stopped. */
 	level: number = $state.raw(0);
 
 	/**

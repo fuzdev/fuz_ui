@@ -4,9 +4,8 @@
 A small line graph of `values`, as an inline svg. To compare several, pass them all the same
 `max`. Otherwise each stretches to its own largest value.
 
-The line has the `color` in effect. It fades where values are low, from an alpha of `alpha_floor`
-at 0 up to 1 at `max`. The fade stays linear whatever the `scale`, so it still shows how large a
-value is.
+The line has the `color` in effect. It fades where values are low, linearly whatever the
+`scale`, so it still shows how large a value is.
 
 @cssprop --sparkline_bg - background behind the line, a light wash of `currentColor` by default
 -->
@@ -28,7 +27,7 @@ value is.
 		label,
 		...rest
 	}: OmitStrict<SvelteHTMLElements['svg'], 'values' | 'width' | 'height' | 'scale'> & {
-		/** Numbers from 0 up. Fewer than two draw no line. */
+		/** Numbers from 0 up. Fewer than two draw no line or dot. */
 		values: Array<number>;
 		/**
 		 * The value drawn at full height and full alpha, as is any above it. Defaults to the

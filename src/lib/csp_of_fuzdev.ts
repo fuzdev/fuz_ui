@@ -19,5 +19,5 @@ export const csp_directives_of_fuzdev: CspDirectiveSourcesMap = {
 	'frame-ancestors': ['https://*.fuz.dev/']
 	// No `child-src`: it defaults to `['none']`, which `extend` can't append to, so naming it
 	// here would make `create_csp_directives({extend: [csp_directives_of_fuzdev]})` throw.
-	// `frame-src` is set above, and a browser reads `child-src` only when that's absent.
+	// `frame-src` is set above, and for a frame a browser reads `child-src` only when that's absent.
 };

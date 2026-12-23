@@ -43,10 +43,7 @@ interface SinkCapable {
 	setSinkId: (sink_id: string) => Promise<void>;
 }
 
-/**
- * Whether `value` takes an output device (`setSinkId`), read off the value,
- * so it works for any context or element.
- */
+/** Whether `value`, a context or a media element, can take an output device (`setSinkId`). */
 export const supports_sink_id = (value: object): value is SinkCapable => 'setSinkId' in value;
 
 /**
@@ -115,11 +112,10 @@ export const create_audio_output = async (
 };
 
 /**
- * Sets a media element's output device, where the browser can; elsewhere it
- * keeps the default.
+ * Sets a media element's output device. Returns `false` where the browser can't choose one, and
+ * the element keeps the default.
  *
  * @param sink_id - an `audiooutput` device id, or the empty string for the default
- * @returns whether the browser took the device
  * @throws DOMException when the browser refuses the device
  */
 export const set_media_element_sink = async (

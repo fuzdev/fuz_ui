@@ -1,6 +1,6 @@
 /**
- * Renders a value as text for display. A string is in single quotes, unescaped, and an object
- * other than an array is JSON.
+ * Renders a value as text for display. A string is in single quotes, unescaped. An array is its
+ * items rendered the same way, in brackets. Any other object is JSON.
  */
 export const render_value_to_string = (value: unknown): string => {
 	if (value === null) return 'null';

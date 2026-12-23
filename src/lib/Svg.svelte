@@ -43,7 +43,10 @@ the svg over the rest of the page. Sanitize the data if that matters.
 		width?: string;
 		/** The height as a CSS length, over `size`. */
 		height?: string;
-		/** The accessible name, over an `aria-label` prop and `data.label`. */
+		/**
+		 * The accessible name, over an `aria-label` prop and `data.label`. For a decorative svg, pass
+		 * `aria-hidden`.
+		 */
 		label?: string;
 		/**
 		 * Whether the svg is an inline block, aligned to the middle of its line of text.

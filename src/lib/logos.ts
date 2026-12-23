@@ -4,9 +4,8 @@ import type { SvgData } from './svg.ts';
 
 /*
 
-Logo colors are frozen brand values, originally derived as the midpoint
-between the light and dark mid-stops of fuz_css's pre-OKLCH palette
-(today's `--palette_X_50`), and deliberately not re-derived since:
+Logo colors are frozen brand values: don't re-derive them when fuz_css's palette
+changes. Some of them:
 
 ```css
 #6199d1 (blue, a)
@@ -17,7 +16,6 @@ between the light and dark mid-stops of fuz_css's pre-OKLCH palette
 #84522a (brown, f)
 #e55d95 (pink, g)
 #f4672f (orange, h)
-#36e2e2 (cyan, i)
 ```
 */
 

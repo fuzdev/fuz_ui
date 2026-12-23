@@ -20,7 +20,10 @@
 		onedit,
 		...rest
 	}: SvelteHTMLElements['menu'] & {
-		/** The object whose `theme` is read and set, `theme_state` by default. */
+		/**
+		 * The object whose `theme` is read and set. Defaults to the `ThemeState` in
+		 * `theme_state_context`, which has to be set even when this is given (`ThemeRoot` sets it).
+		 */
 		selected_theme?: { theme: Theme };
 		/**
 		 * The themes on offer, each with a name of its own. The default is fuz_css's
@@ -30,8 +33,8 @@
 		/** Whether each theme gets a button that calls `onedit`. */
 		enable_editing?: boolean;
 		/**
-		 * Selects a clicked theme. The default sets it on `selected_theme`, and `null` selects
-		 * nothing. Returning `false` skips `onselect`.
+		 * Selects a clicked theme. The default sets it on `selected_theme`. `null` selects nothing,
+		 * and `onselect` is still called. Returning `false` skips `onselect`.
 		 */
 		select?: ((theme: Theme) => void | boolean) | null;
 		onselect?: (theme: Theme) => void;

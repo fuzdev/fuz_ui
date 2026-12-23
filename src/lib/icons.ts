@@ -1,9 +1,5 @@
 import type { SvgData } from './svg.ts';
 
-// SVG icon data for replacing character glyphs with scalable vector icons.
-// Each export uses the `icon_` prefix and conforms to `SvgData`.
-// Default viewBox is "0 0 100 100".
-
 // --- Status ---
 
 export const icon_unknown = {
