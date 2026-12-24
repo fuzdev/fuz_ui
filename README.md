@@ -72,7 +72,7 @@ npm run dev
 
 # production
 npm run build
-npm start
+npm run preview
 ```
 
 Fuz uses [Gro](https://github.com/fuzdev/gro),
