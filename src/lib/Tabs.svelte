@@ -7,7 +7,9 @@ tabs switch content in place and each of these goes to a page.
 The bar stays one row. Past its width it scrolls sideways, and an edge fades while it hides tabs.
 The selected tab scrolls into view, without scrolling the page.
 
-A `class` of `unstyled` drops the line under the bar and the margin below it.
+A `class` of `unstyled` drops the line under the bar and the margin below it. The tabs are in an
+element of their own inside the nav, so a class that lays out children, like `gap_md`, doesn't
+reach them.
 
 Set the CSS variables with `style` or on an ancestor. Passed as `--name` props they make Svelte
 wrap the nav in an element, where it loses the margin below it.
