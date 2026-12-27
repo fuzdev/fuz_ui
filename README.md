@@ -2,7 +2,7 @@
 
 [<img src="static/logo.svg" alt="a friendly red spider facing you" align="right" width="192" height="192">](https://ui.fuz.dev/)
 
-> friendly user zystem 🧶 [fuz.dev](https://ui.fuz.dev/)
+> friendly user zystem 🧶 [ui.fuz.dev](https://ui.fuz.dev/)
 
 fuz_ui is a Svelte component library with frontend helpers for making zippy
 websites. It's built on [fuz_css](https://css.fuz.dev/)
