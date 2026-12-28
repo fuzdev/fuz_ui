@@ -9,6 +9,11 @@ At or below 800px (`SIDEBAR_NARROW_QUERY_DEFAULT`), the menu is an overlay that 
 the primary nav opens. At or below 1000px the page links move from their column into the
 sidebar, under the menu. Both are CSS, so the server renders the right layout for any width.
 
+It sets the browser's title with the `docs_tome_title` text on a tome's page and those below
+it, and with `docs_title` on every other. The page's own `<title>` wins over it, and it wins
+over the `<title>` of the layout it's in. Svelte doesn't bring that one back when `Docs`
+unmounts, so give each page outside the docs its own.
+
 Inside an outer `AppShell`, `Docs` renders only the page and its column of links, so
 `layout`, `primary_nav`, `secondary_nav_header`, and `secondary_nav_footer` do nothing. The
 outer layout then:
@@ -44,11 +49,13 @@ primary nav. Inside an outer `AppShell` it's `0px` unless you set it, to clear a
 
 	import AppShell from './AppShell.svelte';
 	import Breadcrumb from './Breadcrumb.svelte';
-	import { type Tome, tomes_context } from './tome.ts';
+	import { tome_to_pathname, tome_to_title, tomes_context, type Tome } from './tome.ts';
 	import DocsPrimaryNav from './DocsPrimaryNav.svelte';
 	import DocsSecondaryNav from './DocsSecondaryNav.svelte';
 	import DocsTertiaryNav from './DocsTertiaryNav.svelte';
 	import DocsFooter from './DocsFooter.svelte';
+	import { library_context } from './library.svelte.ts';
+	import { href_contains_current_page } from './page_helpers.ts';
 	import { site_context } from './site.svelte.ts';
 	import { FUZ_DEV_URL } from './constants.ts';
 	import { DocsLinks, docs_links_context } from './docs_helpers.svelte.ts';
@@ -94,12 +101,27 @@ primary nav. Inside an outer `AppShell` it's `0px` unless you set it, to clear a
 
 	const site = site_context.get('`Docs` requires `site_context`; set it in your root layout');
 
+	const get_library = library_context.get();
+
+	// one in a page of another `Docs`, like a demo, leaves the browser's title to that one
+	const sets_title = tomes_context.get_maybe() === undefined;
+
 	// TODO this API is messy, inconsistent usage of props/context
 	const tomes_by_slug = $derived(new Map(tomes.map((t) => [t.slug, t])));
 	tomes_context.set(() => tomes_by_slug);
 
 	// an outer one lets a site's own sidebar render the page links
-	if (!docs_links_context.get_maybe()) docs_links_context.set(new DocsLinks());
+	const docs_links = docs_links_context.get_maybe() ?? docs_links_context.set(new DocsLinks());
+
+	const title = $derived.by((): string => {
+		const package_name = get_library().name;
+		const tome = tomes.find((t) =>
+			href_contains_current_page(tome_to_pathname(t, docs_links.root_path), page.url)
+		);
+		return tome
+			? texts.docs_tome_title({ tome: tome_to_title(tome), package_name })
+			: texts.docs_title({ package_name });
+	});
 
 	// read before this component's own `AppShell` sets the context, so it finds only an outer one
 	const nested = sidebar_state_context.get_maybe() !== undefined;
@@ -120,6 +142,16 @@ primary nav. Inside an outer `AppShell` it's `0px` unless you set it, to clear a
 	// named so the primary nav's menu button can carry `aria-controls`
 	const sidebar_state = nested ? undefined : new SidebarState({ id: `${uid}-docs-menu` });
 </script>
+
+<svelte:head>
+	{#if sets_title}
+		<!-- on the same key as the page, since two pages can have the same `title` here, and the
+		first one's own `<title>` would stay -->
+		{#key page.url.pathname}
+			<title>{title}</title>
+		{/key}
+	{/if}
+</svelte:head>
 
 {#snippet sidebar()}
 	<DocsSecondaryNav {tomes} header={secondary_nav_header} footer={secondary_nav_footer} />

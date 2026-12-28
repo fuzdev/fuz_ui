@@ -15,6 +15,10 @@
 	// TODO standardize
 </script>
 
+<svelte:head>
+	<title>about - {library.name}</title>
+</svelte:head>
+
 <main class="width_atmost_md">
 	<section class="box">
 		<header class="box">

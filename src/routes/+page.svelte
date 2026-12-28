@@ -13,6 +13,10 @@
 	const site = site_context.get();
 </script>
 
+<svelte:head>
+	<title>Fuz - friendly user zystem</title>
+</svelte:head>
+
 <main class="box width:100%">
 	<div class="box width_atmost_md mb_xl9">
 		<section class="box">

@@ -105,6 +105,13 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	/** `ColumnLayout`'s toggle for its stacked aside, unless the caller passes `toggle_label`. */
 	column_layout_toggle: { en: 'menu' },
 	// docs chrome
+	/**
+	 * The browser's title on a page in `Docs` that's no tome's, like the docs root, given the
+	 * package's name.
+	 */
+	docs_title: { en: 'docs - {package_name}' },
+	/** The browser's title on a tome's page in `Docs`, given the tome's title and the package's name. */
+	docs_tome_title: { en: '{tome} - {package_name}' },
 	/** `DocsSearch`'s default placeholder. */
 	docs_search_placeholder: { en: 'search modules and declarations...' },
 	/** `DocsSearch`'s button that clears the query, its tooltip and accessible name. */
