@@ -1,1 +1,0 @@
-export{t as component}from"../chunks/Cd23CBm3.js";
