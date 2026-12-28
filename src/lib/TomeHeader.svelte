@@ -5,6 +5,7 @@ The title of the tome in `tome_context`: an `h1` on the tome's own page, and els
 `h2` that links to it. It adds the tome to the page links.
 -->
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import { strip_end } from '@fuzdev/fuz_util/string.ts';
 	import { page } from '$app/state';
 	import type { SvelteHTMLElements } from 'svelte/elements';
@@ -24,10 +25,27 @@ The title of the tome in `tome_context`: an `h1` on the tome's own page, and els
 	// The slug is the route segment + anchor fragment; only the visible label uses `title`.
 	const fragment = $derived(tome.slug);
 	const title = $derived(tome_to_title(tome));
-	$effect(() => {
-		const id = docs_links.add(fragment, title, page.url.pathname);
-		return () => docs_links.remove(id);
-	});
+
+	const id = $props.id();
+
+	// not in an effect, so the server renders the page links
+	onDestroy(
+		docs_links.add(
+			{
+				id,
+				get text() {
+					return title;
+				},
+				get fragment() {
+					return fragment;
+				},
+				tag: undefined,
+				depth: 1,
+				parent_id: undefined
+			},
+			page.url.pathname
+		)
+	);
 
 	// the tag renders through `svelte:element`, so declare it for fuz_css extraction
 	// @fuz-elements h1 h2

@@ -136,10 +136,10 @@ message for any other path. Render it inside `Docs`.
 			<section>
 				{@render doc_chips(module)}
 				{#if module.deprecated_message}
-					<p>{module.deprecated_message}</p>
+					<Mdz content={module.deprecated_message} class="mb_md" />
 				{/if}
 				{#if module.internal_message}
-					<p>{module.internal_message}</p>
+					<Mdz content={module.internal_message} class="mb_md" />
 				{/if}
 				{#if module.module_comment}
 					<Mdz content={module.module_comment} />

@@ -1,10 +1,17 @@
 import { resolve } from '$app/paths';
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import { ensure_end, ensure_start } from '@fuzdev/fuz_util/string.ts';
+import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
 
 import { create_context } from './context_helpers.ts';
 
-/** The current docs page's links. `Docs` sets it unless an ancestor already has. */
+/**
+ * The current docs page's links. `Docs` sets it unless an ancestor already has.
+ *
+ * The page's headers add their links as they render, so in a server render read them only
+ * after the page's content. An earlier read finds none, and `DocsLinks.docs_links` then stays
+ * empty for the rest of that render. The browser fills it in.
+ */
 export const docs_links_context = create_context<DocsLinks>();
 
 /**
@@ -59,26 +66,23 @@ export const to_docs_path_info = (
 export type DocsLinkTag = 'h2' | 'h3' | 'h4';
 
 export interface DocsLinkInfo {
-	/**
-	 * Also the section's `section_id_context` value, when a `TomeSectionHeader` registered the
-	 * link.
-	 */
-	id: string;
-	text: string;
+	/** For a section's link, its `section_id_context` value. */
+	readonly id: string;
+	readonly text: string;
 	/** Without the `#`. */
-	fragment: string;
-	tag: DocsLinkTag | undefined;
+	readonly fragment: string;
+	readonly tag: DocsLinkTag | undefined;
 	/** `1` for tomes and the page's top sections, and one more for each level of nesting. */
-	depth: number;
+	readonly depth: number;
 	/** Sorts the link among its siblings. */
-	order: number;
+	readonly order: number;
 	/** The `id` of the link this one nests under. */
-	parent_id: string | undefined;
+	readonly parent_id: string | undefined;
 }
 
 /**
- * The links to the current page's tomes and sections, which their headers add as they mount
- * and remove as they unmount.
+ * The links to the current page's tomes and sections, which their headers add as they
+ * initialize, on the server too, and remove as they unmount.
  */
 export class DocsLinks {
 	/** The docs root as a route, without the app's base path. */
@@ -90,25 +94,14 @@ export class DocsLinks {
 	 * The order given to each `pathname#fragment`, kept after its link is removed so that a
 	 * remount doesn't move it.
 	 */
-	#fragment_to_order: Map<string, number> = new Map();
-
-	#next_id = 0;
-
-	/**
-	 * Counts per instance and not per module, where a server would keep counting across
-	 * requests and its ids wouldn't match the client's.
-	 */
-	#section_counter = 0;
-
-	/** Counts per instance, as `#section_counter` does. */
-	#order_counter = 0;
+	readonly #fragment_to_order: Map<string, number> = new Map();
 
 	/**
 	 * The links as a flattened tree: each is followed by its children, and siblings are in the
 	 * order first added. A link whose `parent_id` matches no link is left out, along with its
 	 * children.
 	 */
-	docs_links = $derived.by(() => {
+	readonly docs_links: Array<DocsLinkInfo> = $derived.by(() => {
 		// Build parent-child map
 		const children_map: Map<string | undefined, Array<DocsLinkInfo>> = new Map();
 
@@ -146,41 +139,42 @@ export class DocsLinks {
 	}
 
 	/**
-	 * Adds a link and returns its id. A fragment added again on the same page keeps its first
-	 * order.
+	 * Adds a link, in place of any with its `id`, whose order it takes. A fragment added again
+	 * on the same page keeps its first order.
 	 *
-	 * @param fragment - without the `#`
-	 * @param explicit_id - defaults to a generated id
+	 * @param link - its `text`, `fragment`, and `tag` can be getters over state, which the link
+	 * then follows
+	 * @param pathname - the page's
+	 * @returns a function that removes the link
 	 */
-	add(
-		fragment: string,
-		text: string,
-		pathname: string,
-		tag?: DocsLinkTag,
-		depth = 1,
-		parent_id?: string,
-		explicit_id?: string
-	): string {
-		const id = explicit_id ?? 'docs_link_' + this.#next_id++;
+	add(link: OmitStrict<DocsLinkInfo, 'order'>, pathname: string): () => void {
+		const { id, depth, parent_id } = link;
 
-		const page_fragment_key = `${pathname}#${fragment}`;
-		const existing_order = this.#fragment_to_order.get(page_fragment_key);
-		const order = existing_order ?? this.#order_counter++;
+		const order_key = `${pathname}#${link.fragment}`;
+		const order =
+			this.#fragment_to_order.get(order_key) ??
+			this.links.get(id)?.order ??
+			this.#fragment_to_order.size;
+		this.#fragment_to_order.set(order_key, order);
 
-		if (existing_order === undefined) {
-			this.#fragment_to_order.set(page_fragment_key, order);
-		}
-
-		this.links.set(id, { id, fragment, text, tag, depth, order, parent_id });
-		return id;
-	}
-
-	remove(id: string): void {
-		this.links.delete(id);
-	}
-
-	/** Returns an id unique within this instance, the same on the server and the client. */
-	generate_section_id(): string {
-		return `section_${this.#section_counter++}`;
+		const info: DocsLinkInfo = {
+			id,
+			depth,
+			order,
+			parent_id,
+			get text() {
+				return link.text;
+			},
+			get fragment() {
+				return link.fragment;
+			},
+			get tag() {
+				return link.tag;
+			}
+		};
+		this.links.set(id, info);
+		return () => {
+			if (this.links.get(id) === info) this.links.delete(id);
+		};
 	}
 }

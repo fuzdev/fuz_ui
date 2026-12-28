@@ -57,7 +57,10 @@ The links from the site's root down to a path, one for each of its segments.
 	const icon_data = $derived(site?.icon ?? null);
 	const glyph_text = $derived(site?.glyph ?? null);
 
-	const final_base_path = $derived(base_path ?? resolve('/').slice(0, -1));
+	// in a server render `resolve` can answer relative to the page
+	const final_base_path = $derived(
+		base_path ?? new URL(resolve('/'), page.url.href).pathname.slice(0, -1)
+	);
 
 	const final_path = $derived(path ?? strip_start(page.url.pathname, final_base_path));
 

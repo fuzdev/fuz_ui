@@ -373,17 +373,18 @@ as an `id`, except for an overload's parameters and names that
 {#snippet doc_extras(item: DocExtras)}
 	<!-- eslint-disable-next-line @typescript-eslint/no-deprecated -->
 	{#if item.deprecatedMessage !== undefined}
-		<p class="row gap_md">
+		<!-- a `div`, as in `callable_detail` -->
+		<div class="row gap_md mb_md">
 			<span class="chip">⚠️ {texts.api_deprecated()}</span>
 			<!-- eslint-disable-next-line @typescript-eslint/no-deprecated -->
-			{#if item.deprecatedMessage}{item.deprecatedMessage}{/if}
-		</p>
+			{#if item.deprecatedMessage}<Mdz content={item.deprecatedMessage} inline />{/if}
+		</div>
 	{/if}
 	{#if item.internalMessage !== undefined}
-		<p class="row gap_md">
+		<div class="row gap_md mb_md">
 			<span class="chip">{texts.api_internal()}</span>
-			{#if item.internalMessage}{item.internalMessage}{/if}
-		</p>
+			{#if item.internalMessage}<Mdz content={item.internalMessage} inline />{/if}
+		</div>
 	{/if}
 	{#if item.since}
 		<p><strong>{texts.api_since()}</strong> {item.since}</p>
@@ -491,14 +492,12 @@ as an `id`, except for an overload's parameters and names that
 
 <!-- eslint-disable-next-line @typescript-eslint/no-deprecated -->
 {#if declaration.deprecated_message}
-	<p>
-		<!-- eslint-disable-next-line @typescript-eslint/no-deprecated -->
-		{declaration.deprecated_message}
-	</p>
+	<!-- eslint-disable-next-line @typescript-eslint/no-deprecated -->
+	<Mdz content={declaration.deprecated_message} class="mb_md" />
 {/if}
 
 {#if declaration.internal_message}
-	<p>{declaration.internal_message}</p>
+	<Mdz content={declaration.internal_message} class="mb_md" />
 {/if}
 
 <!-- signature: composed for functions and snippets, else the flat one -->

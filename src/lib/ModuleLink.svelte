@@ -5,6 +5,7 @@ Links to a module's API docs in the library of `library_context`, which it requi
 that library has no module at that path, it renders its content with no link.
 -->
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { ensure_start } from '@fuzdev/fuz_util/string.ts';
 
@@ -37,7 +38,9 @@ that library has no module at that path, it renders its content with no link.
 
 	const module = $derived(library.module_by_path.get(module_path));
 
-	const url_api = $derived((full && module?.url_api_full) || module?.url_api);
+	const url_api = $derived(
+		(full && module?.url_api_full) || (module && resolve(module.url_api as any))
+	);
 
 	const color_class = $derived(module_path.endsWith('.svelte') ? 'palette_h' : '');
 

@@ -1,6 +1,7 @@
 /**
- * Server-render tests for the components of a docs page: `ApiIndex`, `TomeHeader`,
- * `TomeSectionHeader`, and `DocsTertiaryNav`, with the page at different URLs.
+ * Server-render tests for the components of a docs page: `ApiIndex`, `ApiModule`,
+ * `ModuleLink`, `DeclarationLink`, `TomeHeader`, `TomeSectionHeader`, and `DocsTertiaryNav`,
+ * with the page at different URLs.
  *
  * @module
  */
@@ -9,7 +10,11 @@ import { describe, test, assert, beforeEach, vi } from 'vitest';
 import { render } from 'svelte/server';
 
 import ApiIndex from '#lib/ApiIndex.svelte';
+import ApiModule from '#lib/ApiModule.svelte';
+import DeclarationLink from '#lib/DeclarationLink.svelte';
 import DocsTertiaryNav from '#lib/DocsTertiaryNav.svelte';
+import { Library } from '#lib/library.svelte.ts';
+import ModuleLink from '#lib/ModuleLink.svelte';
 import TomeHeader from '#lib/TomeHeader.svelte';
 import TomeSectionHeader from '#lib/TomeSectionHeader.svelte';
 import type { Tome } from '#lib/tome.ts';
@@ -48,6 +53,70 @@ describe('ApiIndex', () => {
 		const { body } = render_index({ minimal: true, tome: create_test_tome('reference') });
 		assert.match(body, /<a class="tome-link chip" href="\/docs\/reference">/);
 		assert.notInclude(body, 'href="/docs/api"');
+	});
+});
+
+describe('ApiModule', () => {
+	test("renders the messages of its module comment's tags as mdz", () => {
+		const library = new Library({
+			pkg_json: { name: 'pkg', version: '0.0.0', repository: 'https://github.com/fuzdev/pkg' },
+			source_json: {
+				name: 'pkg',
+				version: '0.0.0',
+				modules: [
+					{ path: 'a.ts', deprecatedMessage: 'use `b.ts`', internalMessage: 'for `b.ts` only' },
+					{ path: 'b.ts' }
+				]
+			}
+		} as any);
+		const { body } = render(DocsPageHarness, {
+			props: {
+				Component: ApiModule,
+				library,
+				props: { module_path: 'a.ts', tome: create_test_tome('api') }
+			}
+		});
+		const text = body.replace(/<!--[^>]*-->/g, '');
+		const link = '<a class="module-link chip" href="/docs/api/b.ts">b.ts</a>';
+		assert.include(text, `<p>use ${link}</p>`);
+		assert.include(text, `<p>for ${link} only</p>`);
+	});
+});
+
+describe('API links', () => {
+	const library = new Library({
+		pkg_json: {
+			name: 'pkg',
+			version: '0.0.0',
+			repository: 'https://github.com/fuzdev/pkg',
+			homepage: 'https://pkg.test/'
+		},
+		source_json: {
+			name: 'pkg',
+			version: '0.0.0',
+			modules: [{ path: 'a.ts', declarations: [{ name: 'A', kind: 'class' }] }]
+		}
+	} as any);
+	const get_href = (Component: any, props: Record<string, unknown>): string | undefined =>
+		/ href="([^"]*)"/.exec(
+			render(DocsPageHarness, { props: { Component, library, props } }).body
+		)?.[1];
+
+	test.each(['', '/base', '..'])('go through `resolve`, which answers `%s`', (prefix) => {
+		mock_paths.prefix = prefix;
+		const api = `${prefix}/docs/api/a.ts`;
+		assert.strictEqual(get_href(ModuleLink, { module_path: 'a.ts' }), api);
+		assert.strictEqual(get_href(ModuleLink, { module_path: 'a.ts', hash: 'x' }), `${api}#x`);
+		assert.strictEqual(get_href(DeclarationLink, { name: 'A' }), `${api}#A`);
+		assert.strictEqual(get_href(DeclarationLink, { name: 'A', field: 'b' }), `${api}#A.b`);
+		assert.strictEqual(get_href(DeclarationLink, { name: 'A', hash: 'x' }), `${api}#x`);
+	});
+
+	test("to the library's own docs leave the base path out", () => {
+		mock_paths.prefix = '/base';
+		const api = 'https://pkg.test/docs/api/a.ts';
+		assert.strictEqual(get_href(ModuleLink, { module_path: 'a.ts', full: true }), api);
+		assert.strictEqual(get_href(DeclarationLink, { name: 'A', full: true }), `${api}#A`);
 	});
 });
 

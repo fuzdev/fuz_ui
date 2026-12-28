@@ -5,7 +5,7 @@ The heading of the `TomeSection` it's in, with a hashlink. It adds the section t
 links, except on the docs root. It throws outside a `TomeSection`.
 -->
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { onDestroy, type Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -55,23 +55,33 @@ links, except on the docs root. It throws outside a `TomeSection`.
 	const depth = section_depth_context.get();
 	const final_tag = $derived(tag ?? (depth === 1 ? 'h2' : depth === 2 ? 'h3' : 'h4'));
 
-	const my_section_id = section_id_context.get();
+	const section_id = section_id_context.get();
 
 	const parent_section_id = register_section_header(() => fragment);
 
-	$effect(() => {
-		if (href_is_current_page(resolve(docs_links.root_path as any), page.url)) return;
-		const id = docs_links.add(
-			fragment,
-			text,
-			page.url.pathname,
-			final_tag,
-			depth,
-			parent_section_id,
-			my_section_id
+	// not in an effect, so the server renders the page links; `Docs` remounts its page when the
+	// pathname changes, so the page is read once
+	if (!href_is_current_page(resolve(docs_links.root_path as any), page.url)) {
+		onDestroy(
+			docs_links.add(
+				{
+					id: section_id,
+					get text() {
+						return text;
+					},
+					get fragment() {
+						return fragment;
+					},
+					get tag() {
+						return final_tag;
+					},
+					depth,
+					parent_id: parent_section_id
+				},
+				page.url.pathname
+			)
 		);
-		return () => docs_links.remove(id);
-	});
+	}
 </script>
 
 <header>

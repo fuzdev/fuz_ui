@@ -4,23 +4,22 @@ import { describe, test, assert, afterEach, beforeEach, vi } from 'vitest';
 import { flushSync } from 'svelte';
 
 import { DocsLinks } from '#lib/docs_helpers.svelte.ts';
+import { create_intersection_observer_mock } from './docs_test_helpers.ts';
+import DocsPageLinksHarness from './DocsPageLinksHarness.svelte';
 import TomeSectionHeaderHarness from './TomeSectionHeaderHarness.svelte';
 import { mount_component, unmount_component } from './test_helpers.ts';
 
-const mock_page = vi.hoisted(() => ({ url: new URL('https://fuz.test/docs') }));
+const mock_page = vi.hoisted(() => ({ url: new URL('https://fuz.test/docs/a') }));
 vi.mock('$app/state', () => ({ page: mock_page }));
 vi.mock('$app/paths', () => ({ resolve: (path: string) => path }));
 
-class IntersectionObserverMock {
-	observe = vi.fn();
-	unobserve = vi.fn();
-	disconnect = vi.fn();
-}
-
+let intersection: ReturnType<typeof create_intersection_observer_mock>;
 let mounted: { instance: any; container: HTMLElement } | null = null;
 
 beforeEach(() => {
-	vi.stubGlobal('IntersectionObserver', IntersectionObserverMock);
+	mock_page.url = new URL('https://fuz.test/docs/a');
+	intersection = create_intersection_observer_mock();
+	vi.stubGlobal('IntersectionObserver', intersection.IntersectionObserver);
 });
 
 afterEach(async () => {
@@ -29,7 +28,26 @@ afterEach(async () => {
 		mounted = null;
 	}
 	vi.unstubAllGlobals();
+	vi.restoreAllMocks();
 });
+
+const mount_headers = (
+	props: { initial_texts?: Array<string>; keep_headers?: boolean } = {}
+): { docs_links: DocsLinks; set_texts: (texts: Array<string>) => void } => {
+	const docs_links = new DocsLinks();
+	mounted = mount_component(TomeSectionHeaderHarness as any, { docs_links, ...props });
+	flushSync();
+	return {
+		docs_links,
+		set_texts: (texts) => {
+			mounted!.instance.set_texts(texts);
+			flushSync();
+		}
+	};
+};
+
+const get_texts = (docs_links: DocsLinks): Array<string> =>
+	docs_links.docs_links.map((l) => l.text);
 
 describe('TomeSectionHeader', () => {
 	const cases: Array<[pathname: string, expected: Array<string>]> = [
@@ -40,33 +58,107 @@ describe('TomeSectionHeader', () => {
 	];
 	test.each(cases)('its page links at %s', (pathname, expected) => {
 		mock_page.url = new URL(pathname, 'https://fuz.test');
+		assert.deepEqual(get_texts(mount_headers().docs_links), expected);
+	});
+
+	test('its page link nests as its section does', () => {
 		const docs_links = new DocsLinks();
-		mounted = mount_component(TomeSectionHeaderHarness as any, { docs_links, text: 'Section' });
+		mounted = mount_component(DocsPageLinksHarness as any, { docs_links });
 		flushSync();
+		const links = docs_links.docs_links;
 		assert.deepEqual(
-			docs_links.docs_links.map((l) => l.text),
-			expected
+			links.map((l) => [l.text, l.tag, l.depth, l.parent_id]),
+			[
+				['a', undefined, 1, undefined],
+				['First', 'h2', 1, undefined],
+				['Nested', 'h3', 2, links[1]!.id],
+				['Second', 'h2', 1, undefined]
+			]
 		);
 	});
 
 	test('one that unmounts can mount again', () => {
-		mock_page.url = new URL('https://fuz.test/docs/a');
-		const docs_links = new DocsLinks();
-		mounted = mount_component(TomeSectionHeaderHarness as any, { docs_links, text: 'Section' });
-		flushSync();
-		mounted.instance.set_header_count(0);
-		flushSync();
+		const { docs_links, set_texts } = mount_headers();
+		set_texts([]);
 		assert.lengthOf(docs_links.docs_links, 0);
-		mounted.instance.set_header_count(1);
-		flushSync();
+		set_texts(['Section']);
 		assert.lengthOf(docs_links.docs_links, 1);
 	});
 
+	test('one can replace another, whose page link it takes the place of', () => {
+		const { docs_links, set_texts } = mount_headers({ initial_texts: ['One'] });
+		const { id } = docs_links.docs_links[0]!;
+		set_texts(['Two']);
+		assert.deepEqual(get_texts(docs_links), ['Two']);
+		assert.strictEqual(docs_links.docs_links[0]!.id, id);
+		set_texts(['One']);
+		assert.deepEqual(get_texts(docs_links), ['One']);
+	});
+
 	test('a second in the same section throws', () => {
-		const props = { docs_links: new DocsLinks(), text: 'Section', initial_header_count: 2 };
 		assert.throws(
-			() => mount_component(TomeSectionHeaderHarness as any, props),
-			'TomeSection already has header "Section"'
+			() => mount_headers({ initial_texts: ['One', 'Two'] }),
+			'TomeSection already has header "One", cannot add "Two"'
 		);
+	});
+
+	test('a second added later throws', () => {
+		const { set_texts } = mount_headers({ initial_texts: ['One'] });
+		assert.throws(
+			() => set_texts(['One', 'Two']),
+			'TomeSection already has header "One", cannot add "Two"'
+		);
+	});
+
+	test('unmounting removes the page link', async () => {
+		const { docs_links } = mount_headers();
+		await unmount_component(mounted!.instance, mounted!.container);
+		mounted = null;
+		assert.lengthOf(docs_links.docs_links, 0);
+	});
+
+	describe('the section in view', () => {
+		const onscreen = (docs_links: DocsLinks): Array<string> => [...docs_links.fragments_onscreen];
+
+		test('is highlighted until it leaves', () => {
+			const { docs_links } = mount_headers();
+			assert.isEmpty(onscreen(docs_links));
+			intersection.report(true);
+			assert.deepEqual(onscreen(docs_links), ['Section']);
+			intersection.report(false);
+			assert.isEmpty(onscreen(docs_links));
+		});
+
+		test.each([
+			['renamed', true],
+			['replaced', false]
+		])('follows its header %s', (_label, keep_headers) => {
+			const { docs_links, set_texts } = mount_headers({ initial_texts: ['One'], keep_headers });
+			intersection.report(true);
+			set_texts(['Two']);
+			assert.deepEqual(onscreen(docs_links), ['Two']);
+			assert.deepEqual(get_texts(docs_links), ['Two']);
+			set_texts([]);
+			assert.isEmpty(onscreen(docs_links));
+			set_texts(['Three']);
+			assert.deepEqual(onscreen(docs_links), ['Three']);
+			intersection.report(false);
+			assert.isEmpty(onscreen(docs_links));
+		});
+
+		test('is no longer once it unmounts', async () => {
+			const { docs_links } = mount_headers();
+			intersection.report(true);
+			await unmount_component(mounted!.instance, mounted!.container);
+			mounted = null;
+			assert.isEmpty(onscreen(docs_links));
+		});
+
+		test('without a header logs that it needs one', () => {
+			const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+			mount_headers({ initial_texts: [] });
+			intersection.report(true);
+			assert.deepEqual(error.mock.calls, [['TomeSectionHeader must be a child of TomeSection']]);
+		});
 	});
 });

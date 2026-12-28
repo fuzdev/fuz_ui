@@ -40,7 +40,7 @@ describe('docs and API texts', () => {
 		assert.include(body, 'href="#Modules"');
 		assert.include(body, 'class="paste-from-clipboard">paste</button>');
 		assert.include(body, '<p>redirect to <a href="https://fuz.test/x">fuz.test/x</a></p>');
-		assert.include(body, 'aria-controls="s1-aside">menu <span');
+		assert.match(body, /aria-controls="s\d+-aside">menu <span/);
 	});
 
 	test('the texts set above them, with the section fragment kept English', () => {
@@ -57,7 +57,7 @@ describe('docs and API texts', () => {
 		assert.include(body, '<p role="status">xx:docs_search_found_modules:2</p>');
 		assert.include(body, 'class="paste-from-clipboard">xx:paste</button>');
 		assert.include(body, '<p>xx:redirect_to:<a href="https://fuz.test/x">fuz.test/x</a></p>');
-		assert.include(body, 'aria-controls="s1-aside">xx:column_layout_toggle <span');
+		assert.match(body, /aria-controls="s\d+-aside">xx:column_layout_toggle <span/);
 		assert.include(body, 'href="#Modules"');
 		assert.include(body, 'id="Modules"');
 		assert.notInclude(body, 'No modules match');

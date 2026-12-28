@@ -1,8 +1,9 @@
 <!--
 @component
 
-Test harness: renders `TomeSectionHeader`s in one `TomeSection`, one by default, adding
-their page links to `docs_links`. `set_header_count` changes how many.
+Test harness: renders the `texts` as `TomeSectionHeader`s in one `TomeSection`, adding their
+page links to `docs_links`. `set_texts` changes them. A changed text replaces its header, or
+with `keep_headers` renames it.
 -->
 <script lang="ts">
 	import { docs_links_context, type DocsLinks } from '#lib/docs_helpers.svelte.ts';
@@ -11,14 +12,14 @@ their page links to `docs_links`. `set_header_count` changes how many.
 
 	const {
 		docs_links,
-		text,
-		initial_header_count = 1
-	}: { docs_links: DocsLinks; text: string; initial_header_count?: number } = $props();
+		initial_texts = ['Section'],
+		keep_headers = false
+	}: { docs_links: DocsLinks; initial_texts?: Array<string>; keep_headers?: boolean } = $props();
 
 	// svelte-ignore state_referenced_locally
-	let header_count = $state.raw(initial_header_count);
-	export const set_header_count = (value: number): void => {
-		header_count = value;
+	let texts = $state.raw(initial_texts);
+	export const set_texts = (value: Array<string>): void => {
+		texts = value;
 	};
 
 	// svelte-ignore state_referenced_locally
@@ -26,5 +27,5 @@ their page links to `docs_links`. `set_header_count` changes how many.
 </script>
 
 <TomeSection>
-	{#each { length: header_count }}<TomeSectionHeader {text} />{/each}
+	{#each texts as text, i (keep_headers ? i : text)}<TomeSectionHeader {text} />{/each}
 </TomeSection>

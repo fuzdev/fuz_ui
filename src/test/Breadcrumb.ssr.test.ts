@@ -1,11 +1,17 @@
-import { describe, test, assert, vi } from 'vitest';
+import { describe, test, assert, beforeEach, vi } from 'vitest';
 import { render } from 'svelte/server';
 
 import Breadcrumb from '#lib/Breadcrumb.svelte';
 
 const page = vi.hoisted(() => ({ url: new URL('https://fuz.test/docs/a') }));
 vi.mock('$app/state', () => ({ page }));
-vi.mock('$app/paths', () => ({ resolve: (path: string) => path }));
+
+const paths = vi.hoisted(() => ({ prefix: '' }));
+vi.mock('$app/paths', () => ({ resolve: (path: string) => paths.prefix + path }));
+
+beforeEach(() => {
+	paths.prefix = '';
+});
 
 /** The `href`s of the links with `pattern` in their tag. */
 const render_links = (
@@ -31,6 +37,19 @@ describe('Breadcrumb', () => {
 	])("marks the current page's link: %s", (_label, props, pathname, href) => {
 		assert.deepEqual(render_links(CURRENT, props, pathname), [href]);
 		assert.include(render_links(SELECTED, props, pathname), href);
+	});
+
+	// as SvelteKit's `resolve` answers in a server render, by its `paths.relative`
+	test.each<[label: string, prefix: string, pathname: string, base: string]>([
+		['at the root', '..', '/docs/a', ''],
+		['under a base path', '/base', '/base/docs/a', '/base'],
+		['under a base path, relative to the page', '..', '/base/docs/a', '/base'],
+		['under a base path at its root', '.', '/base/', '/base']
+	])('links from the root down to the page: %s', (_label, prefix, pathname, base) => {
+		paths.prefix = prefix;
+		const pieces = pathname === '/base/' ? [] : [`${base}/docs`, `${base}/docs/a`];
+		assert.deepEqual(render_links(/ href=/, {}, pathname), [`${base}/`, ...pieces]);
+		assert.deepEqual(render_links(CURRENT, {}, pathname), [pieces.at(-1) ?? `${base}/`]);
 	});
 
 	test('marks no link of another page', () => {

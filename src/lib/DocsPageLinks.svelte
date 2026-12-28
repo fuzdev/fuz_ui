@@ -2,7 +2,8 @@
 @component
 
 The links in `docs_links_context`, marking the current hash and highlighting the sections in
-view.
+view. Render it after the page's content, or it's empty until the browser fills it in
+(`docs_links_context`).
 -->
 <script lang="ts">
 	import { page } from '$app/state';
@@ -19,7 +20,15 @@ view.
 
 	const docs_links = docs_links_context.get();
 
-	const hash = $derived(page.url.hash.slice(1));
+	// decoded, as the links' fragments are
+	const hash = $derived.by(() => {
+		const encoded = page.url.hash.slice(1);
+		try {
+			return decodeURIComponent(encoded);
+		} catch {
+			return encoded; // a stray `%`
+		}
+	});
 </script>
 
 <DocsList {...rest} class={['docs-page-links', rest.class]}>

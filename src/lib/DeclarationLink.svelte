@@ -5,6 +5,7 @@ Links to a declaration's API docs in the library of `library_context`, which it 
 When that library has no declaration of that name, it renders its content with no link.
 -->
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { ensure_start } from '@fuzdev/fuz_util/string.ts';
 
@@ -57,7 +58,9 @@ When that library has no declaration of that name, it renders its content with n
 			: library.module_by_path.get(module_path)?.get_declaration_by_name(name)
 	);
 
-	const url_api = $derived((full && declaration?.url_api_full) || declaration?.url_api);
+	const url_api = $derived(
+		(full && declaration?.url_api_full) || (declaration && resolve(declaration.url_api as any))
+	);
 
 	// the declaration's url already ends in its own fragment, which a `hash`
 	// replaces and a `field` extends

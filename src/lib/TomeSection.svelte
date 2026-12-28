@@ -11,7 +11,8 @@ A section with no header of its own leaves the sections inside it out of the pag
 
 	/**
 	 * Tells a section its header's fragment, and returns the id of the section around it,
-	 * `undefined` for a top section. Throws in DEV when the section already has a header.
+	 * `undefined` for a top section. Throws in DEV when the section already has a header, unless
+	 * this one replaces it.
 	 */
 	export type RegisterSectionHeader = (get_fragment: () => string) => string | undefined;
 	export const register_section_header_context = create_context<RegisterSectionHeader>();
@@ -21,11 +22,11 @@ A section with no header of its own leaves the sections inside it out of the pag
 	 * The id of the `TomeSection` the component is directly inside, which is also its page
 	 * link's id.
 	 */
-	export const section_id_context = create_context<string | undefined>();
+	export const section_id_context = create_context<string>();
 </script>
 
 <script lang="ts">
-	import { onDestroy, type Snippet } from 'svelte';
+	import { onDestroy, onMount, type Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { DEV } from 'esm-env';
 
@@ -48,45 +49,60 @@ A section with no header of its own leaves the sections inside it out of the pag
 	// Read parent section ID before overwriting context (undefined for root sections)
 	const parent_section_id = section_id_context.get_maybe();
 
-	// Generate unique section ID immediately (before children render)
-	// Uses the counter in docs_links so the server and the client generate the same id
-	const section_id = docs_links.generate_section_id();
-
+	const section_id = $props.id();
 	section_id_context.set(section_id);
 
-	// kept when the header unmounts, so the section can still leave `fragments_onscreen`
+	// the section's headers, more than one only while one replaces another; plain, since a teardown
+	// reads the old value of state
+	const headers: Array<() => string> = [];
 	let get_fragment: (() => string) | undefined = $state.raw();
-	let has_header = false;
 
-	register_section_header_context.set((gf) => {
-		if (DEV && has_header) {
-			throw Error(
-				`TomeSection already has header "${get_fragment?.()}", cannot add "${gf()}". Did you forget to wrap a TomeSectionHeader in its own TomeSection?`
-			);
-		}
-		get_fragment = gf;
-		has_header = true;
+	const assert_one_header = (): void => {
+		if (headers.length < 2) return;
+		throw Error(
+			`TomeSection already has header "${headers[0]!()}", cannot add "${headers.at(-1)!()}". Did you forget to wrap a TomeSectionHeader in its own TomeSection?`
+		);
+	};
+
+	let mounted = false;
+	if (DEV) onMount(() => void (mounted = true));
+
+	register_section_header_context.set((get_header_fragment) => {
+		headers.push(get_header_fragment);
+		get_fragment = get_header_fragment;
 		// runs with the header, which calls this as it initializes
 		onDestroy(() => {
-			has_header = false;
+			headers.splice(headers.indexOf(get_header_fragment), 1);
+			get_fragment = headers.at(-1);
 		});
+		if (DEV) {
+			if (mounted) {
+				// after the header it replaces, which is still here, has gone
+				$effect(assert_one_header);
+			} else {
+				assert_one_header();
+			}
+		}
 		return parent_section_id;
+	});
+
+	let in_view = $state.raw(false);
+
+	// the cleanup takes the fragment that was added, whatever the header's is by then
+	$effect(() => {
+		const fragment = in_view && get_fragment?.();
+		if (!fragment) return;
+		docs_links.fragments_onscreen.add(fragment);
+		return () => docs_links.fragments_onscreen.delete(fragment);
 	});
 </script>
 
 <section
 	{...rest}
 	{@attach intersect(() => ({ intersecting }) => {
-		const fragment = get_fragment?.();
-		if (!fragment) {
-			if (DEV) console.error('TomeSectionHeader must be a child of TomeSection'); // eslint-disable-line no-console
-			return;
-		}
-		if (intersecting) {
-			docs_links.fragments_onscreen.add(fragment);
-		} else {
-			docs_links.fragments_onscreen.delete(fragment);
-		}
+		in_view = intersecting;
+		// eslint-disable-next-line no-console
+		if (DEV && !headers.length) console.error('TomeSectionHeader must be a child of TomeSection');
 	})}
 >
 	{@render children()}

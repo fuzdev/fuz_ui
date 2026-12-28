@@ -801,3 +801,38 @@ describe('DeclarationDetail CSS custom properties', () => {
 		assert.notInclude(headings, 'CSS custom properties');
 	});
 });
+
+describe('DeclarationDetail deprecated and internal messages', () => {
+	const messages = { deprecatedMessage: 'use `A`', internalMessage: 'for `A` only' };
+
+	/** The text of each element that directly holds a link to `A`. */
+	const get_linked_texts = (container: HTMLElement): Array<string | undefined> =>
+		Array.from(
+			container.querySelectorAll('a.declaration-link'),
+			(a) => a.parentElement?.textContent
+		);
+
+	test("a declaration's render as mdz", () => {
+		const container = mount_detail({ name: 'f', kind: 'function', ...messages }, ['A']);
+		assert.deepEqual(get_linked_texts(container), ['use A', 'for A only']);
+	});
+
+	test("a member's render as mdz beside their chips", () => {
+		const container = mount_detail(
+			{
+				name: 'C',
+				kind: 'class',
+				members: [{ name: 'm', kind: 'variable', typeSignature: 'string', ...messages }]
+			},
+			['A']
+		);
+		assert.deepEqual(get_linked_texts(container), ['use A', 'for A only']);
+		assert.deepEqual(
+			Array.from(
+				container.querySelectorAll('a.declaration-link'),
+				(a) => a.closest('.row')?.querySelector('.chip')?.textContent
+			),
+			['⚠️ deprecated', 'internal']
+		);
+	});
+});
