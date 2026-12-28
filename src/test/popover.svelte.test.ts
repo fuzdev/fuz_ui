@@ -151,6 +151,36 @@ describe('Popover', () => {
 			}
 		});
 
+		test('hiding returns the focus to the trigger from inside the content alone', () => {
+			const inner = document.createElement('button');
+			const outside = document.createElement('button');
+			els.content.append(inner);
+			els.container.append(outside);
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
+
+			popover.show();
+			inner.focus();
+			popover.hide();
+			assert.strictEqual(document.activeElement, els.trigger);
+
+			popover.show();
+			inner.focus();
+			popover.disabled = true;
+			assert.strictEqual(document.activeElement, els.trigger);
+			popover.disabled = false;
+
+			popover.show();
+			outside.focus();
+			popover.hide();
+			assert.strictEqual(document.activeElement, outside);
+
+			popover.show();
+			outside.blur();
+			popover.hide();
+			assert.strictEqual(document.activeElement, document.body, 'a press on the page dropped it');
+		});
+
 		test('does not throw without attached elements', () => {
 			assert.doesNotThrow(() => {
 				popover.show();
@@ -461,6 +491,23 @@ describe('Popover', () => {
 			press_pointer(els.content);
 			click_only(document.body);
 			assert.isFalse(popover.visible);
+		});
+
+		test('hiding leaves the focus where the press or the `onclick` put it', () => {
+			const inner = document.createElement('button');
+			els.content.append(inner);
+			const input = document.createElement('input');
+			els.container.append(input);
+			const button = append_button();
+			button.addEventListener('click', () => input.focus());
+			open();
+			inner.focus();
+
+			press_pointer(button);
+			button.focus();
+			click_only(button, 1);
+			assert.isFalse(popover.visible);
+			assert.strictEqual(document.activeElement, input);
 		});
 
 		test('an `onclick` elsewhere can show it, open already or not', () => {

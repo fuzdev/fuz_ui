@@ -9,7 +9,12 @@
 
 import { describe, test, assert, vi, beforeEach, afterEach } from 'vitest';
 
-import { insert_in_layer, modal_excludes, to_enclosing_layer } from '#lib/top_layer.ts';
+import {
+	focus_is_in_or_lost,
+	insert_in_layer,
+	modal_excludes,
+	to_enclosing_layer
+} from '#lib/top_layer.ts';
 
 describe('to_enclosing_layer', () => {
 	test('finds the nearest dialog or popover', () => {
@@ -25,6 +30,22 @@ describe('to_enclosing_layer', () => {
 		dialog.append(popover);
 		assert.strictEqual(to_enclosing_layer(element), popover);
 	});
+});
+
+test('focus_is_in_or_lost', () => {
+	const layer = document.createElement('div');
+	const inner = document.createElement('button');
+	const outer = document.createElement('button');
+	layer.append(inner);
+	document.body.append(layer, outer);
+	assert.isTrue(focus_is_in_or_lost(layer), 'nothing has the focus');
+	outer.focus();
+	assert.isFalse(focus_is_in_or_lost(layer));
+	inner.focus();
+	assert.isTrue(focus_is_in_or_lost(layer));
+	layer.remove();
+	assert.isTrue(focus_is_in_or_lost(layer), 'the focused element is gone');
+	outer.remove();
 });
 
 describe('insert_in_layer', () => {

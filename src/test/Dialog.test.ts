@@ -1,11 +1,12 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, test, assert, vi, afterEach } from 'vitest';
+import { describe, test, assert, vi, beforeEach, afterEach } from 'vitest';
 import { createRawSnippet, flushSync } from 'svelte';
 
 import './dialog_test_helpers.ts'; // polyfills `<dialog>` modal methods for jsdom
 import Dialog from '#lib/Dialog.svelte';
+import DialogShowHarness from './DialogShowHarness.svelte';
 import {
 	mount_component,
 	unmount_component,
@@ -137,6 +138,80 @@ describe('Dialog', () => {
 		mounted = null;
 		assert(!dialog.open);
 		assert.equal(onclose.mock.calls.length, 0);
+	});
+
+	describe('a close by `show` or an unmount', () => {
+		let opener: HTMLButtonElement;
+		let elsewhere: HTMLButtonElement;
+
+		beforeEach(() => {
+			opener = document.createElement('button');
+			elsewhere = document.createElement('button');
+			document.body.append(opener, elsewhere);
+			opener.focus();
+		});
+
+		afterEach(() => {
+			opener.remove();
+			elsewhere.remove();
+		});
+
+		const mount_show = (): { show: (show: boolean) => void; inner: HTMLButtonElement } => {
+			mounted = mount_component(DialogShowHarness as any, {});
+			flushSync();
+			const { instance, container } = mounted;
+			const inner = container.querySelector<HTMLButtonElement>('dialog button');
+			assert(inner);
+			return {
+				show: (show) => {
+					instance.set_show(show);
+					flushSync();
+				},
+				inner
+			};
+		};
+
+		test('returns the focus from inside to the element that had it', async () => {
+			const { show, inner } = mount_show();
+			inner.focus();
+			show(false);
+			assert.strictEqual(document.activeElement, opener);
+
+			elsewhere.focus();
+			show(true);
+			mounted!.container.querySelector('button')!.focus();
+			await unmount_component(mounted!.instance, mounted!.container);
+			mounted = null;
+			assert.strictEqual(document.activeElement, elsewhere, 'the one that had it at this opening');
+		});
+
+		test('returns the focus into an open shadow root', () => {
+			const root = document.createElement('div').attachShadow({ mode: 'open' });
+			const button = document.createElement('button');
+			root.append(button);
+			document.body.append(root.host);
+			button.focus();
+			assert.strictEqual(root.activeElement, button);
+			mount_show().show(false);
+			assert.strictEqual(root.activeElement, button);
+			root.host.remove();
+		});
+
+		test('returns focus that fell to the page', () => {
+			const { show, inner } = mount_show();
+			inner.focus();
+			inner.remove();
+			assert.strictEqual(document.activeElement, document.body);
+			show(false);
+			assert.strictEqual(document.activeElement, opener);
+		});
+
+		test('leaves focus that moved elsewhere', () => {
+			const { show } = mount_show();
+			elsewhere.focus();
+			show(false);
+			assert.strictEqual(document.activeElement, elsewhere);
+		});
 	});
 
 	test('a cancel that bubbles from the content, like a file picker’s, does not close', () => {

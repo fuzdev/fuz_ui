@@ -97,6 +97,22 @@ describe('ConfirmButton', () => {
 		assert.equal(trigger.getAttribute('aria-expanded'), 'false');
 	});
 
+	test('confirming returns the focus to the trigger before `onconfirm`, which can move it', () => {
+		let focused_on_confirm: Element | null = null;
+		const { container, trigger } = mount_confirm({
+			onconfirm: () => {
+				focused_on_confirm = document.activeElement;
+			}
+		});
+		click(trigger);
+		const confirm = find_confirm(container);
+		assert.ok(confirm);
+		confirm.focus();
+		click(confirm);
+		assert.strictEqual(focused_on_confirm, trigger);
+		assert.strictEqual(document.activeElement, trigger);
+	});
+
 	test("the popover takes Popover's defaults, below and centered", () => {
 		const { container, trigger } = mount_confirm();
 		click(trigger);

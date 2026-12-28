@@ -3,8 +3,8 @@
 
 A native `<dialog>` opened with `showModal()`. It's in the top layer, so no ancestor's
 stacking or overflow applies and it needs no `Teleport`. While it's open the rest of the
-page is inert. Escape closes it, and a close by the user returns the focus to the element
-that had it. The dim background is the native `::backdrop`.
+page is inert. Escape closes it, and closing it returns the focus to the element that had
+it. The dim background is the native `::backdrop`.
 
 The dialog fills the viewport and scrolls, and its content surface is yours. Put a
 `DialogContent` in `children` for the default card, or render your own surface (see
@@ -20,6 +20,7 @@ The dialog fills the viewport and scrolls, and its content surface is yours. Put
 	import { swallow } from '@fuzdev/fuz_util/dom.ts';
 
 	import { dialog_context, type DialogContext, type DialogAlign } from './dialog.ts';
+	import { focus_is_in_or_lost } from './top_layer.ts';
 
 	const {
 		show = true,
@@ -35,7 +36,8 @@ The dialog fills the viewport and scrolls, and its content surface is yours. Put
 		 * Whether the dialog is open. The default suits `{#if opened}<Dialog>…</Dialog>{/if}`,
 		 * where mounting opens it. Pass `show={opened}` to leave out the `{#if}`. Setting it to
 		 * `false`, like unmounting, closes the dialog without calling `onbeforeclose` or
-		 * `onclose`, and the focus may not return to the element that had it.
+		 * `onclose`. The focus returns to the element that had it, unless it has already moved
+		 * out of the dialog.
 		 * @default true
 		 */
 		show?: boolean;
@@ -84,10 +86,8 @@ The dialog fills the viewport and scrolls, and its content surface is yours. Put
 	// Guards against a single dismissal firing `onclose` twice. Reset on mount.
 	let closing = false;
 
-	// Closes the native dialog (which restores focus to the trigger) and notifies
-	// the consumer to unmount us. Closing here, while still mounted and connected,
-	// is what makes focus restoration work -- closing on unmount would run on a
-	// detached node, which may not restore focus.
+	// Closes the native dialog while it's connected, so the browser returns the focus to
+	// the trigger, then notifies the consumer to unmount us.
 	const request_close = () => {
 		if (closing) return;
 		// let the consumer veto a user-initiated dismissal (e.g. confirm unsaved changes)
@@ -172,14 +172,22 @@ The dialog fills the viewport and scrolls, and its content surface is yours. Put
 		el.addEventListener('cancel', oncancel);
 		el.addEventListener('close', onclose_native);
 		const off_keydown = on(window, 'keydown', onkeydown);
+		let opener = document.activeElement as (Element & HTMLOrSVGElement) | null;
+		// a shadow host can't always take the focus back for the element inside it
+		while (opener?.shadowRoot?.activeElement) {
+			opener = opener.shadowRoot.activeElement as Element & HTMLOrSVGElement;
+		}
 		if (!el.open) el.showModal();
 		return () => {
 			el.removeEventListener('cancel', oncancel);
 			el.removeEventListener('close', onclose_native);
 			off_keydown();
 			dialog_el = undefined;
-			// fallback for programmatic unmount (e.g. `show` set false directly)
-			if (el.open) el.close();
+			if (!el.open) return;
+			// closed by `show` or an unmount: the dialog is out of the document by now, and
+			// not every browser returns the focus from there
+			el.close();
+			if (focus_is_in_or_lost(el)) opener?.focus({ preventScroll: true });
 		};
 	};
 </script>
@@ -187,7 +195,7 @@ The dialog fills the viewport and scrolls, and its content surface is yours. Put
 {#if show}
 	<dialog
 		{...rest}
-		class={['dialog', rest.class, { 'align-top': align === 'top' }]}
+		class={['dialog', { 'align-top': align === 'top' }, rest.class]}
 		{@attach setup_dialog}
 	>
 		<div

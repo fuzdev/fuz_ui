@@ -31,6 +31,17 @@ export const insert_in_layer = (layer: Element, surface: Element): void => {
 };
 
 /**
+ * Whether the focus is in `layer` or on nothing, as after the focused element is removed. A
+ * closing layer that returns the focus only then doesn't take it from what moved it away.
+ *
+ * @internal
+ */
+export const focus_is_in_or_lost = (layer: Element): boolean => {
+	const active = document.activeElement;
+	return !active || active === document.body || layer.contains(active);
+};
+
+/**
  * Whether an open modal has the page to itself with `element` outside it, so Escape is the
  * modal's and not `element`'s. A modal (`:modal`) is a `<dialog>` shown with `showModal()`,
  * or a fullscreen element.

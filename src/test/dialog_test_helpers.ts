@@ -27,6 +27,8 @@ if (typeof HTMLDialogElement !== 'undefined') {
 	if (!proto.showModal) {
 		proto.showModal = function (this: HTMLDialogElement) {
 			this.open = true;
+			// a browser focuses the first focusable, or the dialog
+			this.querySelector<HTMLElement>('button, input')?.focus();
 		};
 	}
 	if (!proto.show) {

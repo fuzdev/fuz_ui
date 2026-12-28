@@ -71,8 +71,7 @@
 			browser's top layer, escaping ancestor stacking (avoiding bugs and caveats, like unwanted
 			overflow containment and cascading styles, without using <TomeLink slug="Teleport" />). The
 			native element also traps focus, makes the rest of the page inert, closes on
-			<kbd>Escape</kbd>, and restores focus to the previously focused element when the user closes
-			it.
+			<kbd>Escape</kbd>, and restores focus to the previously focused element when it closes.
 		</p>
 	</section>
 	<TomeSection>
