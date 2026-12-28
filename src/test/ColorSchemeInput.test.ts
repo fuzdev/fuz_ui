@@ -58,4 +58,18 @@ describe('ColorSchemeInput', () => {
 		assert.strictEqual(value.color_scheme, 'dark');
 		assert.strictEqual(theme_state.color_scheme, 'auto');
 	});
+
+	test('a pick that an owner refuses leaves the tab stop on its own', () => {
+		// a plain object takes the write and tells no one, as one made in markup does
+		const value = { color_scheme: 'light' };
+		const container = mount_input({ theme_state: new ThemeState(), value });
+		const [light, dark] = container.querySelectorAll<HTMLButtonElement>('[role="radio"]');
+		dark!.focus();
+		dark!.click();
+		dark!.blur();
+		flushSync();
+		assert.deepEqual(get_selected(container), ['light']);
+		assert.strictEqual(light!.tabIndex, 0);
+		assert.strictEqual(dark!.tabIndex, -1);
+	});
 });

@@ -9,7 +9,7 @@ import { default_themes } from '@fuzdev/fuz_css/themes.ts';
 import { ThemeState } from '#lib/theme_state.svelte.ts';
 import ThemeInputHarness from './ThemeInputHarness.svelte';
 import ThemeInputOwnerHarness from './ThemeInputOwnerHarness.svelte';
-import { mount_component, unmount_component } from './test_helpers.ts';
+import { create_keyboard_event, mount_component, unmount_component } from './test_helpers.ts';
 
 let mounted: { instance: any; container: HTMLElement } | null = null;
 
@@ -35,8 +35,14 @@ const click_option = (container: HTMLElement, text: string): void => {
 	flushSync();
 };
 
-const get_selected = (container: HTMLElement): Array<string> =>
-	Array.from(container.querySelectorAll('[aria-checked="true"]'), (b) => b.textContent.trim());
+/** The names of the checked themes, which have the class `selected` too. */
+const get_selected = (container: HTMLElement): Array<string> => {
+	const to_names = (selector: string): Array<string> =>
+		Array.from(container.querySelectorAll(selector), (b) => b.textContent.trim());
+	const checked = to_names('[aria-checked="true"]');
+	assert.deepEqual(to_names('.selected'), checked);
+	return checked;
+};
 
 const [base, other] = default_themes as [Theme, Theme];
 
@@ -79,11 +85,59 @@ describe('ThemeInput', () => {
 		const theme_state = new ThemeState({ theme: base });
 		const container = mount_input({ theme_state, enable_editing: true, onselect, onedit });
 		const edits = container.querySelectorAll<HTMLButtonElement>('button:not([role])');
-		assert.lengthOf(edits, default_themes.length);
+		assert.deepEqual(
+			Array.from(edits, (e) => e.title),
+			default_themes.map((t) => `edit ${t.name}`)
+		);
 		edits[1]!.click();
 		flushSync();
 		assert.deepEqual(onedit.mock.calls, [[other]]);
 		assert.lengthOf(onselect.mock.calls, 0);
+		assert.strictEqual(theme_state.theme, base);
+	});
+
+	const press = (key: string): KeyboardEvent => {
+		const event = create_keyboard_event(key);
+		document.activeElement!.dispatchEvent(event);
+		flushSync();
+		return event;
+	};
+
+	/** The names of the themes in the tab order. */
+	const get_tab_stops = (container: HTMLElement): Array<string> =>
+		Array.from(container.querySelectorAll<HTMLButtonElement>('[role="radio"]'))
+			.filter((b) => b.tabIndex === 0)
+			.map((b) => b.textContent.trim());
+
+	test('an arrow key goes to the next theme as a click does, past the edit buttons', () => {
+		const onselect = vi.fn();
+		const theme_state = new ThemeState({ theme: base });
+		const container = mount_input({ theme_state, enable_editing: true, onselect });
+		assert.deepEqual(get_tab_stops(container), [base.name]);
+		container.querySelector<HTMLButtonElement>('[role="radio"]')!.focus();
+		press('ArrowDown');
+		assert.strictEqual(document.activeElement!.textContent.trim(), other.name);
+		assert.strictEqual(theme_state.theme, other);
+		assert.deepEqual(onselect.mock.calls, [[other]]);
+		assert.deepEqual(get_tab_stops(container), [other.name]);
+	});
+
+	test('the tab stop goes to the first theme with none of them selected', () => {
+		const container = mount_input({
+			theme_state: new ThemeState(),
+			value: { theme: { name: 'unlisted', variables: [] } }
+		});
+		assert.deepEqual(get_selected(container), []);
+		assert.deepEqual(get_tab_stops(container), [base.name]);
+	});
+
+	test('an edit button takes no arrow key', () => {
+		const theme_state = new ThemeState({ theme: base });
+		const container = mount_input({ theme_state, enable_editing: true });
+		const edit = container.querySelector<HTMLButtonElement>('button:not([role])')!;
+		edit.focus();
+		assert.notOk(press('ArrowDown').defaultPrevented);
+		assert.strictEqual(document.activeElement, edit);
 		assert.strictEqual(theme_state.theme, base);
 	});
 
@@ -116,6 +170,15 @@ describe('ThemeInput', () => {
 			assert.deepEqual(get_selected(container), [third.name]);
 		});
 
+		test('a theme refused by key keeps the focus, the tab stop on the owner’s', () => {
+			const container = mount_owner([third]);
+			container.querySelector<HTMLButtonElement>('[role="radio"]')!.focus();
+			press('ArrowDown');
+			assert.strictEqual(document.activeElement!.textContent.trim(), other.name);
+			assert.deepEqual(get_selected(container), [base.name]);
+			assert.deepEqual(get_tab_stops(container), [base.name]);
+		});
+
 		test.each<[label: string, next: Array<Theme>]>([
 			['new objects', themes.map((t) => ({ ...t }))],
 			['a new object for the refused one', [base, { ...other }, third]],
@@ -133,7 +196,7 @@ describe('ThemeInput', () => {
 			click_option(container, other.name);
 			set_themes([]);
 			set_themes(themes);
-			assert.lengthOf(container.querySelectorAll('[role="menuitemradio"]'), themes.length);
+			assert.lengthOf(container.querySelectorAll('[role="radio"]'), themes.length);
 			assert.deepEqual(get_selected(container), [base.name]);
 		});
 	});

@@ -27,7 +27,7 @@
 	</div>
 	<HueInput bind:value={hue} />
 	<p class="font_size_sm text_50">
-		Hover the buttons for their titles; the hue's name and the color schemes' names and titles
-		follow the switch too.
+		Hover the copy button for its title. The names of the hue and the color schemes follow the
+		switch too.
 	</p>
 </div>

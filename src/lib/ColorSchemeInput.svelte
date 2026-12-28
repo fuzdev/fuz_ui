@@ -5,7 +5,7 @@
 
 	import { theme_state_context } from './theme_state.svelte.ts';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
-	import RadioMenu from './RadioMenu.svelte';
+	import RadioGroup from './RadioGroup.svelte';
 
 	const get_theme_state = theme_state_context.get();
 	const get_texts = fuz_ui_texts_context.get();
@@ -13,24 +13,25 @@
 
 	const {
 		value = get_theme_state(),
+		label,
 		...rest
-	}: OmitStrict<SvelteHTMLElements['menu'], 'title' | 'children' | 'onselect'> & {
+	}: OmitStrict<
+		SvelteHTMLElements['div'],
+		'title' | 'children' | 'onselect' | 'role' | 'aria-label'
+	> & {
 		/** The object whose `color_scheme` is read and set, `theme_state` by default. */
 		value?: { color_scheme: ColorSchemePreference };
-		/** Called after a click on a color scheme, the selected one included. */
+		/** Called after a pick by click or key, a click on the selected color scheme included. */
 		onselect?: (color_scheme: ColorSchemePreference) => void;
+		/** The group's accessible name in place of the texts' `color_scheme`. */
+		label?: string;
 	} = $props();
 </script>
 
-<RadioMenu
+<RadioGroup
 	{...rest}
 	options={color_scheme_preferences}
 	bind:value={value.color_scheme}
-	label={(color_scheme) => texts[`color_scheme_${color_scheme}` as const]()}
-	title={(color_scheme, selected) => {
-		const scheme = texts[`color_scheme_${color_scheme}` as const]();
-		return selected
-			? texts.color_scheme_is_selected({ scheme })
-			: texts.select_color_scheme({ scheme });
-	}}
+	label={label ?? texts.color_scheme()}
+	option_label={(color_scheme) => texts[`color_scheme_${color_scheme}` as const]()}
 />

@@ -8,7 +8,7 @@
 		type ContrastPreference
 	} from './theme_state.svelte.ts';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
-	import RadioMenu from './RadioMenu.svelte';
+	import RadioGroup from './RadioGroup.svelte';
 
 	const get_theme_state = theme_state_context.get();
 	const get_texts = fuz_ui_texts_context.get();
@@ -16,24 +16,25 @@
 
 	const {
 		value = get_theme_state(),
+		label,
 		...rest
-	}: OmitStrict<SvelteHTMLElements['menu'], 'title' | 'children' | 'onselect'> & {
+	}: OmitStrict<
+		SvelteHTMLElements['div'],
+		'title' | 'children' | 'onselect' | 'role' | 'aria-label'
+	> & {
 		/** The object whose `contrast` is read and set, `theme_state` by default. */
 		value?: { contrast: ContrastPreference };
-		/** Called after a click on a contrast, the selected one included. */
+		/** Called after a pick by click or key, a click on the selected contrast included. */
 		onselect?: (contrast: ContrastPreference) => void;
+		/** The group's accessible name in place of the texts' `contrast`. */
+		label?: string;
 	} = $props();
 </script>
 
-<RadioMenu
+<RadioGroup
 	{...rest}
 	options={contrast_preferences}
 	bind:value={value.contrast}
-	label={(contrast) => texts[`contrast_${contrast}` as const]()}
-	title={(contrast, selected) => {
-		const name = texts[`contrast_${contrast}` as const]();
-		return selected
-			? texts.contrast_is_selected({ contrast: name })
-			: texts.select_contrast({ contrast: name });
-	}}
+	label={label ?? texts.contrast()}
+	option_label={(contrast) => texts[`contrast_${contrast}` as const]()}
 />

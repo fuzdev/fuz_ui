@@ -7,7 +7,7 @@
 	import CopyToClipboard from '#lib/CopyToClipboard.svelte';
 	import Hashlink from '#lib/Hashlink.svelte';
 	import HueInput from '#lib/HueInput.svelte';
-	import RadioMenu from '#lib/RadioMenu.svelte';
+	import RadioGroup from '#lib/RadioGroup.svelte';
 	import { fuz_ui_texts_context, type FuzUiTexts } from '#lib/fuz_ui_texts.ts';
 
 	const {
@@ -34,10 +34,11 @@
 <Hashlink fragment="section" />
 <HueInput />
 <!-- option labels translated too, as an app's would be -->
-<RadioMenu
+<RadioGroup
 	options={['a', 'b']}
 	bind:value={picked}
-	label={(option) => (locale === 'en' ? option : `xx-${option}`)}
+	label="options"
+	option_label={(option) => (locale === 'en' ? option : `xx-${option}`)}
 />
 {#if contextmenu}
 	<ContextmenuRoot {contextmenu}>{''}</ContextmenuRoot>

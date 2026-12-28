@@ -69,7 +69,8 @@ Which to use, where the names don't settle it:
 - **A button**: `ConfirmButton` to confirm first, `PendingButton` while its action
   runs, `SwapButton` for two forms in place, like reset and restore, and not for an
   `aria-pressed` toggle, which needs no component.
-- **A choice between a few visible options**: `RadioMenu`.
+- **A choice between a few visible options**: `RadioGroup`, or `aria-pressed` buttons when a
+  selection costs something, since its arrow keys select at once.
 - **A graphic**: `Svg` or `Icon`, see [Icons](#icons).
 - **A context menu**: `ContextmenuRoot`, or `ContextmenuRootForSafariCompatibility`
   where it has to open on iOS Safari.

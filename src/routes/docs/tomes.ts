@@ -14,6 +14,7 @@ import AppShell from './AppShell/+page.svelte';
 import Docs from './Docs/+page.svelte';
 import Library from './Library/+page.svelte';
 import Contextmenu from './Contextmenu/+page.svelte';
+import RadioGroup from './RadioGroup/+page.svelte';
 import Redirect from './Redirect/+page.svelte';
 import HueInput from './HueInput/+page.svelte';
 import Breadcrumb from './Breadcrumb/+page.svelte';
@@ -239,6 +240,14 @@ export const tomes: Array<Tome> = [
 		related_tomes: ['PendingButton', 'Tooltip'],
 		related_modules: ['popover.svelte.ts', 'anchor_placement.ts', 'position_helpers.ts'],
 		related_declarations: ['Popover', 'PopoverButton', 'ConfirmButton', 'place_at_anchor']
+	},
+	{
+		slug: 'RadioGroup',
+		category: 'components',
+		Component: RadioGroup,
+		related_tomes: ['Tabs', 'ThemeRoot'],
+		related_modules: ['radio_helpers.ts'],
+		related_declarations: ['RadioGroup', 'ColorSchemeInput', 'ContrastInput', 'ThemeInput']
 	},
 	{
 		slug: 'Redirect',

@@ -7,6 +7,7 @@
 
 	import { theme_state_context } from './theme_state.svelte.ts';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
+	import { radio_handle_keydown } from './radio_helpers.ts';
 
 	const get_theme_state = theme_state_context.get();
 
@@ -16,8 +17,9 @@
 		enable_editing = false,
 		onselect,
 		onedit,
+		label,
 		...rest
-	}: OmitStrict<SvelteHTMLElements['menu'], 'children' | 'onselect'> & {
+	}: OmitStrict<SvelteHTMLElements['menu'], 'children' | 'onselect' | 'role' | 'aria-label'> & {
 		/**
 		 * The object whose `theme` is read and set. Defaults to the `ThemeState` in
 		 * `theme_state_context`, which has to be set even when this is given (`ThemeRoot` sets it).
@@ -30,9 +32,11 @@
 		themes?: Array<Theme>;
 		/** Whether each theme gets a button that calls `onedit`. */
 		enable_editing?: boolean;
-		/** Called after a click on a theme, the selected one included. */
+		/** Called after a pick by click or key, a click on the selected theme included. */
 		onselect?: (theme: Theme) => void;
 		onedit?: (theme: Theme) => void;
+		/** The group's accessible name in place of the texts' `theme`. */
+		label?: string;
 	} = $props();
 
 	const get_texts = fuz_ui_texts_context.get();
@@ -41,9 +45,17 @@
 	// read once for all the rows: a click writes to `value`, and when it's an object the owner makes
 	// in its markup, nothing tells the rows, so one that read it later would disagree with the rest
 	const selected_name = $derived(value.theme.name);
+	const tab_stop_name = $derived(
+		themes.some((theme) => theme.name === selected_name) ? selected_name : themes[0]?.name
+	);
 </script>
 
-<menu {...rest} class={['theme-input unstyled', rest.class]}>
+<menu
+	{...rest}
+	class={['theme-input unstyled', rest.class]}
+	role="radiogroup"
+	aria-label={label ?? texts.theme()}
+>
 	{#each themes as theme (theme.name)}
 		<!-- TODO @many proper equality check, won't work when we allow editing, need an id or unique names and a deep equality check -->
 		{const selected = $derived(theme.name === selected_name)}
@@ -51,9 +63,10 @@
 			<button
 				type="button"
 				class={['theme-button palette_a', { selected }]}
-				role="menuitemradio"
-				aria-label={texts.theme_option({ theme: theme.name })}
+				role="radio"
 				aria-checked={selected}
+				tabindex={theme.name === tab_stop_name ? 0 : -1}
+				onkeydown={radio_handle_keydown}
 				onclick={(e) => {
 					swallow(e);
 					value.theme = theme;
@@ -66,12 +79,13 @@
 				<button
 					type="button"
 					class="icon_button plain ml_sm"
+					title={texts.edit_theme({ theme: theme.name })}
 					onclick={(e) => {
 						swallow(e);
 						onedit?.(theme);
 					}}
 				>
-					•••
+					<span aria-hidden="true">•••</span>
 				</button>
 			{/if}
 		</li>

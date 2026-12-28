@@ -37,6 +37,7 @@ import ModuleLink from '#lib/ModuleLink.svelte';
 import PasteFromClipboard from '#lib/PasteFromClipboard.svelte';
 import PendingAnimation from '#lib/PendingAnimation.svelte';
 import PendingButton from '#lib/PendingButton.svelte';
+import RadioGroup from '#lib/RadioGroup.svelte';
 import { SidebarState } from '#lib/sidebar_state.svelte.ts';
 import Spiders from '#lib/Spiders.svelte';
 import StyleVariableButton from '#lib/StyleVariableButton.svelte';
@@ -86,6 +87,12 @@ const cases: Array<[name: string, Component: any, own: string, props: Record<str
 	['LibrarySummary', LibrarySummary, 'library-summary', { library }],
 	['MdnLink', MdnLink, 'mdn-link white-space:nowrap', { path: 'Web/API' }],
 	['PasteFromClipboard', PasteFromClipboard, 'paste-from-clipboard', { onclipboardtext: () => {} }],
+	[
+		'RadioGroup',
+		RadioGroup,
+		'radio-group',
+		{ label: 'a', options: ['a'], value: 'a', option_label: (option: string) => option }
+	],
 	['Spiders', Spiders, 'spiders', {}],
 	['ThemeInput', ThemeInput, 'theme-input unstyled', {}],
 	[

@@ -69,43 +69,30 @@ const read = (container: HTMLElement): Array<string | null> => [
 	container.querySelector('.copy-to-clipboard')?.getAttribute('aria-label') ?? null,
 	container.querySelector('.hashlink')?.getAttribute('aria-label') ?? null,
 	container.querySelector('.hue-input .preview')?.textContent?.trim() ?? null,
-	container.querySelector('input[type="range"]')?.getAttribute('aria-label') ?? null,
-	container.querySelectorAll('.radio-menu button')[1]?.getAttribute('title') ?? null
+	container.querySelector('input[type="range"]')?.getAttribute('aria-label') ?? null
 ];
 
 describe('fuz_ui_texts_context', () => {
 	test('components read the texts set above them', () => {
 		const container = mount_harness();
-		assert.deepEqual(read(container), [
-			'copy to clipboard',
-			'link to this section',
-			'hue:',
-			'hue',
-			'select b'
-		]);
+		assert.deepEqual(read(container), ['copy to clipboard', 'link to this section', 'hue:', 'hue']);
 	});
 
 	test('a locale switch swaps the texts in place', () => {
 		const container = mount_harness();
-		const radio_button = container.querySelectorAll('.radio-menu button')[1];
+		const radio_button = container.querySelectorAll('.radio-group button')[1];
 		switch_locale(container);
 		assert.deepEqual(read(container), [
 			'xx:copy_to_clipboard',
 			'xx:hashlink',
 			'xx:hue_field',
-			'xx:hue',
-			'xx:select_option:xx-b'
+			'xx:hue'
 		]);
-		// `RadioMenu` keys by option, so the button survives its label changing
-		assert.strictEqual(container.querySelectorAll('.radio-menu button')[1], radio_button);
+		// `RadioGroup` keys by option, so the button survives its label changing
+		assert.strictEqual(radio_button?.textContent.trim(), 'xx-b');
+		assert.strictEqual(container.querySelectorAll('.radio-group button')[1], radio_button);
 		switch_locale(container);
-		assert.deepEqual(read(container), [
-			'copy to clipboard',
-			'link to this section',
-			'hue:',
-			'hue',
-			'select b'
-		]);
+		assert.deepEqual(read(container), ['copy to clipboard', 'link to this section', 'hue:', 'hue']);
 	});
 });
 

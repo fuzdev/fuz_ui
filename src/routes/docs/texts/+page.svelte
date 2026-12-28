@@ -42,7 +42,7 @@ const {extend_texts} = create_text_definers<'es'>();
 
 const FUZ_UI_TEXT_SET_TRANSLATED = extend_texts(FUZ_UI_TEXT_SET, {
 	close: {es: 'cerrar'},
-	select_option: {es: 'seleccionar {option}'},
+	edit_theme: {es: 'editar {theme}'},
 	hue: null, // not translated yet: reads as the English
 	// ...every key
 });
@@ -66,7 +66,7 @@ fuz_ui_texts_context.set(() => texts);`}
 		<TomeSectionHeader text="The shape" />
 		<p>
 			Every text is a function. One with no value in it takes nothing (<code>close()</code>); one
-			with values takes one object of named values (<code>{'select_option({option})'}</code>), and a
+			with values takes one object of named values (<code>{'edit_theme({theme})'}</code>), and a
 			plural takes its <code>count</code>. A text destructured or passed around still reads the
 			current locale when called.
 		</p>

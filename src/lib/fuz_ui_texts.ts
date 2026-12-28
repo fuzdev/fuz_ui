@@ -61,28 +61,20 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	primary_nav: { en: 'Primary nav' },
 	/** `DocsSecondaryNav`'s accessible name. */
 	secondary_nav: { en: 'Secondary nav' },
-	/** `RadioMenu`'s default title for an option not selected, given its label. */
-	select_option: { en: 'select {option}' },
-	/** `RadioMenu`'s default title for the selected option, given its label. */
-	option_is_selected: { en: '{option} is selected' },
+	/** `ColorSchemeInput`'s accessible name, without a `label`. */
+	color_scheme: { en: 'color scheme' },
 	/** `ColorSchemeInput`'s name for the light scheme. */
 	color_scheme_light: { en: 'light' },
 	/** `ColorSchemeInput`'s name for the dark scheme. */
 	color_scheme_dark: { en: 'dark' },
 	/** `ColorSchemeInput`'s name for following the OS. */
 	color_scheme_auto: { en: 'auto' },
-	/** `ColorSchemeInput`'s title for a scheme not selected, given its name. */
-	select_color_scheme: { en: 'select {scheme} color scheme' },
-	/** `ColorSchemeInput`'s title for the selected scheme, given its name. */
-	color_scheme_is_selected: { en: '{scheme} color scheme is selected' },
+	/** `ContrastInput`'s accessible name, without a `label`. */
+	contrast: { en: 'contrast' },
 	/** `ContrastInput`'s name for the theme's own contrast. */
 	contrast_default: { en: 'default' },
 	/** `ContrastInput`'s name for high contrast. */
 	contrast_high: { en: 'high' },
-	/** `ContrastInput`'s title for a contrast not selected, given its name. */
-	select_contrast: { en: 'select {contrast} contrast' },
-	/** `ContrastInput`'s title for the selected contrast, given its name. */
-	contrast_is_selected: { en: '{contrast} contrast is selected' },
 	/** `HueInput`'s slider, its accessible name. */
 	hue: { en: 'hue' },
 	/** `HueInput`'s visible title before its number, punctuation included. */
@@ -101,8 +93,10 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	contextmenu_copy_again: { en: 'loaded — copy again' },
 	/** `ContextmenuToggleEntry`'s text, given its label; its checked state is announced. */
 	contextmenu_enabled: { en: '{label} enabled' },
-	/** `ThemeInput`'s accessible name for a theme, given its name. */
-	theme_option: { en: '{theme} theme' },
+	/** `ThemeInput`'s accessible name, without a `label`. */
+	theme: { en: 'theme' },
+	/** `ThemeInput`'s button that edits a theme, its tooltip and accessible name. */
+	edit_theme: { en: 'edit {theme}' },
 	/** `PasteFromClipboard`'s text with no `children`. */
 	paste: { en: 'paste' },
 	/** `Redirect`'s line with no `children`: `url` stands where the link to the target renders. */
@@ -271,7 +265,7 @@ export const FUZ_UI_TEXT_SET = define_texts({
 
 /**
  * The texts fuz_ui's components read: each a function, of nothing
- * (`close()`) or of one object of named values (`select_option({option})`),
+ * (`close()`) or of one object of named values (`edit_theme({theme})`),
  * so a text passed around or destructured still reads the current locale
  * when called.
  */
