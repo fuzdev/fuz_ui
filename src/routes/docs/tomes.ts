@@ -20,6 +20,7 @@ import HueInput from './HueInput/+page.svelte';
 import Breadcrumb from './Breadcrumb/+page.svelte';
 import Card from './Card/+page.svelte';
 import Sparkline from './Sparkline/+page.svelte';
+import Splitter from './Splitter/+page.svelte';
 import Svg from './Svg/+page.svelte';
 import SwapButton from './SwapButton/+page.svelte';
 import Tabs from './Tabs/+page.svelte';
@@ -264,6 +265,14 @@ export const tomes: Array<Tome> = [
 		related_tomes: ['Svg'],
 		related_modules: ['sparkline.ts'],
 		related_declarations: ['Sparkline']
+	},
+	{
+		slug: 'Splitter',
+		category: 'components',
+		Component: Splitter,
+		related_tomes: ['AppShell'],
+		related_modules: [],
+		related_declarations: ['Splitter']
 	},
 	{
 		slug: 'Svg',

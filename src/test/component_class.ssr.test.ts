@@ -40,6 +40,7 @@ import PendingButton from '#lib/PendingButton.svelte';
 import RadioGroup from '#lib/RadioGroup.svelte';
 import { SidebarState } from '#lib/sidebar_state.svelte.ts';
 import Spiders from '#lib/Spiders.svelte';
+import Splitter from '#lib/Splitter.svelte';
 import StyleVariableButton from '#lib/StyleVariableButton.svelte';
 import Svg from '#lib/Svg.svelte';
 import Tabs from '#lib/Tabs.svelte';
@@ -132,6 +133,12 @@ const flag_cases: Array<
 	['MenuLink', MenuLink, 'selected', { href: '/other' }],
 	['PendingAnimation', PendingAnimation, 'running', { running: false }],
 	['PendingButton', PendingButton, 'pending', { pending: false, children }],
+	[
+		'Splitter',
+		Splitter,
+		'dragging pane-after splitter-horizontal',
+		{ label: 'a', size: 1, min: 0, max: 2, pane: 'before', onresize: () => {} }
+	],
 	[
 		'StyleVariableButton',
 		StyleVariableButton,

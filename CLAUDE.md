@@ -58,6 +58,7 @@ Which to use, where the names don't settle it:
 - **A page's layout**: `AppShell` for an app with a navigation sidebar, which a
   `SidebarState` configures and toggles; `ColumnLayout` for a fixed-width column beside
   the content; `Docs` for a docs site.
+- **Panes the user can resize**: `Splitter` between them. You hold the size.
 - **Navigation links**: `MenuLink`, which marks the current page and section. `Tabs`
   and `Tab` are links between routes in one row, a
   plain `<nav>` and not ARIA tabs.
