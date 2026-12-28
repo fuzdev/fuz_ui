@@ -50,7 +50,7 @@ The title of the tome in `tome_context`: an `h1` on the tome's own page, and els
 	// the tag renders through `svelte:element`, so declare it for fuz_css extraction
 	// @fuz-elements h1 h2
 	const { path, path_is_selected } = $derived(
-		to_docs_path_info(fragment, strip_end(page.url.pathname, '/'))
+		to_docs_path_info(fragment, strip_end(page.url.pathname, '/'), docs_links.root_path)
 	);
 </script>
 

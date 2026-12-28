@@ -16,19 +16,19 @@ export const docs_links_context = create_context<DocsLinks>();
 
 /**
  * Converts text to a URL fragment, keeping its case, unlike `slugify` from
- * `@fuzdev/fuz_util/path.ts`. Each run of whitespace and hyphens becomes one hyphen,
- * dropped at either end. Characters other than ASCII letters and digits, `_`, `$`, and `-`
- * are removed, so text without an ASCII letter or digit can give `''`.
+ * `@fuzdev/fuz_util/path.ts`. Characters other than whitespace, ASCII letters and digits, `_`,
+ * `$`, and `-` are removed, so text without an ASCII letter or digit can give `''`. Each run of
+ * whitespace and hyphens in the rest becomes one hyphen, dropped at either end.
  */
 export const docs_slugify = (str: string): string => {
 	return (
 		str
 			.trim()
-			// Replace spaces and multiple hyphens with single hyphen
 			.replace(/\s+/g, '-')
-			.replace(/-+/g, '-')
 			// Remove invalid characters (keep letters, digits, _, $, -)
 			.replace(/[^\w$-]/g, '')
+			// after the removal, which can leave hyphens side by side
+			.replace(/-+/g, '-')
 			// Remove leading/trailing hyphens
 			.replace(/^-+|-+$/g, '')
 	);

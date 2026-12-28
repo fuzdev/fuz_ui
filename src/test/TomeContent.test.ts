@@ -36,8 +36,7 @@ describe('TomeContent', () => {
 		['/docs/a', 'HEADER'],
 		['/docs/a/', 'HEADER']
 	];
-	const mount_content = (tome = create_test_tome('a')): DocsLinks => {
-		const docs_links = new DocsLinks();
+	const mount_content = (tome = create_test_tome('a'), docs_links = new DocsLinks()): DocsLinks => {
 		mounted = mount_component(DocsPageHarness as any, {
 			Component: TomeContent,
 			docs_links,
@@ -53,6 +52,19 @@ describe('TomeContent', () => {
 		assert.deepEqual(
 			intersection.observed.map((el) => el.tagName),
 			[expected]
+		);
+	});
+
+	test('takes the docs root from `docs_links_context`, and so does its header', () => {
+		mock_page.url = new URL('https://fuz.test/guide');
+		mount_content(create_test_tome('a'), new DocsLinks('/guide'));
+		assert.deepEqual(
+			intersection.observed.map((el) => el.tagName),
+			['SECTION']
+		);
+		assert.strictEqual(
+			mounted!.container.querySelector('.tome-header a')?.getAttribute('href'),
+			'/guide/a'
 		);
 	});
 

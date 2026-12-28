@@ -19,6 +19,7 @@ describe('docs_slugify', () => {
 
 	test('collapses multiple hyphens', () => {
 		assert.strictEqual(docs_slugify('a---b'), 'a-b');
+		assert.strictEqual(docs_slugify('a & b'), 'a-b');
 	});
 
 	test('removes invalid characters', () => {

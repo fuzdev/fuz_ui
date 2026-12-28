@@ -12,23 +12,17 @@ Wraps a tome's content under its header, and sets `tome_context` for them. Rende
 
 	import TomeHeader from './TomeHeader.svelte';
 	import { tome_context, type Tome } from './tome.ts';
-	import { DOCS_PATH_DEFAULT, docs_links_context } from './docs_helpers.svelte.ts';
+	import { docs_links_context } from './docs_helpers.svelte.ts';
 	import { intersect, type OnIntersect } from './intersect.svelte.ts';
 	import { href_is_current_page } from './page_helpers.ts';
 
 	const {
 		tome,
-		docs_path = DOCS_PATH_DEFAULT,
 		header,
 		children,
 		...rest
 	}: SvelteHTMLElements['section'] & {
 		tome: Tome;
-		/**
-		 * The docs root as a route, without the app's base path. `TomeHeader` ignores it and
-		 * links under `/docs`.
-		 */
-		docs_path?: string;
 		/**
 		 * Replaces the `TomeHeader`. The tome is then missing from the page links, since
 		 * `TomeHeader` adds it.
@@ -43,7 +37,7 @@ Wraps a tome's content under its header, and sets `tome_context` for them. Rende
 
 	const fragment = $derived(tome.slug);
 
-	const at_root = $derived(href_is_current_page(resolve(docs_path as any), page.url));
+	const at_root = $derived(href_is_current_page(resolve(docs_links.root_path as any), page.url));
 
 	let in_view = $state.raw(false);
 

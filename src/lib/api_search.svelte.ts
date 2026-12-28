@@ -27,15 +27,13 @@ export class ApiSearchState {
 	readonly declarations: Array<Declaration> = $derived.by(() => this.library.declarations);
 
 	/**
-	 * The matches of `Library.search_declarations`, or every declaration when `query` is
-	 * blank, sorted by name instead of relevance.
+	 * The matches of `Library.search_declarations`, best first, or every declaration sorted by
+	 * name when `query` is blank.
 	 */
 	readonly declarations_filtered: Array<Declaration> = $derived.by(() => {
-		const items = this.query.trim()
-			? this.library.search_declarations(this.query)
-			: this.declarations;
-		// spread before sort — `items` may be the shared source array
-		return [...items].sort((a, b) => a.name.localeCompare(b.name));
+		if (this.query.trim()) return this.library.search_declarations(this.query);
+		// spread before sort — `declarations` is the shared source array
+		return [...this.declarations].sort((a, b) => a.name.localeCompare(b.name));
 	});
 
 	constructor(library: Library) {
