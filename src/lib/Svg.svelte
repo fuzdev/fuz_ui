@@ -5,8 +5,7 @@ Renders an `SvgData` as an inline `<svg>`.
 
 Untrusted `data` can't run a script or navigate. It's rendered with a fixed set of elements,
 none of which is a link or takes markup or a script, and never through `@html`. Svelte leaves
-event handler attributes like `onclick` out of the server render, which takes Svelte 5.53.6 or
-later: earlier versions could write one from the attributes in `data`.
+event handler attributes like `onclick` out of the server render.
 
 Untrusted `data` can still make network requests, through a `url(...)` in a `style` or in an
 attribute like `fill` or `filter`, or through a gradient's `href`. The data's `style` can also place
