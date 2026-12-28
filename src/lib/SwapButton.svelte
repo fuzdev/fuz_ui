@@ -19,8 +19,9 @@ This isn't an `aria-pressed` toggle, which has one fixed label and needs no comp
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
+	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
 
-	type SwapButtonAttrs = Omit<SvelteHTMLElements['button'], 'children'>;
+	type SwapButtonAttrs = OmitStrict<SvelteHTMLElements['button'], 'children'>;
 
 	const {
 		swapped = false,

@@ -12,6 +12,7 @@ like `box` for a centered column or `column` for an uncentered one. It has
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes, SvelteHTMLElements } from 'svelte/elements';
+	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
 
 	import { dialog_context, type DialogContext, type DialogCloseButtonAttrs } from './dialog.ts';
 	import { icon_close } from './icons.ts';
@@ -26,7 +27,7 @@ like `box` for a centered column or `column` for an uncentered one. It has
 		close_button = true,
 		children,
 		...rest
-	}: Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
+	}: OmitStrict<HTMLAttributes<HTMLDivElement>, 'children'> & {
 		/**
 		 * The surface's padding. Set to `''` or `'0'` for none, like for a flush image or
 		 * content that has its own.

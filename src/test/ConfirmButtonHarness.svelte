@@ -14,18 +14,21 @@
 			set_pending: (v: boolean) => void;
 			set_disabled: (v: boolean) => void;
 			set_position: (v: Position | undefined) => void;
+			set_title: (v: string) => void;
 		}) => void;
 	} = $props();
 
 	let pending = $state(false);
 	let disabled = $state(false);
 	let position: Position | undefined = $state();
+	let title = $state('delete item');
 
 	// svelte-ignore state_referenced_locally
 	expose({
 		set_pending: (v) => (pending = v),
 		set_disabled: (v) => (disabled = v),
-		set_position: (v) => (position = v)
+		set_position: (v) => (position = v),
+		set_title: (v) => (title = v)
 	});
 </script>
 
@@ -36,6 +39,6 @@
 	{disabled}
 	{position}
 	label="delete"
-	title="delete item"
+	{title}
 	class="plain"
 />

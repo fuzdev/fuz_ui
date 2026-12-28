@@ -7,18 +7,20 @@
 		position,
 		align,
 		disabled,
-		popover
+		expose
 	}: {
 		position?: Position;
 		align?: Alignment;
 		disabled?: boolean;
-		popover?: Popover;
+		/** Hands the test the button's own popover. */
+		expose?: (popover: Popover) => void;
 	} = $props();
 </script>
 
 <!-- a custom trigger, attaching `popover.trigger` itself -->
-<PopoverButton {position} {align} {disabled} {popover}>
+<PopoverButton {position} {align} {disabled}>
 	{#snippet button(popover)}
+		{expose?.(popover)}
 		<button type="button" {@attach popover.trigger}>custom</button>
 	{/snippet}
 	{#snippet popover_content()}

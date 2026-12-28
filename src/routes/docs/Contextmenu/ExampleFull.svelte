@@ -231,20 +231,22 @@
 {#if show_about_dialog}
 	<Dialog onclose={() => (show_about_dialog = false)}>
 		<DialogContent>
-			<h1>About Fuz</h1>
-			<blockquote>Svelte component library and frontend helpers</blockquote>
-			<blockquote>
-				free and open source at<br /><GithubLink path="fuzdev/fuz_ui" />
-			</blockquote>
-			<code class="block p_md mb_lg">
-				npm i -D <a href="https://www.npmjs.com/package/@fuzdev/fuz_ui">@fuzdev/fuz_ui</a>
-			</code>
-			<div class="p_xl box">
-				<h2>Color scheme</h2>
-				<ColorSchemeInput />
-				<h2>Theme</h2>
-				<ThemeInput />
-			</div>
+			{#snippet children({ title_id })}
+				<h1 id={title_id}>About Fuz</h1>
+				<blockquote>Svelte component library and frontend helpers</blockquote>
+				<blockquote>
+					free and open source at<br /><GithubLink path="fuzdev/fuz_ui" />
+				</blockquote>
+				<code class="block p_md mb_lg">
+					npm i -D <a href="https://www.npmjs.com/package/@fuzdev/fuz_ui">@fuzdev/fuz_ui</a>
+				</code>
+				<div class="p_xl box">
+					<h2>Color scheme</h2>
+					<ColorSchemeInput />
+					<h2>Theme</h2>
+					<ThemeInput />
+				</div>
+			{/snippet}
 		</DialogContent>
 	</Dialog>
 {/if}

@@ -189,12 +189,11 @@
 			and/or dark color schemes. In other words, "dark" isn't a theme, it's a mode that any theme
 			can implement.
 		</p>
-		<!-- TODO explain when exported <Code code={`<ThemeInput\n\t{themes}\n\t{selected_theme}\n/>`} /> -->
 		<ThemeControls onedit={(theme) => (editing_theme = theme)} />
 		<p>
 			These are all of the themes that ship with fuz_css. <code>default_themes</code> holds the
 			first two, and this page imports each of the others when it's picked, through
-			<DeclarationLink name="ThemeInput" />'s <code>select</code> prop.
+			<DeclarationLink name="ThemeInput" />'s <code>onselect</code> prop.
 		</p>
 		<aside>
 			⚠️ The builtin themes need a lot more work, but the proof of concept seems to work.
@@ -343,13 +342,16 @@ theme_state.contrast; // '${theme_state.contrast}'`}
 {#if editing_theme}
 	<Dialog onclose={() => (editing_theme = null)}>
 		<DialogContent>
-			<ThemeForm
-				theme={editing_theme}
-				onsave={(theme) => {
-					console.log(`update theme`, theme); // eslint-disable-line no-console
-					alert('todo'); // eslint-disable-line no-alert
-				}}
-			/>
+			{#snippet children({ title_id })}
+				<ThemeForm
+					theme={editing_theme}
+					{title_id}
+					onsave={(theme) => {
+						console.log(`update theme`, theme); // eslint-disable-line no-console
+						alert('todo'); // eslint-disable-line no-alert
+					}}
+				/>
+			{/snippet}
 		</DialogContent>
 	</Dialog>
 {/if}

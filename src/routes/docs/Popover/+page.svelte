@@ -21,18 +21,16 @@
 	const positions: Array<Position> = ['top', 'right', 'bottom', 'left', 'center', 'overlay'];
 	const alignments: Array<Alignment> = ['start', 'center', 'end'];
 
-	let position: Position = $state('bottom');
-	let align: Alignment = $state('center');
-
-	// the PopoverButton demo's own, so picking a position or alignment can open it
-	const button_popover = new Popover();
+	// the demo of `position` and `align`, a `Popover` and not a `PopoverButton`, so that picking
+	// one can open it
+	const picked_popover = new Popover();
 
 	// the radios sit outside the popover and its button, so a pick would
 	// be an outside click that closes the popover: stop it reaching the
 	// document listener, then open
 	const show_on_pick = (e: MouseEvent): void => {
 		e.stopPropagation();
-		button_popover.show();
+		picked_popover.show();
 	};
 
 	// placement alone: four elements held against one anchor, per alignment
@@ -106,7 +104,7 @@
 			edge of the viewport it slides along its side to stay in view.
 		</p>
 		<Code
-			content={`<PopoverButton position="${position}" align="${align}">
+			content={`<PopoverButton position="${picked_popover.position}" align="${picked_popover.align}">
 	{#snippet popover_content(popover)}
 		<div class="pane p_md">
 			<button type="button" onclick={() => popover.hide()}>close</button>
@@ -118,12 +116,12 @@
 		<fieldset class="row flex-wrap:wrap">
 			<legend>position</legend>
 			{#each positions as p (p)}
-				<label class="box gap_xs px_xs4" class:selected={position === p}>
+				<label class="box gap_xs px_xs4" class:selected={picked_popover.position === p}>
 					<input
 						type="radio"
 						name="popover_position"
 						value={p}
-						bind:group={position}
+						bind:group={picked_popover.position}
 						onclick={show_on_pick}
 					/>
 					{p}
@@ -133,12 +131,12 @@
 		<fieldset class="row flex-wrap:wrap">
 			<legend>align</legend>
 			{#each alignments as a (a)}
-				<label class="box gap_xs px_xs4" class:selected={align === a}>
+				<label class="box gap_xs px_xs4" class:selected={picked_popover.align === a}>
 					<input
 						type="radio"
 						name="popover_align"
 						value={a}
-						bind:group={align}
+						bind:group={picked_popover.align}
 						onclick={show_on_pick}
 					/>
 					{a}
@@ -147,14 +145,16 @@
 		</fieldset>
 		<!-- room on every side, so each position shows -->
 		<div class="display:flex justify-content:center py_xl5">
-			<PopoverButton popover={button_popover} {position} {align}>
-				{#snippet popover_content(popover)}
-					<div class="pane p_md">
-						<button type="button" onclick={() => popover.hide()}>close</button>
-					</div>
-				{/snippet}
-				open
-			</PopoverButton>
+			<button type="button" {@attach picked_popover.trigger}>open</button>
+			{#if picked_popover.visible}
+				<!-- reset as `PopoverButton` does its own -->
+				<div
+					class="pane p_md margin:0 border:none overflow:visible color:inherit"
+					{@attach picked_popover.content}
+				>
+					<button type="button" onclick={() => picked_popover.hide()}>close</button>
+				</div>
+			{/if}
 		</div>
 	</TomeSection>
 	<TomeSection>

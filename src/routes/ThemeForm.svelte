@@ -17,12 +17,15 @@
 
 	const {
 		theme = null,
+		title_id,
 		onsave
 	}: {
 		/**
 		 * `null` means creating
 		 */
 		theme?: Theme | null;
+		/** The `id` for the form's heading. */
+		title_id?: string;
 		onsave?: (theme: Theme) => void;
 		// oncreate?: (theme: Theme) => void;
 	} = $props();
@@ -63,7 +66,7 @@
 </script>
 
 <div class="theme-form">
-	<h2 class="text-align:center">
+	<h2 class="text-align:center" id={title_id}>
 		{#if editing}edit{:else}create{/if} theme
 	</h2>
 	<aside>
@@ -107,9 +110,9 @@
 {#if selected_variable}
 	<Dialog onclose={() => (selected_variable = null)}>
 		<DialogContent>
-			{#snippet children({ close })}
+			{#snippet children({ close, title_id })}
 				<div class="panel p_lg box">
-					<StyleVariableDetail variable={selected_variable} />
+					<StyleVariableDetail variable={selected_variable} {title_id} />
 					<aside>⚠️ This is unfinished and will change.</aside>
 					<button type="button" onclick={close}>ok</button>
 				</div>

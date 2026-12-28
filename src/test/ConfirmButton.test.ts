@@ -2,14 +2,18 @@
  * @vitest-environment jsdom
  */
 import { describe, test, assert, vi, afterEach, beforeAll, afterAll } from 'vitest';
-import { flushSync, createRawSnippet } from 'svelte';
+import { flushSync, createRawSnippet, type ComponentProps } from 'svelte';
 
 import ConfirmButton from '#lib/ConfirmButton.svelte';
 import ConfirmButtonHarness from './ConfirmButtonHarness.svelte';
 import PopoverButtonHarness from './PopoverButtonHarness.svelte';
-import { Popover } from '#lib/popover.svelte.ts';
 import { icon_checkmark } from '#lib/icons.ts';
-import { mount_component, unmount_component, create_mouse_event } from './test_helpers.ts';
+import {
+	mount_component,
+	unmount_component,
+	create_mouse_event,
+	stub_animate
+} from './test_helpers.ts';
 import { stub_rect, stub_matches, next_frame } from './placement_test_helpers.ts';
 
 /**
@@ -20,25 +24,11 @@ import { stub_rect, stub_matches, next_frame } from './placement_test_helpers.ts
 const stub_trigger_rect = (trigger: HTMLElement): void =>
 	stub_rect(trigger, { top: 300, left: 400, width: 40, height: 20 });
 
-// jsdom has no Web Animations, and the popover's transition calls `animate`:
-// a stub that finishes at once
-const original_animate = Element.prototype.animate as typeof Element.prototype.animate | undefined;
+let unstub_animate: () => void;
 beforeAll(() => {
-	Element.prototype.animate = function (): Animation {
-		const animation = {
-			cancel: () => {},
-			finish: () => {},
-			currentTime: 0,
-			onfinish: null as (() => void) | null
-		};
-		queueMicrotask(() => animation.onfinish?.());
-		return animation as unknown as Animation;
-	};
+	unstub_animate = stub_animate();
 });
-afterAll(() => {
-	if (original_animate) Element.prototype.animate = original_animate;
-	else delete (Element.prototype as { animate?: unknown }).animate;
-});
+afterAll(() => unstub_animate());
 
 let mounted: { instance: any; container: HTMLElement } | null = null;
 
@@ -175,22 +165,6 @@ describe('ConfirmButton', () => {
 		assert.equal(content.style.left, '440px');
 	});
 
-	test('a passed popover is the one the button drives, keeping its own settings', () => {
-		const popover = new Popover({ position: 'top' });
-		mounted = mount_component(PopoverButtonHarness as any, { popover });
-		flushSync();
-		const trigger = mounted.container.querySelector('button');
-		assert(trigger instanceof HTMLButtonElement);
-		stub_trigger_rect(trigger);
-		popover.show();
-		flushSync();
-		const content = mounted.container.querySelector('[role="dialog"]');
-		assert(content instanceof HTMLElement, 'showing it from outside opens it');
-		assert.equal(content.style.top, '300px', 'its own position stands with no prop');
-		click(trigger);
-		assert.notOk(popover.visible, 'the trigger toggles the same instance');
-	});
-
 	test('icon replaces the x mark on the icon-only trigger and the confirm button', () => {
 		const { container, trigger } = mount_confirm({
 			label: undefined,
@@ -214,14 +188,23 @@ describe('ConfirmButton', () => {
 		assert.ok(confirm.classList.contains('icon_button'));
 	});
 
-	test('a passed popover is the one the trigger drives', () => {
-		const popover = new Popover();
-		const { trigger } = mount_confirm({ popover });
+	test('popover_attrs go to the popover, whose classes a class adds to', () => {
+		const { container, trigger } = mount_confirm({
+			popover_attrs: { id: 'confirm_popover', class: 'extra' }
+		});
 		click(trigger);
-		assert.isTrue(popover.visible);
-		popover.hide();
-		flushSync();
-		assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+		const content = container.querySelector('[role="dialog"]');
+		assert.ok(content);
+		assert.equal(content.id, 'confirm_popover');
+		assert.ok(content.classList.contains('extra'));
+		assert.ok(content.classList.contains('popover-content'));
+	});
+
+	test('popover_button_attrs takes no onclick', () => {
+		type Attrs = NonNullable<ComponentProps<typeof ConfirmButton>['popover_button_attrs']>;
+		const attrs: Attrs = { class: 'extra' };
+		// @ts-expect-error
+		attrs.onclick = () => {};
 	});
 
 	test('hide_on_confirm={false} keeps the popover open', () => {
@@ -371,6 +354,23 @@ describe('ConfirmButton', () => {
 
 		click(trigger);
 		assert.ok(find_confirm(container));
+	});
+
+	test('the tooltips follow a change of the title', () => {
+		let setters!: { set_title: (v: string) => void };
+		mounted = mount_component(ConfirmButtonHarness as any, {
+			onconfirm: () => {},
+			expose: (s: typeof setters) => (setters = s)
+		});
+		flushSync();
+		const trigger = mounted.container.querySelector('button')!;
+		stub_trigger_rect(trigger);
+		click(trigger);
+		assert.ok(find_confirm(mounted.container));
+		setters.set_title('remove item');
+		flushSync();
+		assert.equal(trigger.getAttribute('aria-description'), 'remove item');
+		assert.ok(mounted.container.querySelector('button[aria-label="confirm remove item"]'));
 	});
 
 	test('with popover_button_content, that names the confirm button and the title describes it', () => {

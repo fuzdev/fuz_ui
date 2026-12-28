@@ -36,8 +36,7 @@ describe('PasteFromClipboard', () => {
 	): Promise<void> => {
 		mounted = mount_component(PasteFromClipboard, {
 			onclipboardtext,
-			// the prop's type also takes in the button's own `onerror`, an event handler
-			onerror: onerror as any
+			onerror
 		});
 		const button = mounted.container.querySelector('button');
 		assert.ok(button);
@@ -61,5 +60,16 @@ describe('PasteFromClipboard', () => {
 		await paste(onclipboardtext, onerror);
 		assert.deepEqual(onclipboardtext.mock.calls, []);
 		assert.deepEqual(onerror.mock.calls, [[error]]);
+	});
+
+	test('passes a thrown value that is no error to `onerror` as the cause of one', async () => {
+		const onerror = vi.fn<(error: Error) => void>();
+		await paste(() => {
+			throw 'refused'; // eslint-disable-line @typescript-eslint/only-throw-error
+		}, onerror);
+		const error = onerror.mock.calls[0]![0];
+		assert.instanceOf(error, Error);
+		assert.strictEqual(error.message, 'refused');
+		assert.strictEqual(error.cause, 'refused');
 	});
 });

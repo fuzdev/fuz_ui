@@ -15,7 +15,7 @@
 		children,
 		title,
 		...rest
-	}: OmitStrict<SvelteHTMLElements['button'], 'title'> & {
+	}: OmitStrict<SvelteHTMLElements['button'], 'title' | 'onerror'> & {
 		onclipboardtext: (text: string) => void;
 		/**
 		 * The button's tooltip (see `tooltip`), not the browser's. It describes the button, whose
@@ -24,7 +24,8 @@
 		title?: string | undefined;
 		/**
 		 * Called when the clipboard can't be read, or when `onclipboardtext` throws. Without it,
-		 * either error is swallowed.
+		 * either error is swallowed. A thrown value that isn't an `Error` comes as the `cause` of
+		 * one.
 		 */
 		onerror?: (error: Error) => void;
 	} = $props();
@@ -46,7 +47,7 @@
 			const text = await navigator.clipboard.readText();
 			onclipboardtext(text);
 		} catch (error) {
-			onerror?.(error);
+			onerror?.(error instanceof Error ? error : new Error(String(error), { cause: error }));
 		}
 	}}
 >

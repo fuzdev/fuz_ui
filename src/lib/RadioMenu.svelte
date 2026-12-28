@@ -56,7 +56,7 @@ options that should all be visible at once.
 
 <menu {...rest} class={['radio-menu unstyled', rest.class]}>
 	{#each options as option (key(option))}
-		{@const selected = option === value}
+		{const selected = $derived(option === value)}
 		<button
 			type="button"
 			class={['radio-menu-item palette_a', { selected }]}

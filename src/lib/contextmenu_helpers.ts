@@ -1,6 +1,7 @@
 import { is_editable, swallow, inside_editable } from '@fuzdev/fuz_util/dom.ts';
 import { EMPTY_OBJECT } from '@fuzdev/fuz_util/object.ts';
 import type { Attachment } from 'svelte/attachments';
+import { on } from 'svelte/events';
 import { untrack, type ComponentProps, type Snippet } from 'svelte';
 
 import { insert_in_layer } from './top_layer.ts';
@@ -372,12 +373,9 @@ export const contextmenu_popover_attachment =
 		// `beforetoggle` listener reads would take the menu out and show it again
 		if (!el.matches(':popover-open')) untrack(() => el.showPopover());
 		if (!host) return;
-		const onclose = () => {
-			contextmenu.close();
-		};
-		host.addEventListener('close', onclose);
+		const off_close = on(host, 'close', () => contextmenu.close());
 		return () => {
-			host.removeEventListener('close', onclose);
+			off_close();
 			// moved out of the block that rendered it, whose removal misses it
 			el.remove();
 		};

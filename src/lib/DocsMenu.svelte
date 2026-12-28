@@ -60,8 +60,8 @@ by default
 				{/if}
 				<ul class="unstyled">
 					{#each tomes as item (item)}
-						{@const pathname = tome_to_pathname(item)}
-						{@const current = href_is_current_page(pathname, page.url)}
+						{const pathname = $derived(tome_to_pathname(item))}
+						{const current = $derived(href_is_current_page(pathname, page.url))}
 						<li>
 							<a
 								class={['menuitem', { selected: current }]}

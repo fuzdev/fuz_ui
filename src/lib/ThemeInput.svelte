@@ -2,6 +2,7 @@
 	import { swallow } from '@fuzdev/fuz_util/dom.ts';
 	import type { Theme } from '@fuzdev/fuz_css/variable.ts';
 	import { default_themes } from '@fuzdev/fuz_css/themes.ts';
+	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
 	import { theme_state_context } from './theme_state.svelte.ts';
@@ -10,21 +11,18 @@
 	const get_theme_state = theme_state_context.get();
 
 	const {
-		selected_theme = get_theme_state(),
+		value = get_theme_state(),
 		themes = default_themes,
 		enable_editing = false,
-		select = (theme) => {
-			selected_theme.theme = theme;
-		},
 		onselect,
 		onedit,
 		...rest
-	}: SvelteHTMLElements['menu'] & {
+	}: OmitStrict<SvelteHTMLElements['menu'], 'children' | 'onselect'> & {
 		/**
 		 * The object whose `theme` is read and set. Defaults to the `ThemeState` in
 		 * `theme_state_context`, which has to be set even when this is given (`ThemeRoot` sets it).
 		 */
-		selected_theme?: { theme: Theme };
+		value?: { theme: Theme };
 		/**
 		 * The themes on offer, each with a name of its own. The default is fuz_css's
 		 * `default_themes`. An app that gives `ThemeRoot` its own `themes` passes them here too.
@@ -32,23 +30,23 @@
 		themes?: Array<Theme>;
 		/** Whether each theme gets a button that calls `onedit`. */
 		enable_editing?: boolean;
-		/**
-		 * Selects a clicked theme. The default sets it on `selected_theme`. `null` selects nothing,
-		 * and `onselect` is still called. Returning `false` skips `onselect`.
-		 */
-		select?: ((theme: Theme) => void | boolean) | null;
+		/** Called after a click on a theme, the selected one included. */
 		onselect?: (theme: Theme) => void;
 		onedit?: (theme: Theme) => void;
 	} = $props();
 
 	const get_texts = fuz_ui_texts_context.get();
 	const texts = $derived(get_texts());
+
+	// read once for all the rows: a click writes to `value`, and when it's an object the owner makes
+	// in its markup, nothing tells the rows, so one that read it later would disagree with the rest
+	const selected_name = $derived(value.theme.name);
 </script>
 
 <menu {...rest} class={['theme-input unstyled', rest.class]}>
 	{#each themes as theme (theme.name)}
 		<!-- TODO @many proper equality check, won't work when we allow editing, need an id or unique names and a deep equality check -->
-		{@const selected = theme.name === selected_theme.theme.name}
+		{const selected = $derived(theme.name === selected_name)}
 		<li class="row" role="none">
 			<button
 				type="button"
@@ -58,9 +56,8 @@
 				aria-checked={selected}
 				onclick={(e) => {
 					swallow(e);
-					if (select?.(theme) !== false) {
-						onselect?.(theme);
-					}
+					value.theme = theme;
+					onselect?.(theme);
 				}}
 			>
 				{theme.name}

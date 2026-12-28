@@ -29,9 +29,9 @@
 {#if selected_variable.value}
 	<Dialog onclose={() => (selected_variable.value = null)}>
 		<DialogContent>
-			{#snippet children({ close })}
+			{#snippet children({ close, title_id })}
 				<div class="panel p_lg box">
-					<StyleVariableDetail variable={selected_variable.value} />
+					<StyleVariableDetail variable={selected_variable.value} {title_id} />
 					<aside>⚠️ This is unfinished and will change.</aside>
 					<button type="button" onclick={close}>ok</button>
 				</div>

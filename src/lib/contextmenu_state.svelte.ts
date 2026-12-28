@@ -198,9 +198,9 @@ export class ContextmenuState {
 	readonly root_menu: RootMenuState = new RootMenuState();
 	selections: ReadonlyArray<ItemState> = $state.raw([]);
 
-	can_collapse = $derived(this.selections.length > 1);
+	readonly can_collapse: boolean = $derived(this.selections.length > 1);
 
-	can_expand = $derived.by(() => {
+	readonly can_expand: boolean = $derived.by(() => {
 		const selected = this.selections.at(-1);
 		return !!selected?.is_menu && selected.items.length > 0;
 	});
@@ -209,12 +209,12 @@ export class ContextmenuState {
 	 * Whether the menu of the selected item, or the root menu when nothing is selected, has
 	 * more than one item for `select_next` and `select_previous` to move between.
 	 */
-	can_select_sibling = $derived.by(() => {
+	readonly can_select_sibling: boolean = $derived.by(() => {
 		const menu = this.selections.at(-1)?.menu ?? this.root_menu;
 		return menu.items.length > 1;
 	});
 
-	can_activate = $derived.by(() => {
+	readonly can_activate: boolean = $derived.by(() => {
 		const selected = this.selections.at(-1);
 		if (!selected) return false;
 		// the selected item can unregister out from under the selection

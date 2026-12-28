@@ -23,10 +23,9 @@ click toggles the popover and goes no further.
 <ConfirmButton
 	onconfirm={() => grant(item.id, role)}
 	title="offer {role}"
+	label="+ {role}"
 	pending={state.grant.loading(key)}
->
-	{#snippet children(_popover, _confirm)}+ {role}{/snippet}
-</ConfirmButton>
+/>
 ```
 
 @example
@@ -88,8 +87,11 @@ click toggles the popover and goes no further.
 				 * `PopoverButton`'s, it's optional and also given `confirm`.
 				 */
 				popover_content?: never;
-				/** Attributes for the default confirm button. A `class` adds to its own. */
-				popover_button_attrs?: SvelteHTMLElements['button'] | undefined;
+				/**
+				 * Attributes for the default confirm button. A `class` adds to its own. `onconfirm`
+				 * takes the place of an `onclick`.
+				 */
+				popover_button_attrs?: OmitStrict<SvelteHTMLElements['button'], 'onclick'> | undefined;
 				/** The content of the default confirm button, in place of `icon`. */
 				popover_button_content?: ConfirmSnippet | undefined;
 		  };
@@ -98,7 +100,6 @@ click toggles the popover and goes no further.
 		onconfirm,
 		popover_button_attrs,
 		hide_on_confirm = true,
-		popover,
 		position,
 		align,
 		popover_attrs,
@@ -112,7 +113,7 @@ click toggles the popover and goes no further.
 		title,
 		...rest
 	}: OmitStrict<SvelteHTMLElements['button'], 'children' | 'onclick' | 'popover' | 'title'> &
-		Pick<ComponentProps<typeof PopoverButton>, 'popover' | 'position' | 'align' | 'popover_attrs'> &
+		Pick<ComponentProps<typeof PopoverButton>, 'position' | 'align' | 'popover_attrs'> &
 		ConfirmButtonTriggerContent &
 		ConfirmButtonPopoverContent & {
 			onconfirm: (popover: Popover) => void;
@@ -164,7 +165,6 @@ click toggles the popover and goes no further.
 </script>
 
 <PopoverButton
-	{popover}
 	{position}
 	{align}
 	{popover_attrs}
@@ -175,7 +175,9 @@ click toggles the popover and goes no further.
 		{#if popover_content_prop}
 			{@render popover_content_prop(popover, () => confirm(popover))}
 		{:else}
-			{@const confirm_tooltip = tooltip(confirm_title, { label: !popover_button_content })}
+			{const confirm_tooltip = $derived.by(() =>
+				tooltip(confirm_title, { label: !popover_button_content })
+			)}
 			<button
 				type="button"
 				onclick={() => confirm(popover)}
@@ -203,14 +205,16 @@ click toggles the popover and goes no further.
 	<!-- a trigger with content is named by it, not by the tooltip, which stays hidden while the
 		popover is open -->
 	<!-- `aria-label` is set again after `rest`, which can hold it undefined -->
-	{@const trigger_tooltip = title
-		? tooltip(title, {
-				label: !children && label === undefined,
-				get disabled() {
-					return popover.visible;
-				}
-			})
-		: undefined}
+	{const trigger_tooltip = $derived.by(() =>
+		title
+			? tooltip(title, {
+					label: !children && label === undefined,
+					get disabled() {
+						return popover.visible;
+					}
+				})
+			: undefined
+	)}
 	<PendingButton
 		{pending}
 		{...trigger_tooltip}

@@ -140,7 +140,7 @@ export const read_state_on = (
 ): { change: () => void; stop: () => void } => {
 	const state = new SvelteSet<number>();
 	const listener = (): void => {
-		void state.size;
+		state.size;
 	};
 	// captured, since `beforetoggle` doesn't bubble
 	document.addEventListener(type, listener, true);
@@ -150,5 +150,29 @@ export const read_state_on = (
 			flushSync();
 		},
 		stop: () => document.removeEventListener(type, listener, true)
+	};
+};
+
+/**
+ * Stubs `Element.animate`, which jsdom lacks and Svelte's transitions call, with animations
+ * that finish at once.
+ *
+ * @returns a function that takes the stub away
+ */
+export const stub_animate = (): (() => void) => {
+	const original = Element.prototype.animate as typeof Element.prototype.animate | undefined;
+	Element.prototype.animate = function (): Animation {
+		const animation = {
+			cancel: () => {},
+			finish: () => {},
+			currentTime: 0,
+			onfinish: null as (() => void) | null
+		};
+		queueMicrotask(() => animation.onfinish?.());
+		return animation as unknown as Animation;
+	};
+	return () => {
+		if (original) Element.prototype.animate = original;
+		else delete (Element.prototype as { animate?: unknown }).animate;
 	};
 };

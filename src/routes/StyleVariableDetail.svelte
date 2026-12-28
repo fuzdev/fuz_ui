@@ -2,9 +2,12 @@
 	import type { StyleVariable } from '@fuzdev/fuz_css/variable.ts';
 
 	const {
-		variable
+		variable,
+		title_id
 	}: {
 		variable: StyleVariable | null;
+		/** The `id` for the variable's name. */
+		title_id?: string;
 	} = $props();
 
 	// TODO @many add to `src/lib`?
@@ -14,7 +17,7 @@
 
 {#if variable}
 	<div class="variable">
-		<div class="name"><code>--{variable.name}</code></div>
+		<div class="name" id={title_id}><code>--{variable.name}</code></div>
 		{#if variable.summary}<blockquote>{variable.summary}</blockquote>{/if}
 		<label>
 			<div class="title">base</div>

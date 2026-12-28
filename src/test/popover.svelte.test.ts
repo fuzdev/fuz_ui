@@ -531,7 +531,7 @@ describe('Popover', () => {
 			const cleanup = $effect.root(() => {
 				$effect(() => {
 					runs++;
-					return popover.content(els.content) as () => void;
+					return popover.content(els.content);
 				});
 			});
 			flushSync();

@@ -64,8 +64,8 @@ Which to use, where the names don't settle it:
 - **Something over the page**: `tooltip` for plain text about an element,
   `TooltipState` with a `Tooltip` for formatted content (never anything interactive),
   `PopoverButton` or a `Popover` for interactive content, `Dialog` with
-  `DialogContent` for a modal. A touch shows no tooltip, so what a touch user needs goes
-  on the page.
+  `DialogContent` for a modal, whose heading takes the dialog's `title_id`. A touch
+  shows no tooltip, so what a touch user needs goes on the page.
 - **A button**: `ConfirmButton` to confirm first, `PendingButton` while its action
   runs, `SwapButton` for two forms in place, like reset and restore, and not for an
   `aria-pressed` toggle, which needs no component.

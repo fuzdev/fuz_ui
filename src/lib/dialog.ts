@@ -22,6 +22,12 @@ export interface DialogContext {
 	 * @returns a function that unregisters it
 	 */
 	register_surface: (element: Element) => () => void;
+	/**
+	 * The `id` for the visible heading, which makes it the dialog's accessible name:
+	 * `<h2 id={dialog.title_id}>`. It goes unused when `Dialog` gets an `aria-label` or an
+	 * `aria-labelledby`.
+	 */
+	readonly title_id: string;
 }
 
 export const dialog_context = create_context<DialogContext>();

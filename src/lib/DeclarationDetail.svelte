@@ -250,7 +250,7 @@ as an `id`, except for an overload's parameters and names that
 
 <!-- A default that spans lines, which the signature line leaves out. -->
 {#snippet default_block(default_value: string | undefined)}
-	{@const block = to_default_block(default_value)}
+	{const block = $derived.by(() => to_default_block(default_value))}
 	{#if block !== undefined}
 		<div class="row gap_md mb_md">
 			<strong>{texts.api_default()}</strong>
@@ -287,7 +287,7 @@ as an `id`, except for an overload's parameters and names that
 	tag: HeadingTag,
 	fragment_path?: Array<string>
 )}
-	{@const parameters_with_detail = parameters?.filter(parameter_has_detail)}
+	{const parameters_with_detail = $derived.by(() => parameters?.filter(parameter_has_detail))}
 	{#if parameters_with_detail?.length}
 		<div class="pl_lg my_md">
 			{#each parameters_with_detail as param (param)}
@@ -769,7 +769,7 @@ as an `id`, except for an overload's parameters and names that
 	<section>
 		<svelte:element this={label_tag}>{texts.api_members()}</svelte:element>
 		{#each declaration.members as member (member)}
-			{@const chip_modifiers = to_member_chip_modifiers(member)}
+			{const chip_modifiers = $derived(to_member_chip_modifiers(member))}
 			<section>
 				{@render field_header(
 					to_member_signature_tokens(member, { omit_type: declaration.kind === 'enum' }),

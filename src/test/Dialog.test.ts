@@ -2,9 +2,10 @@
  * @vitest-environment jsdom
  */
 import { describe, test, assert, vi, beforeEach, afterEach } from 'vitest';
-import { createRawSnippet, flushSync } from 'svelte';
+import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
 
 import './dialog_test_helpers.ts'; // polyfills `<dialog>` modal methods for jsdom
+import type { DialogContext } from '#lib/dialog.ts';
 import Dialog from '#lib/Dialog.svelte';
 import DialogShowHarness from './DialogShowHarness.svelte';
 import {
@@ -350,5 +351,141 @@ describe('Dialog', () => {
 		Object.defineProperty(dialog, 'closedBy', { value: 'none' });
 		assert(!press_escape(dialog));
 		assert.equal(onbeforeclose.mock.calls.length, 0);
+	});
+
+	describe('accessible name', () => {
+		const heading = (id?: string) =>
+			createRawSnippet<[DialogContext]>((dialog) => ({
+				render: () => `<h2 id="${id ?? dialog().title_id}">title</h2>`
+			}));
+
+		const get_name_attrs = (dialog: HTMLDialogElement) => [
+			dialog.getAttribute('aria-labelledby'),
+			dialog.getAttribute('aria-label')
+		];
+
+		test('is the heading with `title_id`', () => {
+			const dialog = mount_dialog({ children: heading() });
+			const { id } = dialog.querySelector('h2')!;
+			assert.isNotEmpty(id);
+			assert.deepEqual(get_name_attrs(dialog), [id, null]);
+		});
+
+		test('`title_id` differs between dialogs', async () => {
+			const first = mount_dialog();
+			const other = mount_component(Dialog as any, { children: empty_children });
+			flushSync();
+			const second = other.container.querySelector('dialog')!;
+			assert.notStrictEqual(
+				first.getAttribute('aria-labelledby'),
+				second.getAttribute('aria-labelledby')
+			);
+			await unmount_component(other.instance, other.container);
+		});
+
+		test('is a passed `aria-label` or `aria-labelledby` instead', async () => {
+			const labeled = mount_dialog({ children: heading(), 'aria-label': 'mine' });
+			assert.deepEqual(get_name_attrs(labeled), [null, 'mine']);
+			await unmount_component(mounted!.instance, mounted!.container);
+			const labelledby = mount_dialog({ children: heading(), 'aria-labelledby': 'mine' });
+			assert.deepEqual(get_name_attrs(labelledby), ['mine', null]);
+		});
+
+		describe('in DEV', () => {
+			let warn: ReturnType<typeof vi.spyOn>;
+
+			beforeEach(() => {
+				vi.useFakeTimers();
+				warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			});
+
+			afterEach(() => {
+				vi.useRealTimers();
+			});
+
+			test('a dialog left open without one warns once', () => {
+				mounted = mount_component(DialogShowHarness as any, {});
+				flushSync();
+				const dialog = mounted.container.querySelector('dialog')!;
+				assert.lengthOf(warn.mock.calls, 0);
+				vi.advanceTimersByTime(2000);
+				assert.deepEqual(warn.mock.calls, [
+					[
+						'`Dialog` has no accessible name: give its heading `id={dialog.title_id}`, or pass `aria-label`',
+						dialog
+					]
+				]);
+				mounted.instance.set_show(false);
+				flushSync();
+				mounted.instance.set_show(true);
+				flushSync();
+				vi.advanceTimersByTime(10_000);
+				assert.lengthOf(warn.mock.calls, 1);
+			});
+
+			const label_inside = createRawSnippet(() => ({ render: () => '<p id="inside">name</p>' }));
+			const cases: Array<[label: string, props: Record<string, any>, warns: boolean]> = [
+				['its heading', { children: heading() }, false],
+				['a heading with another id', { children: heading('other') }, true],
+				['an aria-label', { 'aria-label': 'mine' }, false],
+				['a blank aria-label', { 'aria-label': ' ' }, true],
+				['a title', { title: 'mine' }, false],
+				[
+					'an aria-labelledby inside it',
+					{ 'aria-labelledby': 'none inside', children: label_inside },
+					false
+				],
+				['an aria-labelledby in the inert page', { 'aria-labelledby': 'outside' }, true],
+				['an aria-labelledby of nothing', { 'aria-labelledby': 'none' }, true],
+				[
+					'an empty aria-labelledby and its heading',
+					{ 'aria-labelledby': '', children: heading() },
+					false
+				]
+			];
+			test.each(cases)('with %s', (_label, props, warns) => {
+				const outside = document.createElement('p');
+				outside.id = 'outside';
+				document.body.append(outside);
+				mount_dialog(props);
+				vi.advanceTimersByTime(10_000);
+				outside.remove();
+				assert.lengthOf(warn.mock.calls, warns ? 1 : 0);
+			});
+
+			test('in a shadow root its heading there names it', async () => {
+				const root = document.createElement('div').attachShadow({ mode: 'open' });
+				document.body.append(root.host);
+				const instance = mount(Dialog as any, { target: root, props: { children: heading() } });
+				flushSync();
+				assert.ok(root.querySelector('dialog h2'));
+				vi.advanceTimersByTime(10_000);
+				assert.lengthOf(warn.mock.calls, 0);
+				await unmount(instance);
+				root.host.remove();
+			});
+
+			test('a heading that loads after the dialog opens is in time', () => {
+				const dialog = mount_dialog();
+				vi.advanceTimersByTime(1000);
+				const h2 = document.createElement('h2');
+				h2.id = dialog.getAttribute('aria-labelledby')!;
+				dialog.append(h2);
+				vi.advanceTimersByTime(10_000);
+				assert.lengthOf(warn.mock.calls, 0);
+			});
+
+			test('a dialog closed before then does not warn', async () => {
+				const dialog = mount_dialog();
+				dialog.close();
+				vi.advanceTimersByTime(10_000);
+				await unmount_component(mounted!.instance, mounted!.container);
+				mount_dialog();
+				await unmount_component(mounted!.instance, mounted!.container);
+				mounted = null;
+				vi.advanceTimersByTime(10_000);
+				assert.lengthOf(warn.mock.calls, 0);
+			});
+		});
 	});
 });

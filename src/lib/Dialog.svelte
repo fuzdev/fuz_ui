@@ -6,6 +6,11 @@ stacking or overflow applies and it needs no `Teleport`. While it's open the res
 page is inert. Escape closes it, and closing it returns the focus to the element that had
 it. The dim background is the native `::backdrop`.
 
+A dialog needs an accessible name, which screen readers announce as it opens. Give its visible
+heading the `title_id` of the `DialogContext` that `children` gets, or pass an `aria-label`, or
+an `aria-labelledby` for an element inside it. In DEV, one that's open without a name logs a
+warning.
+
 The dialog fills the viewport and scrolls, and its content surface is yours. Put a
 `DialogContent` in `children` for the default card, or render your own surface (see
 `content_selector`).
@@ -17,7 +22,9 @@ The dialog fills the viewport and scrolls, and its content surface is yours. Put
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { on } from 'svelte/events';
 	import { SvelteSet } from 'svelte/reactivity';
+	import { DEV } from 'esm-env';
 	import { swallow } from '@fuzdev/fuz_util/dom.ts';
+	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
 
 	import { dialog_context, type DialogContext, type DialogAlign } from './dialog.ts';
 	import { focus_is_in_or_lost, get_focused_element } from './top_layer.ts';
@@ -31,7 +38,7 @@ The dialog fills the viewport and scrolls, and its content surface is yours. Put
 		onclose,
 		children,
 		...rest
-	}: Omit<SvelteHTMLElements['dialog'], 'children' | 'onclose'> & {
+	}: OmitStrict<SvelteHTMLElements['dialog'], 'children' | 'onclose'> & {
 		/**
 		 * Whether the dialog is open. The default suits `{#if opened}<Dialog>…</Dialog>{/if}`,
 		 * where mounting opens it. Pass `show={opened}` to leave out the `{#if}`. Setting it to
@@ -116,8 +123,39 @@ The dialog fills the viewport and scrolls, and its content surface is yours. Put
 
 	// The context is both passed to `children` and set for descendants (e.g.
 	// `DialogContent`), so either path can close the dialog.
-	const context: DialogContext = { close, register_surface };
+	const uid = $props.id();
+	const title_id = `${uid}-title`;
+	const context: DialogContext = { close, register_surface, title_id };
 	dialog_context.set(context);
+
+	/**
+	 * Whether something names the dialog. An `aria-labelledby` for an element outside doesn't
+	 * count, since Chromium reads no name from a visible one, which the modal makes inert.
+	 */
+	const is_named = (el: HTMLDialogElement): boolean => {
+		const root = el.getRootNode() as Document | ShadowRoot;
+		const ids = el.getAttribute('aria-labelledby')?.split(/\s+/) ?? [];
+		return (
+			ids.some((id) => el.contains(root.getElementById(id))) ||
+			!!el.getAttribute('aria-label')?.trim() ||
+			!!el.title.trim()
+		);
+	};
+
+	let warned_unnamed = false;
+	// The wait is for a heading that loads after the dialog opens.
+	const warn_if_unnamed = (el: HTMLDialogElement): (() => void) => {
+		const timer = setTimeout(() => {
+			if (warned_unnamed || !el.open || is_named(el)) return;
+			warned_unnamed = true;
+			// eslint-disable-next-line no-console
+			console.warn(
+				'`Dialog` has no accessible name: give its heading `id={dialog.title_id}`, or pass `aria-label`',
+				el
+			);
+		}, 2000);
+		return () => clearTimeout(timer);
+	};
 
 	// What takes Escape ahead of a dialog it opened over: a modal, a non-modal dialog whose
 	// `closedby` lets Escape close it, a popover that isn't `manual`, and a `<select>`'s
@@ -169,16 +207,17 @@ The dialog fills the viewport and scrolls, and its content surface is yours. Put
 			e.preventDefault();
 			request_close();
 		};
-		el.addEventListener('cancel', oncancel);
-		el.addEventListener('close', onclose_native);
-		const off_keydown = on(window, 'keydown', onkeydown);
+		const cleanups = [
+			on(el, 'cancel', oncancel),
+			on(el, 'close', onclose_native),
+			on(window, 'keydown', onkeydown)
+		];
+		if (DEV) cleanups.push(warn_if_unnamed(el));
 		const opener = get_focused_element();
 		// untracked, or state that a page's `focusin` listener reads would reopen the dialog
 		if (!el.open) untrack(() => el.showModal());
 		return () => {
-			el.removeEventListener('cancel', oncancel);
-			el.removeEventListener('close', onclose_native);
-			off_keydown();
+			for (const cleanup of cleanups) cleanup();
 			dialog_el = undefined;
 			if (!el.open) return;
 			// closed by `show` or an unmount: the dialog is out of the document by now, and
@@ -192,6 +231,7 @@ The dialog fills the viewport and scrolls, and its content surface is yours. Put
 {#if show}
 	<dialog
 		{...rest}
+		aria-labelledby={rest['aria-labelledby'] || (rest['aria-label'] ? undefined : title_id)}
 		class={['dialog', { 'align-top': align === 'top' }, rest.class]}
 		{@attach setup_dialog}
 	>

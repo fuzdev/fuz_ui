@@ -51,7 +51,7 @@
 
 {#snippet custom_close_button_example()}
 	<Code
-		content={`<Dialog show={opened} onclose={() => (opened = false)}>
+		content={`<Dialog show={opened} onclose={() => (opened = false)} aria-label="code">
 	<DialogContent>
 		{#snippet close_button(attrs)}
 			<button {...attrs} class="sized_xs plain">close</button>
@@ -90,8 +90,8 @@
 {#if opened}
 	<Dialog onclose={() => (opened = false)}>
 		<DialogContent>
-			{#snippet children({close})}
-				<h1>attention</h1>
+			{#snippet children({close, title_id})}
+				<h1 id={title_id}>attention</h1>
 				<p>this is a dialog</p>
 				<button onclick={close}>ok</button>
 			{/snippet}
@@ -106,12 +106,37 @@
 		<Code
 			content={`<Dialog show={opened} onclose={() => (opened = false)}>
 	<DialogContent>
-		{#snippet children({close})}
+		{#snippet children({close, title_id})}
+			<h1 id={title_id}>attention</h1>
 			<button onclick={close}>ok</button>
 		{/snippet}
 	</DialogContent>
 </Dialog>`}
 		/>
+	</TomeSection>
+
+	<TomeSection>
+		<TomeSectionHeader text="Naming" />
+		<p>
+			Screen readers announce a dialog's name as it opens. To name it by its visible heading, give
+			the heading the <code>title_id</code> of the <DeclarationLink name="DialogContext" /> passed
+			to <code>children</code>:
+		</p>
+		<Code
+			content={`<Dialog show={opened} onclose={() => (opened = false)}>
+	{#snippet children(dialog)}
+		<DialogContent>
+			<h2 id={dialog.title_id}>rename file</h2>
+			...
+		</DialogContent>
+	{/snippet}
+</Dialog>`}
+		/>
+		<p>
+			For a dialog with no heading, pass an <code>aria-label</code>, or an
+			<code>aria-labelledby</code> with the id of another element inside it. In development, a
+			dialog that stays open without a name logs a warning.
+		</p>
 	</TomeSection>
 
 	<TomeSection>
@@ -134,7 +159,8 @@
 		pane={true}
 		close_button={true}
 	>
-		{#snippet children({close})}
+		{#snippet children({close, title_id})}
+			<h1 id={title_id}>attention</h1>
 			<button onclick={close}>ok</button>
 		{/snippet}
 	</DialogContent>
@@ -159,7 +185,7 @@
 		</p>
 		<Code
 			content={`{#if opened}
-	<Dialog onclose={() => (opened = false)}>
+	<Dialog onclose={() => (opened = false)} aria-label="freestyle">
 		freestyle
 	</Dialog>
 {/if}`}
@@ -219,7 +245,8 @@
 	onclose={() => (opened = false)}
 >
 	<DialogContent>
-		{#snippet children({close})}
+		{#snippet children({close, title_id})}
+			<h1 id={title_id}>edit profile</h1>
 			<button onclick={close}>close</button>
 		{/snippet}
 	</DialogContent>
@@ -241,8 +268,8 @@
 {#if opened}
 	<Dialog onclose={() => (opened = false)}>
 		<DialogContent>
-			{#snippet children({ close })}
-				<h1>attention</h1>
+			{#snippet children({ close, title_id })}
+				<h1 id={title_id}>attention</h1>
 				<p>this is a dialog</p>
 				<button type="button" onclick={close}>ok</button>
 			{/snippet}
@@ -250,7 +277,7 @@
 	</Dialog>
 {/if}
 {#if dialog_custom_close_opened}
-	<Dialog onclose={() => (dialog_custom_close_opened = false)}>
+	<Dialog onclose={() => (dialog_custom_close_opened = false)} aria-label="a custom close button">
 		<DialogContent>
 			{#snippet close_button(attrs)}
 				<button {...attrs} class="sized_xs plain">close</button>
@@ -266,11 +293,11 @@
 {#if dialog_overflowing_opened}
 	<Dialog onclose={() => (dialog_overflowing_opened = false)}>
 		<DialogContent>
-			{#snippet children({ close })}
+			{#snippet children({ close, title_id })}
 				<!-- the close button no longer takes initial focus, so focus a top element to
 				open the overflowing dialog scrolled to the top -->
 				<!-- svelte-ignore a11y_autofocus -->
-				<h1 tabindex="-1" autofocus>attention</h1>
+				<h1 id={title_id} tabindex="-1" autofocus>attention</h1>
 				{#each { length: 120 } as _, i (i)}
 					<p>this is a dialog that overflows vertically</p>
 				{/each}
@@ -280,7 +307,11 @@
 	</Dialog>
 {/if}
 {#if dialog_align_top_opened}
-	<Dialog onclose={() => ((dialog_align_top_opened = false), reset_items())} align={selected_align}>
+	<Dialog
+		onclose={() => ((dialog_align_top_opened = false), reset_items())}
+		align={selected_align}
+		aria-label="alignment"
+	>
 		<DialogContent>
 			{#snippet children({ close })}
 				{#if selected_align === 'top'}
@@ -343,31 +374,35 @@
 {#if dialog_nested_1_opened}
 	<Dialog onclose={() => (dialog_nested_1_opened = false)}>
 		<DialogContent>
-			<h1>dialog 1</h1>
-			<p>dialogs can open more dialogs</p>
-			<button type="button" onclick={() => (dialog_nested_2_opened = true)}>
-				open another dialog
-			</button>
+			{#snippet children({ title_id })}
+				<h1 id={title_id}>dialog 1</h1>
+				<p>dialogs can open more dialogs</p>
+				<button type="button" onclick={() => (dialog_nested_2_opened = true)}>
+					open another dialog
+				</button>
+			{/snippet}
 		</DialogContent>
 	</Dialog>
 {/if}
 {#if dialog_nested_2_opened}
 	<Dialog onclose={() => (dialog_nested_2_opened = false)}>
 		<DialogContent>
-			<h1>dialog 2</h1>
-			<p>this dialog can open more dialogs</p>
-			<p>this is the second dialog</p>
-			<button type="button" onclick={() => (dialog_nested_3_opened = true)}>
-				open another dialog
-			</button>
+			{#snippet children({ title_id })}
+				<h1 id={title_id}>dialog 2</h1>
+				<p>this dialog can open more dialogs</p>
+				<p>this is the second dialog</p>
+				<button type="button" onclick={() => (dialog_nested_3_opened = true)}>
+					open another dialog
+				</button>
+			{/snippet}
 		</DialogContent>
 	</Dialog>
 {/if}
 {#if dialog_no_dismiss_opened}
 	<Dialog onclose={() => (dialog_no_dismiss_opened = false)} dismissable={false}>
 		<DialogContent>
-			{#snippet children({ close })}
-				<h1>no click-outside</h1>
+			{#snippet children({ close, title_id })}
+				<h1 id={title_id}>no click-outside</h1>
 				<p>
 					This dialog passes <code>dismissable={'{false}'}</code>, so clicking outside the content
 					does nothing. <kbd>Escape</kbd> and the button still close it.
@@ -380,8 +415,8 @@
 {#if dialog_guarded_opened}
 	<Dialog onbeforeclose={guard_unsaved} onclose={() => (dialog_guarded_opened = false)}>
 		<DialogContent>
-			{#snippet children({ close })}
-				<h1>unsaved changes</h1>
+			{#snippet children({ close, title_id })}
+				<h1 id={title_id}>unsaved changes</h1>
 				<p>
 					This dialog passes <code>onbeforeclose</code>. While "unsaved changes" is checked, closing
 					via <kbd>Escape</kbd>, click-outside, or the buttons asks for confirmation first.
@@ -397,22 +432,26 @@
 {#if dialog_nested_3_opened}
 	<!-- the bare-children path (no DialogContent): render your own surface, here multiple panes -->
 	<Dialog onclose={() => (dialog_nested_3_opened = false)}>
-		<div class="box gap_xl3 p_xl3">
-			<div class="pane p_xl">
-				<h1>3 dialogs!</h1>
-				<button type="button" onclick={() => (dialog_nested_3_opened = false)}>close dialog</button>
+		{#snippet children({ title_id })}
+			<div class="box gap_xl3 p_xl3">
+				<div class="pane p_xl">
+					<h1 id={title_id}>3 dialogs!</h1>
+					<button type="button" onclick={() => (dialog_nested_3_opened = false)}>
+						close dialog
+					</button>
+				</div>
+				<div class="pane p_xl">
+					<h1>and another <code>.pane</code></h1>
+					<button
+						type="button"
+						onclick={() => {
+							dialog_nested_1_opened = dialog_nested_2_opened = dialog_nested_3_opened = false;
+						}}
+					>
+						close all dialogs
+					</button>
+				</div>
 			</div>
-			<div class="pane p_xl">
-				<h1>and another <code>.pane</code></h1>
-				<button
-					type="button"
-					onclick={() => {
-						dialog_nested_1_opened = dialog_nested_2_opened = dialog_nested_3_opened = false;
-					}}
-				>
-					close all dialogs
-				</button>
-			</div>
-		</div>
+		{/snippet}
 	</Dialog>
 {/if}

@@ -74,8 +74,8 @@ let focus_is_quiet = false;
 // from the start, and not a first trigger's attaching: the press that mounts
 // the trigger comes before it
 if (typeof window !== 'undefined') {
-	window.addEventListener('keydown', (event) => (focus_is_quiet = event.key === 'Escape'), true);
-	window.addEventListener('pointerdown', () => (focus_is_quiet = true), true);
+	on(window, 'keydown', (event) => (focus_is_quiet = event.key === 'Escape'), { capture: true });
+	on(window, 'pointerdown', () => (focus_is_quiet = true), { capture: true });
 }
 
 /** Whether the focus `element` has is one the browser would show: the keyboard's. */
