@@ -31,7 +31,7 @@ describe('default output snapshot', () => {
 			'frame-src': ['self'],
 			'frame-ancestors': ['self'],
 			'form-action': ['self'],
-			'worker-src': ['self', 'blob:', 'wasm-unsafe-eval'],
+			'worker-src': ['self', 'blob:'],
 			'object-src': ['none'],
 			'base-uri': ['none'],
 			'upgrade-insecure-requests': true

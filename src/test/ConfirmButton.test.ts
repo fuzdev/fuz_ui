@@ -171,9 +171,9 @@ describe('ConfirmButton', () => {
 			title: undefined,
 			icon: icon_checkmark
 		});
-		assert.equal(trigger.querySelector('svg')?.getAttribute('aria-label'), icon_checkmark.label);
+		assert.equal(trigger.querySelector('path')?.getAttribute('d'), icon_checkmark.paths[0]!.d);
 		click(trigger);
-		const confirm = container.querySelector('button[aria-label="confirm"]');
+		const confirm = container.querySelector('[role="dialog"] button[aria-label="confirm"]');
 		assert.ok(confirm);
 		assert.equal(confirm.querySelector('svg')?.getAttribute('aria-label'), icon_checkmark.label);
 	});
@@ -220,7 +220,7 @@ describe('ConfirmButton', () => {
 	test('with neither a title nor a label the confirm button is named confirm', () => {
 		const { container, trigger } = mount_confirm({ title: undefined, label: undefined });
 		click(trigger);
-		assert.ok(container.querySelector('button[aria-label="confirm"]'));
+		assert.ok(container.querySelector('[role="dialog"] button[aria-label="confirm"]'));
 	});
 
 	test('pending, the trigger is aria-disabled, enabled, and does not open', () => {
@@ -393,12 +393,19 @@ describe('ConfirmButton', () => {
 		assert.equal(svg.getAttribute('aria-hidden'), 'true');
 	});
 
-	test('with neither label nor title, the icon-only trigger is named by its icon', () => {
+	test('with neither label nor title, the icon-only trigger is named confirm, not by its icon', () => {
 		const { trigger } = mount_confirm({ label: undefined, title: undefined });
-		const svg = trigger.querySelector('svg');
-		assert.ok(svg);
-		assert.notOk(svg.hasAttribute('aria-hidden'));
-		assert.equal(svg.getAttribute('aria-label'), 'remove, x mark');
+		assert.equal(trigger.getAttribute('aria-label'), 'confirm');
+		assert.equal(trigger.querySelector('svg')?.getAttribute('aria-hidden'), 'true');
+	});
+
+	test('with children and no title, the content names the trigger', () => {
+		const { trigger } = mount_confirm({
+			label: undefined,
+			title: undefined,
+			children: createRawSnippet(() => ({ render: () => '<span>remove all</span>' }))
+		});
+		assert.isFalse(trigger.hasAttribute('aria-label'));
 	});
 
 	test('disabled passes through to the trigger', () => {

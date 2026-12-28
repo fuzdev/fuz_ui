@@ -45,10 +45,12 @@ describe('save_to_storage', () => {
 		assert.deepEqual(load_from_storage('b', true), { c: 1 });
 	});
 
-	test('removes the key for null', () => {
-		save_to_storage('a', 'text');
-		save_to_storage('a', null);
-		assert.isNull(localStorage.getItem('a'));
+	test.each([null, undefined])('removes the key for %s', (value) => {
+		for (const is_json of [false, true]) {
+			save_to_storage('a', 'text', is_json);
+			save_to_storage('a', value, is_json);
+			assert.isNull(localStorage.getItem('a'));
+		}
 	});
 
 	test('removes the key when the write fails', () => {

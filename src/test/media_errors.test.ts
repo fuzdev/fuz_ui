@@ -90,8 +90,19 @@ describe('media_access_error_message', () => {
 		}
 	});
 
-	test('a cancelled screen picker reads as cancelled, not as a refused permission', () => {
+	test('a cancelled picker reads as cancelled, not as a refused permission', () => {
 		assert.include(media_access_error_message('denied', 'screen'), 'cancelled');
+		assert.include(media_access_error_message('denied', 'output'), 'cancelled');
+	});
+
+	test('a denied mic or camera is not blamed on the person alone', () => {
+		// a permissions policy refuses with the same error name
+		for (const kind of ['mic', 'camera'] as const) {
+			assert.include(
+				media_access_error_message('denied', kind),
+				`the ${kind} was refused or isn’t allowed`
+			);
+		}
 	});
 
 	test('a screen the browser can not share is not blamed on an insecure page', () => {

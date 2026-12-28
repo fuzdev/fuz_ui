@@ -114,8 +114,8 @@ export const media_access_error_message = (
 	switch (reason) {
 		case 'denied':
 			if (kind === 'screen') return 'Screen sharing was cancelled or isn’t allowed.';
-			if (kind === 'output') return 'Choosing an output device wasn’t allowed.';
-			return `Permission for ${noun} was refused. Allow it for this site in the browser, then try again.`;
+			if (kind === 'output') return 'Choosing an output device was cancelled or isn’t allowed.';
+			return `Access to ${noun} was refused or isn’t allowed. Check this site’s permissions in the browser, then try again.`;
 		case 'blocked':
 			return `${Noun} is blocked on this page by the browser or the site’s settings.`;
 		case 'not_found':

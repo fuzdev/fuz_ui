@@ -23,9 +23,8 @@
 		 */
 		title?: string | undefined;
 		/**
-		 * Called when the clipboard can't be read, or when `onclipboardtext` throws. Without it,
-		 * either error is swallowed. A thrown value that isn't an `Error` comes as the `cause` of
-		 * one.
+		 * Called when the clipboard can't be read. Without it, the error is swallowed. An error
+		 * that `onclipboardtext` throws doesn't come here.
 		 */
 		onerror?: (error: Error) => void;
 	} = $props();
@@ -43,12 +42,14 @@
 	class={['paste-from-clipboard', rest.class]}
 	onclick={async (e) => {
 		onclick?.(e); // before the await, so it stays in the user gesture context
+		let text: string;
 		try {
-			const text = await navigator.clipboard.readText();
-			onclipboardtext(text);
+			text = await navigator.clipboard.readText();
 		} catch (error) {
-			onerror?.(error instanceof Error ? error : new Error(String(error), { cause: error }));
+			onerror?.(error as Error); // a `DOMException`, or a `TypeError` with no `navigator.clipboard`
+			return;
 		}
+		onclipboardtext(text);
 	}}
 >
 	{#if children}{@render children()}{:else}{texts.paste()}{/if}

@@ -2,4 +2,4 @@
 '@fuzdev/fuz_ui': patch
 ---
 
-fix: `RemoteAudio` updates `output_device_id` and `output_route` when a superseded output change lands after the latest one failed
+fix: `RemoteAudio` handles a superseded output change that lands late. When the latest change failed, `output_device_id` and `output_route` now say where the sound went. When the latest one worked, its device is set again

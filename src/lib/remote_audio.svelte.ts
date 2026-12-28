@@ -136,6 +136,11 @@ export class RemoteAudio {
 	#output_generation = 0;
 	/** The `#output_generation` of the last change that failed while it was the latest. */
 	#output_failed_generation = -1;
+	/**
+	 * The `#output_generation` of the last change that landed while it was the
+	 * latest, or -1 while its device is being set again.
+	 */
+	#output_landed_generation = -1;
 	#unlisten_context: (() => void) | null = null;
 
 	constructor(options?: RemoteAudioOptions) {
@@ -281,6 +286,10 @@ export class RemoteAudio {
 	 * it landed, or with its own refusal if it didn't. So does one still
 	 * pending at `close`, or at an `unlock` that replaces a closed context, and
 	 * neither is kept. None of these sets `output_error`.
+	 *
+	 * A superseded change can land after the later one did, which takes the
+	 * sound. The later one's device is then set again, and if that fails, it's
+	 * a failure like any other.
 	 */
 	async set_output(device_id: string): Promise<RemoteAudioOutputResult> {
 		const generation = ++this.#output_generation;
@@ -435,6 +444,15 @@ export class RemoteAudio {
 					// the latest change already rolled back, to where sound no longer goes
 					this.output_device_id = device_id;
 					this.output_route = output.route;
+				} else if (
+					this.#output_landed_generation === this.#output_generation &&
+					device_id !== this.output_device_id
+				) {
+					// the latest change landed first, and this one took the sound from it. The
+					// retry is pending like any latest change, so another late landing doesn't
+					// start a second one, and a failed retry rolls back to `#playing`.
+					this.#output_landed_generation = -1;
+					void this.#apply_output(context, this.output_device_id, this.#output_generation);
 				}
 			}
 			output.close();
@@ -443,6 +461,7 @@ export class RemoteAudio {
 		const previous = this.#output;
 		this.#output = output;
 		this.#playing = { device_id, route: output.route };
+		this.#output_landed_generation = generation;
 		if ((previous?.node ?? context.destination) !== output.node) {
 			for (const entry of this.#entries.values()) {
 				if (!entry.gain) continue;

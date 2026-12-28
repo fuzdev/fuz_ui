@@ -17,10 +17,9 @@ describe('default security posture — properties (decoupled from exact defaults
 		assert.include(csp['script-src']! as Array<any>, 'wasm-unsafe-eval');
 	});
 
-	test('worker-src does not include unsafe-eval by default (wasm-unsafe-eval is allowed)', () => {
+	test('worker-src does not include unsafe-eval by default', () => {
 		const csp = create_csp_directives();
 		assert.notInclude(csp['worker-src']! as Array<any>, 'unsafe-eval');
-		assert.include(csp['worker-src']! as Array<any>, 'wasm-unsafe-eval');
 	});
 });
 

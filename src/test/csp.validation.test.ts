@@ -144,6 +144,24 @@ describe('stage-4 output validation', () => {
 		);
 	});
 
+	test('the empty array error suggests `none` only where it is a value', () => {
+		const to_message = (directive: 'img-src' | 'report-to' | 'require-trusted-types-for') => {
+			try {
+				create_csp_directives({ overrides: { [directive]: [] } });
+			} catch (error) {
+				return (error as Error).message;
+			}
+			throw new Error('expected an error');
+		};
+		assert.include(to_message('img-src'), "Use ['none']");
+		for (const directive of ['report-to', 'require-trusted-types-for'] as const) {
+			assert.strictEqual(
+				to_message(directive),
+				`Directive '${directive}' has an empty array. Omit the directive instead.`
+			);
+		}
+	});
+
 	test('an empty array is kept for the directives it makes strictest', () => {
 		// An empty `sandbox` applies every restriction, and an empty `trusted-types` allows no
 		// policy (the HTML and Trusted Types specs).

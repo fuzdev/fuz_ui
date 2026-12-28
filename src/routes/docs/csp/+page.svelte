@@ -318,8 +318,9 @@ create_csp_directives({replace_defaults: {}, overrides: {/* ... */}});`}
 			</li>
 			<li>
 				A result with an empty array throws. A directive with no sources blocks everything, so say
-				that with <code>['none']</code>, or omit the directive. <code>sandbox</code> and
-				<code>trusted-types</code> can be empty, which is their strictest value.
+				that with <code>['none']</code>, or omit the directive. <code>report-to</code> and
+				<code>require-trusted-types-for</code> take no sources, so omit those. <code>sandbox</code>
+				and <code>trusted-types</code> can be empty, which is their strictest value.
 			</li>
 			<li>
 				A result with <code>'unsafe-inline'</code> beside a hash or nonce throws, in the directive
@@ -340,9 +341,10 @@ create_csp_directives({replace_defaults: {}, overrides: {/* ... */}});`}
 		<TomeSectionHeader text="Directive specs" />
 		<p>
 			<!-- TODO component for the `code` here to reference declaration -->
-			<DeclarationLink name="csp_directive_specs" /> lists each
-			<MdnLink path="Web/HTTP/Reference/Headers/Content-Security-Policy">CSP directive</MdnLink>
-			with its fallbacks. Deprecated directives are left out.
+			<DeclarationLink name="csp_directive_specs" /> lists the
+			<MdnLink path="Web/HTTP/Reference/Headers/Content-Security-Policy">CSP directives</MdnLink>
+			that <DeclarationLink name="create_csp_directives" /> takes, with their fallbacks. Deprecated
+			directives are left out.
 		</p>
 		<table>
 			<thead>

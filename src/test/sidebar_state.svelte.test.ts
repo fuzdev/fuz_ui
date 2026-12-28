@@ -198,6 +198,20 @@ describe('SidebarState toggle', () => {
 		assert.isFalse(state.show_wide);
 	});
 
+	test('does nothing while disabled, in both modes', () => {
+		let enabled = true;
+		const state = new SidebarState({ enabled: () => enabled });
+		state.show = false;
+		enabled = false;
+		state.toggle();
+		assert.isFalse(state.show_wide);
+		media.set_matches(true);
+		state.toggle();
+		assert.isFalse(state.show_narrow);
+		enabled = true;
+		assert.isFalse(state.show);
+	});
+
 	test('enabled defaults to true', () => {
 		assert.isTrue(new SidebarState().enabled);
 	});

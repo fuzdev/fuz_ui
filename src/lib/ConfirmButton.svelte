@@ -125,7 +125,8 @@ click toggles the popover and goes no further.
 			/**
 			 * What's being confirmed, like "delete item", shown as a tooltip and not the
 			 * browser's `title`. It names an icon-only trigger, unless there's an `aria-label`,
-			 * and describes one with a `label` or `children`.
+			 * and describes one with a `label` or `children`. An icon-only trigger with neither a
+			 * `title` nor an `aria-label` is named by the `confirm` text.
 			 *
 			 * The default confirm button says "confirm" and the `title`, or the `label` when
 			 * there's no `title`. A `label` that says it all needs no `title`.
@@ -157,6 +158,8 @@ click toggles the popover and goes no further.
 	const confirm_title = $derived(
 		confirmed_text ? texts.confirm_action({ title: confirmed_text }) : texts.confirm()
 	);
+
+	const icon_only = $derived(!children && label === undefined);
 
 	const confirm = (popover: Popover): void => {
 		if (hide_on_confirm) popover.hide();
@@ -208,7 +211,7 @@ click toggles the popover and goes no further.
 	{const trigger_tooltip = $derived.by(() =>
 		title
 			? tooltip(title, {
-					label: !children && label === undefined,
+					label: icon_only,
 					get disabled() {
 						return popover.visible;
 					}
@@ -219,7 +222,9 @@ click toggles the popover and goes no further.
 		{pending}
 		{...trigger_tooltip}
 		{...rest}
-		aria-label={rest['aria-label'] ?? trigger_tooltip?.['aria-label']}
+		aria-label={rest['aria-label'] ??
+			trigger_tooltip?.['aria-label'] ??
+			(icon_only ? texts.confirm() : undefined)}
 		{@attach popover.trigger}
 	>
 		{#if children}
@@ -227,8 +232,8 @@ click toggles the popover and goes no further.
 		{:else if label !== undefined}
 			{label}
 		{:else}
-			<!-- a `title` names the button, through its tooltip; without one the icon names it -->
-			<Icon data={icon} label={title ? undefined : (icon.label ?? undefined)} />
+			<!-- decorative: the `aria-label` names the button -->
+			<Icon data={icon} />
 		{/if}
 	</PendingButton>
 {/snippet}

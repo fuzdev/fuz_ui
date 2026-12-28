@@ -36,7 +36,8 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	close: { en: 'close' },
 	/**
 	 * `ConfirmButton`'s confirm button, given neither a `title` nor a `label`: its tooltip,
-	 * and its name without `popover_button_content`.
+	 * and its name without `popover_button_content`. Also the name of its trigger, given no
+	 * `title`, `label`, or `children`.
 	 */
 	confirm: { en: 'confirm' },
 	/**

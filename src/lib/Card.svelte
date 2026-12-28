@@ -73,7 +73,7 @@ has no effect, and neither does `<Card --icon_size=…>`. Set them with `style`.
 			if (href && final_tag !== 'a') {
 				// eslint-disable-next-line no-console
 				console.error(
-					`Card received href "${href}" with tag "${final_tag}" - href renders only on an anchor`
+					`Card received href "${href}" with tag "${final_tag}" - href makes a link only on an anchor`
 				);
 			}
 		});

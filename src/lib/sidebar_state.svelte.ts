@@ -108,8 +108,9 @@ export class SidebarState {
 		}
 	}
 
-	/** Flips `show`, for the current mode only. While disabled, it sets that mode's field to `true`. */
+	/** Flips `show`, for the current mode only. Does nothing while disabled. */
 	toggle(): void {
+		if (!this.enabled) return;
 		this.show = !this.show;
 	}
 

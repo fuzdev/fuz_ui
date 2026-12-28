@@ -171,7 +171,9 @@ export const create_csp_directives = (options: CreateCspDirectivesOptions = {}):
 		if (value.length === 0 && !EMPTY_DIRECTIVES.has(key)) {
 			throw new Error(
 				`Directive '${key}' has an empty array. ` +
-					`Use ['none'] to forbid all sources, or omit the directive entirely.`
+					(SOURCELESS_DIRECTIVES.has(key)
+						? `Omit the directive instead.`
+						: `Use ['none'] to forbid all sources, or omit the directive entirely.`)
 			);
 		}
 		// Element-level type check — the `CspSource` template-string type gates this at the
@@ -225,6 +227,12 @@ export type CspDirectiveValue<T extends CspDirective> = Defined<CspDirectives[T]
 
 /** The directives whose strictest value is an empty array, so it isn't refused. */
 const EMPTY_DIRECTIVES: ReadonlySet<string> = new Set(['sandbox', 'trusted-types']);
+
+/** The directives whose array doesn't hold sources, so `'none'` isn't a value of theirs. */
+const SOURCELESS_DIRECTIVES: ReadonlySet<string> = new Set([
+	'report-to',
+	'require-trusted-types-for'
+]);
 
 const HASH_OR_NONCE_MATCHER = /^(nonce|sha256|sha384|sha512)-/;
 
@@ -299,6 +307,7 @@ export const csp_directive_value_defaults: Partial<{
 	'default-src': ['none'],
 	// `'wasm-unsafe-eval'` permits WASM compile/instantiate only — `eval` and `new Function`
 	// remain blocked. Needed for `@fuzdev/fuz_util/hash_blake3` and any other WASM in the page.
+	// A worker's WASM is checked against the `script-src` of the worker's own policy, never `worker-src`.
 	'script-src': ['self', 'wasm-unsafe-eval', COLOR_SCHEME_SCRIPT_HASH],
 	'script-src-elem': ['self', COLOR_SCHEME_SCRIPT_HASH], // Block script elements except for self and the color scheme loader (WASM compile is gated by script-src, not script-src-elem)
 	'script-src-attr': ['none'], // Block scripts in HTML attributes
@@ -314,9 +323,7 @@ export const csp_directive_value_defaults: Partial<{
 	'frame-src': ['self'],
 	'frame-ancestors': ['self'], // Control what can embed this page
 	'form-action': ['self'],
-	// `'wasm-unsafe-eval'` has no effect here, because browsers read it from `script-src`,
-	// also for WASM compiled in a worker.
-	'worker-src': ['self', 'blob:', 'wasm-unsafe-eval'],
+	'worker-src': ['self', 'blob:'],
 	'object-src': ['none'], // Block plugins (Flash, Java, etc.)
 	'base-uri': ['none'], // Prevent base tag hijacking
 	'upgrade-insecure-requests': true

@@ -62,14 +62,23 @@ describe('PasteFromClipboard', () => {
 		assert.deepEqual(onerror.mock.calls, [[error]]);
 	});
 
-	test('passes a thrown value that is no error to `onerror` as the cause of one', async () => {
-		const onerror = vi.fn<(error: Error) => void>();
-		await paste(() => {
-			throw 'refused'; // eslint-disable-line @typescript-eslint/only-throw-error
-		}, onerror);
-		const error = onerror.mock.calls[0]![0];
-		assert.instanceOf(error, Error);
-		assert.strictEqual(error.message, 'refused');
-		assert.strictEqual(error.cause, 'refused');
+	test('an error from `onclipboardtext` surfaces, and does not reach `onerror`', async () => {
+		// vitest's own listeners would fail the run
+		const listeners = process.listeners('unhandledRejection');
+		process.removeAllListeners('unhandledRejection');
+		const surfaced: Array<unknown> = [];
+		process.on('unhandledRejection', (reason) => surfaced.push(reason));
+		const error = new Error('bug in the callback');
+		const onerror = vi.fn();
+		try {
+			await paste(() => {
+				throw error;
+			}, onerror);
+		} finally {
+			process.removeAllListeners('unhandledRejection');
+			for (const listener of listeners) process.on('unhandledRejection', listener);
+		}
+		assert.deepEqual(onerror.mock.calls, []);
+		assert.deepEqual(surfaced, [error]);
 	});
 });

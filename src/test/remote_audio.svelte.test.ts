@@ -578,6 +578,91 @@ describe('RemoteAudio output, where sound plays', () => {
 		assert.strictEqual(audio.output_error?.reason, 'not_found', 'the latest still failed');
 	});
 
+	/** `a` superseded by `b`, which lands first, then `a` lands and takes the sound. */
+	const land_out_of_order = async (): Promise<{
+		audio: RemoteAudio;
+		context: FakeAudioContext;
+	}> => {
+		context_options.sink = true;
+		const audio = new RemoteAudio({ deps });
+		await audio.unlock();
+		const context = contexts[0]!;
+		context.hold_sinks = true;
+		const first = audio.set_output('a');
+		const second = audio.set_output('b');
+		context.sink_requests[1]!.resolve();
+		assert.isTrue((await second).ok);
+		context.sink_requests[0]!.resolve();
+		const first_result = await first;
+		assert.ok(!first_result.ok);
+		assert.strictEqual(first_result.error.reason, 'aborted');
+		assert.strictEqual(context.sink_id, 'a', 'the late one took the sound');
+		return { audio, context };
+	};
+
+	const sink_ids = (context: FakeAudioContext): Array<string> =>
+		context.sink_requests.map((r) => r.sink_id);
+
+	test('a superseded change that lands after the latest one worked has the latest set again', async () => {
+		const { audio, context } = await land_out_of_order();
+		assert.deepEqual(sink_ids(context), ['a', 'b', 'b']);
+		context.sink_requests[2]!.resolve();
+		await flush();
+		assert.strictEqual(context.sink_id, 'b');
+		assert.strictEqual(audio.output_device_id, 'b');
+		assert.strictEqual(audio.output_route, 'context');
+		assert.isNull(audio.output_error);
+		assert.strictEqual(context.sink_requests.length, 3, 'set again once');
+	});
+
+	test('a latest change that fails when set again leaves the output on the late one', async () => {
+		const { audio, context } = await land_out_of_order();
+		context.sink_requests[2]!.reject(dom_error('NotFoundError'));
+		await flush();
+		assert.strictEqual(context.sink_id, 'a');
+		assert.strictEqual(audio.output_device_id, 'a');
+		assert.strictEqual(audio.output_error?.reason, 'not_found');
+		assert.strictEqual(context.sink_requests.length, 3, 'not tried a second time');
+	});
+
+	test('several superseded changes that land late start one retry at a time', async () => {
+		context_options.sink = true;
+		const audio = new RemoteAudio({ deps });
+		await audio.unlock();
+		const context = contexts[0]!;
+		context.hold_sinks = true;
+		void audio.set_output('a');
+		void audio.set_output('b');
+		void audio.set_output('c');
+		context.sink_requests[2]!.resolve();
+		await flush();
+		context.sink_requests[0]!.resolve();
+		await flush();
+		context.sink_requests[1]!.resolve();
+		await flush();
+		assert.deepEqual(sink_ids(context), ['a', 'b', 'c', 'c']);
+		context.sink_requests[3]!.reject(dom_error('NotFoundError'));
+		await flush();
+		assert.strictEqual(context.sink_id, 'b');
+		assert.strictEqual(audio.output_device_id, 'b', 'on the one that landed last');
+	});
+
+	test('a superseded change that lands late on the same device is not set again', async () => {
+		context_options.sink = true;
+		const audio = new RemoteAudio({ deps });
+		await audio.unlock();
+		const context = contexts[0]!;
+		context.hold_sinks = true;
+		void audio.set_output('a');
+		void audio.set_output('a');
+		context.sink_requests[1]!.resolve();
+		await flush();
+		context.sink_requests[0]!.resolve();
+		await flush();
+		assert.strictEqual(context.sink_requests.length, 2);
+		assert.strictEqual(audio.output_device_id, 'a');
+	});
+
 	test('a superseded change that lands while a later one is pending leaves the output as it was', async () => {
 		context_options.sink = true;
 		const audio = new RemoteAudio({ deps });
