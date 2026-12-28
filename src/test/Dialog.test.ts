@@ -11,7 +11,8 @@ import {
 	mount_component,
 	unmount_component,
 	create_keyboard_event,
-	create_mouse_event
+	create_mouse_event,
+	read_state_on
 } from './test_helpers.ts';
 
 let mounted: { instance: any; container: HTMLElement } | null = null;
@@ -47,6 +48,24 @@ describe('Dialog', () => {
 	test('mounting opens the dialog via showModal', () => {
 		const dialog = mount_dialog();
 		assert(dialog.open);
+	});
+
+	test('state that a page listener reads as it opens does not reopen it', () => {
+		const state = read_state_on('focusin');
+		const show_modal = vi
+			.spyOn(HTMLDialogElement.prototype, 'showModal')
+			.mockImplementation(function (this: HTMLDialogElement) {
+				this.open = true;
+				// a browser focuses something in it
+				this.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+			});
+		try {
+			mount_dialog();
+			state.change();
+			assert.equal(show_modal.mock.calls.length, 1);
+		} finally {
+			state.stop();
+		}
 	});
 
 	test('cancel (Escape) closes and calls onclose once', () => {

@@ -252,8 +252,9 @@ export const place_at_anchor =
 		// jsdom and older browsers have no Popover API
 		if (node.showPopover && node.isConnected) {
 			if (!node.hasAttribute('popover')) node.setAttribute('popover', 'manual');
-			// `showPopover()` throws on one already shown
-			if (!node.matches(':popover-open')) node.showPopover();
+			// `showPopover()` throws on one already shown. Untracked, or state that a page's
+			// `beforetoggle` listener reads would place it again, which can close a `Popover`
+			if (!node.matches(':popover-open')) untrack(() => node.showPopover());
 		}
 
 		let clipped_anchor: Element | null = null;

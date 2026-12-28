@@ -30,6 +30,9 @@
 	const { layout } = $derived(contextmenu);
 
 	const { selected } = $derived(submenu);
+	const expanded = $derived(selected && submenu.expanded);
+
+	const id = $props.id();
 
 	let el: HTMLElement | undefined = $state.raw();
 
@@ -69,12 +72,15 @@
 </script>
 
 <li role="none" style:--contextmenu_depth={submenu.depth}>
-	<!-- disabling the a11y warning because a parent element handles keyboard events -->
+	<!-- the window handles the keys -->
+	<!-- svelte-ignore a11y_click_events_have_key_events -->
 	<div
+		{id}
 		class={['menuitem plain selectable', { selected }]}
 		role="menuitem"
 		aria-haspopup="menu"
 		tabindex="-1"
+		{@attach contextmenu.focus_item(submenu)}
 		onmouseenter={(e) => {
 			swallow(e);
 			// This timeout fixes a bug on mobile where the mouseenter event
@@ -87,10 +93,11 @@
 				contextmenu.select(submenu);
 			});
 		}}
-		aria-expanded={selected}
+		onclick={() => contextmenu.select(submenu)}
+		aria-expanded={expanded}
 	>
 		<div class="menuitem_content">
-			<div class="menuitem_icon">
+			<div class="menuitem_icon" aria-hidden="true">
 				<ContextmenuIcon {icon} />
 			</div>
 			<div class="menuitem_title">{@render children()}</div>
@@ -98,9 +105,13 @@
 		<div class="chevron" aria-hidden="true"></div>
 	</div>
 	{#if selected}
+		<!-- hidden and not unmounted while collapsed, so its items stay registered to expand to -->
 		<menu
 			bind:this={el}
 			class="pane unstyled"
+			role="menu"
+			aria-labelledby={id}
+			style:visibility={expanded ? undefined : 'hidden'}
 			style:transform="translate3d({translate_x}px, {translate_y}px, 0)"
 			style:max-height="{layout.height}px"
 		>

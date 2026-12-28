@@ -13,7 +13,8 @@ import { flushSync, untrack } from 'svelte';
 
 import { Popover } from '#lib/popover.svelte.ts';
 import type { Position } from '#lib/position_helpers.ts';
-import { stub_rect, stub_size, next_frame } from './placement_test_helpers.ts';
+import { stub_rect, stub_size, stub_matches, next_frame } from './placement_test_helpers.ts';
+import { read_state_on } from './test_helpers.ts';
 
 // --- test helpers ---
 
@@ -491,6 +492,55 @@ describe('Popover', () => {
 			press_pointer(els.content);
 			click_only(document.body);
 			assert.isFalse(popover.visible);
+		});
+
+		test('state that a page listener reads does not rerun an effect that hides', () => {
+			const state = read_state_on('focusin');
+			attach(popover.trigger(els.trigger));
+			attach(popover.content(els.content));
+			const button = els.content.appendChild(document.createElement('button'));
+			popover.show();
+			button.focus();
+			let runs = 0;
+			const cleanup = $effect.root(() => {
+				$effect(() => {
+					runs++;
+					popover.hide();
+				});
+			});
+			flushSync();
+			assert.strictEqual(document.activeElement, els.trigger);
+			state.change();
+			assert.strictEqual(runs, 1);
+			cleanup();
+			state.stop();
+		});
+
+		test('state that a page listener reads as it shows does not close it', () => {
+			const state = read_state_on('beforetoggle');
+			let open = false;
+			stub_matches(els.content, ':popover-open', () => open);
+			// jsdom has no Popover API
+			els.content.showPopover = () => {
+				els.content.dispatchEvent(new Event('beforetoggle'));
+				open = true;
+			};
+			attach(popover.trigger(els.trigger));
+			popover.show();
+			let runs = 0;
+			const cleanup = $effect.root(() => {
+				$effect(() => {
+					runs++;
+					return popover.content(els.content) as () => void;
+				});
+			});
+			flushSync();
+			assert.isTrue(open);
+			state.change();
+			assert.strictEqual(runs, 1);
+			assert.isTrue(popover.visible);
+			cleanup();
+			state.stop();
 		});
 
 		test('hiding leaves the focus where the press or the `onclick` put it', () => {

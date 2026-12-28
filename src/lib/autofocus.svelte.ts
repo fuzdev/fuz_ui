@@ -1,3 +1,4 @@
+import { untrack } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
 
 /**
@@ -11,5 +12,7 @@ import type { Attachment } from 'svelte/attachments';
 export const autofocus =
 	(options?: FocusOptions): Attachment<HTMLElement | SVGElement> =>
 	(el) => {
-		el.focus({ focusVisible: true, ...options });
+		const focus_options = { focusVisible: true, ...options };
+		// untracked, or state that a page's `focusin` listener reads would focus it again
+		untrack(() => el.focus(focus_options));
 	};

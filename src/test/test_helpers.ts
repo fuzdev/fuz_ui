@@ -3,7 +3,8 @@
  * Provides helpers for component mounting and DOM event creation.
  */
 
-import { mount, unmount, type Component } from 'svelte';
+import { flushSync, mount, unmount, type Component } from 'svelte';
+import { SvelteSet } from 'svelte/reactivity';
 
 /**
  * Mount a Svelte component for testing.
@@ -126,4 +127,28 @@ export const create_touch_event = (
  */
 export const set_event_time = (event: Event, time_stamp: number): void => {
 	Object.defineProperty(event, 'timeStamp', { value: time_stamp, configurable: true });
+};
+
+/**
+ * Listens for an event on the page and reads state in it, as a page's own listener can. Firing
+ * it from an effect makes that state a dependency of the effect, unless it's untracked.
+ *
+ * @returns `change`, which changes the state and flushes, and `stop`, which stops listening
+ */
+export const read_state_on = (
+	type: 'focusin' | 'beforetoggle'
+): { change: () => void; stop: () => void } => {
+	const state = new SvelteSet<number>();
+	const listener = (): void => {
+		void state.size;
+	};
+	// captured, since `beforetoggle` doesn't bubble
+	document.addEventListener(type, listener, true);
+	return {
+		change: () => {
+			state.add(state.size);
+			flushSync();
+		},
+		stop: () => document.removeEventListener(type, listener, true)
+	};
 };

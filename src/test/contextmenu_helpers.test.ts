@@ -322,6 +322,37 @@ describe('contextmenu_create_keydown_handler', () => {
 		assert.strictEqual(event.defaultPrevented, true);
 	});
 
+	test.each(['Enter', ' ', 'ContextMenu', 'F10'])(
+		'a held %s is swallowed without acting, unless in an editable element',
+		(key) => {
+			const run = vi.fn();
+			contextmenu.open([], 0, 0);
+			contextmenu.select(add_test_entry(contextmenu.root_menu, run));
+
+			const press = (el: HTMLElement): boolean => {
+				const event = create_keyboard_event(key, { repeat: true });
+				set_event_target(event, el);
+				keydown(event);
+				return event.defaultPrevented;
+			};
+			assert.isTrue(press(target));
+			assert.isFalse(press(document.createElement('textarea')));
+			assert.strictEqual(run.mock.calls.length, 0);
+			assert.isTrue(contextmenu.opened);
+		}
+	);
+
+	test('a held arrow keeps moving the selection', () => {
+		const entries = [1, 2, 3].map(() => add_test_entry(contextmenu.root_menu));
+		contextmenu.open([], 0, 0);
+		for (const repeat of [false, true, true]) {
+			const event = create_keyboard_event('ArrowDown', { repeat });
+			set_event_target(event, target);
+			keydown(event);
+		}
+		assert.isTrue(entries[2]!.selected);
+	});
+
 	test('ArrowDown invokes select_next', () => {
 		const entry = add_test_entry(contextmenu.root_menu);
 		contextmenu.open([], 0, 0);
@@ -552,6 +583,14 @@ describe('ContextmenuOpenGuard', () => {
 		assert.strictEqual(guard.consume_blocked_click(), false);
 	});
 
+	test('a new press clears an armed click blocker', () => {
+		guard.touchstart();
+		guard.opened();
+		guard.touchend(create_touch_event('touchend', []));
+		guard.track_pointerdown();
+		assert.strictEqual(guard.consume_blocked_click(), false);
+	});
+
 	test('reset clears the armed state', () => {
 		guard.touchstart();
 		guard.opened();
@@ -639,8 +678,9 @@ describe('ContextmenuOpenGuard - gesture causality', () => {
 		);
 	});
 
-	test('presses predating the last touch end belong to the gesture', () => {
+	test('presses predating the end of the touch that opened the menu belong to the gesture', () => {
 		guard.touchstart();
+		guard.opened();
 		const touchend = create_touch_event('touchend', []);
 		set_event_time(touchend, 1100);
 		guard.touchend(touchend);
@@ -651,6 +691,18 @@ describe('ContextmenuOpenGuard - gesture causality', () => {
 		);
 		assert.strictEqual(
 			guard.press_belongs_to_open_gesture(create_button_event('mousedown', 0, 1101)),
+			false
+		);
+	});
+
+	test("a tap's press is deliberate, at the time of its own touchend", () => {
+		guard.touchstart();
+		const touchend = create_touch_event('touchend', []);
+		set_event_time(touchend, 1100);
+		guard.touchend(touchend);
+
+		assert.strictEqual(
+			guard.press_belongs_to_open_gesture(create_button_event('mousedown', 0, 1100)),
 			false
 		);
 	});

@@ -49,7 +49,7 @@ state classes `.wide-open` and `.narrow-open`. They don't say which mode is in e
 @cssprop --sidebar_scrim_bg - background of the scrim, `--darken_40` by default
 -->
 <script lang="ts">
-	import { flushSync, type Snippet } from 'svelte';
+	import { flushSync, untrack, type Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { on } from 'svelte/events';
 	import { afterNavigate } from '$app/navigation';
@@ -162,7 +162,8 @@ state classes `.wide-open` and `.narrow-open`. They don't say which mode is in e
 
 	/** Returns whether `el` took focus, which a disabled, hidden, or inert element refuses. */
 	const try_focus = (el: HTMLElement): boolean => {
-		el.focus();
+		// untracked, or state that a page's `focusin` listener reads would rerun the effect below
+		untrack(() => el.focus());
 		return document.activeElement === el;
 	};
 
@@ -189,7 +190,7 @@ state classes `.wide-open` and `.narrow-open`. They don't say which mode is in e
 		for (const el of sidebar_el.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)) {
 			if (el.tabIndex >= 0 && try_focus(el)) return;
 		}
-		sidebar_el.focus();
+		try_focus(sidebar_el);
 	};
 
 	// while the overlay is open, remember what had focus (to return it on

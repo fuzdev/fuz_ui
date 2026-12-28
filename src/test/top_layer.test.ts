@@ -11,6 +11,7 @@ import { describe, test, assert, vi, beforeEach, afterEach } from 'vitest';
 
 import {
 	focus_is_in_or_lost,
+	get_focused_element,
 	insert_in_layer,
 	modal_excludes,
 	to_enclosing_layer
@@ -30,6 +31,20 @@ describe('to_enclosing_layer', () => {
 		dialog.append(popover);
 		assert.strictEqual(to_enclosing_layer(element), popover);
 	});
+});
+
+test('get_focused_element finds the one in nested shadow roots', () => {
+	const host = document.createElement('div');
+	const inner_host = document.createElement('div');
+	const input = document.createElement('input');
+	host.attachShadow({ mode: 'open' }).append(inner_host);
+	inner_host.attachShadow({ mode: 'open' }).append(input);
+	document.body.append(host);
+	assert.strictEqual(get_focused_element(), document.body);
+	input.focus();
+	assert.strictEqual(document.activeElement, host);
+	assert.strictEqual(get_focused_element(), input);
+	host.remove();
 });
 
 test('focus_is_in_or_lost', () => {

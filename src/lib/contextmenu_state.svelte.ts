@@ -1,5 +1,6 @@
-import { onDestroy, type Snippet } from 'svelte';
+import { onDestroy, untrack, type Snippet } from 'svelte';
 import type { Result } from '@fuzdev/fuz_util/result.ts';
+import { is_editable } from '@fuzdev/fuz_util/dom.ts';
 import { is_promise } from '@fuzdev/fuz_util/async.ts';
 import { BROWSER, DEV } from 'esm-env';
 import type { SvelteHTMLElements } from 'svelte/elements';
@@ -11,6 +12,28 @@ import { create_context } from './context_helpers.ts';
 import { url_to_root_relative } from './library_helpers.ts';
 import { icon_copy } from './icons.ts';
 import type { SvgData } from './svg.ts';
+import { focus_is_in_or_lost, get_focused_element } from './top_layer.ts';
+
+/**
+ * Focuses `el` and leaves the text selected on the page as it is. WebKit clears it when the focus
+ * goes to an element outside it.
+ */
+const focus_keeping_selection = (el: Element & HTMLOrSVGElement): void => {
+	const selection = window.getSelection();
+	const range =
+		selection && !selection.isCollapsed
+			? ([
+					selection.anchorNode!,
+					selection.anchorOffset,
+					selection.focusNode!,
+					selection.focusOffset
+				] as const)
+			: null;
+	// untracked, or state that a page's `focusin` listener reads would rerun the attachments below
+	untrack(() => el.focus({ preventScroll: true }));
+	// only one that was cleared, as focusing an input moves the selection into it
+	if (range && !selection!.rangeCount) selection!.setBaseAndExtent(...range);
+};
 
 export const contextmenu_context = create_context<() => ContextmenuState>();
 
@@ -107,6 +130,11 @@ export class SubmenuState extends ContextmenuItemsState {
 	readonly depth: number;
 
 	selected: boolean = $state.raw(false);
+	/**
+	 * Whether the submenu shows its items while it's `selected`. Selecting it expands it, and
+	 * `ContextmenuState.collapse_selected` collapses it.
+	 */
+	expanded: boolean = $state.raw(false);
 
 	constructor(menu: SubmenuState | RootMenuState, depth: number) {
 		super();
@@ -159,6 +187,11 @@ export class ContextmenuState {
 	 * attachments, not in templates.
 	 */
 	target: HTMLElement | SVGElement | undefined = undefined;
+
+	#menu_el: HTMLElement | null = null;
+	/** What had the focus when the menu took it. */
+	#opener: (Element & HTMLOrSVGElement) | null = null;
+	readonly #item_els: WeakMap<ItemState, HTMLElement> = new WeakMap();
 
 	// These arrays use immutable updates (reassignment, not mutation) - readers can depend
 	// on snapshot identity, and `ContextmenuItemsState` documents the publication contract.
@@ -213,13 +246,68 @@ export class ContextmenuState {
 		this.target = target;
 	}
 
+	/** Closes the menu. Focus inside it returns to the element that had it when the menu opened. */
 	close(): void {
 		if (!this.opened) return;
+		this.#return_focus();
 		this.reset_items(this.root_menu.items);
 		this.#clear_selections();
 		this.opened = false;
 		this.error = undefined;
 		this.target = undefined;
+	}
+
+	/**
+	 * Attachment for the menu's element, which takes the focus while the menu is open. It goes
+	 * after the one that shows the element, since a hidden element can't take the focus.
+	 *
+	 * @internal
+	 */
+	focus_menu: Attachment<HTMLElement> = (el) => {
+		this.#menu_el = el;
+		this.#opener = get_focused_element();
+		focus_keeping_selection(el);
+		return () => {
+			// for a menu that goes without `close`, as when it's reopened or its root unmounts
+			this.#return_focus();
+			this.#menu_el = null;
+			this.#opener = null;
+		};
+	};
+
+	/**
+	 * Creates an attachment for an item's element, which takes the focus as the item becomes the
+	 * last of the `selections`. A custom entry component needs it for the keyboard's selection to
+	 * reach a screen reader. The element must be focusable, as with `tabindex="-1"`.
+	 */
+	focus_item(item: ItemState): Attachment<HTMLElement> {
+		return (el) => {
+			this.#item_els.set(item, el);
+			// `selected` first, so a selection reruns this for the items it changes and not for all
+			if (!item.selected || this.selections.at(-1) !== item) return;
+			if (this.#menu_el && focus_is_in_or_lost(this.#menu_el)) focus_keeping_selection(el);
+		};
+	}
+
+	/** Leaves the focus alone when something outside the menu has taken it. */
+	#return_focus(): void {
+		if (!this.#menu_el || !focus_is_in_or_lost(this.#menu_el)) return;
+		if (this.#opener) focus_keeping_selection(this.#opener);
+	}
+
+	/**
+	 * Takes the focus back after a run that left the menu open, unless the run moved it, or it was
+	 * async and the opener is editable, where someone may be typing by now.
+	 */
+	#retake_focus(item: EntryState): void {
+		if (!this.opened || !this.#menu_el) return;
+		if (get_focused_element() === this.#opener) {
+			if (item.pending && is_editable(this.#opener)) return;
+		} else if (!focus_is_in_or_lost(this.#menu_el)) {
+			return;
+		}
+		const el = this.#item_els.get(this.selections.at(-1) ?? item) ?? this.#menu_el;
+		focus_keeping_selection(el);
 	}
 
 	/**
@@ -254,13 +342,16 @@ export class ContextmenuState {
 		item.failed = true;
 		item.error_message = message || null;
 		this.error = message;
+		this.#retake_focus(item);
 	}
 
 	/** Applies an activation result, returning `false` when it failed. */
 	#handle_result(item: EntryState, result: ContextmenuActivateResult): boolean {
 		if (typeof result?.ok === 'boolean') {
 			if (result.ok) {
-				if (result.close !== false) {
+				if (result.close === false) {
+					this.#retake_focus(item);
+				} else {
 					this.close();
 				}
 			} else {
@@ -275,7 +366,10 @@ export class ContextmenuState {
 	}
 
 	/**
-	 * Activates `item`: expands a submenu, or runs an entry.
+	 * Activates `item`: expands a submenu, or runs an entry. The focus returns to the element that
+	 * had it before the menu opened, and then the entry runs. A menu that stays open takes it
+	 * back once the run settles, unless the run moved it, or the run was async and that element is
+	 * editable.
 	 *
 	 * @returns for an async run, a promise of its result that never rejects. It resolves to
 	 * `undefined` when the run rejects, or when the entry runs again or the menu closes or
@@ -297,6 +391,7 @@ export class ContextmenuState {
 		// each opening has its own `params`, so a reopened menu isn't the one this runs in
 		const { params } = this;
 		let returned;
+		this.#return_focus();
 		try {
 			returned = item.run()();
 		} catch (error) {
@@ -348,9 +443,13 @@ export class ContextmenuState {
 	// deselects everything and then re-creates the list of selections.
 	// Could be improved but it's fine because we're using mutation and the N is very small,
 	// and it allows us to have a single code path for the various selection methods.
-	/** Selects `item` and its ancestor menus, deselecting everything else. */
-	// TODO implement focus management per APG: call .focus() on the selected item's DOM element (requires storing element refs in EntryState/SubmenuState)
+	/** Selects `item` and its ancestor menus, expanding each of them, and deselects everything else. */
 	select(item: ItemState): void {
+		let menu = item.is_menu ? item : item.menu;
+		while (menu.menu) {
+			menu.expanded = true;
+			menu = menu.menu;
+		}
 		if (this.selections.at(-1) === item) return;
 		for (const s of this.selections) s.selected = false;
 		const new_selections: Array<ItemState> = [];
@@ -362,11 +461,17 @@ export class ContextmenuState {
 		this.selections = new_selections;
 	}
 
+	/**
+	 * Collapses the submenu that holds the selected item, and selects the submenu's own item in
+	 * its place. No-ops when the selected item is in the root menu.
+	 */
 	collapse_selected(): void {
 		if (!this.can_collapse) return;
 		const deselected = this.selections.at(-1)!;
 		deselected.selected = false;
 		this.selections = this.selections.slice(0, -1);
+		const parent = this.selections.at(-1)!;
+		if (parent.is_menu) parent.expanded = false;
 	}
 
 	expand_selected(): void {
@@ -374,6 +479,7 @@ export class ContextmenuState {
 		const parent = this.selections.at(-1);
 		if (!parent?.is_menu || !parent.items.length) return;
 		const selected = parent.items[0]!;
+		parent.expanded = true;
 		selected.selected = true;
 		this.selections = [...this.selections, selected];
 	}
@@ -422,7 +528,7 @@ export class ContextmenuState {
 
 	/**
 	 * Registers an entry in the enclosing menu until the component is destroyed. Call it
-	 * during component init, as a custom entry component does.
+	 * during component init, as a custom entry component does, which also attaches `focus_item`.
 	 */
 	add_entry(run: () => ContextmenuRun, disabled: () => boolean = () => false): EntryState {
 		const menu = contextmenu_submenu_context.get_maybe() ?? this.root_menu;

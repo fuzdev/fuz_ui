@@ -22,6 +22,7 @@ import { SidebarState } from '#lib/sidebar_state.svelte.ts';
 import { Popover } from '#lib/popover.svelte.ts';
 import { stub_match_media, type MatchMediaStub } from './match_media_test_helpers.ts';
 import { stub_rect } from './placement_test_helpers.ts';
+import { read_state_on } from './test_helpers.ts';
 
 vi.mock('$app/navigation', () => ({ afterNavigate: vi.fn() }));
 
@@ -221,6 +222,20 @@ describe('AppShell Escape', () => {
 		press('Escape');
 		assert.isTrue(shell.sidebar_state.show_narrow);
 		assert.isTrue(shell.sidebar_state.show_wide);
+	});
+});
+
+describe('AppShell focus move', () => {
+	test('state that a page listener reads does not repeat it', () => {
+		const shell = mount_shell();
+		const state = read_state_on('focusin');
+		cleanups.push(state.stop);
+		open_overlay(shell, shell.opener);
+		const later = document.createElement('button');
+		shell.link.after(later);
+		later.focus();
+		state.change();
+		assert.strictEqual(document.activeElement, later);
 	});
 });
 

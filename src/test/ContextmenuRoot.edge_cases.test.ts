@@ -136,6 +136,7 @@ describe('ContextmenuRoot - Reopen While Open', () => {
 		assert.ok(container.querySelector('.contextmenu .selected'));
 
 		// while still open, right-click the same target again
+		window.dispatchEvent(new PointerEvent('pointerdown'));
 		open_from_target(200, 200);
 
 		assert.strictEqual(contextmenu.opened, true);

@@ -2,8 +2,8 @@
 @component
 
 The menu surface shared by `ContextmenuRoot` and `ContextmenuRootForSafariCompatibility`. It
-owns what happens while the menu is open: positioning, keyboard navigation, dismissal on
-outside presses, the top layer, and entry rendering. The roots own gesture detection, which
+owns what happens while the menu is open: positioning, the focus, keyboard navigation, dismissal
+on outside presses, the top layer, and entry rendering. The roots own gesture detection, which
 is how the menu opens.
 
 @cssprop --contextmenu_z_index - stacking order of the menu in browsers without the Popover API
@@ -20,7 +20,8 @@ is how the menu opens.
 
 <script lang="ts">
 	import { swallow } from '@fuzdev/fuz_util/dom.ts';
-	import type { ComponentProps, Snippet } from 'svelte';
+	import { untrack, type ComponentProps, type Snippet } from 'svelte';
+	import type { Attachment } from 'svelte/attachments';
 
 	import {
 		contextmenu_dimensions_context,
@@ -82,13 +83,40 @@ is how the menu opens.
 
 	const keyboard_handlers = $derived(contextmenu_create_keyboard_handlers(contextmenu));
 	const keydown = $derived(contextmenu_create_keydown_handler(keyboard_handlers));
+
+	// Whether the last input was a key and not a press, so a menu that opens now was opened from
+	// the keyboard. A `contextmenu` event doesn't say: browsers differ in the fields of one that a
+	// key fired. A held key's repeats don't count, since a press can come while one is down.
+	let last_input_was_key = false;
+
+	/** Whether `target` is in the open menu of another root, which handles its own keys. */
+	const is_in_another_menu = (target: EventTarget | null): boolean => {
+		const menu_el = target instanceof Element ? target.closest('.contextmenu') : null;
+		return !!menu_el && menu_el !== el;
+	};
+
+	/** Takes the focus as the menu opens, on its first item when the keyboard opened it. */
+	const focus_on_open: Attachment<HTMLElement> = (el) => {
+		const cleanup = contextmenu.focus_menu(el);
+		untrack(() => {
+			if (last_input_was_key && !contextmenu.selections.length) contextmenu.select_first();
+		});
+		return cleanup;
+	};
 </script>
 
 <!-- the keys in the capture phase, so an open menu takes them ahead of what it opened over: Escape
-	closes the menu and leaves a popover, a tooltip, or an overlay for the next one -->
+	leaves a popover, a tooltip, or an overlay alone until the menu has closed -->
 <svelte:window
 	onmousedown={!contextmenu.opened ? undefined : mousedown}
-	onkeydowncapture={!contextmenu.opened ? undefined : keydown}
+	onkeydowncapture={(e) => {
+		if (!e.repeat) last_input_was_key = true;
+		if (contextmenu.opened && !is_in_another_menu(e.target)) keydown(e);
+	}}
+	onpointerdowncapture={() => {
+		last_input_was_key = false;
+		open_guard.track_pointerdown();
+	}}
 	onmouseupcapture={(e) => open_guard.track_mouseup(e)}
 />
 
@@ -102,7 +130,6 @@ is how the menu opens.
 {/if}
 
 <!-- TODO animate the contextmenu as it appears somehow, maybe a subtle highlight -->
-<!-- TODO implement focus management per APG: store `document.activeElement` when opening, focus menu on mount, restore focus on close if element `isConnected` -->
 {#if contextmenu.opened}
 	<!-- Keyed on `params` (a fresh array every open) so reopening while open - which swaps
 	`params` without toggling `opened` - remounts the menu: entries register fresh state and
@@ -116,6 +143,7 @@ is how the menu opens.
 			tabindex="-1"
 			popover="manual"
 			{@attach contextmenu_popover_attachment(contextmenu)}
+			{@attach focus_on_open}
 			bind:this={el}
 			bind:offsetWidth={dimensions.width}
 			bind:offsetHeight={dimensions.height}
@@ -186,6 +214,14 @@ is how the menu opens.
 		   `ContextmenuRootForSafariCompatibility`'s `body.contextmenu-pending` blocking -
 		   inert under `ContextmenuRoot`, whose menu no gesture opens on iOS Safari. */
 		-webkit-touch-callout: initial !important;
+		/* the selected item shows where the focus is */
+		outline: none;
+	}
+	/* forced colors drop the selected item's fill, and fuz_css outlines it there instead */
+	@media not (forced-colors: active) {
+		.contextmenu :global(.menuitem:focus-visible) {
+			outline: none;
+		}
 	}
 	/* sync with `ContextmenuSubmenu`'s pane */
 	.contextmenu {

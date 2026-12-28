@@ -129,6 +129,25 @@ describe('ContextmenuState - Selection', () => {
 			assert.strictEqual(contextmenu.selections.length, 2);
 		});
 
+		test('select() expands every submenu around the item', () => {
+			const outer = add_test_submenu(contextmenu.root_menu);
+			const inner = add_test_submenu(outer);
+			const entry = add_test_entry(inner);
+
+			contextmenu.select(entry);
+			assert.isTrue(outer.expanded);
+			assert.isTrue(inner.expanded);
+
+			contextmenu.collapse_selected();
+			contextmenu.collapse_selected();
+			assert.isFalse(outer.expanded);
+			assert.isFalse(inner.expanded);
+
+			contextmenu.select(entry);
+			assert.isTrue(outer.expanded);
+			assert.isTrue(inner.expanded);
+		});
+
 		test('expand_selected() does nothing on non-menu item', () => {
 			contextmenu.select(entry1);
 			const selections_len = contextmenu.selections.length;

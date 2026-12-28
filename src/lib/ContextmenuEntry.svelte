@@ -54,6 +54,7 @@
 	aria-checked={checked}
 	aria-disabled={disabled}
 	tabindex="-1"
+	{@attach contextmenu.focus_item(entry)}
 	title={failed
 		? error_message === null
 			? texts.contextmenu_error()
@@ -78,7 +79,7 @@
 			}}
 >
 	<div class="menuitem_content">
-		<div class="menuitem_icon">
+		<div class="menuitem_icon" aria-hidden="true">
 			<ContextmenuIcon {icon} />
 		</div>
 		<div class="menuitem_title">{@render children()}</div>

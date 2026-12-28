@@ -1,7 +1,7 @@
 import { is_editable, swallow, inside_editable } from '@fuzdev/fuz_util/dom.ts';
 import { EMPTY_OBJECT } from '@fuzdev/fuz_util/object.ts';
 import type { Attachment } from 'svelte/attachments';
-import type { ComponentProps, Snippet } from 'svelte';
+import { untrack, type ComponentProps, type Snippet } from 'svelte';
 
 import { insert_in_layer } from './top_layer.ts';
 
@@ -113,7 +113,12 @@ export const contextmenu_create_keyboard_handlers = (
 	contextmenu: ContextmenuState
 ): Map<string, () => void> =>
 	new Map([
-		['Escape', () => contextmenu.close()],
+		// a submenu closes to its parent item
+		[
+			'Escape',
+			() => (contextmenu.can_collapse ? contextmenu.collapse_selected() : contextmenu.close())
+		],
+		['Tab', () => contextmenu.close()],
 		['ArrowLeft', () => contextmenu.collapse_selected()],
 		['ArrowRight', () => contextmenu.expand_selected()],
 		['ArrowDown', () => contextmenu.select_next()],
@@ -124,16 +129,26 @@ export const contextmenu_create_keyboard_handlers = (
 		['Enter', () => contextmenu.activate_selected()]
 	]);
 
+// what activates an item, and what opens the browser's contextmenu
+const KEYS_WITHOUT_REPEAT: ReadonlySet<string> = new Set(['Enter', ' ', 'ContextMenu', 'F10']);
+
 /**
- * Creates a `keydown` handler that swallows each key it has a handler for. It leaves the
- * keys typed into an editable element alone.
+ * Creates a `keydown` handler that swallows each key it has a handler for, except Tab, whose
+ * default moves the focus on from where the handler left it. It swallows the repeats of a
+ * held Enter, Space, ContextMenu, or F10, so holding the key that opened the menu doesn't act
+ * on it. It leaves the keys typed into an editable element alone.
  */
 export const contextmenu_create_keydown_handler =
 	(keyboard_handlers: Map<string, () => void>): ((e: KeyboardEvent) => void) =>
 	(e: KeyboardEvent): void => {
+		if (is_editable(e.target)) return;
+		if (e.repeat && KEYS_WITHOUT_REPEAT.has(e.key)) {
+			swallow(e);
+			return;
+		}
 		const handler = keyboard_handlers.get(e.key);
-		if (!handler || is_editable(e.target)) return;
-		swallow(e);
+		if (!handler) return;
+		if (e.key !== 'Tab') swallow(e);
 		handler();
 	};
 
@@ -353,8 +368,9 @@ export const contextmenu_popover_attachment =
 		// reparent before showing - moving a shown popover would hide it
 		if (host) insert_in_layer(host, el);
 		// guard the reactive re-run when the `contextmenu` prop changes identity -
-		// `showPopover()` throws on an already-shown popover
-		if (!el.matches(':popover-open')) el.showPopover();
+		// `showPopover()` throws on an already-shown popover. Untracked, or state that a page's
+		// `beforetoggle` listener reads would take the menu out and show it again
+		if (!el.matches(':popover-open')) untrack(() => el.showPopover());
 		if (!host) return;
 		const onclose = () => {
 			contextmenu.close();
@@ -374,7 +390,7 @@ export const contextmenu_popover_attachment =
  *
  * Touch: when the menu opens during a touch, `touchend` swallows the release, so the
  * browser synthesizes no mouse events from it. It also blocks the next click on the menu,
- * in case the browser synthesizes one regardless.
+ * in case the browser synthesizes one regardless. A new press unblocks it.
  *
  * Mouse: some touchpads register a primary press during the right-click that opened the
  * menu, and it can arrive long after the menu opens. `press_belongs_to_open_gesture`
@@ -389,7 +405,7 @@ export class ContextmenuOpenGuard {
 	#opened_by_touch = false;
 	#block_next_click = false;
 	#last_secondary_up_time = -Infinity;
-	#last_touch_end_time = -Infinity;
+	#open_touch_end_time = -Infinity;
 
 	/** Begins a new gesture on `touchstart`, clearing stale flags from the previous one. */
 	touchstart(): void {
@@ -417,17 +433,28 @@ export class ContextmenuOpenGuard {
 	}
 
 	/**
+	 * Unblocks the next click, since a new press makes it: the mouse events synthesized from the
+	 * touch that opened the menu come without a `pointerdown` of their own. Call from an always-on
+	 * window `pointerdown` capture listener, ahead of `mousedown_on_menu`. A scoped root needs it
+	 * for taps too, as its touch listeners don't hear the ones on the menu.
+	 */
+	track_pointerdown(): void {
+		this.#block_next_click = false;
+	}
+
+	/**
 	 * Whether a press belongs to the gesture that opened the menu, and isn't a deliberate
 	 * response to it:
 	 *
 	 * - a secondary-button press, which its own `contextmenu` event resolves
-	 * - a press during a touch or from before it ended, as synthesized mouse events are
+	 * - a press during a touch, or from no later than the end of the touch that opened the menu, as
+	 *   its synthesized mouse events are
 	 * - a press made while the secondary button was down, by its own `buttons`, or from
 	 *   before the release that `track_mouseup` recorded
 	 */
 	press_belongs_to_open_gesture(e: MouseEvent): boolean {
 		if (e.button === 2) return true;
-		if (this.#touch_active || e.timeStamp <= this.#last_touch_end_time) return true;
+		if (this.#touch_active || e.timeStamp <= this.#open_touch_end_time) return true;
 		return (e.buttons & 2) !== 0 || e.timeStamp <= this.#last_secondary_up_time;
 	}
 
@@ -449,8 +476,9 @@ export class ContextmenuOpenGuard {
 	 */
 	touchend(e: TouchEvent): boolean {
 		this.#touch_active = e.touches.length > 0;
-		this.#last_touch_end_time = e.timeStamp;
 		if (!this.#opened_by_touch) return false;
+		// not of every touch, as a tap's own mouse events can have the time of its `touchend`
+		this.#open_touch_end_time = e.timeStamp;
 		this.#opened_by_touch = false;
 		swallow(e);
 		this.#block_next_click = true;

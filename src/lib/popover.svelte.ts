@@ -10,9 +10,9 @@
  * that's out of view with its trigger is passed over. Closing on Escape prevents the
  * default, so an enclosing layer like an `AppShell` overlay stays open. An Escape that
  * another listener prevented is left alone. A tooltip showing inside the content hides on
- * the same Escape, and a contextmenu open over it takes the key first, so the popover closes
- * on the next. While a modal is open, a popover outside it leaves Escape to the modal, and
- * one inside it still closes first.
+ * the same Escape, and a contextmenu open over it takes the key until it has closed.
+ * While a modal is open, a popover outside it leaves Escape to the modal, and one inside
+ * it still closes first.
  *
  * A click outside the trigger and the content closes the popover, after the click has run
  * its course, so another element's `onclick` can `show`, `hide`, or `toggle` it. A click
@@ -173,7 +173,7 @@ export class Popover {
 		this.#visible = false;
 		this.#unlisten();
 		this.#update_trigger_aria();
-		if (return_focus) this.#trigger_element?.focus();
+		if (return_focus) untrack(() => this.#trigger_element?.focus());
 	}
 
 	/** Toggles the popover, or shows it for `true` and hides it for `false`. */

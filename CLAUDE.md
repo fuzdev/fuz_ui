@@ -189,4 +189,3 @@ options.
 ## Known limitations
 
 - **SvelteKit dependency** - Some components require SvelteKit
-- **Contextmenu focus** - APG-compliant focus management not yet implemented

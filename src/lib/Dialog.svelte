@@ -13,14 +13,14 @@ The dialog fills the viewport and scrolls, and its content surface is yours. Put
 @cssprop --backdrop_color - color of the overlay behind the dialog's content, fuz_css's global token by default
 -->
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { on } from 'svelte/events';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { swallow } from '@fuzdev/fuz_util/dom.ts';
 
 	import { dialog_context, type DialogContext, type DialogAlign } from './dialog.ts';
-	import { focus_is_in_or_lost } from './top_layer.ts';
+	import { focus_is_in_or_lost, get_focused_element } from './top_layer.ts';
 
 	const {
 		show = true,
@@ -172,12 +172,9 @@ The dialog fills the viewport and scrolls, and its content surface is yours. Put
 		el.addEventListener('cancel', oncancel);
 		el.addEventListener('close', onclose_native);
 		const off_keydown = on(window, 'keydown', onkeydown);
-		let opener = document.activeElement as (Element & HTMLOrSVGElement) | null;
-		// a shadow host can't always take the focus back for the element inside it
-		while (opener?.shadowRoot?.activeElement) {
-			opener = opener.shadowRoot.activeElement as Element & HTMLOrSVGElement;
-		}
-		if (!el.open) el.showModal();
+		const opener = get_focused_element();
+		// untracked, or state that a page's `focusin` listener reads would reopen the dialog
+		if (!el.open) untrack(() => el.showModal());
 		return () => {
 			el.removeEventListener('cancel', oncancel);
 			el.removeEventListener('close', onclose_native);

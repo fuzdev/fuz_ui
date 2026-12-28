@@ -31,6 +31,18 @@ export const insert_in_layer = (layer: Element, surface: Element): void => {
 };
 
 /**
+ * The focused element, looked up through open shadow roots, whose host the document gives. A
+ * host can't always take the focus back for the element inside it.
+ *
+ * @internal
+ */
+export const get_focused_element = (): (Element & HTMLOrSVGElement) | null => {
+	let active = document.activeElement;
+	while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+	return active as (Element & HTMLOrSVGElement) | null;
+};
+
+/**
  * Whether the focus is in `layer` or on nothing, as after the focused element is removed. A
  * closing layer that returns the focus only then doesn't take it from what moved it away.
  *

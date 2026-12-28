@@ -79,6 +79,7 @@
 		aria-disabled={disabled}
 		aria-current={current_page ? 'page' : undefined}
 		tabindex="-1"
+		{@attach contextmenu.focus_item(entry)}
 		{href}
 		{rel}
 		onclick={disabled ? undefined : () => contextmenu.close()}
@@ -95,7 +96,7 @@
 				}}
 	>
 		<div class="menuitem_content">
-			<div class="menuitem_icon">
+			<div class="menuitem_icon" aria-hidden="true">
 				{#if icon}
 					<ContextmenuIcon {icon} />
 				{:else}
