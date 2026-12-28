@@ -284,7 +284,7 @@ state classes `.wide-open` and `.narrow-open`. They don't say which mode is in e
 
 <div
 	{...rest}
-	class={['app-shell', class_prop, { 'wide-open': wide_open, 'narrow-open': narrow_open }]}
+	class={['app-shell', { 'wide-open': wide_open, 'narrow-open': narrow_open }, class_prop]}
 	style:--sidebar_width={sidebar_width}
 >
 	<div class="app-shell-content" inert={overlay_open}>

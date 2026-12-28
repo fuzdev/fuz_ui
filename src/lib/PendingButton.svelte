@@ -63,7 +63,7 @@ either. Its hidden content stays its accessible name, and the animation is
 	bind:this={el}
 	type="button"
 	{...rest}
-	class={['pending-button', rest.class, { pending }]}
+	class={['pending-button', { pending }, rest.class]}
 	aria-disabled={pending || rest['aria-disabled']}
 	aria-labelledby={rest['aria-labelledby'] ??
 		(pending && !rest['aria-label'] ? content_id : undefined)}

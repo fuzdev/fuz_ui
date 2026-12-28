@@ -85,7 +85,7 @@ the svg over the rest of the page. Sanitize the data if that matters.
 	viewBox={view_box}
 	{...rest}
 	aria-label={label ?? rest['aria-label'] ?? data.label}
-	class={[rest.class, { inline }]}
+	class={[{ inline }, rest.class]}
 	style:width={final_width}
 	style:height={final_height}
 	style:aspect-ratio={aspect_ratio}

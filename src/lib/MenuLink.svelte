@@ -46,7 +46,7 @@ page above it (`/admin` for `/admin/repos`). A link to the current page itself a
 <a
 	{...rest}
 	{href}
-	class={[rest.class, { selected }]}
+	class={[{ selected }, rest.class]}
 	aria-current={current && selected ? 'page' : undefined}
 >
 	{@render children?.()}

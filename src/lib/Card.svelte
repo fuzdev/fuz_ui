@@ -86,7 +86,7 @@ has no effect, and neither does `<Card --icon_size=…>`. Set them with `style`.
 	type={final_tag === 'button' ? 'button' : undefined}
 	{...rest}
 	{...inferred_attrs}
-	class={['card', align, rest.class, inferred_attrs?.class, { link, selected }]}
+	class={['card', align, { link, selected }, rest.class, inferred_attrs?.class]}
 >
 	{#if align === 'start' || align === 'top'}
 		{@render icon_snippet()}

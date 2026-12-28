@@ -12,7 +12,7 @@
 	} = $props();
 </script>
 
-<div {...rest} class={['docs-list', rest.class, { margin }]}>
+<div {...rest} class={['docs-list', { margin }, rest.class]}>
 	{@render children()}
 </div>
 

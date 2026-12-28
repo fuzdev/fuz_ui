@@ -54,12 +54,12 @@ wrap the nav in an element, where it loses the margin below it.
 	{...rest}
 	class={[
 		'tabs',
-		rest.class,
 		{
 			unmeasured: bar_width === undefined,
 			'hidden-start': hidden_start,
 			'hidden-end': hidden_end
-		}
+		},
+		rest.class
 	]}
 	aria-label={label}
 	bind:clientWidth={bar_width}

@@ -35,9 +35,9 @@ Three dots that grow and shrink in turn, for something pending.
 	{...rest}
 	class={[
 		'pending-animation',
-		rest.class,
 		inline ? 'inline-flex align-items:center' : 'flex',
-		{ running }
+		{ running },
+		rest.class
 	]}
 >
 	<span {...item_attrs} style:animation-delay="0s">

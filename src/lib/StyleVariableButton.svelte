@@ -41,7 +41,7 @@ A button that shows the name of a fuz_css style variable. A click selects the va
 <button
 	type="button"
 	{...rest}
-	class={[rest.class, { inline, plain }]}
+	class={[{ inline, plain }, rest.class]}
 	onclick={(e) => {
 		selected_variable.value = variable;
 		onclick?.(e);

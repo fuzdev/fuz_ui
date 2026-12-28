@@ -63,7 +63,7 @@ describe('Tabs', () => {
 		assert.ok(nav);
 		assert.include(nav, 'aria-label="porch pages"');
 		assert.include(nav, 'id="strip"');
-		assert.match(nav, /class="tabs mb_md\b/);
+		assert.match(nav, /class="tabs [^"]*\bmb_md\b/);
 		// nothing is measured yet, so CSS alone fades the end of a long bar
 		assert.match(nav, /\bunmeasured\b/);
 		assert.notMatch(nav, /\bhidden-/);

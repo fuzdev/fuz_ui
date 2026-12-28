@@ -93,8 +93,8 @@
 	aria-label={rest['aria-label'] ?? tooltip_props['aria-label']}
 	class={[
 		'copy-to-clipboard',
-		rest.class,
-		{ icon_button: children ? false : icon_button, copied, failed, palette_c: failed }
+		{ icon_button: children ? false : icon_button, copied, failed, palette_c: failed },
+		rest.class
 	]}
 	onclick={(e) => {
 		onclick?.(e); // before the internal handler, which is async

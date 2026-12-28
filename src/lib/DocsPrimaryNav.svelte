@@ -28,7 +28,7 @@ default
 	const scrolled = $derived(scrollY.current && scrollY.current > 0);
 </script>
 
-<div {...rest} class={['docs-primary-nav', rest.class, { scrolled }]}>
+<div {...rest} class={['docs-primary-nav', { scrolled }, rest.class]}>
 	<div class="background" aria-hidden="true"></div>
 	<div class="content">
 		<nav aria-label={texts.primary_nav()}>
