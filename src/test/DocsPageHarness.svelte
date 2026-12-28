@@ -1,8 +1,8 @@
 <!--
 @component
 
-Test harness: renders `Component` with `props` under the docs links, a `library`
-(by default a fake, empty one), a theme state, and `tomes`, and under `tome_context` when given a `tome`.
+Test harness: renders `Component` with `props` under `docs_links` and a `library`
+(by default none and a fake, empty one), a theme state, and `tomes`, and under `tome_context` when given a `tome`.
 -->
 <script lang="ts">
 	import type { Component as SvelteComponent } from 'svelte';
@@ -18,16 +18,19 @@ Test harness: renders `Component` with `props` under the docs links, a `library`
 		props = {},
 		tomes = [],
 		tome,
-		library = fake_library()
+		library = fake_library(),
+		docs_links = new DocsLinks()
 	}: {
 		Component: SvelteComponent<any>;
 		props?: Record<string, unknown>;
 		tomes?: Array<Tome>;
 		tome?: Tome;
 		library?: Library;
+		docs_links?: DocsLinks;
 	} = $props();
 
-	docs_links_context.set(new DocsLinks());
+	// svelte-ignore state_referenced_locally
+	docs_links_context.set(docs_links);
 	library_context.set(() => library);
 	theme_state_context.set(() => new ThemeState());
 	tomes_context.set(() => new Map(tomes.map((t) => [t.slug, t])));

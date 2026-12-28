@@ -31,4 +31,9 @@ describe('DocsMenu', () => {
 	test('a category can have the name of an object method', () => {
 		assert.deepEqual(render_menu([{ slug: 'a', category: 'constructor' }]), ['constructor', 'a']);
 	});
+
+	test('its lists keep their items', () => {
+		const { body } = render(DocsMenu, { props: { tomes: [{ slug: 'a', category: 'guide' }] } });
+		assert.match(body, /<ul[^>]*>(<!--[^>]*-->)*<li>/);
+	});
 });

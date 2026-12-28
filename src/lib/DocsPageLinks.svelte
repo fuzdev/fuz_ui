@@ -31,10 +31,7 @@ view.
 	<nav aria-label={texts.docs_page_links()} class="width:100%">
 		<ul class="unstyled">
 			{#each docs_links.docs_links as item (item.id)}
-				<li
-					role="none"
-					class={{ pl_xl: item.depth === 2, pl_xl2: item.depth === 3, pl_xl3: item.depth >= 4 }}
-				>
+				<li class={{ pl_xl: item.depth === 2, pl_xl2: item.depth === 3, pl_xl3: item.depth >= 4 }}>
 					<a
 						class={[
 							'menuitem',

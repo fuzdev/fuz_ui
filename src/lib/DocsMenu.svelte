@@ -62,7 +62,7 @@ by default
 					{#each tomes as item (item)}
 						{@const pathname = tome_to_pathname(item)}
 						{@const current = href_is_current_page(pathname, page.url)}
-						<li role="none">
+						<li>
 							<a
 								class={['menuitem', { selected: current }]}
 								href={pathname}

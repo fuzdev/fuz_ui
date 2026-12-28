@@ -34,9 +34,9 @@ describe('docs and API texts', () => {
 		assert.include(body, '>Modules</div>');
 		assert.include(body, 'No modules match your search.');
 		assert.include(body, 'placeholder="search modules and declarations..."');
-		assert.include(body, '<p>1 module · 3 declarations</p>');
-		assert.include(body, '<p>1 module · 2 declarations found</p>');
-		assert.include(body, '<p>2 modules found</p>');
+		assert.include(body, '<p role="status">1 module · 3 declarations</p>');
+		assert.include(body, '<p role="status">1 module · 2 declarations found</p>');
+		assert.include(body, '<p role="status">2 modules found</p>');
 		assert.include(body, 'href="#Modules"');
 		assert.include(body, 'class="paste-from-clipboard">paste</button>');
 		assert.include(body, '<p>redirect to <a href="https://fuz.test/x">fuz.test/x</a></p>');
@@ -48,10 +48,13 @@ describe('docs and API texts', () => {
 		assert.include(body, '>xx:api_modules</div>');
 		assert.include(body, 'xx:api_no_modules_match');
 		assert.include(body, 'placeholder="xx:docs_search_placeholder"');
-		assert.include(body, '<p>xx:api_module_count:1 · xx:api_declaration_count:3</p>');
+		assert.include(body, '<p role="status">xx:api_module_count:1 · xx:api_declaration_count:3</p>');
 		// "found" ends the line on the last count, which a translation inflects it with
-		assert.include(body, '<p>xx:api_module_count:1 · xx:docs_search_found_declarations:2</p>');
-		assert.include(body, '<p>xx:docs_search_found_modules:2</p>');
+		assert.include(
+			body,
+			'<p role="status">xx:api_module_count:1 · xx:docs_search_found_declarations:2</p>'
+		);
+		assert.include(body, '<p role="status">xx:docs_search_found_modules:2</p>');
 		assert.include(body, 'class="paste-from-clipboard">xx:paste</button>');
 		assert.include(body, '<p>xx:redirect_to:<a href="https://fuz.test/x">fuz.test/x</a></p>');
 		assert.include(body, 'aria-controls="s1-aside">xx:column_layout_toggle <span');

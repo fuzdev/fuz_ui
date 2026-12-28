@@ -8,10 +8,11 @@ The links from the site's root down to a path, one for each of its segments.
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import type { Snippet } from 'svelte';
-	import { strip_start, ensure_end } from '@fuzdev/fuz_util/string.ts';
+	import { strip_end, strip_start, ensure_end } from '@fuzdev/fuz_util/string.ts';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
 	import Svg from './Svg.svelte';
+	import { href_is_current_page } from './page_helpers.ts';
 	import { site_context } from './site.svelte.ts';
 
 	const {
@@ -60,9 +61,11 @@ The links from the site's root down to a path, one for each of its segments.
 
 	const final_path = $derived(path ?? strip_start(page.url.pathname, final_base_path));
 
-	const final_selected_path = $derived(
-		selected_path === null ? null : (selected_path ?? final_path)
-	);
+	const final_selected_path = $derived.by(() => {
+		if (selected_path === null) return null;
+		const selected = selected_path ?? final_path;
+		return selected === '/' ? selected : strip_end(selected, '/'); // as the pieces' paths are
+	});
 
 	const path_pieces = $derived(parse_path_pieces(final_path));
 
@@ -70,13 +73,33 @@ The links from the site's root down to a path, one for each of its segments.
 		root_path === undefined ? ensure_end(final_base_path, '/') : final_base_path + root_path
 	);
 
+	// a `root_path` can lead where a piece does, and only one link is the current page's
+	const root_is_piece = $derived(
+		path_pieces.some((p) => p.type === 'piece' && final_base_path + p.path === root_href)
+	);
+
+	const to_link_attrs = (href: string, selected: boolean, can_be_current = true) => ({
+		href,
+		class: { selected },
+		// the selected link can be of another page than the current one, as with a `path`
+		'aria-current':
+			can_be_current && selected && href_is_current_page(href, page.url)
+				? ('page' as const)
+				: undefined
+	});
+
 	// TODO animate these
 	// `transition:slide={{axis: 'x'}}`
 </script>
 
 <div {...rest} class={['breadcrumb', rest.class]}>
-	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-	<a href={root_href} class={{ selected: root_href === final_base_path + final_selected_path }}>
+	<a
+		{...to_link_attrs(
+			root_href,
+			root_href === final_base_path + final_selected_path,
+			!root_is_piece
+		)}
+	>
 		{#if children}
 			{@render children()}
 		{:else if icon_data}
@@ -88,14 +111,16 @@ The links from the site's root down to a path, one for each of its segments.
 		{/if}
 	</a>{#each path_pieces as path_piece (path_piece)}
 		{#if path_piece.type === 'piece'}
-			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve --><a
-				href={final_base_path + path_piece.path}
-				class={{ selected: path_piece.path === final_selected_path }}
+			<a
+				{...to_link_attrs(
+					final_base_path + path_piece.path,
+					path_piece.path === final_selected_path
+				)}
 			>
 				{#if piece}{@render piece(path_piece)}{:else}{path_piece.name}{/if}
 			</a>
 		{:else}
-			<span class="separator">
+			<span class="separator" aria-hidden="true">
 				{#if separator}{@render separator()}{:else}/{/if}
 			</span>
 		{/if}

@@ -21,7 +21,10 @@ blank the filtered counts, if any are given. A count that isn't given is left ou
 		search_query = $bindable(), // eslint-disable-line @typescript-eslint/no-useless-default-assignment
 		...rest
 	}: SvelteHTMLElements['input'] & {
-		/** Defaults to the texts' `docs_search_placeholder`. */
+		/**
+		 * Also names the input, unless there's an `aria-label`. Defaults to the texts'
+		 * `docs_search_placeholder`.
+		 */
 		placeholder?: string;
 		module_count?: number;
 		declaration_count?: number;
@@ -32,6 +35,8 @@ blank the filtered counts, if any are given. A count that isn't given is left ou
 
 	const get_texts = fuz_ui_texts_context.get();
 	const texts = $derived(get_texts());
+
+	const placeholder_text = $derived(placeholder ?? texts.docs_search_placeholder());
 
 	const has_search = $derived(search_query.trim().length > 0);
 
@@ -59,13 +64,18 @@ blank the filtered counts, if any are given. A count that isn't given is left ou
 		}
 		return parts.join(' · ');
 	});
+
+	let input_el: HTMLInputElement | undefined = $state.raw();
 </script>
 
-<label class="block relative">
+<!-- no `label`, which would add the name of the clear button to the input's -->
+<div class="relative mb_flow">
 	<input
+		aria-label={placeholder_text}
 		{...rest}
+		bind:this={input_el}
 		type="search"
-		placeholder={placeholder ?? texts.docs_search_placeholder()}
+		placeholder={placeholder_text}
 		bind:value={search_query}
 	/>
 	{#if has_search}
@@ -74,15 +84,17 @@ blank the filtered counts, if any are given. A count that isn't given is left ou
 			class="plain icon_button absolute right:0 top:0"
 			onclick={() => {
 				search_query = '';
+				// before the button unmounts and drops it
+				input_el?.focus();
 			}}
 			{...tooltip(texts.docs_search_clear(), { label: true })}
 		>
 			<Svg data={icon_close} />
 		</button>
 	{/if}
-</label>
+</div>
 
-<p>
+<p role="status">
 	{#if has_search && result_text}
 		{result_text}
 	{:else if total_text}
