@@ -27,6 +27,10 @@ import { create_context } from './context_helpers.ts';
 export const FUZ_UI_TEXT_SET = define_texts({
 	/** `CopyToClipboard`'s tooltip, and its name without `children`. */
 	copy_to_clipboard: { en: 'copy to clipboard' },
+	/** `CopyToClipboard`'s and `ContextmenuCopyEntry`'s announcement to screen readers after a copy. */
+	copied: { en: 'copied' },
+	/** `CopyToClipboard`'s announcement to screen readers after a copy that failed. */
+	copy_failed: { en: 'copy failed' },
 	/** `PasteFromClipboard`'s tooltip. */
 	paste_from_clipboard: { en: 'paste from clipboard' },
 	/**
@@ -84,12 +88,22 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	hashlink: { en: 'link to this section' },
 	/** The context menu's accessible name. */
 	contextmenu: { en: 'context menu' },
-	/** A context menu entry's title after an activation failed with no message of its own. */
+	/** A context menu entry's announcement to screen readers while its activation is pending. */
+	contextmenu_loading: { en: 'loading' },
+	/**
+	 * A context menu entry's title and announcement after an activation failed with no message of
+	 * its own.
+	 */
 	contextmenu_error: { en: 'Error' },
-	/** A context menu entry's title after an activation failed, given the failure's message. */
+	/**
+	 * A context menu entry's title and announcement after an activation failed, given the
+	 * failure's message.
+	 */
 	contextmenu_error_message: { en: 'Error: {message}' },
 	/** `ContextmenuCopyEntry`'s label, unless the caller passes `label`. */
 	contextmenu_copy: { en: 'copy' },
+	/** The label of the entry that copies the selected text. */
+	contextmenu_copy_text: { en: 'copy text' },
 	/** `ContextmenuCopyEntry`'s message when its write after a load was refused. */
 	contextmenu_copy_again: { en: 'loaded — copy again' },
 	/** `ContextmenuToggleEntry`'s text, given its label; its checked state is announced. */

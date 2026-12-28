@@ -6,16 +6,21 @@ copies.
 
 Without `load_content`, the click writes `content` with no await before the write, so the
 browser still sees the click's user activation. A write the browser refuses is logged, keeps
-the menu open, and marks the entry failed.
+the menu open, and marks the entry failed. A copy that worked is announced to screen readers.
 -->
 <script lang="ts">
-	import type { ComponentProps, Snippet } from 'svelte';
+	import { tick, type ComponentProps, type Snippet } from 'svelte';
 	import type { Thunk } from '@fuzdev/fuz_util/function.ts';
 	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
 	import { truncate } from '@fuzdev/fuz_util/string.ts';
 
+	import { announce } from './announce.ts';
 	import ContextmenuEntry from './ContextmenuEntry.svelte';
-	import type { ContextmenuActivateResult } from './contextmenu_state.svelte.ts';
+	import {
+		contextmenu_context,
+		type ContextmenuActivateResult,
+		type ContextmenuState
+	} from './contextmenu_state.svelte.ts';
 	import { icon_copy } from './icons.ts';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 
@@ -56,6 +61,8 @@ the menu open, and marks the entry failed.
 		children?: Snippet | undefined;
 	} = $props();
 
+	const get_contextmenu = contextmenu_context.get();
+
 	const get_texts = fuz_ui_texts_context.get();
 	const texts = $derived(get_texts());
 
@@ -80,10 +87,20 @@ the menu open, and marks the entry failed.
 		console.error('failed to copy text: ', error); // eslint-disable-line no-console
 	};
 
+	/**
+	 * Announces a copy. The message is about what the menu opened on and not the entry, which is
+	 * gone once the menu closes. It waits a tick, so an entry that's still about to announce its
+	 * run as loading does so first, and not over this.
+	 */
+	const announce_copied = async (target: ContextmenuState['target']): Promise<void> => {
+		await tick();
+		announce(get_texts().copied(), target);
+	};
+
 	/** Writes `c` with no await before the write. */
 	const write = (
 		c: string,
-		onwritten?: () => void
+		target: ContextmenuState['target']
 	): ContextmenuActivateResult | Promise<ContextmenuActivateResult> => {
 		const onerror = (error: unknown): ContextmenuActivateResult => {
 			log_copy_error(error);
@@ -91,7 +108,8 @@ the menu open, and marks the entry failed.
 		};
 		try {
 			return navigator.clipboard.writeText(c).then(() => {
-				onwritten?.();
+				loaded = null;
+				void announce_copied(target);
 			}, onerror);
 		} catch (error) {
 			return onerror(error); // there's no `clipboard` on an insecure origin
@@ -99,7 +117,8 @@ the menu open, and marks the entry failed.
 	};
 
 	const copy_loaded = async (
-		load: () => Promise<string | null | undefined>
+		load: () => Promise<string | null | undefined>,
+		target: ContextmenuState['target']
 	): Promise<ContextmenuActivateResult> => {
 		// a rejection is the menu's to show — it keeps the menu open with the message
 		const c = await load();
@@ -114,18 +133,16 @@ the menu open, and marks the entry failed.
 			loaded = c;
 			return { ok: false, message: texts.contextmenu_copy_again() };
 		}
+		void announce_copied(target);
 	};
 
 	const run = (): ContextmenuActivateResult | Promise<ContextmenuActivateResult> => {
-		if (loaded !== null) {
-			return write(loaded, () => {
-				loaded = null;
-			});
-		}
-		if (load_content) return copy_loaded(load_content);
+		const { target } = get_contextmenu(); // the menu drops it as it closes
+		if (loaded !== null) return write(loaded, target);
+		if (load_content) return copy_loaded(load_content, target);
 		const c = read_content();
 		if (!c) return;
-		return write(c);
+		return write(c, target);
 	};
 </script>
 

@@ -38,6 +38,8 @@ Where to look:
   the flat signature stays). Links in type text are `type_link.ts`, and the
   grouping of CSS custom properties is `css_vocabulary.ts`.
 - **The words a component shows**: [Texts](#texts).
+- **A change that only shows on screen**, like a copy that worked: `announce` in
+  `announce.ts` says it to screen readers.
 
 ## Scope
 

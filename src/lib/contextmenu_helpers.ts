@@ -77,9 +77,10 @@ export interface ContextmenuRootBaseProps {
 	 */
 	link_entry?: Snippet<[ComponentProps<typeof ContextmenuLinkEntry>]> | null;
 	/**
-	 * Snippet for rendering text entries, `ContextmenuTextEntry` by default. `null` drops
-	 * them, both the automatic one that copies selected text and those registered as `text`
-	 * params.
+	 * Snippet for rendering text entries, those registered as `text` params, with
+	 * `ContextmenuTextEntry` by default. `null` drops them, and the entries that copy: the
+	 * automatic one for selected text, which this doesn't render, and those registered as
+	 * `copy` params.
 	 */
 	text_entry?: Snippet<[ComponentProps<typeof ContextmenuTextEntry>]> | null;
 	/**

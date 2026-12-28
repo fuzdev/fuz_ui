@@ -28,6 +28,7 @@ is how the menu opens.
 		type ContextmenuState
 	} from './contextmenu_state.svelte.ts';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
+	import ContextmenuCopyEntry from './ContextmenuCopyEntry.svelte';
 	import ContextmenuLinkEntry from './ContextmenuLinkEntry.svelte';
 	import ContextmenuTextEntry from './ContextmenuTextEntry.svelte';
 	import ContextmenuSeparator from './ContextmenuSeparator.svelte';
@@ -166,6 +167,12 @@ is how the menu opens.
 					{@render link_entry?.(p.props)}
 				{:else if p.snippet === 'text'}
 					{@render text_entry?.(p.props)}
+				{:else if p.snippet === 'copy' && text_entry}
+					<ContextmenuCopyEntry
+						content={p.props.content}
+						label={texts.contextmenu_copy_text()}
+						show_preview={false}
+					/>
 				{:else if p.snippet === 'separator'}
 					{@render separator_entry?.(p.props)}
 				{/if}

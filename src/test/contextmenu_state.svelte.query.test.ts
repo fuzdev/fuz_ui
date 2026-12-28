@@ -151,31 +151,12 @@ describe('contextmenu_open copy-text entry', () => {
 
 		assert.strictEqual(contextmenu_open(el, 0, 0, contextmenu), true);
 		assert.strictEqual(contextmenu.params.length, 2);
-		const first = contextmenu.params[0]!;
-		assert.ok(typeof first !== 'function' && first.snippet === 'text');
-		assert.strictEqual(first.props.content, 'copy text');
+		assert.deepEqual(contextmenu.params[0], {
+			snippet: 'copy',
+			props: { content: 'selected text' }
+		});
 
 		cleanup?.();
-	});
-
-	test('the copy-text entry writes the selection to the clipboard', async () => {
-		const el = document.createElement('div');
-		root.appendChild(el);
-		const cleanup = contextmenu_attachment([text_param])(el);
-		stub_selection('selected text');
-
-		// jsdom has no `navigator.clipboard` - define a stub
-		const writeText = vi.fn(() => Promise.resolve());
-		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-
-		assert.strictEqual(contextmenu_open(el, 0, 0, contextmenu), true);
-		const first = contextmenu.params[0]!;
-		assert.ok(typeof first !== 'function' && first.snippet === 'text');
-		await first.props.run();
-		assert.deepEqual(writeText.mock.calls, [['selected text']]);
-
-		cleanup?.();
-		delete (navigator as any).clipboard;
 	});
 
 	test('adds no copy-text entry when nothing is selected', () => {
@@ -333,7 +314,10 @@ describe('contextmenu_open entry filtering', () => {
 	test('returns false when filtering removes every param', () => {
 		const el = document.createElement('div');
 		root.appendChild(el);
-		const cleanup = contextmenu_attachment([text_param])(el);
+		const cleanup = contextmenu_attachment([
+			text_param,
+			{ snippet: 'copy', props: { content: 'a' } }
+		])(el);
 
 		assert.strictEqual(contextmenu_open(el, 0, 0, contextmenu, { text_enabled: false }), false);
 		assert.strictEqual(contextmenu.opened, false);

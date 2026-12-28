@@ -4,6 +4,7 @@
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { scale, slide } from 'svelte/transition';
 
+	import { announce } from './announce.ts';
 	import { icon_checkmark, icon_copy } from './icons.ts';
 	import Svg from './Svg.svelte';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
@@ -62,7 +63,8 @@
 	let failed = $state.raw(false);
 	let copy_timeout: NodeJS.Timeout | undefined;
 
-	const copy = async (e: MouseEvent) => {
+	const copy = async (e: MouseEvent & { currentTarget: HTMLElement }) => {
+		const el = e.currentTarget; // `null` after the `await`
 		clearTimeout(copy_timeout);
 		if (text === null) return; // allows copying ''
 
@@ -75,6 +77,7 @@
 		} catch (_err) {
 			failed = true;
 		}
+		announce(copied ? texts.copied() : texts.copy_failed(), el);
 
 		// Reset after display duration
 		copy_timeout = setTimeout(() => {

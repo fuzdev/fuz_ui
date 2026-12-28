@@ -10,7 +10,6 @@ import type { Attachment } from 'svelte/attachments';
 import { Dimensions } from './dimensions.svelte.ts';
 import { create_context } from './context_helpers.ts';
 import { url_to_root_relative } from './library_helpers.ts';
-import { icon_copy } from './icons.ts';
 import type { SvgData } from './svg.ts';
 import { focus_is_in_or_lost, get_focused_element } from './top_layer.ts';
 
@@ -46,6 +45,8 @@ export type ContextmenuParams =
 	// TODO maybe this should be generic?
 	| { snippet: 'link'; props: { href: string; icon?: string } }
 	| { snippet: 'text'; props: { content: string; icon: SvgData | string; run: ContextmenuRun } }
+	/** Copies `content`, as `contextmenu_open` adds for selected text. */
+	| { snippet: 'copy'; props: { content: string } }
 	| { snippet: 'separator'; props: SvelteHTMLElements['li'] };
 
 /**
@@ -626,26 +627,17 @@ export const contextmenu_open = (
 		(p) =>
 			typeof p === 'function' ||
 			((p.snippet !== 'link' || link_enabled) &&
-				(p.snippet !== 'text' || text_enabled) &&
+				((p.snippet !== 'text' && p.snippet !== 'copy') || text_enabled) &&
 				(p.snippet !== 'separator' || separator_enabled))
 	);
 
 	// No-op if empty
 	if (!params?.length) return false;
 
-	// after the filter, so "copy text" never opens a menu alone
+	// after the filter, so the copy entry never opens a menu alone
 	const text = text_enabled && window.getSelection()?.toString();
 	if (text) {
-		params.unshift({
-			snippet: 'text',
-			props: {
-				content: 'copy text',
-				icon: icon_copy,
-				run: async () => {
-					await navigator.clipboard.writeText(text);
-				}
-			}
-		});
+		params.unshift({ snippet: 'copy', props: { content: text } });
 	}
 
 	contextmenu.open(params, x, y, target);

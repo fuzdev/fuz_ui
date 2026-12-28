@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 /**
- * Tests for how `CopyToClipboard` shows what its last copy came to.
+ * Tests for how `CopyToClipboard` shows and announces what its last copy came to.
  *
  * @module
  */
@@ -10,6 +10,7 @@ import { describe, test, assert, vi, beforeEach, afterEach } from 'vitest';
 import { flushSync } from 'svelte';
 
 import CopyToClipboard from '#lib/CopyToClipboard.svelte';
+import { read_announced } from './announce_test_helpers.ts';
 import { mount_component, unmount_component } from './test_helpers.ts';
 
 describe('CopyToClipboard', () => {
@@ -50,7 +51,7 @@ describe('CopyToClipboard', () => {
 		return button;
 	};
 
-	test('shows a copy for its duration', async () => {
+	test('shows a copy for its duration, and announces it', async () => {
 		const oncopy = vi.fn();
 		const button = await copy(oncopy);
 		assert.isTrue(button.classList.contains('copied'));
@@ -58,9 +59,11 @@ describe('CopyToClipboard', () => {
 		await vi.advanceTimersByTimeAsync(500);
 		flushSync();
 		assert.isFalse(button.classList.contains('copied'));
+		assert.strictEqual(read_announced(), 'copied');
+		assert.strictEqual(button.getAttribute('aria-label'), 'copy to clipboard');
 	});
 
-	test('shows a failure for its duration, with no `oncopy`', async () => {
+	test('shows a failure for its duration and announces it, with no `oncopy`', async () => {
 		write_text.mockRejectedValue(new Error('denied'));
 		const oncopy = vi.fn();
 		const button = await copy(oncopy);
@@ -69,5 +72,6 @@ describe('CopyToClipboard', () => {
 		await vi.advanceTimersByTimeAsync(500);
 		flushSync();
 		assert.isFalse(button.classList.contains('failed'));
+		assert.strictEqual(read_announced(), 'copy failed');
 	});
 });
