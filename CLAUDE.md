@@ -115,6 +115,9 @@ The rest of this section is the traps worth knowing up front.
 goes inside an `icon_button` (it fills the square; an `Icon` sits at text size in it), an
 `Icon` in text-sized places.
 
+A drawing's text goes in its data, as `annotations`, which `Svg` draws over the paths. Text
+in an svg doesn't wrap, so an annotation gives each of its lines.
+
 Name an icon-only button with its `title`, which shows the browser's tooltip to a mouse
 only, or with `{...tooltip(name, {label: true})}`, which writes its `aria-label` and
 shows on keyboard focus too. Never use both, nor any `aria-label` beside a `title`, or

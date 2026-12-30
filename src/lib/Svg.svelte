@@ -4,8 +4,9 @@
 Renders an `SvgData` as an inline `<svg>`.
 
 Untrusted `data` can't run a script or navigate. It's rendered with a fixed set of elements,
-none of which is a link or takes markup or a script, and never through `@html`. Svelte leaves
-event handler attributes like `onclick` out of the server render.
+none of which is a link or takes markup or a script, and never through `@html`: an annotation's
+lines are text, so markup in one shows as written. Svelte leaves event handler attributes like
+`onclick` out of the server render.
 
 Untrusted `data` can still make network requests, through a `url(...)` in a `style` or in an
 attribute like `fill` or `filter`, or through a gradient's `href`. The data's `style` can also place
@@ -15,7 +16,9 @@ the svg over the rest of the page. Sanitize the data if that matters.
 	import { ensure_end } from '@fuzdev/fuz_util/string.ts';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
-	import type { SvgData } from './svg.ts';
+	import type { SvgAnnotation, SvgData } from './svg.ts';
+
+	const DEFAULT_LINE_HEIGHT = 1.2;
 
 	const {
 		data,
@@ -59,7 +62,8 @@ the svg over the rest of the page. Sanitize the data if that matters.
 		shrink?: boolean;
 	} = $props();
 
-	// `currentColor` follows the element's `color`, as a selected button's inverse text does; each path's `fill` attribute can override it
+	// `currentColor` follows the element's `color`, as a selected button's inverse text does; each
+	// path's and annotation's `fill` attribute can override it
 	const final_fill = $derived(fill ?? data.fill ?? 'currentColor');
 	// an explicit `100%` and `aspect-ratio` rather than `auto`: an `auto`-sized svg has no natural
 	// size, and Safari lays one out at zero width as a flex item where Chromium fills the space
@@ -72,6 +76,13 @@ the svg over the rest of the page. Sanitize the data if that matters.
 		const h = Number(parts[3]);
 		return w > 0 && h > 0 ? `${w} / ${h}` : undefined;
 	});
+
+	// an annotation's attributes for its `text` element, without the two fields that aren't attributes
+	const to_text_attrs = ({
+		lines: _lines,
+		line_height: _line_height,
+		...attrs
+	}: SvgAnnotation): SvelteHTMLElements['text'] => attrs;
 
 	// merge `style` so the icon's own style and a per-instance `style` prop don't clobber each other
 	const style = $derived(
@@ -114,6 +125,22 @@ the svg over the rest of the page. Sanitize the data if that matters.
 	{#if data.paths}
 		{#each data.paths as path (path)}
 			<path fill={final_fill} {...path} />
+		{/each}
+	{/if}
+	{#if data.annotations}
+		{#each data.annotations as annotation (annotation)}
+			<!-- Svelte drops the whitespace around each line. A space left after one would be drawn,
+			and would move a centered or end-anchored line off its `x`. -->
+			<text fill={final_fill} {...to_text_attrs(annotation)}>
+				{#each annotation.lines as line, i (i)}
+					<tspan
+						x={annotation.x}
+						dy={i === 0 ? undefined : `${annotation.line_height ?? DEFAULT_LINE_HEIGHT}em`}
+					>
+						{line}
+					</tspan>
+				{/each}
+			</text>
 		{/each}
 	{/if}
 </svg>

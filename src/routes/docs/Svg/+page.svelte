@@ -31,6 +31,22 @@
 			}
 		]
 	} satisfies SvgData;
+
+	const logo_fuz_annotated = {
+		label: 'a friendly brown spider facing you, named fuz',
+		fill: logo_fuz.fill,
+		paths: logo_fuz.paths,
+		viewBox: '0 0 100 136',
+		annotations: [
+			{
+				x: 50,
+				y: 114,
+				lines: ['fuz', 'friendly user zystem'],
+				'text-anchor': 'middle',
+				'font-size': 9
+			}
+		]
+	} satisfies SvgData;
 </script>
 
 <!-- eslint-disable svelte/no-useless-mustaches -->
@@ -132,6 +148,37 @@
 		<Code content={`<Svg data={logo_fuz_gradient} />`} />
 		<p class="width_atmost_sm">
 			<Svg data={logo_fuz_gradient} />
+		</p>
+	</TomeSection>
+	<TomeSection>
+		<TomeSectionHeader text="With annotations" />
+		<p>
+			Put text in the drawing with <code>annotations</code>. Each is a point and its
+			<code>lines</code>, drawn over the paths and filled as they are. Text in an svg doesn't wrap,
+			so each line is given. Sizes are in the <code>viewBox</code>'s units, so the text scales with
+			the drawing, and its font is the page's.
+		</p>
+		<Code
+			lang="ts"
+			content={`const logo_fuz_annotated = {
+	label: 'a friendly brown spider facing you, named fuz',
+	fill: logo_fuz.fill,
+	paths: logo_fuz.paths,
+	viewBox: '0 0 100 136',
+	annotations: [
+		{
+			x: 50,
+			y: 114,
+			lines: ['fuz', 'friendly user zystem'],
+			'text-anchor': 'middle',
+			'font-size': 9,
+		},
+	],
+} satisfies SvgData;`}
+		/>
+		<Code content={`<Svg data={logo_fuz_annotated} />`} />
+		<p class="width_atmost_sm">
+			<Svg data={logo_fuz_annotated} />
 		</p>
 	</TomeSection>
 </TomeContent>
