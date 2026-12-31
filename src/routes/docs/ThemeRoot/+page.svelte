@@ -123,21 +123,20 @@
 		/>
 		<Code content="<ColorSchemeInput />" />
 		<p>
-			To react to a pick, pass <code>onselect</code>. To keep the color scheme somewhere else, pass
-			a <code>value</code>, any reactive object with a <code>color_scheme</code>:
+			To react to a pick, pass <code>onselect</code>. To keep the color scheme somewhere else, bind
+			a <code>value</code>:
 		</p>
 		<Code
 			content={`<` +
-				`script>
-	class Preferences {
-		color_scheme = $state.raw('auto');
-	}
-	const preferences = new Preferences();
+				`script lang="ts">
+	import type {ColorSchemePreference} from '@fuzdev/fuz_css/theme.ts';
+
+	let color_scheme: ColorSchemePreference = $state.raw('auto');
 </script>
 
 <ColorSchemeInput
-	value={preferences}
-	onselect={(color_scheme) => console.log(color_scheme)}
+	bind:value={color_scheme}
+	onselect={(picked) => console.log(picked)}
 />`}
 		/>
 		<p>
@@ -176,8 +175,7 @@
 			<code>theme_state.theme</code> stays the theme that was picked. A browser set to
 			<MdnLink path="Web/CSS/@media/prefers-contrast" /> gets at least high contrast under either.
 			<DeclarationLink name="ContrastInput" /> takes the same <code>value</code> and
-			<code>onselect</code> props as <DeclarationLink name="ColorSchemeInput" />, with
-			<code>contrast</code> in place of <code>color_scheme</code>.
+			<code>onselect</code> props as <DeclarationLink name="ColorSchemeInput" />.
 		</p>
 	</TomeSection>
 	<TomeSection>
@@ -192,8 +190,8 @@
 		<ThemeControls onedit={(theme) => (editing_theme = theme)} />
 		<p>
 			These are all of the themes that ship with fuz_css. <code>default_themes</code> holds the
-			first two, and this page imports each of the others when it's picked, through
-			<DeclarationLink name="ThemeInput" />'s <code>onselect</code> prop.
+			first two, and this page imports each of the others when it's picked, in a setter bound to
+			<DeclarationLink name="ThemeInput" />'s <code>value</code>.
 		</p>
 		<aside>
 			⚠️ The builtin themes need a lot more work, but the proof of concept seems to work.

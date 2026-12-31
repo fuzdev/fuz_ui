@@ -10,9 +10,7 @@
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 	import { tooltip } from './tooltip_state.svelte.ts';
 
-	// TODO @many should this have the Button suffix?
-
-	// TODO add docs entry, see also PasteFromClipboard.svelte
+	// TODO add docs entry, see also PasteButton.svelte
 
 	const {
 		text,
@@ -96,7 +94,7 @@
 	{...rest}
 	aria-label={rest['aria-label'] ?? tooltip_props['aria-label']}
 	class={[
-		'copy-to-clipboard',
+		'copy-button',
 		{ icon_button: children ? false : icon_button, copied, failed, palette_c: failed },
 		rest.class
 	]}

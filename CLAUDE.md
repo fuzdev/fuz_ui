@@ -118,11 +118,10 @@ goes inside an `icon_button` (it fills the square; an `Icon` sits at text size i
 A drawing's text goes in its data, as `annotations`, which `Svg` draws over the paths. Text
 in an svg doesn't wrap, so an annotation gives each of its lines.
 
-Name an icon-only button with its `title`, which shows the browser's tooltip to a mouse
-only, or with `{...tooltip(name, {label: true})}`, which writes its `aria-label` and
-shows on keyboard focus too. Never use both, nor any `aria-label` beside a `title`, or
-the name is announced twice. Beside a `title`, hide a `Svg` with `aria-hidden="true"`, or
-the label in its data names the button instead. An `aria-label` overrides that label.
+Name an icon-only button with `{...tooltip(name, {label: true})}`, which shows on hover and
+on keyboard focus, and writes an `aria-label` that overrides the label in the icon's data.
+Never with a `title`, which shows to a mouse only, and beside an `aria-label` announces the
+name twice.
 
 ### Browser media
 

@@ -92,10 +92,7 @@ describe('DocsLinks', () => {
 
 	/** Adds a link whose text is its fragment, by default a top one. */
 	const add = (id: string, fragment: string, parent_id?: string, pathname = PATHNAME) =>
-		docs_links.add(
-			{ id, fragment, text: fragment, tag: undefined, depth: parent_id ? 2 : 1, parent_id },
-			pathname
-		);
+		docs_links.add({ id, fragment, text: fragment, depth: parent_id ? 2 : 1, parent_id }, pathname);
 
 	const get_ids = (): Array<string> => docs_links.docs_links.map((l) => l.id);
 
@@ -107,17 +104,13 @@ describe('DocsLinks', () => {
 	});
 
 	test('add keeps the link by its id', () => {
-		docs_links.add(
-			{ id: 'a', fragment: 'x', text: 'X', tag: 'h3', depth: 2, parent_id: undefined },
-			PATHNAME
-		);
+		docs_links.add({ id: 'a', fragment: 'x', text: 'X', depth: 2, parent_id: undefined }, PATHNAME);
 		assert.deepEqual(
 			{ ...docs_links.links.get('a')! },
 			{
 				id: 'a',
 				fragment: 'x',
 				text: 'X',
-				tag: 'h3',
 				depth: 2,
 				order: 0,
 				parent_id: undefined
@@ -195,7 +188,6 @@ describe('DocsLinks', () => {
 				get fragment() {
 					return text;
 				},
-				tag: undefined,
 				depth: 1,
 				parent_id: undefined
 			},

@@ -36,7 +36,10 @@ children, for the caller to lay out.
 		 * pick until it's passed another value.
 		 */
 		value: NoInfer<T> | undefined;
-		/** Called after a pick by click or key, but not for the option that's already selected. */
+		/**
+		 * Called after a pick by click or key, even one the owner refuses, but not for the option
+		 * that's already selected.
+		 */
 		onselect?: (option: T) => void;
 		/** The text of an option, and its accessible name when `children` renders it. */
 		option_label: (option: T) => string;

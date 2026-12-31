@@ -66,22 +66,52 @@ describe('ThemeInput', () => {
 		assert.deepEqual(onselect.mock.calls, [[base]]);
 	});
 
-	test('a passed value is set in place of the theme state', () => {
+	test('a bound value is set in place of the theme state', () => {
 		const theme_state = new ThemeState({ theme: base });
-		const value = new ThemeState({ theme: other });
-		const container = mount_input({ theme_state, value });
+		const owner = new ThemeState({ theme: other });
+		const container = mount_input({ theme_state, owner });
 		assert.deepEqual(get_selected(container), [other.name]);
 		click_option(container, base.name);
 		assert.deepEqual(get_selected(container), [base.name]);
-		assert.strictEqual(value.theme, base);
+		assert.strictEqual(owner.theme, base);
 		click_option(container, other.name);
+		assert.strictEqual(owner.theme, other);
 		assert.strictEqual(theme_state.theme, base);
+	});
+
+	test('an unbound value is shown and a pick shows, with no theme state set', () => {
+		const theme_state = new ThemeState({ theme: base });
+		const onselect = vi.fn();
+		const container = mount_input({ theme_state, value: other, onselect });
+		assert.deepEqual(get_selected(container), [other.name]);
+		click_option(container, base.name);
+		assert.deepEqual(get_selected(container), [base.name]);
+		assert.deepEqual(onselect.mock.calls, [[base]]);
+	});
+
+	test('a value needs no theme state in context, and without one it throws', () => {
+		const container = mount_input({ value: other });
+		assert.deepEqual(get_selected(container), [other.name]);
+		assert.throws(
+			() => mount_component(ThemeInputHarness as any, {}),
+			'`ThemeInput` without a `value` requires `theme_state_context`, which `ThemeRoot` sets'
+		);
+	});
+
+	test('binding an undefined value throws, and leaves the theme state', () => {
+		const theme_state = new ThemeState();
+		const initial = theme_state.theme;
+		assert.throws(
+			() => mount_component(ThemeInputHarness as any, { theme_state, owner: { theme: undefined } }),
+			/props_invalid_value/
+		);
+		assert.strictEqual(theme_state.theme, initial);
 	});
 
 	test('an equal copy of a theme selects it', () => {
 		const container = mount_input({
 			theme_state: new ThemeState(),
-			value: { theme: { ...other } }
+			value: { ...other }
 		});
 		assert.deepEqual(get_selected(container), [other.name]);
 	});
@@ -137,7 +167,7 @@ describe('ThemeInput', () => {
 	test('the tab stop goes to the first theme with none of them selected', () => {
 		const container = mount_input({
 			theme_state: new ThemeState(),
-			value: { theme: { name: 'unlisted', variables: [] } }
+			value: { name: 'unlisted', variables: [] }
 		});
 		assert.deepEqual(get_selected(container), []);
 		assert.deepEqual(get_tab_stops(container), [base.name]);
@@ -153,16 +183,25 @@ describe('ThemeInput', () => {
 		assert.strictEqual(theme_state.theme, base);
 	});
 
-	describe('with a value the owner makes in its markup', () => {
+	describe('with an owner of its own', () => {
 		const third: Theme = { name: 'third', variables: [] };
 		const themes = [base, other, third];
 
-		const mount_owner = (accepted: Array<Theme>): HTMLElement => {
-			mounted = mount_component(ThemeInputOwnerHarness as any, {
-				initial_theme: base,
-				initial_themes: themes,
-				accepts: (theme: Theme) => accepted.some((t) => t.name === theme.name)
-			});
+		/** An owner that starts with `base` and refuses every pick but `third`. */
+		const create_refusing_owner = (): { theme: Theme } => {
+			const state = new ThemeState({ theme: base });
+			return {
+				get theme() {
+					return state.theme;
+				},
+				set theme(theme) {
+					if (theme === third) state.theme = theme;
+				}
+			};
+		};
+
+		const mount_owner = (owner: { theme: Theme }): HTMLElement => {
+			mounted = mount_component(ThemeInputOwnerHarness as any, { owner, initial_themes: themes });
 			flushSync();
 			return mounted.container;
 		};
@@ -173,7 +212,7 @@ describe('ThemeInput', () => {
 		};
 
 		test('a refused theme leaves the owner’s selected', () => {
-			const container = mount_owner([third]);
+			const container = mount_owner(create_refusing_owner());
 			click_option(container, other.name);
 			assert.deepEqual(get_selected(container), [base.name]);
 			click_option(container, third.name);
@@ -183,7 +222,7 @@ describe('ThemeInput', () => {
 		});
 
 		test('a theme refused by key keeps the focus, the tab stop on the owner’s', () => {
-			const container = mount_owner([third]);
+			const container = mount_owner(create_refusing_owner());
 			container.querySelector<HTMLButtonElement>('[role="radio"]')!.focus();
 			press('ArrowDown');
 			assert.strictEqual(document.activeElement!.textContent.trim(), other.name);
@@ -193,18 +232,21 @@ describe('ThemeInput', () => {
 
 		test.each<[label: string, next: Array<Theme>]>([
 			['new objects', themes.map((t) => ({ ...t }))],
-			['a new object for the refused one', [base, { ...other }, third]],
-			['a new object for the owner’s', [{ ...base }, other, third]],
+			['a new object for the picked one', [base, { ...other }, third]],
+			['a new object for the first', [{ ...base }, other, third]],
 			['one more', [...themes, { ...third, name: 'fourth' }]]
-		])('after a refusal, `themes` with %s leaves the owner’s selected', (_label, next) => {
-			const container = mount_owner([]);
-			click_option(container, other.name);
-			set_themes(next);
-			assert.deepEqual(get_selected(container), [base.name]);
-		});
+		])(
+			'after a pick written to an object that tells no one, `themes` with %s selects no other',
+			(_label, next) => {
+				const container = mount_owner({ theme: base });
+				click_option(container, other.name);
+				set_themes(next);
+				assert.deepEqual(get_selected(container), [base.name]);
+			}
+		);
 
-		test('after a refusal, `themes` emptied and filled again leaves the owner’s selected', () => {
-			const container = mount_owner([]);
+		test('after such a pick, `themes` emptied and filled again selects no other', () => {
+			const container = mount_owner({ theme: base });
 			click_option(container, other.name);
 			set_themes([]);
 			set_themes(themes);

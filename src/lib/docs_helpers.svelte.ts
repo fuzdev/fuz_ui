@@ -71,7 +71,6 @@ export interface DocsLinkInfo {
 	readonly text: string;
 	/** Without the `#`. */
 	readonly fragment: string;
-	readonly tag: DocsLinkTag | undefined;
 	/** `1` for tomes and the page's top sections, and one more for each level of nesting. */
 	readonly depth: number;
 	/** Sorts the link among its siblings. */
@@ -142,8 +141,7 @@ export class DocsLinks {
 	 * Adds a link, in place of any with its `id`, whose order it takes. A fragment added again
 	 * on the same page keeps its first order.
 	 *
-	 * @param link - its `text`, `fragment`, and `tag` can be getters over state, which the link
-	 * then follows
+	 * @param link - its `text` and `fragment` can be getters over state, which the link then follows
 	 * @param pathname - the page's
 	 * @returns a function that removes the link
 	 */
@@ -167,9 +165,6 @@ export class DocsLinks {
 			},
 			get fragment() {
 				return link.fragment;
-			},
-			get tag() {
-				return link.tag;
 			}
 		};
 		this.links.set(id, info);

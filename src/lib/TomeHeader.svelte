@@ -41,7 +41,6 @@ The title of the tome in `tome_context`: an `h1` on the tome's own page, and els
 				get fragment() {
 					return fragment;
 				},
-				tag: undefined,
 				depth: 1,
 				parent_id: undefined
 			},

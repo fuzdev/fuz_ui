@@ -8,7 +8,8 @@
 	import {
 		COLOR_SCHEME_SCRIPT_HASH,
 		csp_directive_specs,
-		csp_directive_value_defaults
+		csp_directive_value_defaults,
+		SVELTE_LOAD_HANDLER_HASH
 	} from '#lib/csp.ts';
 	import TomeSectionHeader from '#lib/TomeSectionHeader.svelte';
 	import TomeSection from '#lib/TomeSection.svelte';
@@ -17,13 +18,15 @@
 	const TOME_SLUG = 'csp';
 	const tome = tome_get_by_slug(TOME_SLUG);
 
-	// the hash is long, so the table shows the name of the constant that holds it
+	// the hashes are long, so the table shows the name of the constant that holds each
+	const hash_names = new Map<string, string>([
+		[COLOR_SCHEME_SCRIPT_HASH, 'COLOR_SCHEME_SCRIPT_HASH'],
+		[SVELTE_LOAD_HANDLER_HASH, 'SVELTE_LOAD_HANDLER_HASH']
+	]);
 	const to_default_text = (value: ReadonlyArray<string> | boolean): string =>
 		typeof value === 'boolean'
 			? String(value)
-			: value
-					.map((v) => (v === COLOR_SCHEME_SCRIPT_HASH ? 'COLOR_SCHEME_SCRIPT_HASH' : v))
-					.join(', ');
+			: value.map((v) => hash_names.get(v) ?? v).join(', ');
 
 	const defaults = Object.entries(csp_directive_value_defaults).map(([name, value]) => ({
 		name,
@@ -176,13 +179,12 @@ create_csp_directives({
 		/>
 		<p>
 			A directive whose value is <code>['none']</code> can't be extended: <code>extend</code>
-			throws. In the library defaults these are <code>default-src</code>,
-			<code>script-src-attr</code>, <code>child-src</code>, <code>object-src</code>, and
-			<code>base-uri</code>. Put the sources in <code>overrides</code> instead, so allowing anything
-			on one of these is visible at the call site. An <code>overrides</code> entry for the same
-			directive doesn't prevent the throw, because <code>extend</code> runs first. A directive set
-			in your own <code>replace_defaults</code> can be extended, but that option replaces every
-			library default.
+			throws. In the library defaults these are <code>default-src</code>, <code>child-src</code>,
+			<code>object-src</code>, and <code>base-uri</code>. Put the sources in <code>overrides</code>
+			instead, so allowing anything on one of these is visible at the call site. An
+			<code>overrides</code> entry for the same directive doesn't prevent the throw, because
+			<code>extend</code> runs first. A directive set in your own <code>replace_defaults</code> can
+			be extended, but that option replaces every library default.
 		</p>
 	</TomeSection>
 
@@ -255,7 +257,11 @@ create_csp_directives({replace_defaults: {}, overrides: {/* ... */}});`}
 			<code>replace_defaults</code> replaces it. Scripts load from the same origin only, with WASM
 			compilation allowed and <code>eval</code> not. Inline styles are allowed.
 			<DeclarationLink name="COLOR_SCHEME_SCRIPT_HASH" /> admits the inline script that sets the
-			color scheme before first paint.
+			color scheme before first paint. <DeclarationLink name="SVELTE_LOAD_HANDLER_HASH" /> admits
+			the one event handler that Svelte's server render adds to an <code>{'<img>'}</code> with
+			spread attributes, a <code>use:</code> action, or an <code>onload</code> or
+			<code>onerror</code>, and <code>'unsafe-hashes'</code> beside it admits no other. To block
+			that one too, set <code>'script-src-attr': ['none']</code> in <code>overrides</code>.
 		</p>
 		<table>
 			<thead>
@@ -328,8 +334,10 @@ create_csp_directives({replace_defaults: {}, overrides: {/* ... */}});`}
 				that governs inline scripts: <code>script-src-elem</code>, or <code>script-src</code> or
 				<code>default-src</code> when it's absent. A browser ignores <code>'unsafe-inline'</code>
 				there, and SvelteKit's own inline script would be blocked. The defaults hold a hash, so to
-				allow every inline script, replace the directive with <code>overrides</code>.
-				<code>'strict-dynamic'</code> beside them is allowed.
+				allow every inline script, replace the directive with <code>overrides</code>. With
+				<code>'strict-dynamic'</code> there too, it's allowed. In <code>script-src-attr</code>,
+				which governs event handlers, <code>'unsafe-inline'</code> beside a hash or nonce always
+				throws.
 			</li>
 			<li>
 				A source that isn't a string throws. One can get in through <code>as any</code>, and would

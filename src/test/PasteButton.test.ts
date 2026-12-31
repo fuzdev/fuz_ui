@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
 
 /**
- * Tests for what `PasteFromClipboard` hands to `onclipboardtext` and `onerror`.
+ * Tests for what `PasteButton` hands to `onclipboardtext` and `onerror`.
  *
  * @module
  */
 
 import { describe, test, assert, vi, beforeEach, afterEach } from 'vitest';
 
-import PasteFromClipboard from '#lib/PasteFromClipboard.svelte';
+import PasteButton from '#lib/PasteButton.svelte';
 import { mount_component, unmount_component } from './test_helpers.ts';
 
-describe('PasteFromClipboard', () => {
+describe('PasteButton', () => {
 	let mounted: ReturnType<typeof mount_component> | undefined;
 	let read_text: ReturnType<typeof vi.fn<() => Promise<string>>>;
 
@@ -34,7 +34,7 @@ describe('PasteFromClipboard', () => {
 		onclipboardtext: (text: string) => void,
 		onerror: (error: Error) => void
 	): Promise<void> => {
-		mounted = mount_component(PasteFromClipboard, {
+		mounted = mount_component(PasteButton, {
 			onclipboardtext,
 			onerror
 		});

@@ -29,6 +29,8 @@ Links to a tome's page, with the tome's title as its default text. In DEV it thr
 		docs_path?: string;
 		/** URL fragment to append, with or without the `#`. */
 		hash?: string;
+		/** Defaults to `chip`, which a `class` replaces, so `''` gives a plain link. */
+		class?: SvelteHTMLElements['a']['class'];
 	} = $props();
 
 	if (DEV) {

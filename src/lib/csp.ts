@@ -195,19 +195,22 @@ export const create_csp_directives = (options: CreateCspDirectivesOptions = {}):
 					`'none' must appear alone in CSP.`
 			);
 		}
-		// Browsers ignore `'unsafe-inline'` beside a hash or nonce. SvelteKit sees it and, without
+		// Browsers ignore `'unsafe-inline'` beside a hash or nonce, so in `script-src-attr` it would
+		// allow nothing. In the directive for inline scripts, SvelteKit sees it and, without
 		// `'strict-dynamic'`, doesn't add the hash or nonce of its own start script, so the page
 		// wouldn't hydrate.
 		if (
-			key === inline_script_directive &&
+			(key === 'script-src-attr' ||
+				(key === inline_script_directive &&
+					!(value as Array<string>).includes('strict-dynamic'))) &&
 			(value as Array<string>).includes('unsafe-inline') &&
-			!(value as Array<string>).includes('strict-dynamic') &&
 			(value as Array<string>).some((v) => HASH_OR_NONCE_MATCHER.test(v))
 		) {
+			const governed = key === 'script-src-attr' ? 'event handler' : 'script';
 			throw new Error(
 				`Directive '${key}' has 'unsafe-inline' alongside a hash or nonce (${value.join(', ')}). ` +
 					`Browsers ignore 'unsafe-inline' beside a hash or nonce, so remove it. ` +
-					`To allow every inline script instead, use \`overrides: { '${key}': [...] }\` ` +
+					`To allow every inline ${governed} instead, use \`overrides: { '${key}': [...] }\` ` +
 					`with 'unsafe-inline' and no hash or nonce.`
 			);
 		}
@@ -289,6 +292,15 @@ export const COLOR_SCHEME_SCRIPT = `
 export const COLOR_SCHEME_SCRIPT_HASH = 'sha256-CkhymyixntvSTuePGizI3BFtnRFlWWg95YBmBOCFxfY=';
 
 /**
+ * The `sha256-` CSP source for `this.__e=event`, the `onload` and `onerror` that Svelte's server
+ * render puts on an element that loads, like an `<img>` or `<iframe>`, when it has spread attributes, a
+ * `use:` action, or an `onload` or `onerror` of its own. The handler keeps an event that fires before
+ * hydration, for Svelte to dispatch again. Browsers match it by the
+ * `'unsafe-hashes'` beside it in the `script-src-attr` default, which admits no other handler.
+ */
+export const SVELTE_LOAD_HANDLER_HASH = 'sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I=';
+
+/**
  * The library defaults: the directives set when `replace_defaults` is omitted.
  * WASM compilation is allowed (`'wasm-unsafe-eval'` on `script-src`) and `eval` is not.
  *
@@ -310,7 +322,7 @@ export const csp_directive_value_defaults: Partial<{
 	// A worker's WASM is checked against the `script-src` of the worker's own policy, never `worker-src`.
 	'script-src': ['self', 'wasm-unsafe-eval', COLOR_SCHEME_SCRIPT_HASH],
 	'script-src-elem': ['self', COLOR_SCHEME_SCRIPT_HASH], // Block script elements except for self and the color scheme loader (WASM compile is gated by script-src, not script-src-elem)
-	'script-src-attr': ['none'], // Block scripts in HTML attributes
+	'script-src-attr': ['unsafe-hashes', SVELTE_LOAD_HANDLER_HASH], // Block scripts in HTML attributes except for Svelte's own
 	'style-src': ['self', 'unsafe-inline'], // Main style directive (uses unsafe-inline but network connections are disallowed by other directives)
 	'style-src-elem': ['self', 'unsafe-inline'],
 	'style-src-attr': ['unsafe-inline'],

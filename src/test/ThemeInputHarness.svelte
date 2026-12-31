@@ -1,6 +1,6 @@
 <script lang="ts">
-	// Test harness: provides the theme state `ThemeInput` defaults to, and
-	// optionally its own `value`.
+	// Test harness: provides the theme state `ThemeInput` defaults to, when given one, and binds
+	// `value` to the field of an `owner`, when given one.
 	import type { Theme } from '@fuzdev/fuz_css/variable.ts';
 
 	import ThemeInput from '#lib/ThemeInput.svelte';
@@ -8,16 +8,23 @@
 
 	const {
 		theme_state,
+		owner,
 		...rest
 	}: {
-		theme_state: ThemeState;
-		value?: { theme: Theme };
+		theme_state?: ThemeState;
+		owner?: { theme: Theme };
+		value?: Theme;
 		enable_editing?: boolean;
 		onselect?: (theme: Theme) => void;
 		onedit?: (theme: Theme) => void;
 	} = $props();
 
-	theme_state_context.set(() => theme_state);
+	// svelte-ignore state_referenced_locally
+	if (theme_state) theme_state_context.set(() => theme_state);
 </script>
 
-<ThemeInput {...rest} />
+{#if owner}
+	<ThemeInput {...rest} bind:value={() => owner.theme, (v) => (owner.theme = v)} />
+{:else}
+	<ThemeInput {...rest} />
+{/if}

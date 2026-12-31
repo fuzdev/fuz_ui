@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 /**
- * Tests for how `CopyToClipboard` shows and announces what its last copy came to, and what it
+ * Tests for how `CopyButton` shows and announces what its last copy came to, and what it
  * hands to `oncopy`.
  *
  * @module
@@ -10,12 +10,12 @@
 import { describe, test, assert, vi, beforeEach, afterEach } from 'vitest';
 import { flushSync } from 'svelte';
 
-import CopyToClipboard from '#lib/CopyToClipboard.svelte';
-import CopyToClipboardHarness from './CopyToClipboardHarness.svelte';
+import CopyButton from '#lib/CopyButton.svelte';
+import CopyButtonHarness from './CopyButtonHarness.svelte';
 import { read_announced } from './announce_test_helpers.ts';
 import { mount_component, unmount_component } from './test_helpers.ts';
 
-describe('CopyToClipboard', () => {
+describe('CopyButton', () => {
 	let mounted: ReturnType<typeof mount_component> | undefined;
 	let write_text: ReturnType<typeof vi.fn<(text: string) => Promise<void>>>;
 
@@ -39,7 +39,7 @@ describe('CopyToClipboard', () => {
 	});
 
 	const copy = async (oncopy: () => void): Promise<HTMLButtonElement> => {
-		mounted = mount_component(CopyToClipboard, {
+		mounted = mount_component(CopyButton, {
 			text: 'hi',
 			copied_display_duration: 500,
 			oncopy
@@ -81,7 +81,7 @@ describe('CopyToClipboard', () => {
 		let resolve_write!: () => void;
 		write_text.mockReturnValue(new Promise((resolve) => (resolve_write = resolve)));
 		const oncopy = vi.fn<(text: string, e: MouseEvent) => void>();
-		mounted = mount_component(CopyToClipboardHarness, { initial_text: 'first', oncopy });
+		mounted = mount_component(CopyButtonHarness, { initial_text: 'first', oncopy });
 		flushSync();
 		const button = mounted.container.querySelector('button');
 		assert.ok(button);

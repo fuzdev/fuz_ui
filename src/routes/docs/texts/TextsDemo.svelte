@@ -2,7 +2,7 @@
 	import { create_texts, TEXT_CONTEXT_EN, type TextContext } from '@fuzdev/fuz_util/texts.ts';
 
 	import { FUZ_UI_TEXT_SET, fuz_ui_texts_context } from '#lib/fuz_ui_texts.ts';
-	import CopyToClipboard from '#lib/CopyToClipboard.svelte';
+	import CopyButton from '#lib/CopyButton.svelte';
 	import ColorSchemeInput from '#lib/ColorSchemeInput.svelte';
 	import HueInput from '#lib/HueInput.svelte';
 
@@ -22,7 +22,7 @@
 		pseudo-locale
 	</label>
 	<div class="row gap_md">
-		<CopyToClipboard text="copied from the texts demo" />
+		<CopyButton text="copied from the texts demo" />
 		<ColorSchemeInput />
 	</div>
 	<HueInput bind:value={hue} />

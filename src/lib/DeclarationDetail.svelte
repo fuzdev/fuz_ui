@@ -469,12 +469,10 @@ as an `id`, except for an overload's parameters and names that
 		{/if}
 		{#if declaration.alias_of}
 			<span class="chip">
-				{declaration.alias_of.module
-					? texts.api_alias_of_module({
-							name: declaration.alias_of.name,
-							module: declaration.alias_of.module
-						})
-					: texts.api_alias_of({ name: declaration.alias_of.name })}
+				{texts.api_alias_of_module({
+					name: declaration.alias_of.name,
+					module: declaration.alias_of.module
+				})}
 			</span>
 		{/if}
 	</p>

@@ -4,7 +4,7 @@
 	import { render_theme_style } from '@fuzdev/fuz_css/theme.ts';
 	import type { StyleVariable, Theme } from '@fuzdev/fuz_css/variable.ts';
 
-	import CopyToClipboard from '#lib/CopyToClipboard.svelte';
+	import CopyButton from '#lib/CopyButton.svelte';
 	import Dialog from '#lib/Dialog.svelte';
 	import DialogContent from '#lib/DialogContent.svelte';
 	import StyleVariableDetail from './StyleVariableDetail.svelte';
@@ -100,7 +100,7 @@
 		<div class="rendered">
 			{#if code}
 				<div class="copy">
-					<CopyToClipboard text={code} />
+					<CopyButton text={code} />
 				</div>
 				<Code lang="css" content={code} />
 			{/if}

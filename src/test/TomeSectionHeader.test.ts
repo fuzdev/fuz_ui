@@ -61,19 +61,23 @@ describe('TomeSectionHeader', () => {
 		assert.deepEqual(get_texts(mount_headers().docs_links), expected);
 	});
 
-	test('its page link nests as its section does', () => {
+	test('its heading and its page link nest as its section does', () => {
 		const docs_links = new DocsLinks();
 		mounted = mount_component(DocsPageLinksHarness as any, { docs_links });
 		flushSync();
 		const links = docs_links.docs_links;
 		assert.deepEqual(
-			links.map((l) => [l.text, l.tag, l.depth, l.parent_id]),
+			links.map((l) => [l.text, l.depth, l.parent_id]),
 			[
-				['a', undefined, 1, undefined],
-				['First', 'h2', 1, undefined],
-				['Nested', 'h3', 2, links[1]!.id],
-				['Second', 'h2', 1, undefined]
+				['a', 1, undefined],
+				['First', 1, undefined],
+				['Nested', 2, links[1]!.id],
+				['Second', 1, undefined]
 			]
+		);
+		assert.deepEqual(
+			Array.from(mounted.container.querySelectorAll('.tome-section-header'), (h) => h.localName),
+			['h2', 'h3', 'h2']
 		);
 	});
 

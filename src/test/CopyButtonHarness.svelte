@@ -1,6 +1,6 @@
 <script lang="ts">
-	// Test harness: an owner that changes `CopyToClipboard`'s `text`, with a typed `oncopy`.
-	import CopyToClipboard from '#lib/CopyToClipboard.svelte';
+	// Test harness: an owner that changes `CopyButton`'s `text`, with a typed `oncopy`.
+	import CopyButton from '#lib/CopyButton.svelte';
 
 	const {
 		initial_text,
@@ -18,4 +18,4 @@
 	};
 </script>
 
-<CopyToClipboard {text} {oncopy} />
+<CopyButton {text} {oncopy} />

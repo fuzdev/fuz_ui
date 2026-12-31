@@ -4,7 +4,7 @@
 	// a `contextmenu`, for `fuz_ui_texts` tests.
 	import ContextmenuRoot from '#lib/ContextmenuRoot.svelte';
 	import type { ContextmenuState } from '#lib/contextmenu_state.svelte.ts';
-	import CopyToClipboard from '#lib/CopyToClipboard.svelte';
+	import CopyButton from '#lib/CopyButton.svelte';
 	import Hashlink from '#lib/Hashlink.svelte';
 	import HueInput from '#lib/HueInput.svelte';
 	import RadioGroup from '#lib/RadioGroup.svelte';
@@ -30,7 +30,7 @@
 >
 	switch
 </button>
-<CopyToClipboard text="copied" />
+<CopyButton text="copied" />
 <Hashlink fragment="section" />
 <HueInput />
 <!-- option labels translated too, as an app's would be -->

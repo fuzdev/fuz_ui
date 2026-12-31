@@ -1,6 +1,10 @@
 import { test, assert, describe } from 'vitest';
 
-import { create_csp_directives, COLOR_SCHEME_SCRIPT_HASH } from '#lib/csp.ts';
+import {
+	create_csp_directives,
+	COLOR_SCHEME_SCRIPT_HASH,
+	SVELTE_LOAD_HANDLER_HASH
+} from '#lib/csp.ts';
 import { src, srcs } from './csp_test_helpers.ts';
 
 const A = src('a.fuz.dev');
@@ -18,7 +22,7 @@ describe('default output snapshot', () => {
 			'default-src': ['none'],
 			'script-src': ['self', 'wasm-unsafe-eval', COLOR_SCHEME_SCRIPT_HASH],
 			'script-src-elem': ['self', COLOR_SCHEME_SCRIPT_HASH],
-			'script-src-attr': ['none'],
+			'script-src-attr': ['unsafe-hashes', SVELTE_LOAD_HANDLER_HASH],
 			'style-src': ['self', 'unsafe-inline'],
 			'style-src-elem': ['self', 'unsafe-inline'],
 			'style-src-attr': ['unsafe-inline'],

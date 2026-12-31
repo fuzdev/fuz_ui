@@ -72,9 +72,6 @@ links, except on the docs root. It throws outside a `TomeSection`.
 					get fragment() {
 						return fragment;
 					},
-					get tag() {
-						return final_tag;
-					},
 					depth,
 					parent_id: parent_section_id
 				},

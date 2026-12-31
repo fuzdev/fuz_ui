@@ -20,7 +20,7 @@ const render_links = (fragments: Array<[fragment: string, depth: number]>, hash 
 	const docs_links = new DocsLinks();
 	for (const [fragment, depth] of fragments) {
 		docs_links.add(
-			{ id: fragment, fragment, text: fragment, tag: undefined, depth, parent_id: undefined },
+			{ id: fragment, fragment, text: fragment, depth, parent_id: undefined },
 			'/docs/a'
 		);
 	}

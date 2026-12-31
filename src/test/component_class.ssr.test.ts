@@ -15,7 +15,7 @@ import AppShell from '#lib/AppShell.svelte';
 import Breadcrumb from '#lib/Breadcrumb.svelte';
 import Card from '#lib/Card.svelte';
 import ColumnLayout from '#lib/ColumnLayout.svelte';
-import CopyToClipboard from '#lib/CopyToClipboard.svelte';
+import CopyButton from '#lib/CopyButton.svelte';
 import DeclarationLink from '#lib/DeclarationLink.svelte';
 import Dialog from '#lib/Dialog.svelte';
 import DocsContent from '#lib/DocsContent.svelte';
@@ -34,7 +34,7 @@ import LibrarySummary from '#lib/LibrarySummary.svelte';
 import MdnLink from '#lib/MdnLink.svelte';
 import MenuLink from '#lib/MenuLink.svelte';
 import ModuleLink from '#lib/ModuleLink.svelte';
-import PasteFromClipboard from '#lib/PasteFromClipboard.svelte';
+import PasteButton from '#lib/PasteButton.svelte';
 import PendingAnimation from '#lib/PendingAnimation.svelte';
 import PendingButton from '#lib/PendingButton.svelte';
 import RadioGroup from '#lib/RadioGroup.svelte';
@@ -87,7 +87,7 @@ const cases: Array<[name: string, Component: any, own: string, props: Record<str
 	['HueInput', HueInput, 'hue-input', {}],
 	['LibrarySummary', LibrarySummary, 'library-summary', { library }],
 	['MdnLink', MdnLink, 'mdn-link white-space:nowrap', { path: 'Web/API' }],
-	['PasteFromClipboard', PasteFromClipboard, 'paste-from-clipboard', { onclipboardtext: () => {} }],
+	['PasteButton', PasteButton, 'paste-button', { onclipboardtext: () => {} }],
 	[
 		'RadioGroup',
 		RadioGroup,
@@ -122,12 +122,7 @@ const flag_cases: Array<
 		{ sidebar: children, children, sidebar_state: new SidebarState({ enabled: () => false }) }
 	],
 	['Card', Card, 'link selected', { children }],
-	[
-		'CopyToClipboard',
-		CopyToClipboard,
-		'copied failed icon_button palette_c',
-		{ text: 'a', children }
-	],
+	['CopyButton', CopyButton, 'copied failed icon_button palette_c', { text: 'a', children }],
 	['Dialog', Dialog, 'align-top', { children }],
 	['DocsList', DocsList, 'margin', { children, margin: false }],
 	['MenuLink', MenuLink, 'selected', { href: '/other' }],

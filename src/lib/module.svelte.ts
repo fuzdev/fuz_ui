@@ -50,10 +50,6 @@ export class Module {
 		return this.module_json.path;
 	}
 
-	get path_import(): string {
-		return './' + this.path;
-	}
-
 	/**
 	 * Prose of the `@module` comment, tag lines removed. Absent for a tag-only
 	 * comment, whose tags still populate the doc fields below.
@@ -115,9 +111,8 @@ export class Module {
 		return homepage_url ? `${homepage_url.replace(/\/$/, '')}/docs/api/${this.path}` : undefined;
 	}
 
-	get url_github(): string | undefined {
-		const { repo_url } = this.library;
-		return repo_url ? url_github_file(repo_url, `src/lib/${this.path}`) : undefined;
+	get url_github(): string {
+		return url_github_file(this.library.repo_url, `src/lib/${this.path}`);
 	}
 
 	get has_declarations(): boolean {

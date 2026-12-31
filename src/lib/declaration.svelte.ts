@@ -82,7 +82,7 @@ export class Declaration {
 
 	/** The line of source on GitHub, `undefined` when the analysis has no line. */
 	get url_github(): string | undefined {
-		return this.library.repo_url && this.declaration_json.sourceLine
+		return this.declaration_json.sourceLine
 			? url_github_file(
 					this.library.repo_url,
 					`src/lib/${this.module_path}`,

@@ -5,17 +5,13 @@
 	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
-	import { theme_state_context } from './theme_state.svelte.ts';
+	import { create_theme_input_value, VALUE_FROM_THEME_STATE } from './theme_input_helpers.ts';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 	import { radio_handle_keydown } from './radio_helpers.ts';
 	import { tooltip } from './tooltip_state.svelte.ts';
 
-	const get_theme_state = theme_state_context.get(
-		'`ThemeInput` requires `theme_state_context`, which `ThemeRoot` sets'
-	);
-
-	const {
-		value = get_theme_state(),
+	let {
+		value = $bindable(VALUE_FROM_THEME_STATE),
 		themes = default_themes,
 		enable_editing = false,
 		onselect,
@@ -24,10 +20,12 @@
 		...rest
 	}: OmitStrict<SvelteHTMLElements['div'], 'children' | 'onselect' | 'role' | 'aria-label'> & {
 		/**
-		 * The object whose `theme` is read and set. Defaults to the `ThemeState` in
-		 * `theme_state_context`, which has to be set even when this is given (`ThemeRoot` sets it).
+		 * The selected theme, matched by name; bindable. Without it, the input edits the `ThemeState` in
+		 * `theme_state_context`, which `ThemeRoot` sets. Binding an `undefined` value throws in the browser, but an
+		 * unbound one, or one that's `undefined` later, counts as absent, so a pick changes the
+		 * site's theme. An owner that may refuse a pick binds a getter and a setter.
 		 */
-		value?: { theme: Theme };
+		value?: Theme;
 		/**
 		 * The themes on offer, each with a name of its own. The default is fuz_css's
 		 * `default_themes`. An app that gives `ThemeRoot` its own `themes` passes them here too.
@@ -35,7 +33,10 @@
 		themes?: ReadonlyArray<Theme>;
 		/** Whether each theme gets a button that calls `onedit`. */
 		enable_editing?: boolean;
-		/** Called after a pick by click or key, a click on the selected theme included. */
+		/**
+		 * Called after a pick by click or key, even one the owner refuses, and for a click on the
+		 * selected theme.
+		 */
 		onselect?: (theme: Theme) => void;
 		onedit?: (theme: Theme) => void;
 		/** The group's accessible name in place of the texts' `theme`. */
@@ -45,9 +46,15 @@
 	const get_texts = fuz_ui_texts_context.get();
 	const texts = $derived(get_texts());
 
-	// read once for all the rows: a click writes to `value`, and when it's an object the owner makes
-	// in its markup, nothing tells the rows, so one that read it later would disagree with the rest
-	const selected_name = $derived(value.theme.name);
+	const picked = create_theme_input_value(
+		'ThemeInput',
+		'theme',
+		() => value,
+		(v) => (value = v)
+	);
+	// read once for all the rows: a pick may write to an object that isn't reactive, and nothing
+	// tells the rows, so one that read it later would disagree with the rest
+	const selected_name = $derived(picked.current.name);
 	const tab_stop_name = $derived(
 		themes.some((theme) => theme.name === selected_name) ? selected_name : themes[0]?.name
 	);
@@ -72,7 +79,7 @@
 				onkeydown={radio_handle_keydown}
 				onclick={(e) => {
 					swallow(e);
-					value.theme = theme;
+					picked.current = theme;
 					onselect?.(theme);
 				}}
 			>

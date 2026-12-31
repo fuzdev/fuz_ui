@@ -69,10 +69,9 @@
 		</p>
 		<p>
 			An <code>icon_button</code> is sized for a <code>Svg</code>, which fills it, where an
-			<code>Icon</code> would sit at text size in the middle. Name an icon-only button with its
-			<code>title</code>, the name and the browser's tooltip over the whole button, or with a
-			<TomeLink slug="Tooltip" />, which the keyboard's focus shows too, and hide the icon with
-			<code>aria-hidden</code>.
+			<code>Icon</code> would sit at text size in the middle. Name an icon-only button with a
+			<TomeLink slug="Tooltip" />, which shows on hover and on focus from the keyboard, and not with
+			a <code>title</code>, which only a mouse can show.
 		</p>
 		<Code content={`<button type="button"><Icon data={icon_copy} /> copy</button>`} />
 		<p>

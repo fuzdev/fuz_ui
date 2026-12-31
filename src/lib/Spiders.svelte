@@ -57,7 +57,6 @@ A row of spiders, one per color, in a random order and each turned at random.
 
 <style>
 	.spiders {
-		--width: calc(100% / var(--spider_count));
 		pointer-events: none;
 		position: relative;
 		z-index: 1;

@@ -4,6 +4,7 @@
 import { describe, test, assert, vi, afterEach } from 'vitest';
 import { createRawSnippet, flushSync } from 'svelte';
 
+import { tooltip, type TooltipProps } from '#lib/tooltip_state.svelte.ts';
 import SwapButtonHarness from './SwapButtonHarness.svelte';
 import { mount_component, unmount_component, create_mouse_event } from './test_helpers.ts';
 
@@ -17,10 +18,12 @@ afterEach(async () => {
 });
 
 const mount_harness = (
-	button_props: Record<string, any>
+	button_props: Record<string, any>,
+	get_attrs?: (swapped: boolean) => TooltipProps
 ): { button: HTMLButtonElement; set_swapped: (value: boolean) => void } => {
 	mounted = mount_component(SwapButtonHarness as any, {
-		button_props: { children: 'reset', swapped_children: 'restore', ...button_props }
+		button_props: { children: 'reset', swapped_children: 'restore', ...button_props },
+		get_attrs
 	});
 	flushSync();
 	const button = mounted.container.querySelector('button');
@@ -151,5 +154,21 @@ describe('SwapButton', () => {
 		set_swapped(true);
 		assert.equal(mounted!.container.querySelector('button'), button);
 		assert.equal(document.activeElement, button);
+	});
+
+	test('a tooltip names the form that shows, and the one before it closes', () => {
+		const { button, set_swapped } = mount_harness({}, (swapped) =>
+			tooltip(swapped ? 'restore' : 'clear', { label: true })
+		);
+		const get_open = (): Array<string> =>
+			Array.from(document.querySelectorAll('[role="tooltip"]'), (t) => t.textContent.trim());
+		assert.equal(button.ariaLabel, 'clear');
+		button.focus();
+		flushSync();
+		assert.deepEqual(get_open(), ['clear']);
+		set_swapped(true);
+		assert.equal(button.ariaLabel, 'restore');
+		assert.equal(document.activeElement, button);
+		assert.notInclude(get_open(), 'clear');
 	});
 });

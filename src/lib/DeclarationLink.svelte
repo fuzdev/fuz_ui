@@ -47,6 +47,8 @@ When that library has no declaration of that name, it renders its content with n
 		 * Without a `homepage_url`, the link is to this site anyway.
 		 */
 		full?: boolean;
+		/** Defaults to `chip`, which a `class` replaces, so `''` gives a plain link. */
+		class?: SvelteHTMLElements['a']['class'];
 	} = $props();
 
 	const get_library = library_context.get(

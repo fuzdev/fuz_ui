@@ -8,7 +8,9 @@
 	import SwapButton from '#lib/SwapButton.svelte';
 	import Svg from '#lib/Svg.svelte';
 	import { icon_clear, icon_restore } from '#lib/icons.ts';
+	import TomeLink from '#lib/TomeLink.svelte';
 	import { tome_get_by_slug } from '#lib/tome.ts';
+	import { tooltip } from '#lib/tooltip_state.svelte.ts';
 
 	const TOME_SLUG = 'SwapButton';
 	const tome = tome_get_by_slug(TOME_SLUG);
@@ -34,6 +36,7 @@
 
 	let text = $state('some text');
 	let text_cleared = $state('');
+	const text_is_restorable = $derived(!text && !!text_cleared);
 
 	const clear = (): void => {
 		text_cleared = text;
@@ -76,7 +79,7 @@
 		<TomeSectionHeader text="Two actions" />
 		<p>
 			<code>swapped_attrs</code> is spread over the other props while <code>swapped</code>, so it
-			swaps the handler, a <code>title</code>, or anything else; <code>class</code> adds instead.
+			swaps the handler, <code>disabled</code>, or anything else; <code>class</code> adds instead.
 		</p>
 		<Code
 			content={`<SwapButton
@@ -106,38 +109,36 @@
 	<TomeSection>
 		<TomeSectionHeader text="Icons" />
 		<p>
-			The shown form names the button, so name each after what a click does. For icons, give each
-			form a <code>title</code> and hide the <DeclarationLink name="Svg" /> with
-			<code>aria-hidden</code>: the title is the button's name and its tooltip, over the whole
-			button. For a fixed label that's on or off, use a plain button with <code>aria-pressed</code>
-			instead.
+			The shown form names the button, so name each after what a click does. For icons, name the
+			shown one with a <TomeLink slug="Tooltip">tooltip</TomeLink>. For a fixed label that's on or
+			off, use a plain button with <code>aria-pressed</code> instead.
 		</p>
 		<Code
 			content={`<SwapButton
-	swapped={!text && !!text_cleared}
+	{swapped}
 	onclick={clear}
-	title="clear"
-	swapped_attrs={{onclick: restore_text, title: 'restore'}}
+	swapped_attrs={{onclick: restore_text}}
+	{...tooltip(swapped ? 'restore' : 'clear', {label: true})}
 	class="icon_button plain"
 >
-	<Svg data={icon_clear} aria-hidden="true" />
+	<Svg data={icon_clear} />
 	{#snippet swapped_children()}
-		<Svg data={icon_restore} aria-hidden="true" />
+		<Svg data={icon_restore} />
 	{/snippet}
 </SwapButton>`}
 		/>
 		<p class="row gap_xs">
 			<input bind:value={text} aria-label="some text" />
 			<SwapButton
-				swapped={!text && !!text_cleared}
+				swapped={text_is_restorable}
 				onclick={clear}
-				title="clear"
-				swapped_attrs={{ onclick: restore_text, title: 'restore' }}
+				swapped_attrs={{ onclick: restore_text }}
+				{...tooltip(text_is_restorable ? 'restore' : 'clear', { label: true })}
 				class="icon_button plain"
 			>
-				<Svg data={icon_clear} aria-hidden="true" />
+				<Svg data={icon_clear} />
 				{#snippet swapped_children()}
-					<Svg data={icon_restore} aria-hidden="true" />
+					<Svg data={icon_restore} />
 				{/snippet}
 			</SwapButton>
 		</p>

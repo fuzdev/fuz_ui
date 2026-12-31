@@ -53,8 +53,7 @@
 	<div class="title text-align:center pb_xs3">Theme</div>
 	<ThemeInput
 		themes={lazy_themes}
-		value={{ theme: pending ?? theme_state.theme }}
-		onselect={(theme) => void select_theme(theme)}
+		bind:value={() => pending ?? theme_state.theme, (theme) => void select_theme(theme)}
 		enable_editing={!!onedit}
 		onedit={async (theme) => onedit?.(await load_lazy_theme(theme))}
 	/>

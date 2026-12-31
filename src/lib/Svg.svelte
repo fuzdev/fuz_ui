@@ -3,6 +3,9 @@
 
 Renders an `SvgData` as an inline `<svg>`.
 
+With an accessible name it has the role `img`, so assistive tech treats it as one image. One whose
+data has `annotations` doesn't, since the role can hide their text.
+
 Untrusted `data` can't run a script or navigate. It's rendered with a fixed set of elements,
 none of which is a link or takes markup or a script, and never through `@html`: an annotation's
 lines are text, so markup in one shows as written. Svelte leaves event handler attributes like
@@ -84,6 +87,18 @@ the svg over the rest of the page. Sanitize the data if that matters.
 		...attrs
 	}: SvgAnnotation): SvelteHTMLElements['text'] => attrs;
 
+	const final_label = $derived(label ?? rest['aria-label'] ?? data.label);
+
+	// a hidden svg takes no role, and neither does one with annotations, whose text the role can hide
+	const role = $derived(
+		(final_label || rest['aria-labelledby']) &&
+			!data.annotations?.length &&
+			rest['aria-hidden'] !== true &&
+			rest['aria-hidden'] !== 'true'
+			? 'img'
+			: undefined
+	);
+
 	// merge `style` so the icon's own style and a per-instance `style` prop don't clobber each other
 	const style = $derived(
 		data.style && rest.style
@@ -94,8 +109,9 @@ the svg over the rest of the page. Sanitize the data if that matters.
 
 <svg
 	viewBox={view_box}
+	{role}
 	{...rest}
-	aria-label={label ?? rest['aria-label'] ?? data.label}
+	aria-label={final_label}
 	class={[{ inline }, rest.class]}
 	style:width={final_width}
 	style:height={final_height}

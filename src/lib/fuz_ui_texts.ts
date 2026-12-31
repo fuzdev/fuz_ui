@@ -25,13 +25,13 @@ import { create_context } from './context_helpers.ts';
  * around it (`api_from`).
  */
 export const FUZ_UI_TEXT_SET = define_texts({
-	/** `CopyToClipboard`'s tooltip, and its name without `children`. */
+	/** `CopyButton`'s tooltip, and its name without `children`. */
 	copy_to_clipboard: { en: 'copy to clipboard' },
-	/** `CopyToClipboard`'s and `ContextmenuCopyEntry`'s announcement to screen readers after a copy. */
+	/** `CopyButton`'s and `ContextmenuCopyEntry`'s announcement to screen readers after a copy. */
 	copied: { en: 'copied' },
-	/** `CopyToClipboard`'s announcement to screen readers after a copy that failed. */
+	/** `CopyButton`'s announcement to screen readers after a copy that failed. */
 	copy_failed: { en: 'copy failed' },
-	/** `PasteFromClipboard`'s tooltip. */
+	/** `PasteButton`'s tooltip. */
 	paste_from_clipboard: { en: 'paste from clipboard' },
 	/**
 	 * The accessible name of `DialogContent`'s close button, and the tooltip and name of
@@ -112,7 +112,7 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	theme: { en: 'theme' },
 	/** `ThemeInput`'s button that edits a theme, its tooltip and accessible name. */
 	edit_theme: { en: 'edit {theme}' },
-	/** `PasteFromClipboard`'s text with no `children`. */
+	/** `PasteButton`'s text with no `children`. */
 	paste: { en: 'paste' },
 	/** `Redirect`'s line with no `children`: `url` stands where the link to the target renders. */
 	redirect_to: { en: 'redirect to {url}' },
@@ -203,8 +203,6 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	api_accepts_children: { en: 'accepts children' },
 	/** A name that is both a value and a type. */
 	api_value_and_type: { en: 'value + type' },
-	/** An alias, given the name it aliases. */
-	api_alias_of: { en: 'alias of {name}' },
 	/** An alias, given the name it aliases and that name's module. */
 	api_alias_of_module: { en: 'alias of {name} in {module}' },
 	api_also_exported_from: { en: 'also exported from' },

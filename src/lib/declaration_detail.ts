@@ -46,7 +46,6 @@ export type SignatureToken =
 export type SignatureCallable = Partial<
 	Pick<
 		OverloadJsonInput,
-		| 'typeSignature'
 		| 'genericParams'
 		| 'parameters'
 		| 'returnType'

@@ -38,7 +38,7 @@ describe('docs and API texts', () => {
 		assert.include(body, '<p role="status">1 module · 2 declarations found</p>');
 		assert.include(body, '<p role="status">2 modules found</p>');
 		assert.include(body, 'href="#Modules"');
-		assert.include(body, 'class="paste-from-clipboard">paste</button>');
+		assert.include(body, 'class="paste-button">paste</button>');
 		assert.include(body, '<p>redirect to <a href="https://fuz.test/x">fuz.test/x</a></p>');
 		assert.match(body, /aria-controls="s\d+-aside">menu <span/);
 	});
@@ -55,7 +55,7 @@ describe('docs and API texts', () => {
 			'<p role="status">xx:api_module_count:1 · xx:docs_search_found_declarations:2</p>'
 		);
 		assert.include(body, '<p role="status">xx:docs_search_found_modules:2</p>');
-		assert.include(body, 'class="paste-from-clipboard">xx:paste</button>');
+		assert.include(body, 'class="paste-button">xx:paste</button>');
 		assert.include(body, '<p>xx:redirect_to:<a href="https://fuz.test/x">fuz.test/x</a></p>');
 		assert.match(body, /aria-controls="s\d+-aside">xx:column_layout_toggle <span/);
 		assert.include(body, 'href="#Modules"');

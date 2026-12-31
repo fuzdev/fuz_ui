@@ -6,8 +6,6 @@
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 	import { tooltip } from './tooltip_state.svelte.ts';
 
-	// TODO @many should this have the Button suffix?
-
 	const {
 		onclipboardtext,
 		onerror,
@@ -32,14 +30,14 @@
 	const get_texts = fuz_ui_texts_context.get();
 	const texts = $derived(get_texts());
 
-	// TODO add docs entry, see also CopyToClipboard.svelte
+	// TODO add docs entry, see also CopyButton.svelte
 </script>
 
 <button
 	type="button"
 	{...tooltip(title ?? texts.paste_from_clipboard())}
 	{...rest}
-	class={['paste-from-clipboard', rest.class]}
+	class={['paste-button', rest.class]}
 	onclick={async (e) => {
 		onclick?.(e); // before the await, so it stays in the user gesture context
 		let text: string;

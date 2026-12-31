@@ -6,6 +6,7 @@
 	import Svg from './Svg.svelte';
 	import { logo_github } from './logos.ts';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
+	import { tooltip } from './tooltip_state.svelte.ts';
 
 	const {
 		repo_url,
@@ -36,7 +37,7 @@
 		{@render logo_header?.()}
 		{#if repo_url}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-			<a href={repo_url} rel="me" title={texts.docs_source_code()}>{@render logo_mark()}</a>
+			<a href={repo_url} rel="me" {...tooltip(texts.docs_source_code())}>{@render logo_mark()}</a>
 		{:else}
 			{@render logo_mark()}
 		{/if}

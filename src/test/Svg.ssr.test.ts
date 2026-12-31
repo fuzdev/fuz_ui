@@ -98,3 +98,37 @@ describe('Svg annotations', () => {
 		assert.include(body, '&lt;b>a&lt;/b>');
 	});
 });
+
+describe('Svg role', () => {
+	const role_of = (data: SvgData, props?: Record<string, unknown>): string | undefined =>
+		attr_of(tags_of(render_body(data, props), 'svg')[0]!, 'role');
+
+	const named: SvgData = { label: 'a spider', paths: [{ d: 'M0 0' }] };
+	const annotated: SvgData = { ...named, annotations: [{ x: 0, y: 0, lines: ['legs'] }] };
+
+	test.each<[label: string, data: SvgData, props: Record<string, unknown>]>([
+		["the data's label", named, {}],
+		['a `label`', { paths: [] }, { label: 'a spider' }],
+		['an `aria-label`', { paths: [] }, { 'aria-label': 'a spider' }],
+		['an `aria-labelledby`', { paths: [] }, { 'aria-labelledby': 'title' }],
+		['an `aria-hidden` of false', named, { 'aria-hidden': 'false' }],
+		['an empty list of annotations', { ...named, annotations: [] }, {}]
+	])('is `img` with %s', (_label, data, props) => {
+		assert.strictEqual(role_of(data, props), 'img');
+	});
+
+	test.each<[label: string, data: SvgData, props: Record<string, unknown>]>([
+		['no name', { paths: [] }, {}],
+		['an empty name', named, { label: '' }],
+		['`aria-hidden` as a string', named, { 'aria-hidden': 'true' }],
+		['`aria-hidden` as a boolean', named, { 'aria-hidden': true }],
+		['annotations, whose text it would hide', annotated, {}]
+	])('is absent with %s', (_label, data, props) => {
+		assert.isUndefined(role_of(data, props));
+	});
+
+	test('a passed `role` wins', () => {
+		assert.strictEqual(role_of(named, { role: 'presentation' }), 'presentation');
+		assert.strictEqual(role_of(annotated, { role: 'img' }), 'img');
+	});
+});
