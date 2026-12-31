@@ -49,8 +49,8 @@ export class DeclarationSearchState {
 
 	/**
 	 * The declarations whose name, kind, or module path contains each term of `query`, or
-	 * every one when it's blank, sorted by name. Matches substrings only, unlike
-	 * `Library.search_declarations`.
+	 * every one when it's blank, sorted by name. Never matches letters that are apart, which
+	 * `Library.search_declarations` falls back to.
 	 */
 	readonly filtered: Array<Declaration> = $derived.by(() => {
 		const trimmed_query = this.query.trim();

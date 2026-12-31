@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, test, assert, afterEach } from 'vitest';
+import { describe, test, assert, afterEach, vi } from 'vitest';
 import { flushSync } from 'svelte';
 import type { DeclarationJsonInput } from 'svelte-docinfo/types.js';
 
@@ -11,6 +11,9 @@ import DeclarationDetailHarness from './DeclarationDetailHarness.svelte';
 import { mount_component, unmount_component } from './test_helpers.ts';
 import { fake_library } from './library_test_helpers.ts';
 import { create_css_vocabulary, type CssVocabulary } from '#lib/css_vocabulary.ts';
+
+const mock_page = vi.hoisted(() => ({ url: new URL('https://fuz.test/docs/api/A.svelte') }));
+vi.mock('$app/state', () => ({ page: mock_page }));
 
 let mounted: { instance: any; container: HTMLElement } | null = null;
 
@@ -63,6 +66,40 @@ const to_signatures = (section: HTMLElement): Array<string> =>
 	Array.from(
 		section.querySelectorAll(':scope > section > .field-header .declaration-signature')
 	).map((el) => el.textContent);
+
+describe('DeclarationDetail field', () => {
+	const json = {
+		name: 'f',
+		kind: 'function',
+		typeSignature: '(a: A, b: B): void',
+		parameters: [
+			{ name: 'a', type: 'A', description: 'the first' },
+			{ name: 'b', type: 'B', description: 'the second' }
+		],
+		returnType: 'void'
+	};
+	const to_targeted = (container: HTMLElement): Array<string | undefined> =>
+		Array.from(
+			container.querySelectorAll('.field-header.targeted [id]'),
+			(el) => el.id || undefined
+		);
+
+	afterEach(() => {
+		mock_page.url = new URL('https://fuz.test/docs/api/A.svelte');
+	});
+
+	test('is marked when the url has its fragment, as after a navigation', () => {
+		mock_page.url = new URL('https://fuz.test/docs/api/A.svelte#f.b');
+		const container = mount_detail(json);
+		assert.deepEqual(to_targeted(container), ['f.b']);
+	});
+
+	test('is not marked by the fragment of its declaration, or by none', () => {
+		assert.deepEqual(to_targeted(mount_detail(json)), []);
+		mock_page.url = new URL('https://fuz.test/docs/api/A.svelte#f');
+		assert.deepEqual(to_targeted(mount_detail(json)), []);
+	});
+});
 
 describe('DeclarationDetail signature', () => {
 	test('a function gets a composed signature with each type linked', () => {

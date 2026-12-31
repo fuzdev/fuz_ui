@@ -346,16 +346,9 @@ export const to_member_signature_tokens = (
 	if (member.kind === 'function') {
 		if (!flat && member.property && member.name !== MEMBER_NAME_CALL && !member.overloads?.length) {
 			push_text(tokens, ': ');
-			// a property written with a named function type reads by that name
-			// (`handler: Handler`), the function type it expands to its hover text
+			// a property written with a named function type reads by that name (`handler: Handler`)
 			if (member.typeInfo) {
-				const expanded: Array<SignatureToken> = [];
-				push_function_type(expanded, member);
-				push_type(
-					tokens,
-					expanded.map((token) => (token.kind === 'type' ? token.type : token.text)).join(''),
-					member.typeInfo
-				);
+				push_type(tokens, member.typeSignature ?? '', member.typeInfo);
 			} else {
 				push_function_type(tokens, member);
 			}

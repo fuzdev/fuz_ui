@@ -8,16 +8,18 @@
 	const {
 		run,
 		label,
-		icon
+		icon,
+		disabled
 	}: {
 		run: ContextmenuRun;
 		label: string;
 		icon?: SvgData | string | Snippet;
+		disabled?: boolean;
 	} = $props();
 
 	// TODO consider making this the implicit default entry, so consumers can simply declare `{run, label}`
 </script>
 
-<ContextmenuEntry {run} {icon}>
+<ContextmenuEntry {run} {icon} {disabled}>
 	{label}
 </ContextmenuEntry>

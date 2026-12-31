@@ -3,7 +3,7 @@
 
 Test harness: renders the `texts` as `TomeSectionHeader`s in one `TomeSection`, adding their
 page links to `docs_links`. `set_texts` changes them. A changed text replaces its header, or
-with `keep_headers` renames it.
+with `keep_headers` renames it. Each of `inner_texts` heads a section of its own inside that one.
 -->
 <script lang="ts">
 	import { docs_links_context, type DocsLinks } from '#lib/docs_helpers.svelte.ts';
@@ -13,8 +13,14 @@ with `keep_headers` renames it.
 	const {
 		docs_links,
 		initial_texts = ['Section'],
+		inner_texts = [],
 		keep_headers = false
-	}: { docs_links: DocsLinks; initial_texts?: Array<string>; keep_headers?: boolean } = $props();
+	}: {
+		docs_links: DocsLinks;
+		initial_texts?: Array<string>;
+		inner_texts?: Array<string>;
+		keep_headers?: boolean;
+	} = $props();
 
 	// svelte-ignore state_referenced_locally
 	let texts = $state.raw(initial_texts);
@@ -28,4 +34,5 @@ with `keep_headers` renames it.
 
 <TomeSection>
 	{#each texts as text, i (keep_headers ? i : text)}<TomeSectionHeader {text} />{/each}
+	{#each inner_texts as text (text)}<TomeSection><TomeSectionHeader {text} /></TomeSection>{/each}
 </TomeSection>

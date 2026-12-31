@@ -187,6 +187,55 @@ describe('ContextmenuState - Validation', () => {
 			});
 		});
 
+		describe('a disabled submenu', () => {
+			test('is selected without opening, by any way in', () => {
+				const submenu = add_test_submenu(contextmenu.root_menu, () => true);
+				add_test_entry(submenu);
+
+				contextmenu.select(submenu);
+				assert.strictEqual(submenu.selected, true);
+				assert.strictEqual(submenu.expanded, false);
+				assert.strictEqual(contextmenu.can_expand, false);
+				assert.strictEqual(contextmenu.can_activate, false);
+
+				contextmenu.expand_selected();
+				assert.strictEqual(contextmenu.activate(submenu), false);
+				assert.strictEqual(contextmenu.activate_selected(), false);
+				assert.strictEqual(submenu.expanded, false);
+				assert.deepEqual(contextmenu.selections, [submenu]);
+			});
+
+			test('is between its siblings for the arrow keys', () => {
+				const before = add_test_entry(contextmenu.root_menu);
+				const submenu = add_test_submenu(contextmenu.root_menu, () => true);
+				const after = add_test_entry(contextmenu.root_menu);
+
+				contextmenu.select(before);
+				contextmenu.select_next();
+				assert.strictEqual(contextmenu.selections.at(-1), submenu);
+				contextmenu.select_next();
+				assert.strictEqual(contextmenu.selections.at(-1), after);
+			});
+
+			test('stays open when it is disabled while open, and not once collapsed', () => {
+				let disabled = false;
+				const submenu = add_test_submenu(contextmenu.root_menu, () => disabled);
+				const entry = add_test_entry(submenu);
+				const sibling = add_test_entry(submenu);
+				contextmenu.select(entry);
+
+				disabled = true;
+				contextmenu.select_next();
+				assert.strictEqual(contextmenu.selections.at(-1), sibling);
+				assert.strictEqual(submenu.expanded, true);
+
+				contextmenu.collapse_selected();
+				contextmenu.expand_selected();
+				assert.strictEqual(submenu.expanded, false);
+				assert.deepEqual(contextmenu.selections, [submenu]);
+			});
+		});
+
 		describe('can_activate', () => {
 			test('returns false with no selection', () => {
 				assert.strictEqual(contextmenu.can_activate, false);

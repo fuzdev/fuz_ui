@@ -129,18 +129,25 @@ export class SubmenuState extends ContextmenuItemsState {
 	readonly is_menu = true;
 	readonly menu: SubmenuState | RootMenuState;
 	readonly depth: number;
+	/** Whether the submenu can't be opened. One that's already open stays open. */
+	readonly disabled: () => boolean;
 
 	selected: boolean = $state.raw(false);
 	/**
-	 * Whether the submenu shows its items while it's `selected`. Selecting it expands it, and
-	 * `ContextmenuState.collapse_selected` collapses it.
+	 * Whether the submenu shows its items while it's `selected`. Selecting it expands it unless
+	 * it's `disabled`, and `ContextmenuState.collapse_selected` collapses it.
 	 */
 	expanded: boolean = $state.raw(false);
 
-	constructor(menu: SubmenuState | RootMenuState, depth: number) {
+	constructor(
+		menu: SubmenuState | RootMenuState,
+		depth: number,
+		disabled: () => boolean = () => false
+	) {
 		super();
 		this.menu = menu;
 		this.depth = depth;
+		this.disabled = disabled;
 	}
 }
 
@@ -203,7 +210,7 @@ export class ContextmenuState {
 
 	readonly can_expand: boolean = $derived.by(() => {
 		const selected = this.selections.at(-1);
-		return !!selected?.is_menu && selected.items.length > 0;
+		return !!selected?.is_menu && selected.items.length > 0 && !selected.disabled();
 	});
 
 	/**
@@ -221,8 +228,7 @@ export class ContextmenuState {
 		// the selected item can unregister out from under the selection
 		// (e.g. its component unmounted) - its action must not run
 		if (!selected.menu.items.includes(selected)) return false;
-		if (selected.is_menu) return selected.items.length > 0;
-		return !selected.disabled();
+		return !selected.disabled() && (!selected.is_menu || selected.items.length > 0);
 	});
 
 	constructor(options: ContextmenuStateOptions = EMPTY_OBJECT) {
@@ -374,10 +380,11 @@ export class ContextmenuState {
 	 *
 	 * @returns for an async run, a promise of its result that never rejects. It resolves to
 	 * `undefined` when the run rejects, or when the entry runs again or the menu closes or
-	 * reopens first. Otherwise `false` when the entry was disabled or failed (a throw or
+	 * reopens first. Otherwise `false` when the item was disabled or the entry failed (a throw or
 	 * `{ok: false}`), else `true`
 	 */
 	activate(item: ItemState): boolean | Promise<ContextmenuActivateResult> {
+		if (item.disabled()) return false;
 		if (item.is_menu) {
 			// select before expanding - `expand_selected` operates on the selection
 			// tail, and callers aren't required to have selected (hovered) `item` first
@@ -385,7 +392,6 @@ export class ContextmenuState {
 			this.expand_selected();
 			return true;
 		}
-		if (item.disabled()) return false;
 		// clears the last run's failure, and drops the run if it's still pending
 		this.reset_items([item]);
 		this.error = undefined;
@@ -444,9 +450,12 @@ export class ContextmenuState {
 	// deselects everything and then re-creates the list of selections.
 	// Could be improved but it's fine because we're using mutation and the N is very small,
 	// and it allows us to have a single code path for the various selection methods.
-	/** Selects `item` and its ancestor menus, expanding each of them, and deselects everything else. */
+	/**
+	 * Selects `item` and its ancestor menus, expanding each of them, and deselects everything else.
+	 * A disabled submenu is selected without expanding.
+	 */
 	select(item: ItemState): void {
-		let menu = item.is_menu ? item : item.menu;
+		let menu = item.is_menu && !item.disabled() ? item : item.menu;
 		while (menu.menu) {
 			menu.expanded = true;
 			menu = menu.menu;
@@ -545,9 +554,9 @@ export class ContextmenuState {
 	 * Registers a submenu in the enclosing menu until the component is destroyed, and makes
 	 * it the enclosing menu of the components inside. Call it during component init.
 	 */
-	add_submenu(): SubmenuState {
+	add_submenu(disabled: () => boolean = () => false): SubmenuState {
 		const menu = contextmenu_submenu_context.get_maybe() ?? this.root_menu;
-		const submenu = new SubmenuState(menu, menu.depth + 1);
+		const submenu = new SubmenuState(menu, menu.depth + 1, disabled);
 		menu.add_item(submenu);
 		contextmenu_submenu_context.set(submenu);
 		onDestroy(() => {
@@ -657,6 +666,13 @@ export const contextmenu_open = (
 	return true;
 };
 
+/** The full url of a link, which an `<a>` in an svg has only as it was written. */
+const to_link_url = (el: HTMLAnchorElement | SVGAElement): string => {
+	if (el instanceof HTMLAnchorElement) return el.href;
+	const href = el.getAttribute('href') ?? '';
+	return href && URL.canParse(href, el.baseURI) ? new URL(href, el.baseURI).href : href;
+};
+
 const contextmenu_query_params = (
 	target: HTMLElement | SVGElement
 ): null | Array<ContextmenuParams> => {
@@ -675,12 +691,11 @@ const contextmenu_query_params = (
 				(params ??= []).push(registered);
 			}
 		}
-		if (el.tagName === 'A') {
-			(params ??= []).push({
-				snippet: 'link',
-				// anchor elements have the full url, but we want the slash-prefixed/absolute/root-relative version
-				props: { href: url_to_root_relative((el as HTMLAnchorElement).href) }
-			});
+		// lowercase in an svg
+		if (el.tagName.toLowerCase() === 'a') {
+			// the full url, but we want the slash-prefixed/absolute/root-relative version
+			const href = to_link_url(el as HTMLAnchorElement | SVGAElement);
+			(params ??= []).push({ snippet: 'link', props: { href: url_to_root_relative(href) } });
 		}
 		el = el.parentElement;
 	}

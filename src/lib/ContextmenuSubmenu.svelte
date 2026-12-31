@@ -14,11 +14,14 @@
 	const {
 		icon,
 		menu,
-		children
+		children,
+		disabled: disabled_prop = false
 	}: {
 		icon?: SvgData | string | Snippet;
 		menu: Snippet;
 		children: Snippet;
+		/** Keeps the submenu from opening. The arrow keys still reach its item. */
+		disabled?: boolean;
 	} = $props();
 
 	const get_contextmenu = contextmenu_context.get(
@@ -27,11 +30,12 @@
 	const contextmenu = $derived(get_contextmenu());
 
 	// add_submenu registers on the current instance at init — not reactive to contextmenu getter changes
-	const submenu = get_contextmenu().add_submenu();
+	const submenu = get_contextmenu().add_submenu(() => disabled_prop);
 
 	const { layout } = $derived(contextmenu);
 
 	const { selected } = $derived(submenu);
+	const disabled = $derived(submenu.disabled());
 	const expanded = $derived(selected && submenu.expanded);
 
 	const id = $props.id();
@@ -78,24 +82,27 @@
 	<!-- svelte-ignore a11y_click_events_have_key_events -->
 	<div
 		{id}
-		class={['menuitem plain selectable', { selected }]}
+		class={['menuitem plain selectable', { selected, disabled }]}
 		role="menuitem"
 		aria-haspopup="menu"
+		aria-disabled={disabled}
 		tabindex="-1"
 		{@attach contextmenu.focus_item(submenu)}
-		onmouseenter={(e) => {
-			swallow(e);
-			// This timeout fixes a bug on mobile where the mouseenter event
-			// fires immediately when the contextmenu appears,
-			// and then the newly mounted selected entry immediately receives a click event.
-			// The timeout ensures the click event is not passed through.
-			if (select_timeout !== null) clearTimeout(select_timeout);
-			select_timeout = setTimeout(() => {
-				select_timeout = null;
-				contextmenu.select(submenu);
-			});
-		}}
-		onclick={() => contextmenu.select(submenu)}
+		onmouseenter={disabled
+			? undefined
+			: (e) => {
+					swallow(e);
+					// This timeout fixes a bug on mobile where the mouseenter event
+					// fires immediately when the contextmenu appears,
+					// and then the newly mounted selected entry immediately receives a click event.
+					// The timeout ensures the click event is not passed through.
+					if (select_timeout !== null) clearTimeout(select_timeout);
+					select_timeout = setTimeout(() => {
+						select_timeout = null;
+						contextmenu.select(submenu);
+					});
+				}}
+		onclick={disabled ? undefined : () => contextmenu.select(submenu)}
 		aria-expanded={expanded}
 	>
 		<div class="menuitem_content">

@@ -34,7 +34,7 @@
 		<TomeSection>
 			<!-- Show the bare name; generic parameters are documented in the detail below (generics/type signature). -->
 			<TomeSectionHeader text={declaration.name} fragment={declaration.name}>
-				<div class="word-break:break-all">{declaration.name}</div>
+				<span class="word-break:break-all">{declaration.name}</span>
 			</TomeSectionHeader>
 			<!-- the header's hashlink carries the `id` the declaration's url targets -->
 			<article>

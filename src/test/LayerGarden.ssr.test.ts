@@ -5,6 +5,7 @@ import { render } from 'svelte/server';
 import LayerGarden from '#lib/LayerGarden.svelte';
 import { create_layer_garden } from '#lib/layer_garden.ts';
 import { to_stack_color_class } from '#lib/stack_logos.ts';
+import LayerGardenHarness from './LayerGardenHarness.svelte';
 
 const garden = create_layer_garden({
 	layers: ['apps', 'frontend', 'utilities'],
@@ -28,7 +29,7 @@ const to_names = (body: string): Array<[name: string, classes: Array<string>]> =
 	]);
 
 describe('LayerGarden', () => {
-	test('each name has its color on the stack page, and one with none keeps the link color', () => {
+	test('each name has its color on the stack page, and one with none has no color class', () => {
 		const names = to_names(to_body());
 		assert.deepEqual(
 			names,
@@ -59,9 +60,43 @@ describe('LayerGarden', () => {
 		assert.match(to_body({ compact: true }), /role="img"[^>]*aria-label="the layers of the stack/);
 	});
 
-	test('its sky keeps its own gradient', () => {
-		const body = to_body();
-		const id = /<linearGradient id="([^"]*-sky)"/.exec(body)![1]!;
-		assert.include(body, `fill="url(#${id})"`);
+	/** The names of the projects that are faded, in order. */
+	const to_faded = (body: string): Array<string> =>
+		body
+			.split(/<(?=[ag] class="node)/)
+			.slice(1)
+			.filter((node) => /^[ag] class="[^"]*\bfaded\b/.test(node))
+			.map((node) => to_names(node)[0]![0]);
+
+	test('all but the active project are faded', () => {
+		assert.deepEqual(to_faded(to_body()), []);
+		const body = to_body({ active: 'fuz_ui' });
+		assert.deepEqual(to_faded(body), ['cord', 'unlisted', 'fuz_schema']);
+		assert.lengthOf(body.match(/class="halo/g)!, 1);
+	});
+
+	test("an active project that isn't in the garden changes nothing", () => {
+		assert.strictEqual(to_body({ active: 'nope' }), to_body());
+	});
+
+	test('compact, the ring of an active project at either side is inside the drawing', () => {
+		const row = Array.from('abcdefghijkl', (name) => ({ name, layer: 'only' }));
+		const wide = create_layer_garden({ layers: ['only'], projects: row, foundations: [] }, 'only');
+		for (const { name } of [wide.nodes[0]!, wide.nodes.at(-1)!]) {
+			const ring = to_body({ garden: wide, compact: true, active: name }).match(
+				/<circle class="halo[^"]*" cx="([^"]*)" cy="[^"]*" r="([^"]*)"/
+			)!;
+			const [x, r] = [Number(ring[1]), Number(ring[2])];
+			assert.isAtLeast(x - r, 0, name);
+			assert.isAtMost(x + r, wide.width, name);
+		}
+	});
+
+	test('gardens on one page each have a sky gradient of their own', () => {
+		const { body } = render(LayerGardenHarness, { props: { garden } });
+		const ids = Array.from(body.matchAll(/<linearGradient id="([^"]*-sky)"/g), (m) => m[1]!);
+		const fills = Array.from(body.matchAll(/fill="url\(#([^"]*)\)"/g), (m) => m[1]!);
+		assert.lengthOf(new Set(ids), 2);
+		assert.deepEqual(fills, ids);
 	});
 });

@@ -33,12 +33,13 @@ export const create_shared_focus_tests = (Component: any, component_name: string
 
 		afterEach(unmount);
 
-		const setup = (run: ContextmenuRun = () => {}, scoped = false) => {
+		const setup = (run: ContextmenuRun = () => {}, scoped = false, disabled = false) => {
 			const contextmenu = create_test_contextmenu();
 			mounted = mount_component(ContextmenuFocusHarness as any, {
 				Root: Component,
 				contextmenu,
 				scoped,
+				disabled,
 				run
 			});
 			flushSync();
@@ -137,6 +138,35 @@ export const create_shared_focus_tests = (Component: any, component_name: string
 			find_item('link').dispatchEvent(create_mouse_event('mouseenter'));
 			flushSync();
 			assert_focus(find_item('link'), 'hovering selects too');
+		});
+
+		test('disabled, a text entry and a submenu take the focus and nothing else', () => {
+			const run = vi.fn();
+			const { contextmenu, opener, find_item } = setup(run, false, true);
+			open_on(opener);
+			const [text, outer] = [find_item('text'), find_item('outer')];
+			for (const item of [text, outer]) {
+				assert.strictEqual(item.getAttribute('aria-disabled'), 'true');
+				item.dispatchEvent(create_mouse_event('mouseenter'));
+				item.click();
+			}
+			flushSync();
+			assert.isEmpty(contextmenu.selections, 'the pointer selects neither');
+
+			press_key('ArrowDown');
+			press_key('ArrowDown');
+			press_key('ArrowDown');
+			assert_focus(text);
+			press_key('Enter');
+			assert.strictEqual(run.mock.calls.length, 0);
+
+			press_key('ArrowDown');
+			assert_focus(outer);
+			press_key('ArrowRight');
+			press_key('Enter');
+			assert_focus(outer);
+			assert.strictEqual(outer.getAttribute('aria-expanded'), 'false');
+			assert.isTrue(contextmenu.opened);
 		});
 
 		test('focus that moved out of the menu is left there', () => {

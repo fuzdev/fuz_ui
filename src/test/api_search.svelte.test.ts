@@ -17,7 +17,8 @@ describe('ApiSearchState', () => {
 							{ name: 'my_tab', kind: 'variable' },
 							{ name: 'tab', kind: 'variable' },
 							{ name: 'a_tab', kind: 'variable' },
-							{ name: 'tabs', kind: 'variable' }
+							{ name: 'tabs', kind: 'variable' },
+							{ name: 'to_anchored_block', kind: 'function' }
 						]
 					}
 				]
@@ -26,8 +27,10 @@ describe('ApiSearchState', () => {
 	);
 
 	const cases: Array<[label: string, query: string, expected: Array<string>]> = [
-		['by name with a blank query', ' ', ['a_tab', 'my_tab', 'tab', 'tabs']],
-		['best matches first with a query', 'tab', ['tab', 'tabs', 'a_tab', 'my_tab']]
+		['by name with a blank query', ' ', ['a_tab', 'my_tab', 'tab', 'tabs', 'to_anchored_block']],
+		['best matches first with a query', 'tab', ['tab', 'tabs', 'a_tab', 'my_tab']],
+		['whose letters are apart when none contains the query', 'tancb', ['to_anchored_block']],
+		['whose letters are apart when none contains every term', 'tab fnc', ['to_anchored_block']]
 	];
 	test.each(cases)('lists the declarations %s', (_label, query, expected) => {
 		search.query = query;

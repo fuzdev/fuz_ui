@@ -21,7 +21,12 @@ its row
 	const texts = $derived(get_texts());
 </script>
 
-<a aria-label={texts.hashlink()} {...rest} class={['hashlink', rest.class]} href="#{fragment}">
+<a
+	{...rest}
+	aria-label={rest['aria-label'] ?? texts.hashlink()}
+	class={['hashlink', rest.class]}
+	href="#{fragment}"
+>
 	{#if children}{@render children()}{:else}#{/if}
 </a>
 <span class="hashlink-scroll-target" id={fragment} aria-hidden="true"></span>

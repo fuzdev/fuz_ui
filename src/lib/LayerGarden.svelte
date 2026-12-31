@@ -28,7 +28,10 @@ on a narrow screen, where its names would be too small to read, so give the same
 		garden: LayerGardenLayout;
 		/** Where a project links. One it returns nothing for isn't a link, nor is any without it. */
 		to_href?: (node: LayerGardenNode) => string | null | undefined;
-		/** The name of the project to pick out: its mark is larger and ringed, and the others fade. */
+		/**
+		 * The name of the project to pick out: its mark is ringed, and larger when `compact`, and the
+		 * others fade. A name that isn't in the garden picks out none.
+		 */
 		active?: string | null;
 		/** Whether to draw no words, no links, and no motion, as one image too small to read. */
 		compact?: boolean;
@@ -37,6 +40,14 @@ on a narrow screen, where its names would be too small to read, so give the same
 	const id = $props.id();
 
 	const active_node = $derived(garden.nodes.find((node) => node.name === active));
+
+	const PICKED_SIZE = LAYER_GARDEN_MARK_SIZE * 2;
+	const PICKED_RADIUS = PICKED_SIZE * 0.72;
+	const PICKED_REACH = PICKED_RADIUS + 3; // with half the ring's stroke
+
+	// a picked mark that's larger moves in from the sides, where its ring would be cut off
+	const to_picked_x = (x: number): number =>
+		Math.min(Math.max(x, PICKED_REACH), garden.width - PICKED_REACH);
 
 	const LABEL_DROP = LAYER_GARDEN_MARK_SIZE / 2 + 17;
 
@@ -82,11 +93,15 @@ on a narrow screen, where its names would be too small to read, so give the same
 </script>
 
 {#snippet mark(node: LayerGardenNode)}
-	{const icon = $derived(stack_icons[node.name])}
-	{const picked = $derived(node.name === active)}
-	{const size = $derived(picked ? LAYER_GARDEN_MARK_SIZE * 2 : LAYER_GARDEN_MARK_SIZE)}
-	{#if picked}
-		<circle class="halo" cx={node.x} cy={node.y} r={size * 0.72} />
+	{const icon = $derived.by(() => stack_icons[node.name])}
+	{const picked = $derived.by(() => node === active_node)}
+	{const enlarged = $derived.by(() => picked && compact)}
+	{const size = $derived.by(() => (enlarged ? PICKED_SIZE : LAYER_GARDEN_MARK_SIZE))}
+	{const x = $derived.by(() => (enlarged ? to_picked_x(node.x) : node.x))}
+	{#if enlarged}
+		<circle class="halo" cx={x} cy={node.y} r={PICKED_RADIUS} />
+	{:else if picked}
+		<ellipse class="halo" cx={x} cy={node.y - 2} rx="34" ry="28" />
 	{:else if node.place === 'soil'}
 		<ellipse class="burrow" cx={node.x} cy={node.y} rx="34" ry="30" />
 	{/if}
@@ -94,7 +109,7 @@ on a narrow screen, where its names would be too small to read, so give the same
 		<text
 			class="glyph"
 			style:font-size="{(size * 2) / 3}px"
-			x={node.x}
+			{x}
 			y={node.y}
 			text-anchor="middle"
 			dominant-baseline="central"
@@ -106,7 +121,7 @@ on a narrow screen, where its names would be too small to read, so give the same
 		<!-- not `Svg`, whose size is CSS, which Chromium ignores on an svg inside another -->
 		<svg
 			class="mark"
-			x={node.x - size / 2}
+			x={x - size / 2}
 			y={node.y - size / 2}
 			width={size}
 			height={size}
@@ -158,7 +173,7 @@ on a narrow screen, where its names would be too small to read, so give the same
 	<svg
 		viewBox="0 0 {garden.width} {garden.height}"
 		role={compact ? 'img' : 'group'}
-		aria-label={active_node
+		aria-label={active_node && compact
 			? `${active_node.name} in the ${active_node.layer} layer of the stack`
 			: 'the layers of the stack, drawn as a garden cut through the ground'}
 	>
@@ -224,14 +239,18 @@ on a narrow screen, where its names would be too small to read, so give the same
 		{/if}
 
 		{#each garden.nodes as node (node.name)}
-			{const faded = $derived(active !== null && node.name !== active)}
+			{const faded = $derived.by(() => !!active_node && node !== active_node)}
 			{#if compact}
 				<g class={{ faded }}>{@render mark(node)}</g>
 			{:else}
-				{const href = $derived(to_href?.(node))}
+				{const href = $derived.by(() => to_href?.(node))}
 				{#if href}
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-					<a class={['node', { faded }]} {href}>{@render named_mark(node)}</a>
+					<a class={['node', { faded }]} {href}>
+						<!-- an svg link takes the pointer only where it's painted -->
+						<rect class="hit" x={node.x - 34} y={node.y - 30} width="68" height={30 + LABEL_DROP} />
+						{@render named_mark(node)}
+					</a>
 				{:else}
 					<g class={['node', { faded }]}>{@render named_mark(node)}</g>
 				{/if}
@@ -342,6 +361,12 @@ on a narrow screen, where its names would be too small to read, so give the same
 		fill: var(--shade_00);
 		stroke: var(--link_color);
 		stroke-width: 5;
+	}
+	.full .halo {
+		stroke-width: 3;
+	}
+	.hit {
+		fill: transparent;
 	}
 	.faded {
 		opacity: 0.4;

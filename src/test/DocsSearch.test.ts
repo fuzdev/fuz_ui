@@ -40,6 +40,11 @@ describe('DocsSearch', () => {
 		assert.strictEqual(input.getAttribute('aria-label'), 'find a module');
 	});
 
+	test('an undefined name keeps the default', () => {
+		const { input } = setup({ 'aria-label': undefined });
+		assert.strictEqual(input.getAttribute('aria-label'), 'search modules and declarations...');
+	});
+
 	test('clearing the query returns the focus to the input', () => {
 		const { container, input, button } = setup();
 		button.focus();

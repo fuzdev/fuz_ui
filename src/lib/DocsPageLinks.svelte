@@ -12,6 +12,7 @@ view. Render it after the page's content, or it's empty until the browser fills 
 	import DocsList from './DocsList.svelte';
 	import { docs_links_context } from './docs_helpers.svelte.ts';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
+	import { to_url_fragment } from './page_helpers.ts';
 
 	const rest: SvelteHTMLElements['div'] = $props();
 
@@ -23,14 +24,7 @@ view. Render it after the page's content, or it's empty until the browser fills 
 	);
 
 	// decoded, as the links' fragments are
-	const hash = $derived.by(() => {
-		const encoded = page.url.hash.slice(1);
-		try {
-			return decodeURIComponent(encoded);
-		} catch {
-			return encoded; // a stray `%`
-		}
-	});
+	const hash = $derived(to_url_fragment(page.url));
 </script>
 
 <DocsList {...rest} class={['docs-page-links', rest.class]}>

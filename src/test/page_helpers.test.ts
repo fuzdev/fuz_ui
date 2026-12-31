@@ -1,8 +1,25 @@
 import { assert, describe, test } from 'vitest';
 
-import { href_contains_current_page, href_is_current_page } from '#lib/page_helpers.ts';
+import {
+	href_contains_current_page,
+	href_is_current_page,
+	to_url_fragment
+} from '#lib/page_helpers.ts';
 
 const url = new URL('https://fuz.dev/docs/Card?q=1#top');
+
+describe('to_url_fragment', () => {
+	const cases: Array<[href: string, expected: string]> = [
+		['https://fuz.dev/', ''],
+		['https://fuz.dev/#', ''],
+		['https://fuz.dev/#Card.href', 'Card.href'],
+		['https://fuz.dev/#日本語', '日本語'],
+		['https://fuz.dev/#100%', '100%']
+	];
+	test.each(cases)('%s has %j', (href, expected) => {
+		assert.strictEqual(to_url_fragment(new URL(href)), expected);
+	});
+});
 
 describe('href_is_current_page', () => {
 	test('the same pathname is the current page', () => {

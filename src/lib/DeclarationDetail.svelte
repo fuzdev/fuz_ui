@@ -15,6 +15,7 @@ as an `id`, except for an overload's parameters and names that
 `to_declaration_field_fragment` rejects.
 -->
 <script lang="ts">
+	import { page } from '$app/state';
 	import Code from '@fuzdev/fuz_code/Code.svelte';
 	import Mdz from '@fuzdev/mdz/Mdz.svelte';
 	import { mdz_from_tsdoc } from '@fuzdev/mdz/tsdoc_mdz.ts';
@@ -57,6 +58,7 @@ as an `id`, except for an overload's parameters and names that
 	} from './declaration_detail.ts';
 	import { css_vocabulary_context } from './css_vocabulary.ts';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
+	import { to_url_fragment } from './page_helpers.ts';
 	import SplitText from './SplitText.svelte';
 
 	const { declaration }: { declaration: Declaration } = $props();
@@ -168,6 +170,8 @@ as an `id`, except for an overload's parameters and names that
 		return chips;
 	};
 
+	const url_fragment = $derived(to_url_fragment(page.url));
+
 	const CSS_INFERRED_NOTE_SLOTS = ['inferred', 'cssprop_tag'] as const;
 
 	const CSS_LOCAL_NOTE_SLOTS = ['local'] as const;
@@ -229,7 +233,7 @@ as an `id`, except for an overload's parameters and names that
 	fragment: string | undefined,
 	chips?: Array<string>
 )}
-	<div class="field-header mb_sm">
+	<div class={['field-header mb_sm', { targeted: !!fragment && fragment === url_fragment }]}>
 		<div class="flex:1 min-width:0">
 			<div class="declaration-signature field-signature">
 				{@render signature(tokens, tag)}
@@ -843,12 +847,22 @@ as an `id`, except for an overload's parameters and names that
 		--hashlink_opacity: 1;
 	}
 	/* a field reached by its fragment: the tint spreads past the text without
-	   moving it */
+	   moving it. SvelteKit's navigation to another page leaves `:target` unset, so there's a
+	   class too, and a page with no scripts has only `:target` */
+	.field-header.targeted,
 	.field-header:has(:global(:target)) {
 		/* near the page's own lightness, so it reads as a highlight and not a shadow */
 		background-color: var(--accent_05);
 		box-shadow: 0 0 0 var(--space_xs) var(--accent_05);
 		border-radius: var(--border_radius_xs);
+	}
+	/* forced colors drop the tint */
+	@media (forced-colors: active) {
+		.field-header.targeted,
+		.field-header:has(:global(:target)) {
+			outline: 1px solid Highlight;
+			outline-offset: var(--space_xs);
+		}
 	}
 	/* flows inline with the chips after it */
 	.field-signature {

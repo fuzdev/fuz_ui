@@ -40,10 +40,14 @@ export const add_test_entry = (
  * Creates a `SubmenuState` at `menu.depth + 1` and registers it via `menu.add_item`.
  *
  * @param menu - the menu to register the submenu in
+ * @param disabled - optional disabled getter, defaults to enabled
  * @returns the registered submenu
  */
-export const add_test_submenu = (menu: SubmenuState | RootMenuState): SubmenuState => {
-	const submenu = new SubmenuState(menu, menu.depth + 1);
+export const add_test_submenu = (
+	menu: SubmenuState | RootMenuState,
+	disabled?: () => boolean
+): SubmenuState => {
+	const submenu = new SubmenuState(menu, menu.depth + 1, disabled);
 	menu.add_item(submenu);
 	return submenu;
 };

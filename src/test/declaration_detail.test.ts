@@ -674,7 +674,7 @@ describe('to_member_chip_modifiers', () => {
 });
 
 describe('a property with a named function type', () => {
-	test('renders its tree, the expanded signature as the type text', () => {
+	test('renders its tree and not its expanded signature', () => {
 		const tokens = to_member_signature_tokens({
 			name: 'handler',
 			kind: 'function',
@@ -684,11 +684,15 @@ describe('a property with a named function type', () => {
 			returnType: 'void',
 			typeInfo: { kind: 'reference', name: 'Handler' }
 		});
-		assert.deepEqual(tokens.at(-1), {
-			kind: 'type',
-			type: '(e: Event) => void',
-			type_info: { kind: 'reference', name: 'Handler' }
-		});
+		assert.deepEqual(tokens, [
+			{ kind: 'name', text: 'handler' },
+			{ kind: 'text', text: ': ' },
+			{
+				kind: 'type',
+				type: '(e: Event): void',
+				type_info: { kind: 'reference', name: 'Handler' }
+			}
+		]);
 	});
 });
 

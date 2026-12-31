@@ -48,6 +48,7 @@ describe('TypeLink', () => {
 		const wrapper = container.querySelector('code.type-json-view');
 		assert.ok(wrapper, 'expected the structured wrapper');
 		assert.ok(wrapper.querySelector('a'), 'expected a link inside the tree');
+		assert.isNull(container.querySelector('[title]'), 'the flat string is no hover text');
 	});
 
 	test('an absent tree falls through to the whole-string declaration match', () => {

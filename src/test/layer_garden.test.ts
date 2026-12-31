@@ -24,6 +24,13 @@ const stack: LayerGardenStack = {
 };
 
 describe('create_layer_garden', () => {
+	test("throws for a project whose layer isn't one of the layers", () => {
+		assert.throws(
+			() => create_layer_garden({ ...stack, projects: [{ name: 'alpha', layer: 'nope' }] }),
+			'The stack has no "nope" layer to draw "alpha" in'
+		);
+	});
+
 	test('places each layer by its side of the surface, in order from the top', () => {
 		const garden = create_layer_garden(stack);
 		assert.deepEqual(
@@ -130,7 +137,11 @@ describe('create_layer_garden', () => {
 	});
 
 	test('with the surface layer first, nothing hangs in the air', () => {
-		const garden = create_layer_garden({ ...stack, layers: ['frontend', 'tools'] });
+		const garden = create_layer_garden({
+			...stack,
+			layers: ['frontend', 'tools'],
+			projects: stack.projects.filter((p) => p.layer === 'frontend' || p.layer === 'tools')
+		});
 		assert.deepEqual(garden.threads, []);
 		assert.deepEqual(garden.stems, []);
 	});

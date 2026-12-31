@@ -104,9 +104,13 @@ A section with no header of its own leaves the sections inside it out of the pag
 	{@attach intersect(() => ({ intersecting }) => {
 		in_view = intersecting;
 		if (DEV && !headers.length) {
+			const lost = Array.from(docs_links.links.values())
+				.filter((link) => link.parent_id === section_id)
+				.map((link) => `"${link.text}"`);
 			// eslint-disable-next-line no-console
 			console.error(
-				"`TomeSection` has no `TomeSectionHeader`, so it's missing from the page links"
+				"`TomeSection` has no `TomeSectionHeader`, so it's missing from the page links" +
+					(lost.length ? `, and so are the sections inside it: ${lost.join(', ')}` : '')
 			);
 		}
 	})}

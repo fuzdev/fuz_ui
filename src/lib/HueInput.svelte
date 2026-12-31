@@ -11,11 +11,14 @@
 		...rest
 	}: SvelteHTMLElements['div'] & {
 		value?: Hue;
+		/** A title, which names the inputs too. */
 		children?: Snippet;
 	} = $props();
 
 	const get_texts = fuz_ui_texts_context.get();
 	const texts = $derived(get_texts());
+
+	const id = $props.id();
 
 	const update_hue = (v: Hue) => {
 		value = v;
@@ -40,7 +43,7 @@
 <!-- TODO consider making this a text input or otherwise editable directly -->
 <div {...rest} class={['hue-input', rest.class]} style:--hue={value}>
 	<label class="unstyled">
-		{#if children}<div class="title">{@render children()}</div>{/if}
+		{#if children}<div class="title" id="{id}-title">{@render children()}</div>{/if}
 		<div class="preview">
 			{texts.hue_field()}
 			<input type="number" step="0" class="hue" {value} oninput={on_input_event} />
@@ -52,7 +55,9 @@
 	<input
 		bind:this={el}
 		type="range"
+		id="{id}-range"
 		aria-label={texts.hue()}
+		aria-labelledby={children ? `${id}-title ${id}-range` : undefined}
 		{value}
 		oninput={on_input_event}
 		min="0"

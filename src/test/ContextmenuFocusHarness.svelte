@@ -9,6 +9,7 @@
 	import ContextmenuEntry from '#lib/ContextmenuEntry.svelte';
 	import ContextmenuLinkEntry from '#lib/ContextmenuLinkEntry.svelte';
 	import ContextmenuSubmenu from '#lib/ContextmenuSubmenu.svelte';
+	import ContextmenuTextEntry from '#lib/ContextmenuTextEntry.svelte';
 	import type { ContextmenuRun, ContextmenuState } from '#lib/contextmenu_state.svelte.ts';
 	import type { ContextmenuRootBaseProps } from '#lib/contextmenu_helpers.ts';
 
@@ -16,11 +17,14 @@
 		Root,
 		contextmenu,
 		scoped,
+		disabled,
 		run
 	}: {
 		Root: Component<ContextmenuRootBaseProps>;
 		contextmenu: ContextmenuState;
 		scoped?: boolean;
+		/** Disables the outer submenu, and shows a disabled text entry. */
+		disabled?: boolean;
 		/** Runs the first entry. */
 		run: ContextmenuRun;
 	} = $props();
@@ -38,7 +42,8 @@
 		{#snippet entries()}
 			<ContextmenuEntry {run} icon="F">first</ContextmenuEntry>
 			<ContextmenuLinkEntry href="/x" icon="L">link</ContextmenuLinkEntry>
-			<ContextmenuSubmenu icon="O">
+			{#if disabled}<ContextmenuTextEntry {run} label="text" disabled />{/if}
+			<ContextmenuSubmenu icon="O" {disabled}>
 				outer
 				{#snippet menu()}
 					<ContextmenuEntry run={() => {}}>outer entry</ContextmenuEntry>

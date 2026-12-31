@@ -31,7 +31,7 @@ const render_body = (texts: FuzUiTexts): string =>
 describe('docs and API texts', () => {
 	test('English by default, as the components read before', () => {
 		const body = render_body(FUZ_UI_TEXTS_EN);
-		assert.include(body, '>Modules</div>');
+		assert.include(body, '>Modules</span>');
 		assert.include(body, 'No modules match your search.');
 		assert.include(body, 'placeholder="search modules and declarations..."');
 		assert.include(body, '<p role="status">1 module · 3 declarations</p>');
@@ -45,7 +45,7 @@ describe('docs and API texts', () => {
 
 	test('the texts set above them, with the section fragment kept English', () => {
 		const body = render_body(TEXTS_XX);
-		assert.include(body, '>xx:api_modules</div>');
+		assert.include(body, '>xx:api_modules</span>');
 		assert.include(body, 'xx:api_no_modules_match');
 		assert.include(body, 'placeholder="xx:docs_search_placeholder"');
 		assert.include(body, '<p role="status">xx:api_module_count:1 · xx:api_declaration_count:3</p>');
@@ -105,7 +105,7 @@ describe("ApiModule's texts", () => {
 		assert.include(body, '<p class="mb_sm"><code>ext2</code> &lt;- xx:from</p>');
 		assert.include(body, '<small>xx:api_re_export_type</small>X');
 		assert.include(body, '<small>xx:api_original_name:Z</small>Y');
-		assert.include(body, '>xx:api_re_exports</div>');
+		assert.include(body, '>xx:api_re_exports</span>');
 		assert.include(body, 'href="#Re-exports"');
 	});
 });

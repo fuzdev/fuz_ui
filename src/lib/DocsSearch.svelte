@@ -71,8 +71,8 @@ blank the filtered counts, if any are given. A count that isn't given is left ou
 <!-- no `label`, which would add the name of the clear button to the input's -->
 <div class="relative mb_flow">
 	<input
-		aria-label={placeholder_text}
 		{...rest}
+		aria-label={rest['aria-label'] ?? placeholder_text}
 		bind:this={input_el}
 		type="search"
 		placeholder={placeholder_text}

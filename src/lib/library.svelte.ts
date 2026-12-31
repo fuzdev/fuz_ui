@@ -228,7 +228,8 @@ export class Library {
 	/**
 	 * The declarations that match every whitespace-separated term of `query`, best matches
 	 * first, or none for a blank query. A term matches a name, kind, or module path that
-	 * contains its letters in order, not only as a substring, so `fro` finds `frag_one`.
+	 * contains it. Only when no declaration contains every term, a term's letters can be apart,
+	 * in order, so `fro` finds `frag_one`.
 	 */
 	search_declarations(query: string): Array<Declaration> {
 		return library_search_declarations(this.declarations, query);
@@ -246,6 +247,7 @@ const library_search_declarations = (
 	const results = declarations
 		.map((declaration) => {
 			let total_score = 0;
+			let contains_terms = true;
 
 			for (const term of terms) {
 				const name_score = library_score_match(declaration.name, term);
@@ -259,16 +261,23 @@ const library_search_declarations = (
 				}
 
 				total_score += term_best;
+				if (term_best < SCORE_CONTAINS) contains_terms = false;
 			}
 
-			return { declaration, score: total_score };
+			return { declaration, score: total_score, contains_terms };
 		})
-		.filter((r) => r !== null)
+		.filter((r) => r !== null);
+
+	// a short term's letters are in many unrelated names, so they count only as a last resort
+	const containing = results.filter((r) => r.contains_terms);
+
+	return (containing.length > 0 ? containing : results)
 		.sort((a, b) => b.score - a.score || a.declaration.name.localeCompare(b.declaration.name))
 		.map((r) => r.declaration);
-
-	return results;
 };
+
+/** The lowest score of a field that contains the term. */
+const SCORE_CONTAINS = 60;
 
 /**
  * Ranks an exact match over a prefix, a substring, and then letters in order. `0` is no
@@ -281,7 +290,7 @@ const library_score_match = (field_value: string, term: string): number => {
 
 	if (field_lower === term) return 100;
 	if (field_lower.startsWith(term)) return 80;
-	if (field_lower.includes(term)) return 60;
+	if (field_lower.includes(term)) return SCORE_CONTAINS;
 
 	let term_idx = 0;
 	for (const char of field_lower) {

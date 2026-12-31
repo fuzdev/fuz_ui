@@ -83,13 +83,13 @@ links, except on the docs root. It throws outside a `TomeSection`.
 
 <header>
 	<svelte:element this={final_tag} {...rest} class={['tome-section-header', rest.class]}>
-		<div class="flex:1">
+		<span class="flex:1">
 			{#if children}
 				{@render children()}
 			{:else}
 				{text}
 			{/if}
-		</div>
+		</span>
 		<Hashlink {fragment} />
 	</svelte:element>
 </header>

@@ -94,6 +94,27 @@ describe('contextmenu_open DOM querying', () => {
 		cleanup?.();
 	});
 
+	test('a link in an svg adds a link entry, with its url resolved as an html link has it', () => {
+		const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+		root.appendChild(svg);
+		const to_params = (href: string): unknown => {
+			const link = document.createElementNS('http://www.w3.org/2000/svg', 'a');
+			link.setAttribute('href', href);
+			svg.appendChild(link);
+			assert.strictEqual(contextmenu_open(link, 0, 0, contextmenu), true);
+			return contextmenu.params;
+		};
+		const html_link = document.createElement('a');
+		root.appendChild(html_link);
+		for (const href of ['/docs', 'x/y', 'https://example.com/a']) {
+			html_link.setAttribute('href', href);
+			contextmenu_open(html_link, 0, 0, contextmenu);
+			const expected = contextmenu.params;
+			assert.lengthOf(expected, 1);
+			assert.deepEqual(to_params(href), expected, href);
+		}
+	});
+
 	test('collects nested params in bubbling order, mixing single and array registrations', () => {
 		const outer = document.createElement('div');
 		root.appendChild(outer);

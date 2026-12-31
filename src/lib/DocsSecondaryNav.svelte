@@ -23,7 +23,11 @@
 	const texts = $derived(get_texts());
 </script>
 
-<nav aria-label={texts.secondary_nav()} {...rest} class={['docs-secondary-nav p_md', rest.class]}>
+<nav
+	{...rest}
+	aria-label={rest['aria-label'] ?? texts.secondary_nav()}
+	class={['docs-secondary-nav p_md', rest.class]}
+>
 	{@render header?.()}
 	<DocsMenu {tomes} />
 	{@render footer?.()}

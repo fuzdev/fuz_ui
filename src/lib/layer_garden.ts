@@ -145,7 +145,7 @@ export const layer_garden_thread_drop = (thread: LayerGardenThread, x: number): 
  * Lays out the layers, the projects of each, and the foundations, for `LayerGarden` to draw.
  *
  * @param surface - the layer drawn on the ground, with the ones before it in the air
- * @throws Error if `surface` isn't one of the layers
+ * @throws Error if `surface` or a project's layer isn't one of the layers
  */
 export const create_layer_garden = (
 	stack: LayerGardenStack,
@@ -154,6 +154,10 @@ export const create_layer_garden = (
 	const surface_index = stack.layers.indexOf(surface);
 	if (surface_index === -1) {
 		throw Error(`The stack has no "${surface}" layer to draw at the surface`);
+	}
+	const lost = stack.projects.find((project) => !stack.layers.includes(project.layer));
+	if (lost) {
+		throw Error(`The stack has no "${lost.layer}" layer to draw "${lost.name}" in`);
 	}
 	const soil_count = stack.layers.length - surface_index - 1;
 	const half_mark = LAYER_GARDEN_MARK_SIZE / 2;

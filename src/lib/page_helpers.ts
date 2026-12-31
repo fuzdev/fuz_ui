@@ -8,6 +8,16 @@
 const strip_trailing_slash = (pathname: string): string =>
 	pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
 
+/** The fragment of `url`, decoded as an element's `id` is, or as it is when it can't be decoded. */
+export const to_url_fragment = (url: Pick<URL, 'hash'>): string => {
+	const encoded = url.hash.slice(1);
+	try {
+		return decodeURIComponent(encoded);
+	} catch {
+		return encoded; // a stray `%`
+	}
+};
+
 /**
  * Whether `href` leads to the page at `url`: the same origin and pathname, with a
  * trailing slash, the query, and the hash ignored. A relative `href` resolves

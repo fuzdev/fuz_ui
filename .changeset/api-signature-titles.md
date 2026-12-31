@@ -2,4 +2,4 @@
 '@fuzdev/fuz_ui': minor
 ---
 
-break: the types and signatures on API pages have no `title`, which showed the checker's own rendering to a mouse only. `TypeJsonView` no longer takes a `title`
+break: `TypeJsonView` has no `title`, and the types and signatures on API pages, those of `TypeLink` too, no longer show the type checker's own text on hover

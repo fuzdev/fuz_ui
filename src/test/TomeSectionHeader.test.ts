@@ -32,7 +32,11 @@ afterEach(async () => {
 });
 
 const mount_headers = (
-	props: { initial_texts?: Array<string>; keep_headers?: boolean } = {}
+	props: {
+		initial_texts?: Array<string>;
+		inner_texts?: Array<string>;
+		keep_headers?: boolean;
+	} = {}
 ): { docs_links: DocsLinks; set_texts: (texts: Array<string>) => void } => {
 	const docs_links = new DocsLinks();
 	mounted = mount_component(TomeSectionHeaderHarness as any, { docs_links, ...props });
@@ -165,6 +169,17 @@ describe('TomeSectionHeader', () => {
 			assert.deepEqual(error.mock.calls, [
 				["`TomeSection` has no `TomeSectionHeader`, so it's missing from the page links"]
 			]);
+		});
+
+		test('without a header names the sections inside it', () => {
+			const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+			const { docs_links } = mount_headers({ initial_texts: [], inner_texts: ['One', 'Two'] });
+			assert.isEmpty(get_texts(docs_links));
+			intersection.report(true);
+			assert.include(
+				error.mock.calls.map(([message]) => message),
+				'`TomeSection` has no `TomeSectionHeader`, so it\'s missing from the page links, and so are the sections inside it: "One", "Two"'
+			);
 		});
 	});
 });
