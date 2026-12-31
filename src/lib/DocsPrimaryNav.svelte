@@ -13,7 +13,6 @@ default
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
 	import Breadcrumb from './Breadcrumb.svelte';
-	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 
 	const {
 		children,
@@ -22,18 +21,15 @@ default
 		children?: Snippet;
 	} = $props();
 
-	const get_texts = fuz_ui_texts_context.get();
-	const texts = $derived(get_texts());
-
 	const scrolled = $derived(scrollY.current && scrollY.current > 0);
 </script>
 
 <div {...rest} class={['docs-primary-nav', { scrolled }, rest.class]}>
 	<div class="background" aria-hidden="true"></div>
 	<div class="content">
-		<nav aria-label={texts.primary_nav()}>
+		<div class="start">
 			<Breadcrumb />
-		</nav>
+		</div>
 		{@render children?.()}
 	</div>
 </div>
@@ -73,7 +69,7 @@ default
 		display: flex;
 	}
 
-	nav {
+	.start {
 		--font_size: var(--font_size_xl);
 		height: 100%;
 		display: flex;
@@ -83,12 +79,12 @@ default
 
 	/* sync this breakpoint with `Docs` */
 	@media (max-width: 800px) {
-		nav {
+		.start {
 			--font_size: var(--font_size_lg);
 		}
 	}
 	@media (max-width: 550px) {
-		nav {
+		.start {
 			--font_size: var(--font_size_md);
 		}
 	}

@@ -7,6 +7,7 @@
 	import { ContextmenuState } from '#lib/contextmenu_state.svelte.ts';
 	import TomeSectionHeader from '#lib/TomeSectionHeader.svelte';
 	import TomeSection from '#lib/TomeSection.svelte';
+	import { select_text } from './helpers.ts';
 	import { selected_contextmenu_root_component_context } from './selected_root_component.svelte.ts';
 
 	const selected = selected_contextmenu_root_component_context.get();
@@ -21,15 +22,6 @@
 
 	let toggled = $state.raw(false);
 	let text_el: HTMLElement | undefined = $state.raw();
-
-	const select_text = () => {
-		const selection = window.getSelection();
-		if (!selection || !text_el) return;
-		const range = document.createRange();
-		range.selectNodeContents(text_el);
-		selection.removeAllRanges();
-		selection.addRange(range);
-	};
 </script>
 
 <TomeSection>
@@ -111,7 +103,11 @@
 	<div class="panel p_md mb_lg">
 		<p bind:this={text_el}>
 			Try
-			<button type="button" onclick={select_text} class:palette_h={toggled}>
+			<button
+				type="button"
+				onclick={() => text_el && select_text(text_el)}
+				class:palette_h={toggled}
+			>
 				selecting some text
 			</button>
 			and opening the contextmenu in this panel.

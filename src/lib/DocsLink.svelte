@@ -49,7 +49,7 @@ Any other reference renders as `<code>`.
 			 * Gets a declaration and its module, a module alone, or for a field the declaration
 			 * alone. Both are `undefined` when the reference doesn't resolve.
 			 */
-			children?: Snippet<[Declaration | undefined, Module | undefined]>;
+			children?: Snippet<[declaration: Declaration | undefined, module: Module | undefined]>;
 		} = $props();
 
 	const get_library = library_context.get(

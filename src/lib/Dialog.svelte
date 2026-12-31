@@ -23,7 +23,7 @@ The dialog fills the viewport and scrolls, and its content surface is yours. Put
 	import { on } from 'svelte/events';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { DEV } from 'esm-env';
-	import { swallow } from '@fuzdev/fuz_util/dom.ts';
+	import { is_key_composing, swallow } from '@fuzdev/fuz_util/dom.ts';
 	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
 
 	import { dialog_context, type DialogContext, type DialogAlign } from './dialog.ts';
@@ -189,7 +189,7 @@ The dialog fills the viewport and scrolls, and its content surface is yours. Put
 		// in Chromium clears a search field first. It listens on the window so the content can
 		// prevent the key before it.
 		const onkeydown = (e: KeyboardEvent) => {
-			if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || !onbeforeclose) return;
+			if (e.key !== 'Escape' || e.defaultPrevented || is_key_composing(e) || !onbeforeclose) return;
 			if (el.closedBy === 'none') return;
 			for (const layer of document.querySelectorAll(escape_layer_selector)) {
 				if (layer !== el && !layers_below.has(layer)) return;

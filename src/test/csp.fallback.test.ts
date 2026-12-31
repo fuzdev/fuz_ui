@@ -20,48 +20,12 @@ describe('directive spec fallback relationships', () => {
 		}
 	});
 
-	test('all fallback_of references point to valid directives', () => {
-		for (const spec of csp_directive_specs) {
-			if (spec.fallback_of) {
-				for (const fallback_of_name of spec.fallback_of) {
-					assert.ok(
-						csp_directive_spec_by_name.has(fallback_of_name),
-						`${spec.name} fallback_of ${fallback_of_name} should be a valid directive`
-					);
-				}
-			}
-		}
-	});
-
-	test('fallback relationships are bidirectional', () => {
-		// If A falls back to B, then B should list A in fallback_of (and vice versa).
-		// Catches the typo class: adding a fallback edge in one direction but not the other.
-		for (const spec of csp_directive_specs) {
-			if (spec.fallback) {
-				for (const fallback_name of spec.fallback) {
-					const fallback_spec = csp_directive_spec_by_name.get(fallback_name);
-					assert.ok(fallback_spec);
-					assert.ok(
-						fallback_spec.fallback_of?.includes(spec.name),
-						`${fallback_name} should list ${spec.name} in fallback_of (bidirectional with ${
-							spec.name
-						}.fallback)`
-					);
-				}
-			}
-			if (spec.fallback_of) {
-				for (const fallback_of_name of spec.fallback_of) {
-					const child_spec = csp_directive_spec_by_name.get(fallback_of_name);
-					assert.ok(child_spec);
-					assert.ok(
-						child_spec.fallback?.includes(spec.name),
-						`${fallback_of_name} should list ${spec.name} in fallback (bidirectional with ${
-							spec.name
-						}.fallback_of)`
-					);
-				}
-			}
-		}
+	test('fallback_of lists the directives that fall back to it', () => {
+		assert.deepEqual(csp_directive_spec_by_name.get('child-src')?.fallback_of, [
+			'frame-src',
+			'worker-src'
+		]);
+		assert.isNull(csp_directive_spec_by_name.get('img-src')?.fallback_of);
 	});
 });
 

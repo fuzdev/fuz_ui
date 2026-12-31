@@ -14,14 +14,7 @@ import { FUZ_UI_TEXTS_EN } from '#lib/fuz_ui_texts.ts';
 import { read_announced } from './announce_test_helpers.ts';
 import ContextmenuCopyHarness from './ContextmenuCopyHarness.svelte';
 import { create_mouse_event, mount_component, unmount_component } from './test_helpers.ts';
-
-// ResizeObserver is not currently available in jsdom
-class ResizeObserverMock {
-	observe = vi.fn();
-	unobserve = vi.fn();
-	disconnect = vi.fn();
-}
-vi.stubGlobal('ResizeObserver', ResizeObserverMock);
+import './contextmenu_test_helpers.ts'; // for its `ResizeObserver`
 
 let mounted: ReturnType<typeof mount_component> | undefined;
 

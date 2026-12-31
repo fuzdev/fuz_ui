@@ -682,8 +682,12 @@ describe('Popover', () => {
 
 	describe('Escape', () => {
 		/** Dispatches a bubbling, cancelable `keydown` from `target` and returns it. */
-		const press = (key: string, target: Element = document.body): KeyboardEvent => {
-			const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+		const press = (
+			key: string,
+			target: Element = document.body,
+			init?: KeyboardEventInit
+		): KeyboardEvent => {
+			const event = new KeyboardEvent('keydown', { ...init, key, bubbles: true, cancelable: true });
 			target.dispatchEvent(event);
 			return event;
 		};
@@ -704,6 +708,14 @@ describe('Popover', () => {
 
 			press('Enter');
 			assert.isTrue(popover.visible);
+		});
+
+		test('leaves an Escape that cancels an IME composition', () => {
+			attach(popover.trigger(els.trigger));
+			popover.show();
+			const event = press('Escape', document.body, { isComposing: true });
+			assert.isTrue(popover.visible);
+			assert.isFalse(event.defaultPrevented);
 		});
 
 		test('leaves an Escape another listener already handled', () => {

@@ -6,8 +6,7 @@ import { describe, test, assert, beforeEach, afterEach, vi } from 'vitest';
 import {
 	ContextmenuBypassTracker,
 	ContextmenuOpenGuard,
-	contextmenu_calculate_constrained_x,
-	contextmenu_calculate_constrained_y,
+	contextmenu_calculate_constrained,
 	contextmenu_calculate_submenu_translate,
 	contextmenu_create_keyboard_handlers,
 	contextmenu_create_keydown_handler,
@@ -133,45 +132,22 @@ describe('ContextmenuBypassTracker', () => {
 	});
 });
 
-describe('contextmenu_calculate_constrained_x', () => {
+describe('contextmenu_calculate_constrained', () => {
 	test('returns the coordinate unchanged when the menu fits', () => {
-		assert.strictEqual(contextmenu_calculate_constrained_x(100, 200, 1000), 100);
+		assert.strictEqual(contextmenu_calculate_constrained(100, 200, 1000), 100);
 	});
 
 	test('returns the coordinate unchanged when the menu exactly fits', () => {
-		assert.strictEqual(contextmenu_calculate_constrained_x(800, 200, 1000), 800);
+		assert.strictEqual(contextmenu_calculate_constrained(800, 200, 1000), 800);
 	});
 
-	test('shifts left by the overflow when the menu overflows the right edge', () => {
-		assert.strictEqual(contextmenu_calculate_constrained_x(900, 200, 1000), 800);
-	});
-
-	test('clamps at zero when the menu is larger than the layout', () => {
-		// A menu wider than the layout pins its left edge to the layout's left edge,
-		// keeping the start of each item visible.
-		assert.strictEqual(contextmenu_calculate_constrained_x(0, 1200, 1000), 0);
-		assert.strictEqual(contextmenu_calculate_constrained_x(500, 1200, 1000), 0);
-	});
-});
-
-describe('contextmenu_calculate_constrained_y', () => {
-	test('returns the coordinate unchanged when the menu fits', () => {
-		assert.strictEqual(contextmenu_calculate_constrained_y(100, 300, 768), 100);
-	});
-
-	test('returns the coordinate unchanged when the menu exactly fits', () => {
-		assert.strictEqual(contextmenu_calculate_constrained_y(468, 300, 768), 468);
-	});
-
-	test('shifts up by the overflow when the menu overflows the bottom edge', () => {
-		assert.strictEqual(contextmenu_calculate_constrained_y(600, 300, 768), 468);
+	test('shifts back by the overflow when the menu overflows the far edge', () => {
+		assert.strictEqual(contextmenu_calculate_constrained(900, 200, 1000), 800);
 	});
 
 	test('clamps at zero when the menu is larger than the layout', () => {
-		// A menu taller than the layout pins its top edge to the layout's top edge,
-		// keeping the first items visible.
-		assert.strictEqual(contextmenu_calculate_constrained_y(0, 900, 768), 0);
-		assert.strictEqual(contextmenu_calculate_constrained_y(400, 900, 768), 0);
+		assert.strictEqual(contextmenu_calculate_constrained(0, 1200, 1000), 0);
+		assert.strictEqual(contextmenu_calculate_constrained(500, 1200, 1000), 0);
 	});
 });
 

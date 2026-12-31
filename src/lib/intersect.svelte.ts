@@ -113,9 +113,7 @@ export const intersect =
 
 			// Check if count is 0 (disabled)
 			if (current_count === 0) {
-				if (observer) {
-					disconnect();
-				}
+				disconnect();
 				return;
 			}
 
@@ -129,9 +127,7 @@ export const intersect =
 
 			if (options_changed || !observer) {
 				// Disconnect old observer if exists
-				if (observer) {
-					disconnect();
-				}
+				disconnect();
 
 				// Reset state on observer recreation
 				intersecting = false;

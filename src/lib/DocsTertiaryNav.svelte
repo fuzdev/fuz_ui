@@ -14,12 +14,9 @@
 
 	const {
 		tomes,
-		tomes_by_slug,
 		...rest
 	}: SvelteHTMLElements['aside'] & {
 		tomes: Array<Tome>;
-		/** The same tomes, keyed by slug. */
-		tomes_by_slug: Map<string, Tome>;
 	} = $props();
 
 	const docs_links = docs_links_context.get(
@@ -32,7 +29,7 @@
 
 	const tomes_related_to_selected = $derived(
 		selected_tome?.related_tomes
-			.map((slug) => tomes_by_slug.get(slug))
+			.map((slug) => tomes.find((t) => t.slug === slug))
 			.filter((t) => t !== undefined) ?? []
 	);
 

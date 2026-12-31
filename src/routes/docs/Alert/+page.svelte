@@ -10,9 +10,7 @@
 	const TOME_SLUG = 'Alert';
 	const tome = tome_get_by_slug(TOME_SLUG);
 
-	let clicks = $state.raw(0);
-
-	// TODO add examples for colored buttons - visually they're broken because they look like selected buttons
+	let tries = $state.raw(0);
 </script>
 
 <!-- eslint-disable svelte/no-useless-mustaches -->
@@ -48,20 +46,21 @@
 		</Alert>
 	</TomeSection>
 	<TomeSection>
-		<TomeSectionHeader text="As optional button" />
+		<TomeSectionHeader text="With a button" />
 		<p>
-			Alerts can be buttons by including an <code>onclick</code> prop. This API may change because
-			it's a bit of a mess - a separate <code>AlertButton</code> may be better.
+			An alert is never a button itself, since a button can't have the <code>alert</code> role. Put
+			one in its content:
 		</p>
 		<Code
-			content={`<Alert onclick={() => clicks++}>
-	alerts can be buttons{'.'.repeat(clicks)}
+			content={`<Alert status="error">
+	the messages didn't load
+	<button type="button" onclick={() => tries++}>try again</button>
 </Alert>`}
 		/>
-		<Alert onclick={() => clicks++}>
-			alerts can be buttons{'.'.repeat(clicks)}
+		<Alert status="error">
+			the messages didn't load <button type="button" onclick={() => tries++}>try again</button>
 		</Alert>
-		<p>clicks: {clicks}</p>
+		<p>tries: {tries}</p>
 	</TomeSection>
 	<TomeSection>
 		<TomeSectionHeader text="With custom status" />

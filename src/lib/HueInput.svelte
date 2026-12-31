@@ -1,5 +1,12 @@
+<!--
+@component
+
+Picks a hue in degrees with a slider, a number field, and a strip of the hues to click. The slider
+stays in 0 to 359, but the number field takes any number, so `value` can be outside it.
+-->
 <script lang="ts">
 	import { parse_hue, type Hue } from '@fuzdev/fuz_util/colors.ts';
+	import { clamp } from '@fuzdev/fuz_util/maths.ts';
 	import type { Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
@@ -20,14 +27,10 @@
 
 	const id = $props.id();
 
-	const update_hue = (v: Hue) => {
-		value = v;
-	};
-
 	const on_input_event = (e: Event & { currentTarget: EventTarget & HTMLInputElement }) => {
 		const parsed = parse_hue(e.currentTarget.value);
 		if (parsed === null) return;
-		update_hue(parsed);
+		value = parsed;
 	};
 
 	let el: HTMLInputElement | undefined = $state.raw();
@@ -35,7 +38,8 @@
 	const set_hue_from_minimap = (e: MouseEvent & { currentTarget: EventTarget & HTMLElement }) => {
 		const rect = e.currentTarget.getBoundingClientRect();
 		const pct = (e.clientX - rect.x) / rect.width;
-		update_hue(Math.floor(360 * pct));
+		// a click's position is rounded, so it can fall just outside the strip
+		value = clamp(Math.floor(360 * pct), 0, 359);
 		el?.focus();
 	};
 </script>

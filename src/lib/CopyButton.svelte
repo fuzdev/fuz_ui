@@ -1,3 +1,10 @@
+<!--
+@component
+
+A button that copies `text` to the clipboard. For a moment it shows whether the copy worked, and it
+announces that to screen readers. A copy that failed is neither thrown nor logged: `children` get
+it as `failed`.
+-->
 <script lang="ts">
 	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
 	import type { Snippet } from 'svelte';
@@ -9,8 +16,6 @@
 	import Svg from './Svg.svelte';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 	import { tooltip } from './tooltip_state.svelte.ts';
-
-	// TODO add docs entry, see also PasteButton.svelte
 
 	const {
 		text,

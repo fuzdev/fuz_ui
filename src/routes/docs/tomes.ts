@@ -15,6 +15,7 @@ import Docs from './Docs/+page.svelte';
 import LayerGarden from './LayerGarden/+page.svelte';
 import Library from './Library/+page.svelte';
 import Contextmenu from './Contextmenu/+page.svelte';
+import CopyButton from './CopyButton/+page.svelte';
 import RadioGroup from './RadioGroup/+page.svelte';
 import Redirect from './Redirect/+page.svelte';
 import HueInput from './HueInput/+page.svelte';
@@ -171,6 +172,14 @@ export const tomes: Array<Tome> = [
 			'ContextmenuSubmenu',
 			'ContextmenuState'
 		]
+	},
+	{
+		slug: 'CopyButton',
+		category: 'components',
+		Component: CopyButton,
+		related_tomes: ['Contextmenu', 'Tooltip'],
+		related_modules: [],
+		related_declarations: ['CopyButton', 'PasteButton', 'ContextmenuCopyEntry']
 	},
 	{
 		slug: 'Details',

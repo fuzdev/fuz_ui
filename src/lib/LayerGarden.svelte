@@ -11,8 +11,12 @@ the dark one.
 on a narrow screen, where its names would be too small to read, so give the same as a list too.
 -->
 <script lang="ts">
+	import { clamp } from '@fuzdev/fuz_util/maths.ts';
+
 	import {
 		LAYER_GARDEN_MARK_SIZE,
+		LAYER_GARDEN_ROCK_FIRST_LINE,
+		LAYER_GARDEN_ROCK_LINE_HEIGHT,
 		type LayerGardenLayout,
 		type LayerGardenNode
 	} from './layer_garden.ts';
@@ -46,8 +50,7 @@ on a narrow screen, where its names would be too small to read, so give the same
 	const PICKED_REACH = PICKED_RADIUS + 3; // with half the ring's stroke
 
 	// a picked mark that's larger moves in from the sides, where its ring would be cut off
-	const to_picked_x = (x: number): number =>
-		Math.min(Math.max(x, PICKED_REACH), garden.width - PICKED_REACH);
+	const to_picked_x = (x: number): number => clamp(x, PICKED_REACH, garden.width - PICKED_REACH);
 
 	const LABEL_DROP = LAYER_GARDEN_MARK_SIZE / 2 + 17;
 
@@ -215,7 +218,13 @@ on a narrow screen, where its names would be too small to read, so give the same
 			{#if !compact}
 				<text class="rock-name" x={rock.x + 14} y={rock.y + 22}>{rock.name}</text>
 				{#each rock.lines as line, index (line)}
-					<text class="rock-line" x={rock.x + 14} y={rock.y + 44 + index * 18}>{line}</text>
+					<text
+						class="rock-line"
+						x={rock.x + 14}
+						y={rock.y + LAYER_GARDEN_ROCK_FIRST_LINE + index * LAYER_GARDEN_ROCK_LINE_HEIGHT}
+					>
+						{line}
+					</text>
 				{/each}
 			{/if}
 		{/each}

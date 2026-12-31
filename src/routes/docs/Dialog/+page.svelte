@@ -2,7 +2,6 @@
 	import { slide } from 'svelte/transition';
 	import Code from '@fuzdev/fuz_code/Code.svelte';
 
-	import Alert from '#lib/Alert.svelte';
 	import TomeContent from '#lib/TomeContent.svelte';
 	import TomeSection from '#lib/TomeSection.svelte';
 	import TomeSectionHeader from '#lib/TomeSectionHeader.svelte';
@@ -14,6 +13,7 @@
 	import DeclarationLink from '#lib/DeclarationLink.svelte';
 	import { dialog_aligns, type DialogAlign } from '#lib/dialog.ts';
 	import { icon_remove } from '#lib/icons.ts';
+	import { tooltip } from '#lib/tooltip_state.svelte.ts';
 	import Svg from '#lib/Svg.svelte';
 
 	const TOME_SLUG = 'Dialog';
@@ -313,39 +313,25 @@
 	>
 		<DialogContent>
 			{#snippet children({ close })}
-				{#if selected_align === 'top'}
-					<p>
-						This is a <DeclarationLink name="Dialog" /> with
-						<code>
-							align="<select class="ml_0" bind:value={selected_align}>
-								{#each dialog_aligns as align (align)}
-									<option value={align}>{align}</option>
-								{/each}
-							</select>"
-						</code>.
-					</p>
-					<p>
+				<p>
+					This is a <DeclarationLink name="Dialog" /> with
+					<code>
+						align="<select class="ml_0" bind:value={selected_align}>
+							{#each dialog_aligns as align (align)}
+								<option value={align}>{align}</option>
+							{/each}
+						</select>"
+					</code>{#if selected_align === 'center'}, the default value{/if}.
+				</p>
+				<p>
+					{#if selected_align === 'top'}
 						Instead of being centered by default, the dialog's contents are aligned to the top of
 						the page and grow downward. It's useful when the dialog's contents change in height.
-					</p>
-				{:else if selected_align === 'center'}
-					<p>
-						This is a <DeclarationLink name="Dialog" /> with
-						<code>
-							align="<select class="ml_0" bind:value={selected_align}>
-								{#each dialog_aligns as align (align)}
-									<option value={align}>{align}</option>
-								{/each}
-							</select>"
-						</code>, the default value.
-					</p>
-					<p>
+					{:else}
 						It's often the best choice, but it can be undesirable in some situations, like when the
 						height of the content changes as the user does things, leading to a janky experience.
-					</p>
-				{:else}
-					<Alert status="error">eek a bug! unknown align "{selected_align}"</Alert>
-				{/if}
+					{/if}
+				</p>
 				<p>
 					<button type="button" onclick={() => add_item()}>add item</button>
 					<button type="button" disabled={!items.length} onclick={() => reset_items()}>
@@ -354,13 +340,18 @@
 				</p>
 				{#each items as item (item)}
 					<p transition:slide>
-						<button type="button" onclick={() => remove_item(item)}>
+						<button
+							type="button"
+							class="icon_button"
+							{...tooltip('remove', { label: true })}
+							onclick={() => remove_item(item)}
+						>
 							<Svg data={icon_remove} />
 						</button>
 						new stuff appears
 						{#if selected_align === 'top'}
 							gracefully
-						{:else if selected_align === 'center'}
+						{:else}
 							ungracefully
 						{/if}
 					</p>

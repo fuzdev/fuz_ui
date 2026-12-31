@@ -23,7 +23,9 @@
 	// TODO examples for error, async
 </script>
 
-<!-- TODO demonstrate usage of a custom `link_snippet` and `linkProps`  -->
+<!-- TODO demonstrate a custom `link_entry` -->
+<!-- TODO demonstrate `contextmenu_attachment` to avoid the wrapper element -->
+<!-- TODO for mobile, probably change to a drawer-from-bottom design -->
 <TomeContent {tome}>
 	<Introduction />
 	<ExampleBasic />
@@ -46,14 +48,4 @@
 	</TomeSection>
 	<ExampleFull />
 	<Discussion />
-	<section>
-		<aside>
-			<p>
-				todo: demonstrate using <code>contextmenu_attachment</code> to avoid the wrapper element
-			</p>
-		</aside>
-		<aside>
-			<p>todo: for mobile, probably change to a drawer-from-bottom design</p>
-		</aside>
-	</section>
 </TomeContent>

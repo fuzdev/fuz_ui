@@ -77,7 +77,7 @@ once, around the whole page.
 		 * takes the registry's current version.
 		 * @default default_themes
 		 */
-		themes?: Array<Theme>;
+		themes?: ReadonlyArray<Theme>;
 		/**
 		 * Resolves a theme's derived data for rendering. Inject
 		 * `resolve_theme_stance` from `@fuzdev/fuz_css/theme_stance.ts` when the app

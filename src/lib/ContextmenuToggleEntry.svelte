@@ -10,6 +10,7 @@ action, since the checked state is announced beside it.
 	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
 
 	import ContextmenuEntry from './ContextmenuEntry.svelte';
+	import { contextmenu_context } from './contextmenu_state.svelte.ts';
 	import Svg from './Svg.svelte';
 	import { icon_checkmark } from './icons.ts';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
@@ -39,6 +40,11 @@ action, since the checked state is announced beside it.
 					children: Snippet<[enabled: boolean]>;
 			  }
 		) = $props();
+
+	// checked here too, so the error names this component and not the `ContextmenuEntry` it renders
+	contextmenu_context.get(
+		'`ContextmenuToggleEntry` requires `contextmenu_context`, which `ContextmenuRoot` sets'
+	);
 
 	const get_texts = fuz_ui_texts_context.get();
 	const texts = $derived(get_texts());

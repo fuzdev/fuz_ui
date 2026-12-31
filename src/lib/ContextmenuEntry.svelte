@@ -1,3 +1,9 @@
+<!--
+@component
+
+A contextmenu entry that calls `run`. The menu then closes, unless `run` fails or says to keep it
+open (`ContextmenuActivateResult`), and while `run` is pending the entry shows an animation.
+-->
 <script lang="ts">
 	import { onDestroy, type Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';

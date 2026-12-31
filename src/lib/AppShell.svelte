@@ -53,7 +53,7 @@ state classes `.wide-open` and `.narrow-open`. They don't say which mode is in e
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { on } from 'svelte/events';
 	import { afterNavigate } from '$app/navigation';
-	import { is_editable, swallow } from '@fuzdev/fuz_util/dom.ts';
+	import { is_editable, is_key_composing, swallow } from '@fuzdev/fuz_util/dom.ts';
 
 	import { SidebarState, sidebar_state_context } from './sidebar_state.svelte.ts';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
@@ -140,7 +140,7 @@ state classes `.wide-open` and `.narrow-open`. They don't say which mode is in e
 	});
 
 	const on_escape = (e: KeyboardEvent): void => {
-		if (e.key !== 'Escape' || e.defaultPrevented || !overlay_open) return;
+		if (e.key !== 'Escape' || e.defaultPrevented || is_key_composing(e) || !overlay_open) return;
 		// an open modal dialog owns Escape; not preventing the default leaves the
 		// browser's close requests (dialog `cancel`, `popover="auto"`) intact
 		if (document.querySelector(':modal')) return;
@@ -272,13 +272,15 @@ state classes `.wide-open` and `.narrow-open`. They don't say which mode is in e
 			// a modal owns the keyboard, even one opened from the overlay
 			!document.querySelector(':modal')
 		) {
+			swallow(e);
+			// a held key toggles once
+			if (e.repeat) return;
 			// closing the overlay returns focus like Escape; the rest just toggles
 			if (overlay_open) {
 				close_overlay();
 			} else {
 				sidebar_state.toggle();
 			}
-			swallow(e);
 		}
 	}}
 />

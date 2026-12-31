@@ -4,36 +4,36 @@
 	import TomeContent from '#lib/TomeContent.svelte';
 	import TomeLink from '#lib/TomeLink.svelte';
 	import Svg from '#lib/Svg.svelte';
-	import {
-		logo_gro,
-		logo_fuz,
-		logo_fuz_css,
-		logo_fuz_code,
-		logo_fuz_blog,
-		logo_fuz_repos,
-		logo_github,
-		logo_mdn,
-		logo_fuz_template,
-		logo_fuz_util,
-		logo_fuz_ui,
-		logo_tsv,
-		logo_fuz_app,
-		logo_docs_fuz_dev,
-		logo_svelte_docinfo,
-		logo_fuz_schema,
-		logo_mdz,
-		logo_zzz,
-		logo_zervo,
-		logo_cord,
-		logo_zap,
-		logo_corpora,
-		logo_pglet,
-		logo_fuz_forge
-	} from '#lib/logos.ts';
+	import * as logos from '#lib/logos.ts';
+	import { project_items } from '#lib/projects.ts';
+	import type { SvgData } from '#lib/svg.ts';
 
 	const TOME_SLUG = 'logos';
 
 	const tome = tome_get_by_slug(TOME_SLUG);
+
+	const third_party_urls: Record<string, string | undefined> = {
+		logo_github: 'https://github.com/',
+		logo_mdn: 'https://developer.mozilla.org/'
+	};
+
+	// projects in the order of `projects.ts`, then the projects it doesn't list, then the rest
+	const logo_entries = Object.entries(logos)
+		.map(([name, data]: [string, SvgData]) => {
+			const index = project_items.findIndex((item) => item.logo === data);
+			const third_party_url = third_party_urls[name];
+			return {
+				name,
+				data,
+				url:
+					project_items[index]?.url ??
+					third_party_url ??
+					`https://github.com/fuzdev/${name.slice('logo_'.length)}`,
+				order: index !== -1 ? index : project_items.length + (third_party_url ? 1 : 0)
+			};
+		})
+		// by name too, since in dev the server and the browser order a module's exports differently
+		.sort((a, b) => a.order - b.order || (a.name < b.name ? -1 : 1));
 </script>
 
 <TomeContent {tome}>
@@ -45,150 +45,15 @@
 	</section>
 	<section>
 		<ul class="flex flex-wrap:wrap justify-content:center gap_lg text-align:center unstyled">
-			<li>
-				<a class="box" href="https://www.fuz.dev/">
-					<Svg data={logo_fuz} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_fuz} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://ui.fuz.dev/">
-					<Svg data={logo_fuz_ui} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_fuz_ui} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://app.fuz.dev/">
-					<Svg data={logo_fuz_app} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_fuz_app} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://css.fuz.dev/">
-					<Svg data={logo_fuz_css} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_fuz_css} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://template.fuz.dev/">
-					<Svg data={logo_fuz_template} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_fuz_template} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://code.fuz.dev/">
-					<Svg data={logo_fuz_code} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_fuz_code} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://mdz.fuz.dev/">
-					<Svg data={logo_mdz} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_mdz} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://blog.fuz.dev/">
-					<Svg data={logo_fuz_blog} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_fuz_blog} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://repos.fuz.dev/">
-					<Svg data={logo_fuz_repos} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_fuz_repos} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://docs.fuz.dev/">
-					<Svg data={logo_docs_fuz_dev} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_docs_fuz_dev} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://schema.fuz.dev/">
-					<Svg data={logo_fuz_schema} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_fuz_schema} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://util.fuz.dev/">
-					<Svg data={logo_fuz_util} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_fuz_util} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://gro.ryanatkn.com/">
-					<Svg data={logo_gro} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_gro} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://tsv.fuz.dev/">
-					<Svg data={logo_tsv} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_tsv} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://svelte-docinfo.fuz.dev/">
-					<Svg data={logo_svelte_docinfo} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_svelte_docinfo} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://github.com/fuzdev/zzz">
-					<Svg data={logo_zzz} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_zzz} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://github.com/fuzdev/zervo">
-					<Svg data={logo_zervo} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_zervo} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://github.com/fuzdev/cord">
-					<Svg data={logo_cord} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_cord} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://github.com/fuzdev/fuz_forge">
-					<Svg data={logo_fuz_forge} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_fuz_forge} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://zap.fuz.dev/">
-					<Svg data={logo_zap} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_zap} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://github.com/fuzdev/pglet">
-					<Svg data={logo_pglet} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_pglet} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://github.com/fuzdev/corpora">
-					<Svg data={logo_corpora} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_corpora} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://github.com/">
-					<Svg data={logo_github} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_github} />`} />
-			</li>
-			<li>
-				<a class="box" href="https://developer.mozilla.org/">
-					<Svg data={logo_mdn} size="var(--icon_size_xl3)" />
-				</a>
-				<Code content={`<Svg data={logo_mdn} />`} />
-			</li>
+			{#each logo_entries as { name, data, url } (name)}
+				<li>
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+					<a class="box" href={url}>
+						<Svg {data} size="var(--icon_size_xl3)" />
+					</a>
+					<Code content={`<Svg data={${name}} />`} />
+				</li>
+			{/each}
 		</ul>
 	</section>
 </TomeContent>

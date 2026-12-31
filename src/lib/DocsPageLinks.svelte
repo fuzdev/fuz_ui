@@ -20,7 +20,7 @@ view. Render it after the page's content, or it's empty until the browser fills 
 	const texts = $derived(get_texts());
 
 	const docs_links = docs_links_context.get(
-		'`DocsPageLinks` requires `docs_links_context`, which `Docs` sets'
+		'`DocsPageLinks` requires `docs_links_context`, which `Docs` sets; outside `Docs`, set it in your layout'
 	);
 
 	// decoded, as the links' fragments are
@@ -29,10 +29,6 @@ view. Render it after the page's content, or it's empty until the browser fills 
 
 <DocsList {...rest} class={['docs-page-links', rest.class]}>
 	<h4 class="mb_sm">{texts.docs_page_links()}</h4>
-	{@render content()}
-</DocsList>
-
-{#snippet content()}
 	<nav aria-label={texts.docs_page_links()} class="width:100%">
 		<ul class="unstyled">
 			{#each docs_links.docs_links as item (item.id)}
@@ -54,4 +50,4 @@ view. Render it after the page's content, or it's empty until the browser fills 
 			{/each}
 		</ul>
 	</nav>
-{/snippet}
+</DocsList>

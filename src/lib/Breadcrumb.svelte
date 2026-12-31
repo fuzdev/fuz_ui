@@ -2,6 +2,9 @@
 @component
 
 The links from the site's root down to a path, one for each of its segments.
+
+It's a `<nav>`, named by the `breadcrumb` text unless you pass an `aria-label` or
+`aria-labelledby`, so don't wrap it in another.
 -->
 <script lang="ts">
 	import { parse_path_pieces, type PathPiece } from '@fuzdev/fuz_util/path.ts';
@@ -12,6 +15,7 @@ The links from the site's root down to a path, one for each of its segments.
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
 	import Svg from './Svg.svelte';
+	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 	import { href_is_current_page } from './page_helpers.ts';
 	import { site_context } from './site.svelte.ts';
 
@@ -24,7 +28,7 @@ The links from the site's root down to a path, one for each of its segments.
 		piece,
 		children,
 		...rest
-	}: SvelteHTMLElements['div'] & {
+	}: SvelteHTMLElements['nav'] & {
 		/** Starts with a slash and leaves out the base path. Defaults to the current page's. */
 		path?: string | undefined;
 		/**
@@ -52,6 +56,9 @@ The links from the site's root down to a path, one for each of its segments.
 		 */
 		children?: Snippet;
 	} = $props();
+
+	const get_texts = fuz_ui_texts_context.get();
+	const texts = $derived(get_texts());
 
 	const site = site_context.get_maybe();
 	const icon_data = $derived(site?.icon ?? null);
@@ -95,7 +102,11 @@ The links from the site's root down to a path, one for each of its segments.
 	// `transition:slide={{axis: 'x'}}`
 </script>
 
-<div {...rest} class={['breadcrumb', rest.class]}>
+<nav
+	{...rest}
+	aria-label={rest['aria-label'] ?? texts.breadcrumb()}
+	class={['breadcrumb', rest.class]}
+>
 	<a
 		{...to_link_attrs(
 			root_href,
@@ -128,9 +139,18 @@ The links from the site's root down to a path, one for each of its segments.
 			</span>
 		{/if}
 	{/each}
-</div>
+</nav>
 
 <style>
+	/* the order of fuz_css's layers, from its `style.css`. Keep this statement first: a layer's
+		place is fixed where its name first appears, and this sheet may load before fuz_css's */
+	@layer fuz.base, fuz.components, fuz.preferences, fuz.theme, fuz.utilities;
+	@layer fuz.components {
+		/* undoes fuz_css's flow margin on a `nav`, and yields to a caller's utility class */
+		:where(.breadcrumb) {
+			margin: 0;
+		}
+	}
 	.breadcrumb {
 		display: flex;
 		flex-wrap: wrap;

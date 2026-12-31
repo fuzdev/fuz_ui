@@ -36,6 +36,7 @@
 import { mount, unmount, untrack } from 'svelte';
 import { createAttachmentKey, type Attachment } from 'svelte/attachments';
 import { on } from 'svelte/events';
+import { is_key_composing } from '@fuzdev/fuz_util/dom.ts';
 
 import type { CardinalPosition, Alignment } from './position_helpers.ts';
 import { anchored_is_out_of_view, place_at_anchor } from './anchor_placement.ts';
@@ -258,7 +259,7 @@ export class TooltipState {
 			document,
 			'keydown',
 			(event) => {
-				if (event.key !== 'Escape' || event.defaultPrevented) return;
+				if (event.key !== 'Escape' || event.defaultPrevented || is_key_composing(event)) return;
 				// out of view with its trigger, so the key is for something else
 				if (anchored_is_out_of_view(this.#content_element)) return;
 				if (modal_excludes(this.#trigger_element)) return;
@@ -462,7 +463,7 @@ export class TooltipState {
 		const attribute = this.label ? 'aria-labelledby' : 'aria-describedby';
 		const id = content.id;
 		const link = this.#link;
-		if (link && link.trigger === trigger && link.attribute === attribute && link.id === id) return;
+		if (link && link.trigger === trigger && link.id === id) return;
 		this.#unlink_trigger();
 		const tokens = to_tokens(trigger, attribute);
 		if (!tokens.includes(id)) tokens.push(id);

@@ -1,3 +1,9 @@
+<!--
+@component
+
+A `RadioGroup` of the contrasts: the theme's own, and high. Without a `value` it changes the site's
+contrast.
+-->
 <script lang="ts">
 	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
 	import type { SvelteHTMLElements } from 'svelte/elements';

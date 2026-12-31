@@ -158,7 +158,7 @@ primary nav. Inside an outer `AppShell` it's `0px` unless you set it, to clear a
 {#snippet sidebar()}
 	<DocsSecondaryNav {tomes} header={secondary_nav_header} footer={secondary_nav_footer} />
 	<div class="tertiary-in-sidebar">
-		<DocsTertiaryNav {tomes} {tomes_by_slug} />
+		<DocsTertiaryNav {tomes} />
 	</div>
 {/snippet}
 
@@ -202,7 +202,7 @@ primary nav. Inside an outer `AppShell` it's `0px` unless you set it, to clear a
 				</section>
 			</main>
 			<div class="tertiary-column">
-				<DocsTertiaryNav {tomes} {tomes_by_slug} />
+				<DocsTertiaryNav {tomes} />
 			</div>
 		</div>
 	</div>

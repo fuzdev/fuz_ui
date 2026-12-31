@@ -9,7 +9,7 @@
  * @module
  */
 
-import { describe, test, assert, afterEach, vi } from 'vitest';
+import { describe, test, assert, afterEach } from 'vitest';
 import { flushSync } from 'svelte';
 
 import { FUZ_UI_TEXTS_EN, type FuzUiTexts } from '#lib/fuz_ui_texts.ts';
@@ -21,14 +21,7 @@ import DeclarationDetailHarness from './DeclarationDetailHarness.svelte';
 import { fake_library } from './library_test_helpers.ts';
 import { ContextmenuState } from '#lib/contextmenu_state.svelte.ts';
 import { mount_component, unmount_component, create_mouse_event } from './test_helpers.ts';
-
-// ResizeObserver is not currently available in jsdom
-class ResizeObserverMock {
-	observe = vi.fn();
-	unobserve = vi.fn();
-	disconnect = vi.fn();
-}
-vi.stubGlobal('ResizeObserver', ResizeObserverMock);
+import './contextmenu_test_helpers.ts'; // for its `ResizeObserver`
 
 /** Texts that name their key and values, so a test sees which text rendered. */
 const TEXTS_XX = Object.fromEntries(

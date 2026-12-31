@@ -95,9 +95,9 @@ describe('ContextmenuState - Structure', () => {
 			assert.strictEqual(submenu3.items.length, 0);
 
 			// Can still navigate structure
-			contextmenu.root_menu.items = [...contextmenu.root_menu.items, submenu1];
-			submenu1.items = [...submenu1.items, submenu2];
-			submenu2.items = [...submenu2.items, submenu3];
+			contextmenu.root_menu.add_item(submenu1);
+			submenu1.add_item(submenu2);
+			submenu2.add_item(submenu3);
 
 			// Verify structure is intact
 			assert.strictEqual(contextmenu.root_menu.items[0]!, submenu1);
@@ -136,8 +136,8 @@ describe('ContextmenuState - Structure', () => {
 			assert.strictEqual(submenu2.menu, submenu1);
 
 			// Items array doesn't reference parents
-			contextmenu.root_menu.items = [...contextmenu.root_menu.items, submenu1];
-			submenu1.items = [...submenu1.items, submenu2];
+			contextmenu.root_menu.add_item(submenu1);
+			submenu1.add_item(submenu2);
 
 			// Verify no cycles exist by walking up the chain
 			let current: any = submenu2;

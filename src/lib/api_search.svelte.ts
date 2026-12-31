@@ -48,9 +48,10 @@ export class DeclarationSearchState {
 	query: string = $state('');
 
 	/**
-	 * The declarations whose name, kind, or module path contains each term of `query`, or
-	 * every one when it's blank, sorted by name. Never matches letters that are apart, which
-	 * `Library.search_declarations` falls back to.
+	 * The declarations whose name or kind contains each term of `query`, or every one when it's
+	 * blank, sorted by name. The module's path isn't matched, since it's the same for all of
+	 * them. Never matches letters that are apart, which `Library.search_declarations` falls back
+	 * to.
 	 */
 	readonly filtered: Array<Declaration> = $derived.by(() => {
 		const trimmed_query = this.query.trim();
@@ -62,12 +63,7 @@ export class DeclarationSearchState {
 		const items = this.declarations.filter((d) => {
 			const name_lower = d.name.toLowerCase();
 			const kind_lower = d.kind.toLowerCase();
-			const module_path_lower = d.module_path.toLowerCase();
-
-			return terms.every(
-				(term) =>
-					name_lower.includes(term) || kind_lower.includes(term) || module_path_lower.includes(term)
-			);
+			return terms.every((term) => name_lower.includes(term) || kind_lower.includes(term));
 		});
 
 		return items.sort((a, b) => a.name.localeCompare(b.name));

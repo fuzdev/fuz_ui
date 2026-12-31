@@ -6,7 +6,8 @@ import { flushSync } from 'svelte';
 import type { TypeJson } from 'svelte-docinfo/types.js';
 
 import type { Library } from '#lib/library.svelte.ts';
-import TypeLinkHarness from './TypeLinkHarness.svelte';
+import TypeLink from '#lib/TypeLink.svelte';
+import DocsPageHarness from './DocsPageHarness.svelte';
 import { mount_component, unmount_component } from './test_helpers.ts';
 import { fake_library } from './library_test_helpers.ts';
 
@@ -23,7 +24,7 @@ const mount_link = (
 	props: { type: string; type_info?: TypeJson; hash?: string },
 	library: Library = fake_library()
 ): HTMLElement => {
-	mounted = mount_component(TypeLinkHarness as any, { ...props, library });
+	mounted = mount_component(DocsPageHarness, { Component: TypeLink, props, library });
 	flushSync();
 	return mounted.container;
 };

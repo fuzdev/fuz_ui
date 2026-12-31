@@ -1,3 +1,9 @@
+<!--
+@component
+
+A contextmenu entry that follows a link. Its default text is the `href`, without the `https://` or
+`http://`, and without the host when that's the current one.
+-->
 <script lang="ts">
 	import { strip_start } from '@fuzdev/fuz_util/string.ts';
 	import { swallow } from '@fuzdev/fuz_util/dom.ts';
@@ -82,7 +88,7 @@
 		aria-current={current_page ? 'page' : undefined}
 		tabindex="-1"
 		{@attach contextmenu.focus_item(entry)}
-		{href}
+		href={disabled ? undefined : href}
 		{rel}
 		onclick={disabled ? undefined : () => contextmenu.close()}
 		oncontextmenu={(e) => {

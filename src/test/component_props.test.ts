@@ -9,6 +9,8 @@
 import { createRawSnippet, type ComponentProps } from 'svelte';
 import { test, assert } from 'vitest';
 
+import type Alert from '#lib/Alert.svelte';
+import type { ContextmenuParams } from '#lib/contextmenu_state.svelte.ts';
 import type Dialog from '#lib/Dialog.svelte';
 import type MenuLink from '#lib/MenuLink.svelte';
 import type Sparkline from '#lib/Sparkline.svelte';
@@ -19,6 +21,8 @@ const children = createRawSnippet(() => ({ render: () => '<p></p>' }));
 
 test('an attribute that would be dropped or do harm is refused', () => {
 	const props = [
+		// @ts-expect-error -- an alert is no button
+		{ children, onclick: () => {} } satisfies ComponentProps<typeof Alert>,
 		// @ts-expect-error -- an open `dialog` can't become modal
 		{ children, open: true } satisfies ComponentProps<typeof Dialog>,
 		// @ts-expect-error -- `selected` controls it
@@ -32,7 +36,19 @@ test('an attribute that would be dropped or do harm is refused', () => {
 		// @ts-expect-error -- set from `width` and `height`
 		{ values: [1], viewBox: '0 0 1 1' } satisfies ComponentProps<typeof Sparkline>
 	];
-	assert.lengthOf(props, 6);
+	assert.lengthOf(props, 7);
+});
+
+test("a contextmenu param's icon is an `SvgData`, a string, or none", () => {
+	const icon = { paths: [{ d: 'M0 0' }] };
+	const run = () => {};
+	const params: Array<ContextmenuParams> = [
+		{ snippet: 'link', props: { href: '/', icon } },
+		{ snippet: 'link', props: { href: '/', icon: 'a' } },
+		{ snippet: 'text', props: { label: 'a', icon, run } },
+		{ snippet: 'text', props: { label: 'a', run } }
+	];
+	assert.lengthOf(params, 4);
 });
 
 test('`Splitter` and `Tabs` take a `label` or an `aria-labelledby`, and require one', () => {

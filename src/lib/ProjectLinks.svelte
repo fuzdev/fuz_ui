@@ -6,7 +6,7 @@
 <h2 class="mt_0 mb_xl2">Projects</h2>
 <menu class="unstyled font_size_lg">
 	{#each project_items as project_item (project_item.name)}
-		{@render package_thumbnail(project_item)}
+		<li>{@render package_thumbnail(project_item)}</li>
 	{/each}
 </menu>
 

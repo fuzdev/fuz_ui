@@ -62,6 +62,19 @@ describe('Breadcrumb', () => {
 		assert.isEmpty(render_links(CURRENT, { selected_path: null }));
 	});
 
+	test('is a `nav` named by the texts, or by the caller', () => {
+		const render_tag = (props: Record<string, unknown>): string => {
+			const { body } = render(Breadcrumb, { props });
+			assert.lengthOf(body.match(/<nav/g)!, 1);
+			return /<nav[^>]*>/.exec(body)![0];
+		};
+		assert.include(render_tag({}), 'aria-label="breadcrumb"');
+		assert.include(render_tag({ 'aria-label': undefined }), 'aria-label="breadcrumb"');
+		const named = render_tag({ 'aria-label': 'you are here' });
+		assert.include(named, 'aria-label="you are here"');
+		assert.notInclude(named, 'aria-label="breadcrumb"');
+	});
+
 	test('its separators are hidden from assistive technology', () => {
 		const { body } = render(Breadcrumb, { props: {} });
 		const separators = body.match(/<span class="separator[^>]*>/g)!;

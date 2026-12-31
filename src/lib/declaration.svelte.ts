@@ -53,12 +53,12 @@ const field = <K extends DeclarationFieldKey>(
  * @see `DeclarationDetail.svelte`, which renders one
  */
 export class Declaration {
-	readonly module: Module = $state.raw()!;
+	readonly module: Module;
 	/**
 	 * Typed as svelte-docinfo's input shape because `virtual:svelte-docinfo` leaves out empty
 	 * arrays and `false`, so a field with a default can be `undefined`.
 	 */
-	readonly declaration_json: DeclarationJsonInput = $state.raw()!;
+	readonly declaration_json: DeclarationJsonInput;
 
 	get library(): Module['library'] {
 		return this.module.library;
@@ -93,7 +93,7 @@ export class Declaration {
 
 	/** The path of this declaration in the site's own API docs, without the app's base path. */
 	get url_api(): string {
-		return `${this.library.api_path}/${this.module_path}#${this.name}`;
+		return `${this.module.url_api}#${this.name}`;
 	}
 
 	#import_statement: string | undefined;
@@ -120,9 +120,8 @@ export class Declaration {
 	 * whatever the `api_path`. `undefined` without a `homepage_url`.
 	 */
 	get url_api_full(): string | undefined {
-		return this.library.homepage_url
-			? `${this.library.homepage_url.replace(/\/$/, '')}/docs/api/${this.module_path}#${this.name}`
-			: undefined;
+		const module_url = this.module.url_api_full;
+		return module_url && `${module_url}#${this.name}`;
 	}
 
 	#display_name: string | undefined;
@@ -376,10 +375,6 @@ export class Declaration {
 		);
 	}
 
-	get has_examples(): boolean {
-		return this.examples.length > 0;
-	}
-
 	get is_deprecated(): boolean {
 		return this.deprecated_message !== undefined;
 	}
@@ -390,20 +385,6 @@ export class Declaration {
 
 	get has_documentation(): boolean {
 		return !!this.doc_comment;
-	}
-
-	get has_parameters(): boolean {
-		const { parameters } = this;
-		return !!(parameters && parameters.length > 0);
-	}
-
-	get has_props(): boolean {
-		const { props } = this;
-		return !!(props && props.length > 0);
-	}
-
-	get has_generics(): boolean {
-		return this.generic_params.length > 0;
 	}
 
 	constructor(module: Module, declaration_json: DeclarationJsonInput) {

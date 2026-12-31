@@ -35,7 +35,6 @@ The aside column is a plain `<div>`, so render its landmark in the `aside` snipp
 		children,
 		aside_width,
 		toggle_label: toggle_label_prop,
-		class: class_name = '',
 		...rest
 	}: SvelteHTMLElements['div'] & {
 		aside: Snippet;
@@ -86,9 +85,9 @@ The aside column is a plain `<div>`, so render its landmark in the `aside` snipp
 <svelte:window onhashchange={() => (aside_open = false)} />
 
 <div
-	class={['column-layout', class_name]}
-	style:--column_layout_aside_width={aside_width}
 	{...rest}
+	class={['column-layout', rest.class]}
+	style:--column_layout_aside_width={aside_width}
 >
 	<div class={['column-layout-body', { 'aside-open': aside_open }]}>
 		<div class="column-toggle-bar" bind:this={toggle_bar_el}>

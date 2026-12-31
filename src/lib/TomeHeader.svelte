@@ -6,13 +6,13 @@ The title of the tome in `tome_context`: an `h1` on the tome's own page, and els
 -->
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import { strip_end } from '@fuzdev/fuz_util/string.ts';
 	import { page } from '$app/state';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
-	import { tome_context, tome_to_title } from './tome.ts';
+	import { tome_context, tome_to_pathname, tome_to_title } from './tome.ts';
 	import Hashlink from './Hashlink.svelte';
-	import { docs_links_context, to_docs_path_info } from './docs_helpers.svelte.ts';
+	import { docs_links_context } from './docs_helpers.svelte.ts';
+	import { href_is_current_page } from './page_helpers.ts';
 
 	// eslint-disable-next-line @typescript-eslint/no-duplicate-type-constituents
 	const props: SvelteHTMLElements['h1'] | SvelteHTMLElements['h2'] = $props();
@@ -50,9 +50,8 @@ The title of the tome in `tome_context`: an `h1` on the tome's own page, and els
 
 	// the tag renders through `svelte:element`, so declare it for fuz_css extraction
 	// @fuz-elements h1 h2
-	const { path, path_is_selected } = $derived(
-		to_docs_path_info(fragment, strip_end(page.url.pathname, '/'), docs_links.root_path)
-	);
+	const path = $derived(tome_to_pathname(tome, docs_links.root_path));
+	const path_is_selected = $derived(href_is_current_page(path, page.url));
 </script>
 
 <svelte:element

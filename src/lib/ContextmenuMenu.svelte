@@ -36,8 +36,7 @@ is how the menu opens.
 		contextmenu_create_keyboard_handlers,
 		contextmenu_create_keydown_handler,
 		contextmenu_create_mousedown_handler,
-		contextmenu_calculate_constrained_x,
-		contextmenu_calculate_constrained_y,
+		contextmenu_calculate_constrained,
 		contextmenu_popover_attachment,
 		type ContextmenuOpenGuard
 	} from './contextmenu_helpers.ts';
@@ -55,13 +54,13 @@ is how the menu opens.
 		/** The root's guard, which the root arms when a gesture opens the menu. */
 		open_guard: ContextmenuOpenGuard;
 		/** Snippet for rendering link entries, or `null` to disable them. */
-		link_entry: Snippet<[ComponentProps<typeof ContextmenuLinkEntry>]> | null;
+		link_entry: Snippet<[props: ComponentProps<typeof ContextmenuLinkEntry>]> | null;
 		/** Snippet for rendering text entries, or `null` to disable them. */
-		text_entry: Snippet<[ComponentProps<typeof ContextmenuTextEntry>]> | null;
+		text_entry: Snippet<[props: ComponentProps<typeof ContextmenuTextEntry>]> | null;
 		/** Snippet for rendering the entries that copy text, or `null` to disable them. */
-		copy_entry: Snippet<[ComponentProps<typeof ContextmenuCopyEntry>]> | null;
+		copy_entry: Snippet<[props: ComponentProps<typeof ContextmenuCopyEntry>]> | null;
 		/** Snippet for rendering separator entries, or `null` to disable them. */
-		separator_entry: Snippet<[ComponentProps<typeof ContextmenuSeparator>]> | null;
+		separator_entry: Snippet<[props: ComponentProps<typeof ContextmenuSeparator>]> | null;
 		/** The menu element while opened, bound by the roots for their gesture handlers. */
 		el?: HTMLElement;
 	} = $props();
@@ -74,10 +73,10 @@ is how the menu opens.
 	const texts = $derived(get_texts());
 
 	const x = $derived(
-		contextmenu_calculate_constrained_x(contextmenu.x, dimensions.width, layout.width)
+		contextmenu_calculate_constrained(contextmenu.x, dimensions.width, layout.width)
 	);
 	const y = $derived(
-		contextmenu_calculate_constrained_y(contextmenu.y, dimensions.height, layout.height)
+		contextmenu_calculate_constrained(contextmenu.y, dimensions.height, layout.height)
 	);
 
 	// Closes the contextmenu on presses outside of it.

@@ -76,22 +76,22 @@ export interface ContextmenuRootBaseProps {
 	 * Snippet for rendering link entries, `ContextmenuLinkEntry` by default. `null` drops
 	 * them, both the automatic ones for `<a>` elements and those registered as `link` params.
 	 */
-	link_entry?: Snippet<[ComponentProps<typeof ContextmenuLinkEntry>]> | null;
+	link_entry?: Snippet<[props: ComponentProps<typeof ContextmenuLinkEntry>]> | null;
 	/**
 	 * Snippet for rendering text entries, those registered as `text` params, with
 	 * `ContextmenuTextEntry` by default. `null` drops them.
 	 */
-	text_entry?: Snippet<[ComponentProps<typeof ContextmenuTextEntry>]> | null;
+	text_entry?: Snippet<[props: ComponentProps<typeof ContextmenuTextEntry>]> | null;
 	/**
 	 * Snippet for rendering the entries that copy text, `ContextmenuCopyEntry` by default. `null`
 	 * drops them, both the automatic one for selected text and those registered as `copy` params.
 	 */
-	copy_entry?: Snippet<[ComponentProps<typeof ContextmenuCopyEntry>]> | null;
+	copy_entry?: Snippet<[props: ComponentProps<typeof ContextmenuCopyEntry>]> | null;
 	/**
 	 * Snippet for rendering separator entries, `ContextmenuSeparator` by default. `null`
 	 * drops them.
 	 */
-	separator_entry?: Snippet<[ComponentProps<typeof ContextmenuSeparator>]> | null;
+	separator_entry?: Snippet<[props: ComponentProps<typeof ContextmenuSeparator>]> | null;
 	/**
 	 * The content the root provides the contextmenu to, and with `scoped` the area it listens
 	 * over.
@@ -159,25 +159,14 @@ export const contextmenu_create_keydown_handler =
 	};
 
 /**
- * Constrains the menu's x coordinate to the layout, shifting left to fit the right edge. A
- * menu wider than the layout pins its left edge at `0`, so the start of each item stays
- * visible.
+ * Constrains a coordinate of the menu to the layout on its axis, shifting it back to fit the far
+ * edge. A menu larger than the layout is pinned at `0`, so its start stays visible.
  */
-export const contextmenu_calculate_constrained_x = (
-	menu_x: number,
-	menu_width: number,
-	layout_width: number
-): number => Math.max(0, menu_x + Math.min(0, layout_width - (menu_x + menu_width)));
-
-/**
- * Constrains the menu's y coordinate to the layout, shifting up to fit the bottom edge. A
- * menu taller than the layout pins its top edge at `0`, so the first items stay visible.
- */
-export const contextmenu_calculate_constrained_y = (
-	menu_y: number,
-	menu_height: number,
-	layout_height: number
-): number => Math.max(0, menu_y + Math.min(0, layout_height - (menu_y + menu_height)));
+export const contextmenu_calculate_constrained = (
+	menu_position: number,
+	menu_size: number,
+	layout_size: number
+): number => Math.max(0, menu_position + Math.min(0, layout_size - (menu_position + menu_size)));
 
 export interface ContextmenuSubmenuTranslateOptions {
 	/** The submenu's untranslated viewport x, at the parent menu's left edge. */

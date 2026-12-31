@@ -2,7 +2,7 @@ import { onDestroy, untrack, type Snippet } from 'svelte';
 import type { Result } from '@fuzdev/fuz_util/result.ts';
 import { is_editable } from '@fuzdev/fuz_util/dom.ts';
 import { is_promise } from '@fuzdev/fuz_util/async.ts';
-import { BROWSER, DEV } from 'esm-env';
+import { DEV } from 'esm-env';
 import type { SvelteHTMLElements } from 'svelte/elements';
 import { EMPTY_OBJECT } from '@fuzdev/fuz_util/object.ts';
 import type { Attachment } from 'svelte/attachments';
@@ -43,8 +43,8 @@ export const contextmenu_dimensions_context = create_context(() => new Dimension
 export type ContextmenuParams =
 	| Snippet
 	// TODO maybe this should be generic?
-	| { snippet: 'link'; props: { href: string; icon?: string } }
-	| { snippet: 'text'; props: { label: string; icon: SvgData | string; run: ContextmenuRun } }
+	| { snippet: 'link'; props: { href: string; icon?: SvgData | string } }
+	| { snippet: 'text'; props: { label: string; icon?: SvgData | string; run: ContextmenuRun } }
 	/** Copies `text`, as `contextmenu_open` adds for selected text. */
 	| { snippet: 'copy'; props: { text: string } }
 	| { snippet: 'separator'; props: SvelteHTMLElements['li'] };
@@ -99,13 +99,6 @@ export class ContextmenuItemsState {
 
 	get items(): ReadonlyArray<ItemState> {
 		return this.#items;
-	}
-
-	set items(value: ReadonlyArray<ItemState>) {
-		// copy for the published snapshot too, so callers mutating
-		// their own array can't mutate it in readers' hands
-		this.#items_source = [...value];
-		this.#items = [...value];
 	}
 
 	add_item(item: ItemState): void {
@@ -403,7 +396,7 @@ export class ContextmenuState {
 			returned = item.run()();
 		} catch (error) {
 			// keep the menu open so the entry displays the error, matching the async failure path
-			this.#handle_error(item, to_error_message(error));
+			if (params === this.params) this.#handle_error(item, to_error_message(error));
 			return false;
 		}
 		if (is_promise(returned)) {
@@ -429,6 +422,7 @@ export class ContextmenuState {
 			return item.promise; // async path
 		}
 		// synchronous path
+		if (params !== this.params) return returned?.ok !== false;
 		return this.#handle_result(item, returned);
 	}
 
@@ -571,7 +565,7 @@ export class ContextmenuState {
 // The dataset key must not have capital letters or dashes or it'll differ between JS and DOM:
 // https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dataset
 const CONTEXTMENU_DATASET_KEY = 'contextmenu';
-const CONTEXTMENU_DOM_QUERY = `a,[data-${CONTEXTMENU_DATASET_KEY}]`;
+const CONTEXTMENU_DOM_QUERY = `a[href],[data-${CONTEXTMENU_DATASET_KEY}]`;
 const contextmenu_params_by_element: WeakMap<
 	Element,
 	ContextmenuParams | Array<ContextmenuParams>
@@ -612,8 +606,8 @@ export interface ContextmenuOpenOptions {
 
 /**
  * Opens the contextmenu with the entries registered on `target` and its ancestors,
- * innermost first (see `contextmenu_attachment`). Each `<a>` among them adds a link entry,
- * and when there are any entries, selected text adds one that copies it.
+ * innermost first (see `contextmenu_attachment`). Each `<a>` with an `href` among them adds a
+ * link entry, and when there are any entries, selected text adds one that copies it.
  *
  * @param target - the leaf element from which to open the contextmenu
  * @param x - the viewport X coordinate, like a mouse event's `clientX`
@@ -659,7 +653,7 @@ export const contextmenu_open = (
 	// when used with `ContextmenuRootForSafariCompatibility` because its longpress
 	// workaround triggers from a timeout rather than a direct user interaction.
 
-	if (BROWSER && vibrate && navigator.vibrate) {
+	if (vibrate && navigator.vibrate) {
 		navigator.vibrate(CONTEXTMENU_OPEN_VIBRATE_DURATION);
 	}
 
@@ -692,7 +686,7 @@ const contextmenu_query_params = (
 			}
 		}
 		// lowercase in an svg
-		if (el.tagName.toLowerCase() === 'a') {
+		if (el.tagName.toLowerCase() === 'a' && el.hasAttribute('href')) {
 			// the full url, but we want the slash-prefixed/absolute/root-relative version
 			const href = to_link_url(el as HTMLAnchorElement | SVGAElement);
 			(params ??= []).push({ snippet: 'link', props: { href: url_to_root_relative(href) } });

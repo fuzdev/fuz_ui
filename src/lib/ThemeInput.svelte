@@ -1,3 +1,9 @@
+<!--
+@component
+
+A list of `themes` to pick one from, with radio buttons that the arrow keys move between and select
+at once. Without a `value` it changes the site's theme.
+-->
 <script lang="ts">
 	import { swallow } from '@fuzdev/fuz_util/dom.ts';
 	import type { Theme } from '@fuzdev/fuz_css/variable.ts';
@@ -38,6 +44,10 @@
 		 * selected theme.
 		 */
 		onselect?: (theme: Theme) => void;
+		/**
+		 * Called by a click on a theme's edit button, which only `enable_editing` renders. The click
+		 * doesn't select the theme.
+		 */
 		onedit?: (theme: Theme) => void;
 		/** The group's accessible name in place of the texts' `theme`. */
 		label?: string;

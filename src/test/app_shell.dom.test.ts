@@ -113,6 +113,13 @@ describe('AppShell Escape', () => {
 		assert.isFalse(event.defaultPrevented, 'the browser close request must stay intact');
 	});
 
+	test('that cancels an IME composition is left alone', () => {
+		const shell = mount_shell();
+		open_overlay(shell, shell.opener);
+		press('Escape', { isComposing: true });
+		assert.isTrue(shell.sidebar_state.show);
+	});
+
 	test('is left to an open modal dialog', () => {
 		const shell = mount_shell();
 		open_overlay(shell, shell.opener);
@@ -534,6 +541,16 @@ describe('AppShell keyboard shortcut', () => {
 		assert.isFalse(shell.sidebar_state.show_narrow);
 		assert.isFalse(shell.content.inert);
 		assert.strictEqual(document.activeElement, shell.opener);
+		assert.isTrue(event.defaultPrevented);
+	});
+
+	test('a held key toggles once', () => {
+		const shell = mount_shell({ keyboard_shortcut: 'b' });
+		press('b');
+		flushSync();
+		const event = press('b', { repeat: true });
+		flushSync();
+		assert.isTrue(shell.sidebar_state.show);
 		assert.isTrue(event.defaultPrevented);
 	});
 

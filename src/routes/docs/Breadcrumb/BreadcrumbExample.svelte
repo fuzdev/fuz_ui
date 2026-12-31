@@ -18,7 +18,6 @@
 	base_path={resolve('/docs/Breadcrumb')}
 >
 	<span class="font_size_xl">🔡</span>
-	{#snippet separator()}.{/snippet}
 </Breadcrumb>`}
 />
 <Breadcrumb path="/a/b/c/d" {selected_path} base_path={resolve('/docs/Breadcrumb')}>

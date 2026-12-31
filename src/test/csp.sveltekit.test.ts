@@ -3,7 +3,6 @@ import type { Config } from '@sveltejs/kit/vite';
 import type { Defined } from '@fuzdev/fuz_util/types.ts';
 
 import { create_csp_directives, type CspDirectives } from '#lib/csp.ts';
-import { src } from './csp_test_helpers.ts';
 
 // SvelteKit-specific tests only — real-world scenarios (Stripe, analytics, Google Fonts,
 // CDN, hash/nonce) and conditional patterns are covered in csp.integration.test.ts.
@@ -103,7 +102,7 @@ describe('frame-ancestors for iframe embedding', () => {
 	});
 
 	test('extended for widget use case', () => {
-		const parent_site = src('parent.fuz.dev');
+		const parent_site = 'parent.fuz.dev';
 
 		const csp = create_csp_directives({
 			extend: [{ 'frame-ancestors': [parent_site] }]

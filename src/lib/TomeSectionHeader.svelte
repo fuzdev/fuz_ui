@@ -8,7 +8,6 @@ links, except on the docs root. It throws outside a `TomeSection`.
 	import { onDestroy, type Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { page } from '$app/state';
-	import { resolve } from '$app/paths';
 
 	import Hashlink from './Hashlink.svelte';
 	import {
@@ -17,7 +16,6 @@ links, except on the docs root. It throws outside a `TomeSection`.
 		section_id_context
 	} from './TomeSection.svelte';
 	import { docs_links_context, docs_slugify, type DocsLinkTag } from './docs_helpers.svelte.ts';
-	import { href_is_current_page } from './page_helpers.ts';
 
 	const {
 		text,
@@ -61,7 +59,7 @@ links, except on the docs root. It throws outside a `TomeSection`.
 
 	// not in an effect, so the server renders the page links; `Docs` remounts its page when the
 	// pathname changes, so the page is read once
-	if (!href_is_current_page(resolve(docs_links.root_path as any), page.url)) {
+	if (!docs_links.is_root(page.url)) {
 		onDestroy(
 			docs_links.add(
 				{

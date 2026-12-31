@@ -24,6 +24,25 @@ describe('ContextmenuState - Activation', () => {
 			assert.strictEqual(contextmenu.opened, false);
 		});
 
+		test('activate() leaves a menu that a synchronous run reopened', () => {
+			const reopen = (): void => {
+				contextmenu.close();
+				contextmenu.open([], 1, 1);
+			};
+			const entry = add_test_entry(contextmenu.root_menu, reopen);
+			contextmenu.open([], 0, 0);
+			assert.strictEqual(contextmenu.activate(entry), true);
+			assert.isTrue(contextmenu.opened);
+
+			const failing = add_test_entry(contextmenu.root_menu, () => {
+				reopen();
+				throw new Error('test error');
+			});
+			assert.strictEqual(contextmenu.activate(failing), false);
+			assert.isTrue(contextmenu.opened);
+			assert.isUndefined(contextmenu.error, 'the error is not of the new menu');
+		});
+
 		test('activate() handles synchronous error and stays open', () => {
 			const entry = add_test_entry(contextmenu.root_menu, () => {
 				throw new Error('test error');

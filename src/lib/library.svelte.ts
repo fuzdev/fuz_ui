@@ -75,7 +75,7 @@ export const parse_library_api_path = (value: string): string => {
  * rebuild every `Module` and `Declaration` on each read.
  */
 export class Library {
-	readonly library_json: LibraryJson = $state.raw()!;
+	readonly library_json: LibraryJson;
 
 	/**
 	 * The route of this library's API docs in the site, without the app's base path, which

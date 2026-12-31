@@ -1,3 +1,12 @@
+<!--
+@component
+
+Adds `entries` to the contextmenu opened on its `children`, after those of anything inside them.
+
+It wraps the children in an element with `display: contents`, a `span` unless `tag` says another,
+which selectors like `ul > li` see. To add entries to one element with no wrapper, use
+`contextmenu_attachment`.
+-->
 <script lang="ts" generics="T extends string = 'span'">
 	import type { Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';

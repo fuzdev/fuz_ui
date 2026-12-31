@@ -506,6 +506,20 @@ describe('TooltipState', () => {
 			assert.isTrue(state.visible);
 		});
 
+		test('leaves an Escape that cancels an IME composition', () => {
+			attach_both();
+			state.show();
+			const event = new KeyboardEvent('keydown', {
+				key: 'Escape',
+				isComposing: true,
+				bubbles: true,
+				cancelable: true
+			});
+			document.body.dispatchEvent(event);
+			assert.isTrue(state.visible);
+			assert.isFalse(event.defaultPrevented);
+		});
+
 		test('leaves an Escape another listener already handled', () => {
 			attach_both();
 			state.show();

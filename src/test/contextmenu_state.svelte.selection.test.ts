@@ -159,7 +159,7 @@ describe('ContextmenuState - Selection', () => {
 		test('expand_selected() selects first child of submenu', () => {
 			const submenu = new SubmenuState(contextmenu.root_menu, 2);
 			const child = add_test_entry(submenu);
-			contextmenu.root_menu.items = [submenu];
+			contextmenu.root_menu.add_item(submenu);
 
 			contextmenu.select(submenu);
 			contextmenu.expand_selected();
@@ -233,7 +233,7 @@ describe('ContextmenuState - Selection', () => {
 			const submenu2 = add_test_submenu(submenu1);
 			const deep_entry = add_test_entry(submenu2);
 
-			contextmenu.root_menu.items = [submenu1];
+			contextmenu.root_menu.add_item(submenu1);
 
 			// Navigate down
 			contextmenu.select(submenu1);
@@ -258,7 +258,7 @@ describe('ContextmenuState - Selection', () => {
 		});
 
 		test('select_first and select_last on empty menu are no-ops', () => {
-			contextmenu.root_menu.items = [];
+			for (const item of contextmenu.root_menu.items) contextmenu.root_menu.remove_item(item);
 			contextmenu.select_first();
 			assert.strictEqual(contextmenu.selections.length, 0);
 
@@ -288,7 +288,7 @@ describe('ContextmenuState - Selection', () => {
 
 		test('select_next() and select_previous() are no-ops when the selected item was removed and the menu emptied', () => {
 			contextmenu.select(entry2);
-			contextmenu.root_menu.items = [];
+			for (const item of contextmenu.root_menu.items) contextmenu.root_menu.remove_item(item);
 
 			contextmenu.select_next();
 			assert.deepEqual(contextmenu.selections, [entry2]);
@@ -299,7 +299,7 @@ describe('ContextmenuState - Selection', () => {
 
 		test('keyboard navigation boundary conditions', () => {
 			// Empty menu
-			contextmenu.root_menu.items = [];
+			for (const item of contextmenu.root_menu.items) contextmenu.root_menu.remove_item(item);
 			contextmenu.select_next();
 			assert.strictEqual(contextmenu.selections.length, 0);
 

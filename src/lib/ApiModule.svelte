@@ -178,7 +178,7 @@ message for any other path. Render it inside `Docs`.
 						<DocsSearch
 							placeholder={texts.api_search_module_placeholder()}
 							declaration_count={search.declarations.length}
-							filtered_declaration_count={search.query.trim() ? search.filtered.length : undefined}
+							filtered_declaration_count={search.filtered.length}
 							bind:search_query={search.query}
 						/>
 					</section>

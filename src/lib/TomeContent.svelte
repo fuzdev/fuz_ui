@@ -8,13 +8,11 @@ Wraps a tome's content under its header, and sets `tome_context` for them. Rende
 	import type { Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { page } from '$app/state';
-	import { resolve } from '$app/paths';
 
 	import TomeHeader from './TomeHeader.svelte';
 	import { tome_context, type Tome } from './tome.ts';
 	import { docs_links_context } from './docs_helpers.svelte.ts';
 	import { intersect, type OnIntersect } from './intersect.svelte.ts';
-	import { href_is_current_page } from './page_helpers.ts';
 
 	const {
 		tome,
@@ -39,7 +37,7 @@ Wraps a tome's content under its header, and sets `tome_context` for them. Rende
 
 	const fragment = $derived(tome.slug);
 
-	const at_root = $derived(href_is_current_page(resolve(docs_links.root_path as any), page.url));
+	const at_root = $derived(docs_links.is_root(page.url));
 
 	let in_view = $state.raw(false);
 

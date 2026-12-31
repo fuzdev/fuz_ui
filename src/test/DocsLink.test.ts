@@ -8,7 +8,8 @@ import type { DeclarationJsonInput } from 'svelte-docinfo/types.js';
 import { Declaration } from '#lib/declaration.svelte.ts';
 import type { Library } from '#lib/library.svelte.ts';
 import type { Module } from '#lib/module.svelte.ts';
-import DocsLinkHarness from './DocsLinkHarness.svelte';
+import DocsLink from '#lib/DocsLink.svelte';
+import DocsPageHarness from './DocsPageHarness.svelte';
 import { mount_component, unmount_component } from './test_helpers.ts';
 
 let mounted: { instance: any; container: HTMLElement } | null = null;
@@ -23,7 +24,7 @@ afterEach(async () => {
 // real `Declaration`s over a stub module, since field resolution reads the
 // declaration's own members and props
 const create_library = (declarations: Array<Record<string, unknown>>): Library => {
-	const module = { path: 'a.ts', library: { pkg_json: { name: 'pkg' }, api_path: '/docs/api' } };
+	const module = { url_api: '/docs/api/a.ts' };
 	return {
 		declaration_by_name: new Map(
 			declarations.map((json) => [
@@ -54,7 +55,11 @@ const library = create_library([
 ]);
 
 const mount_link = (reference: string): HTMLElement => {
-	mounted = mount_component(DocsLinkHarness as any, { reference, library });
+	mounted = mount_component(DocsPageHarness, {
+		Component: DocsLink,
+		props: { reference },
+		library
+	});
 	flushSync();
 	return mounted.container;
 };

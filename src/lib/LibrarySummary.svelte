@@ -108,10 +108,8 @@ has that part.
 		{/if}
 	{/if}
 	<p class="flex gap_xs2">
-		{#if library.repo_url}
-			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-			<a class="chip" href={library.repo_url}>{texts.docs_repo()}</a>
-		{/if}
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+		<a class="chip" href={library.repo_url}>{texts.docs_repo()}</a>
 		{#if library.changelog_url}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 			<a class="chip" title={texts.docs_version()} href={library.changelog_url}>

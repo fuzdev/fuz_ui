@@ -33,13 +33,15 @@ Links to a tome's page, with the tome's title as its default text. In DEV it thr
 		class?: SvelteHTMLElements['a']['class'];
 	} = $props();
 
+	const get_tomes = tomes_context.get_maybe();
+
 	if (DEV) {
 		$effect(() => {
+			if (!get_tomes) throw Error('`TomeLink` requires `tomes_context`, which `Docs` sets');
 			tome_get_by_slug(slug); // throws if not found
 		});
 	}
 
-	const get_tomes = tomes_context.get_maybe();
 	const label = $derived.by(() => {
 		const tome = get_tomes?.().get(slug);
 		return tome ? tome_to_title(tome) : slug;

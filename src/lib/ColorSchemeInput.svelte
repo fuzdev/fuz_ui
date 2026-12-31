@@ -1,3 +1,9 @@
+<!--
+@component
+
+A `RadioGroup` of the color schemes: light, dark, and auto, which follows the OS. Without a `value`
+it changes the site's color scheme.
+-->
 <script lang="ts">
 	import { color_scheme_preferences, type ColorSchemePreference } from '@fuzdev/fuz_css/theme.ts';
 	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';

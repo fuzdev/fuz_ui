@@ -5,7 +5,11 @@
 
 import { describe, test, assert, afterEach } from 'vitest';
 import { unmount_component, create_contextmenu_event } from './test_helpers.ts';
-import { mount_contextmenu_root, type SharedTestOptions } from './contextmenu_test_helpers.ts';
+import {
+	create_menu_target,
+	mount_contextmenu_root,
+	type SharedTestOptions
+} from './contextmenu_test_helpers.ts';
 
 export const create_shared_scoped_tests = (
 	Component: any,
@@ -45,14 +49,13 @@ export const create_shared_scoped_tests = (
 		test('scoped=true disables window contextmenu handler', () => {
 			mounted = mount_contextmenu_root(Component, undefined, { scoped: true });
 
-			const { contextmenu } = mounted;
-
-			// Try to trigger contextmenu on window
+			// outside the root's wrapper, so only a listener on the window could hear it
+			const target = create_menu_target(mounted.container);
 			const event = create_contextmenu_event(100, 200);
-			window.dispatchEvent(event);
+			target.dispatchEvent(event);
 
-			// Should not have opened because scoped mode disables window handler
-			assert.strictEqual(contextmenu.opened, false);
+			assert.strictEqual(mounted.contextmenu.opened, false);
+			assert.isFalse(event.defaultPrevented);
 		});
 	});
 };

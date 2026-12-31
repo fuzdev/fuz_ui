@@ -57,6 +57,20 @@ describe('contextmenu_open DOM querying', () => {
 		cleanup?.();
 	});
 
+	test('an `<a>` without an `href` adds no link entry', () => {
+		const a = document.createElement('a');
+		root.appendChild(a);
+		assert.strictEqual(contextmenu_open(a, 0, 0, contextmenu), false);
+
+		const params = [
+			{ snippet: 'text' as const, props: { label: 'own entry', icon: '🙂', run: () => {} } }
+		];
+		const cleanup = contextmenu_attachment(params)(a);
+		assert.strictEqual(contextmenu_open(a, 0, 0, contextmenu), true);
+		assert.deepEqual(contextmenu.params, params);
+		cleanup?.();
+	});
+
 	test('attachment params register and unregister', () => {
 		const el = document.createElement('div');
 		root.appendChild(el);

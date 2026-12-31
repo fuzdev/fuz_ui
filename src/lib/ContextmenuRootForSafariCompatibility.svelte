@@ -142,7 +142,6 @@ browsers block its haptic feedback (`navigator.vibrate()`), which runs from the 
 
 	// Needed for the iOS workaround.
 	const touchstart = (e: TouchEvent): void => {
-		longpress_opened = false;
 		open_guard.touchstart(); // begins a gesture, clearing stale flags
 		const { touches, target } = e;
 		if (
@@ -156,6 +155,9 @@ browsers block its haptic feedback (`navigator.vibrate()`), which runs from the 
 		}
 
 		const { clientX, clientY } = touches[0]!;
+
+		// ends a longpress whose end was never heard, so it can't open the menu during a bypass
+		if (longpress_timeout !== null) reset_longpress_timeout();
 
 		// The builtin `'contextmenu'` event will still fire for non-iOS browsers,
 		// so the tracker's `bypassed` flag tells `on_window_contextmenu` to exit early.
@@ -172,7 +174,6 @@ browsers block its haptic feedback (`navigator.vibrate()`), which runs from the 
 		// Add pending class to enable aggressive iOS blocking via CSS during tracking
 		add_contextmenu_pending_class();
 
-		if (longpress_timeout !== null) reset_longpress_timeout();
 		longpress_timeout = setTimeout(() => {
 			remove_contextmenu_pending_class(); // Tracking complete, menu opening
 			longpress_opened = contextmenu_open(
@@ -252,6 +253,8 @@ browsers block its haptic feedback (`navigator.vibrate()`), which runs from the 
 			cleanup_touchmove();
 			cleanup_touchend();
 			cleanup_touchcancel();
+			// a longpress whose end will never be heard
+			reset_all();
 		};
 	};
 </script>

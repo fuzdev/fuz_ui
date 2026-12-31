@@ -28,7 +28,7 @@ describe('SVELTE_LOAD_HANDLER_HASH', () => {
 		);
 		assert.throws(() =>
 			create_csp_directives({
-				extend: [{ 'script-src-attr': ['unsafe-inline', 'strict-dynamic'] }]
+				extend: [{ 'script-src-attr': ['unsafe-inline', 'strict-dynamic'] as any }]
 			})
 		);
 	});

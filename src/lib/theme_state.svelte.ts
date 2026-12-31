@@ -118,13 +118,13 @@ export const load_contrast = (
  */
 export const save_theme = (
 	theme: Theme | null,
-	themes: Array<Theme> = default_themes,
+	themes: ReadonlyArray<Theme> = default_themes,
 	key = THEME_STORAGE_KEY
 ): void => {
 	save_to_storage(key, theme === null ? null : to_saved_theme(theme, themes), true);
 };
 
-const to_saved_theme = (theme: Theme, themes: Array<Theme>): SavedTheme => {
+const to_saved_theme = (theme: Theme, themes: ReadonlyArray<Theme>): SavedTheme => {
 	if (themes.some((t) => t.name === theme.name)) return theme.name;
 	return to_wire_theme(theme);
 };
@@ -137,7 +137,7 @@ type SavedTheme = string | Theme;
  * to a theme (see `parse_saved_theme`).
  */
 export const load_theme = (
-	themes: Array<Theme> = default_themes,
+	themes: ReadonlyArray<Theme> = default_themes,
 	fallback: Theme = themes[0] ?? default_themes[0]!,
 	key = THEME_STORAGE_KEY
 ): Theme => load_from_storage(key, true, (value) => parse_saved_theme(value, themes)) ?? fallback;
@@ -147,7 +147,7 @@ export const load_theme = (
  * name, or an object with the name of a theme in the registry, is that theme. Any other object is
  * its authored fields, when they parse as a `Theme`.
  */
-export const parse_saved_theme = (value: unknown, themes: Array<Theme>): Theme | null => {
+export const parse_saved_theme = (value: unknown, themes: ReadonlyArray<Theme>): Theme | null => {
 	if (typeof value === 'string') {
 		return themes.find((t) => t.name === value) ?? null;
 	}

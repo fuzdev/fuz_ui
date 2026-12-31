@@ -41,9 +41,9 @@ const group_sorted = <T>(
  * fields
  */
 export class Module {
-	readonly library: Library = $state.raw()!;
+	readonly library: Library;
 	/** Typed as svelte-docinfo's input shape, for the reason `Declaration.declaration_json` gives. */
-	readonly module_json: ModuleJsonInput = $state.raw()!;
+	readonly module_json: ModuleJsonInput;
 
 	/** The path relative to `src/lib` with the source extension, e.g. `helpers/foo.ts`. */
 	get path(): string {

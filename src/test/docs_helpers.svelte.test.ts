@@ -1,11 +1,6 @@
 import { test, assert, describe, beforeEach } from 'vitest';
 
-import {
-	docs_slugify,
-	to_docs_path_info,
-	DocsLinks,
-	DOCS_PATH_DEFAULT
-} from '#lib/docs_helpers.svelte.ts';
+import { docs_slugify, DocsLinks, DOCS_PATH_DEFAULT } from '#lib/docs_helpers.svelte.ts';
 
 describe('docs_slugify', () => {
 	test('preserves case unlike standard slugify', () => {
@@ -46,38 +41,6 @@ describe('docs_slugify', () => {
 
 	test('handles spaces that produce leading/trailing hyphens after cleanup', () => {
 		assert.strictEqual(docs_slugify(' @hello@ '), 'hello');
-	});
-});
-
-describe('to_docs_path_info', () => {
-	test('extracts path segment from pathname', () => {
-		const result = to_docs_path_info('contextmenu', '/docs/contextmenu');
-		assert.strictEqual(result.path_segment, 'contextmenu');
-	});
-
-	test('builds correct path with slug', () => {
-		const result = to_docs_path_info('contextmenu', '/docs/something');
-		assert.ok(result.path.includes('contextmenu'));
-	});
-
-	test('detects when path is selected', () => {
-		const result = to_docs_path_info('contextmenu', '/docs/contextmenu');
-		assert.strictEqual(result.path_is_selected, true);
-	});
-
-	test('detects when path is not selected', () => {
-		const result = to_docs_path_info('contextmenu', '/docs/other');
-		assert.strictEqual(result.path_is_selected, false);
-	});
-
-	test('handles custom root_path', () => {
-		const result = to_docs_path_info('test', '/custom/test', '/custom');
-		assert.strictEqual(result.path_is_selected, true);
-	});
-
-	test('handles nested paths', () => {
-		const result = to_docs_path_info('nested', '/docs/category/nested');
-		assert.strictEqual(result.path_segment, 'nested');
 	});
 });
 

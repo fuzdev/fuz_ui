@@ -6,7 +6,8 @@ import { flushSync } from 'svelte';
 import type { TypeJson } from 'svelte-docinfo/types.js';
 
 import type { Library } from '#lib/library.svelte.ts';
-import TypeJsonViewHarness from './TypeJsonViewHarness.svelte';
+import TypeJsonView from '#lib/TypeJsonView.svelte';
+import DocsPageHarness from './DocsPageHarness.svelte';
 import { mount_component, unmount_component } from './test_helpers.ts';
 import { fake_library } from './library_test_helpers.ts';
 
@@ -20,7 +21,11 @@ afterEach(async () => {
 });
 
 const mount_view = (type_info: TypeJson, library: Library = fake_library()): HTMLElement => {
-	mounted = mount_component(TypeJsonViewHarness as any, { type_info, library });
+	mounted = mount_component(DocsPageHarness, {
+		Component: TypeJsonView,
+		props: { type_info },
+		library
+	});
 	flushSync();
 	return mounted.container;
 };

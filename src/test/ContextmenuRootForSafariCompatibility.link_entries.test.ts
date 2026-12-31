@@ -18,14 +18,6 @@ import {
 import { CONTEXTMENU_DEFAULT_LONGPRESS_DURATION } from '#lib/contextmenu_helpers.ts';
 import { create_shared_link_entry_tests } from './contextmenu_test_link_entries.ts';
 
-// ResizeObserver is not currently available in jsdom
-class ResizeObserverMock {
-	observe = vi.fn();
-	unobserve = vi.fn();
-	disconnect = vi.fn();
-}
-vi.stubGlobal('ResizeObserver', ResizeObserverMock);
-
 // Run shared link entry tests with longpress requirement
 create_shared_link_entry_tests(
 	ContextmenuRootForSafariCompatibility,

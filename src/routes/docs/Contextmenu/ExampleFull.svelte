@@ -65,10 +65,6 @@
 
 	const { home_cats, adventure_cats } = $derived(locate_cats([alyssa_cat, ben_cat], swapped));
 
-	// const cats = [alyssa, ben];
-	// TODO use these
-	// const catMoods = ['😼', '😾', '😺', '😸', '😻'];
-
 	const can_reset = $derived(
 		alyssa_position !== INITIAL_POSITION || ben_position !== INITIAL_POSITION
 	);

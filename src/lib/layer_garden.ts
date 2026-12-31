@@ -25,9 +25,18 @@ const STEM_RIGHT = 942;
 const THREAD_SAG = 7;
 const ROCK_GAP = 6;
 const ROCK_LINE_ITEMS = 3;
-// `LayerGarden.svelte` draws a block's first line of items this far down, and each next one below it
-const ROCK_FIRST_LINE = 44;
-const ROCK_LINE_HEIGHT = 18;
+/**
+ * How far down a block `LayerGarden` draws its first line of items.
+ *
+ * @internal
+ */
+export const LAYER_GARDEN_ROCK_FIRST_LINE = 44;
+/**
+ * The distance between a block's lines of items.
+ *
+ * @internal
+ */
+export const LAYER_GARDEN_ROCK_LINE_HEIGHT = 18;
 const ROCK_PADDING_BOTTOM = 6;
 const ROCK_MIN_LINES = 3;
 
@@ -213,7 +222,10 @@ export const create_layer_garden = (
 	});
 	// every block is as tall as the one with the most lines needs
 	const line_count = Math.max(ROCK_MIN_LINES, ...blocks.map((block) => block.lines.length));
-	const rock_height = ROCK_FIRST_LINE + (line_count - 1) * ROCK_LINE_HEIGHT + ROCK_PADDING_BOTTOM;
+	const rock_height =
+		LAYER_GARDEN_ROCK_FIRST_LINE +
+		(line_count - 1) * LAYER_GARDEN_ROCK_LINE_HEIGHT +
+		ROCK_PADDING_BOTTOM;
 	const height = rock_top + ROCK_GAP + rock_height + MARGIN;
 	const total_weight = blocks.reduce((sum, block) => sum + block.weight, 0);
 	const rocks_width = LAYER_GARDEN_WIDTH - 2 * MARGIN - Math.max(0, blocks.length - 1) * ROCK_GAP;

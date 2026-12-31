@@ -87,19 +87,10 @@ as an `id`, except for an overload's parameters and names that
 	const nested_tag = to_heading_tag(declaration_level + 3);
 
 	const signature_tokens = $derived.by(() => {
-		const { kind } = declaration;
-		if ((kind !== 'function' && kind !== 'snippet') || declaration.declaration_json.partial) {
-			return undefined;
-		}
-		return to_function_signature_tokens(declaration.name, {
-			genericParams: declaration.generic_params,
-			parameters: declaration.parameters,
-			returnType: declaration.return_type,
-			returnTypeInfo: declaration.return_type_info,
-			returnPredicate: declaration.return_predicate,
-			thisType: declaration.this_type,
-			thisTypeInfo: declaration.this_type_info
-		});
+		const { declaration_json } = declaration;
+		const { kind } = declaration_json;
+		if ((kind !== 'function' && kind !== 'snippet') || declaration_json.partial) return undefined;
+		return to_function_signature_tokens(declaration_json.name, declaration_json);
 	});
 
 	// the flat signature, where it says something the heading and a composed

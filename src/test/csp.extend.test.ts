@@ -1,6 +1,6 @@
 import { test, assert, describe } from 'vitest';
 
-import { create_csp_directives } from '#lib/csp.ts';
+import { create_csp_directives, type CspDirectiveSourcesMap } from '#lib/csp.ts';
 import { src } from './csp_test_helpers.ts';
 
 const A = src('a.fuz.dev');
@@ -243,11 +243,25 @@ describe('extend on `none` directives', () => {
 });
 
 describe('extend validation', () => {
+	// the typecheck is what fails: an unused `@ts-expect-error` is an error
+	test('the type refuses what would throw or be ignored', () => {
+		const layers: Array<CspDirectiveSourcesMap> = [
+			{ 'img-src': ['self'], 'script-src': undefined },
+			// @ts-expect-error -- a misspelled directive
+			{ 'img-srcc': ['self'] },
+			// @ts-expect-error -- a source is a string
+			{ 'img-src': [5] },
+			// @ts-expect-error -- a boolean directive has no sources
+			{ 'upgrade-insecure-requests': true }
+		];
+		assert.lengthOf(layers, 4);
+	});
+
 	test('throws when extending a non-array directive', () => {
 		assert.throws(
 			() =>
 				create_csp_directives({
-					extend: [{ 'upgrade-insecure-requests': true as any }]
+					extend: [{ 'upgrade-insecure-requests': true } as any]
 				}),
 			/Cannot extend directive 'upgrade-insecure-requests'/
 		);
@@ -271,7 +285,7 @@ describe('extend validation', () => {
 			() =>
 				create_csp_directives({
 					replace_defaults: { 'upgrade-insecure-requests': true },
-					extend: [{ 'upgrade-insecure-requests': [A] as any }]
+					extend: [{ 'upgrade-insecure-requests': [A] } as any]
 				}),
 			/Cannot extend directive 'upgrade-insecure-requests': it has a non-array value/
 		);
@@ -358,7 +372,7 @@ describe('extend layer entry validation', () => {
 		assert.throws(
 			() =>
 				create_csp_directives({
-					extend: ['oops']
+					extend: ['oops' as any]
 				}),
 			/Invalid entry in options.extend: expected an object, got string/
 		);

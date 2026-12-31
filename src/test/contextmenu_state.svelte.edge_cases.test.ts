@@ -209,9 +209,7 @@ describe('ContextmenuState - Edge Cases', () => {
 			for (let i = 1; i <= depth; i++) {
 				const submenu = new SubmenuState(current_menu, i + 1) as any;
 
-				if (current_menu.is_menu) {
-					current_menu.items = [...current_menu.items, submenu];
-				}
+				current_menu.add_item(submenu);
 				current_menu = submenu;
 			}
 

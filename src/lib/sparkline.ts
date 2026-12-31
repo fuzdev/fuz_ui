@@ -89,7 +89,7 @@ export const sparkline_geometry = (
 	const scale_max = local_max > 0 ? local_max : 1;
 	const dot_radius = stroke_width;
 	// inset by half the stroke (or the dot radius) so the extremes aren't clipped
-	const pad = end_dot ? Math.max(stroke_width / 2, dot_radius) : stroke_width / 2;
+	const pad = end_dot ? dot_radius : stroke_width / 2;
 	const clamp = (value: number): number => Math.max(0, Math.min(value, scale_max));
 	const x_coord = (index: number): number =>
 		pad + (index * (width - 2 * pad)) / (values.length - 1);

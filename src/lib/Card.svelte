@@ -21,8 +21,6 @@ has no effect, and neither does `<Card --icon_size=…>`. Set them with `style`.
 
 	import { href_is_current_page } from './page_helpers.ts';
 
-	// TODO think through Alert+Card APIs together, one can be a button and the other a link atm
-
 	const {
 		href,
 		tag,
@@ -84,6 +82,7 @@ has no effect, and neither does `<Card --icon_size=…>`. Set them with `style`.
 <svelte:element
 	this={final_tag}
 	type={final_tag === 'button' ? 'button' : undefined}
+	aria-current={selected ? 'page' : undefined}
 	{...rest}
 	{...inferred_attrs}
 	class={['card', align, { link, selected }, rest.class, inferred_attrs?.class]}

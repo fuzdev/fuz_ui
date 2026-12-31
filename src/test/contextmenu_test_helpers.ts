@@ -4,8 +4,18 @@
  */
 
 import { flushSync, type Component } from 'svelte';
+import { assert, vi } from 'vitest';
+
+import { CONTEXTMENU_DEFAULT_LONGPRESS_DURATION } from '#lib/contextmenu_helpers.ts';
 import { contextmenu_attachment, ContextmenuState } from '#lib/contextmenu_state.svelte.ts';
-import { mount_component } from './test_helpers.ts';
+import { create_contextmenu_event, create_touch_event, mount_component } from './test_helpers.ts';
+
+// jsdom has no `ResizeObserver`, which the menu's size bindings need
+globalThis.ResizeObserver ??= class {
+	observe(): void {}
+	unobserve(): void {}
+	disconnect(): void {}
+};
 
 /**
  * Create a test contextmenu with standard layout dimensions.
@@ -65,6 +75,40 @@ export const setup_contextmenu_attachment = async (
 };
 
 /**
+ * Appends an element to `container` with a menu of one entry. A root ignores a touch on the
+ * window itself, and opens nothing on an element without a menu, so a test that expects no
+ * menu passes for the wrong reason without a target like this.
+ */
+export const create_menu_target = <T extends keyof HTMLElementTagNameMap = 'div'>(
+	container: HTMLElement,
+	tag: T = 'div' as T
+): HTMLElementTagNameMap[T] => {
+	const target = document.createElement(tag);
+	container.appendChild(target);
+	flushSync(); // the root's listeners are live, as in `setup_contextmenu_attachment`
+	contextmenu_attachment([
+		{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
+	])(target);
+	return target;
+};
+
+/** Dispatches a touch event on `target`, with a touch at each of `points`. */
+export const touch = (
+	target: HTMLElement,
+	type: 'touchstart' | 'touchmove' | 'touchend' | 'touchcancel',
+	points: Array<[x: number, y: number]> = [],
+	options?: TouchEventInit
+): TouchEvent => {
+	const event = create_touch_event(
+		type,
+		points.map(([clientX, clientY]) => ({ clientX, clientY, target })),
+		options
+	);
+	target.dispatchEvent(event);
+	return event;
+};
+
+/**
  * Options for customizing shared test factories based on component variations.
  * Used by test factory modules in contextmenu_test_*.ts files.
  */
@@ -74,9 +118,24 @@ export interface SharedTestOptions {
 	 * Set to true for Safari compatibility variant.
 	 */
 	requires_longpress?: boolean;
-	/**
-	 * Duration in milliseconds to advance timers for longpress detection.
-	 * Only used when requires_longpress is true.
-	 */
-	longpress_duration?: number;
 }
+
+/**
+ * Opens the menu of `target` the way the root under test does: with a longpress, which needs fake
+ * timers, or with a `contextmenu` event. Returns the menu's element.
+ */
+export const open_menu = (
+	target: HTMLElement,
+	{ requires_longpress = false }: SharedTestOptions = {}
+): HTMLElement => {
+	if (requires_longpress) {
+		touch(target, 'touchstart', [[100, 200]]);
+		vi.advanceTimersByTime(CONTEXTMENU_DEFAULT_LONGPRESS_DURATION);
+	} else {
+		target.dispatchEvent(create_contextmenu_event(100, 200));
+	}
+	flushSync();
+	const menu = document.querySelector<HTMLElement>('.contextmenu');
+	assert.ok(menu, 'the menu opened');
+	return menu;
+};

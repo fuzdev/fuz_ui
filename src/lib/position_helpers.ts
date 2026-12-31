@@ -36,6 +36,17 @@ export interface BoxEdges {
  */
 const FIT_SLACK = 1;
 
+const OPPOSITE_SIDES: Record<CardinalPosition, CardinalPosition> = {
+	top: 'bottom',
+	bottom: 'top',
+	left: 'right',
+	right: 'left'
+};
+
+/** The distance from the anchor's edge on `side` to the same edge of `box`, outward. */
+const to_room = (side: CardinalPosition, anchor: BoxEdges, box: BoxEdges): number =>
+	side === 'bottom' || side === 'right' ? box[side] - anchor[side] : anchor[side] - box[side];
+
 /**
  * Flips a cardinal position to the opposite side of its anchor when the content, as placed
  * at `position`, is out of room on that side and would fit entirely on the other, keeping
@@ -55,47 +66,13 @@ export const position_flip_to_fit = (
 	anchor: BoxEdges,
 	bounds: BoxEdges
 ): Position => {
-	switch (position) {
-		case 'bottom': {
-			if (content.bottom <= bounds.bottom - FIT_SLACK) return position;
-			const gap = content.top - anchor.bottom;
-			const flipped_top = anchor.top - gap - (content.bottom - content.top);
-			return flipped_top >= bounds.top || anchor.top - bounds.top > bounds.bottom - anchor.bottom
-				? 'top'
-				: position;
-		}
-		case 'top': {
-			if (content.top >= bounds.top + FIT_SLACK) return position;
-			const gap = anchor.top - content.bottom;
-			const flipped_bottom = anchor.bottom + gap + (content.bottom - content.top);
-			return flipped_bottom <= bounds.bottom ||
-				bounds.bottom - anchor.bottom > anchor.top - bounds.top
-				? 'bottom'
-				: position;
-		}
-		case 'right': {
-			if (content.right <= bounds.right - FIT_SLACK) return position;
-			const gap = content.left - anchor.right;
-			const flipped_left = anchor.left - gap - (content.right - content.left);
-			return flipped_left >= bounds.left || anchor.left - bounds.left > bounds.right - anchor.right
-				? 'left'
-				: position;
-		}
-		case 'left': {
-			if (content.left >= bounds.left + FIT_SLACK) return position;
-			const gap = anchor.left - content.right;
-			const flipped_right = anchor.right + gap + (content.right - content.left);
-			return flipped_right <= bounds.right ||
-				bounds.right - anchor.right > anchor.left - bounds.left
-				? 'right'
-				: position;
-		}
-		case 'center':
-		case 'overlay':
-			return position;
-		default:
-			throw new UnreachableError(position);
-	}
+	if (position === 'center' || position === 'overlay') return position;
+	const opposite = OPPOSITE_SIDES[position];
+	const needed = to_room(position, anchor, content);
+	const room = to_room(position, anchor, bounds);
+	const opposite_room = to_room(opposite, anchor, bounds);
+	if (needed <= room - FIT_SLACK) return position;
+	return opposite_room >= needed || opposite_room > room ? opposite : position;
 };
 
 /**

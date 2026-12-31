@@ -95,7 +95,7 @@
 				'running',
 				running
 			)}>
-	{${turtle_slot}}
+	${turtle_slot}
 </PendingAnimation>`}
 		/>
 		<p>
@@ -123,12 +123,10 @@
 		<Code
 			content={`<PendingAnimation${to_boolean_attr('running', running)}>
 	{#snippet children(index)}
-		<div class="box">
-			{${turtle_slot_2a}}
-			{index}
-			<span class="font_size_xl5">
-				{${turtle_slot_2b}}
-			</span>}
+		<div class="row">
+			<span class="font_size_xl5">${turtle_slot_2a}</span>
+			<span class="font_size_xl3">{index}</span>
+			${turtle_slot_2b}
 		</div>
 	{/snippet}
 </PendingAnimation>`}
@@ -161,7 +159,9 @@
 			content={`<PendingAnimation --animation_duration="var(--duration_6)" --font_size="var(--font_size_xl4)"${to_boolean_attr(
 				'running',
 				running
-			)} />`}
+			)}>
+	${turtle_slot}
+</PendingAnimation>`}
 		/>
 		<PendingAnimation
 			{running}

@@ -39,3 +39,13 @@ export const to_cats_label = (cats: Array<Cat>): string | null => {
 	const cat = cats[0]!;
 	return cat.icon + cat.name;
 };
+
+/** Selects all of an element's text, in place of any selection. */
+export const select_text = (el: HTMLElement): void => {
+	const selection = window.getSelection();
+	if (!selection) return;
+	const range = document.createRange();
+	range.selectNodeContents(el);
+	selection.removeAllRanges();
+	selection.addRange(range);
+};

@@ -29,6 +29,15 @@ export const icon_info = {
 	]
 } satisfies SvgData;
 
+export const icon_warning = {
+	label: 'warning, exclamation in triangle',
+	paths: [
+		{
+			d: 'M56.5 10L95.5 82a7 7 0 0 1-6 10h-79a7 7 0 0 1-6-10L43.5 10a7.5 7.5 0 0 1 13 0zM50 20L16 82h68zM43 37h14l-3 25h-8zM50 65a6.5 6.5 0 1 1 0 13 6.5 6.5 0 1 1 0-13z'
+		}
+	]
+} satisfies SvgData;
+
 // --- Actions ---
 
 export const icon_add = {
@@ -67,18 +76,14 @@ export const icon_clear = {
 	label: 'clear, backspace',
 	paths: [
 		{
-			d: 'M35 15l-25 35 25 35h55v-70zm9 21l5-5 14 11 14-11 5 5-11 14 11 14-5 5-14-11-14 11-5-5 11-14-11-14z'
+			d: 'M35 15l-25 35 25 35h55v-70zm4 21l5-5 14 11 14-11 5 5-11 14 11 14-5 5-14-11-14 11-5-5 11-14-11-14z'
 		}
 	]
 } satisfies SvgData;
 
 export const icon_restore = {
 	label: 'restore, redo arrow',
-	paths: [
-		{
-			d: 'M61 20l20 20-20 20v-12a30 30 0 0 0-30 30h-12a42 42 0 0 1 42-42z'
-		}
-	]
+	paths: [{ d: 'M64 14l24 24-24 24v-18a40 40 0 0 0-40 40h-12a52 52 0 0 1 52-52z' }]
 } satisfies SvgData;
 
 export const icon_cancel = {
@@ -101,7 +106,7 @@ export const icon_drag = {
 
 export const icon_copy = {
 	label: 'copy, overlapping squares',
-	paths: [{ d: 'M18 38h45v45h-45zm7 7v31h31v-31z' }, { d: 'M38 18h45v45h-45zm7 7v31h31v-31z' }]
+	paths: [{ d: 'M12 34h54v54h-54zm9 9v36h36v-36z' }, { d: 'M34 12h54v54h-54zm9 9v36h36v-36z' }]
 } satisfies SvgData;
 
 export const icon_paste = {
@@ -115,11 +120,7 @@ export const icon_paste = {
 
 export const icon_reset = {
 	label: 'reset, undo arrow',
-	paths: [
-		{
-			d: 'M39 20l-20 20 20 20v-12a30 30 0 0 1 30 30h12a42 42 0 0 0-42-42z'
-		}
-	]
+	paths: [{ d: 'M36 14l-24 24 24 24v-18a40 40 0 0 1 40 40h12a52 52 0 0 0-52-52z' }]
 } satisfies SvgData;
 
 export const icon_refresh = {
@@ -183,6 +184,56 @@ export const icon_stop = {
 	label: 'stop',
 	paths: [
 		{ d: 'M30 23H70A7 7 0 0 1 77 30V70A7 7 0 0 1 70 77H30A7 7 0 0 1 23 70V30A7 7 0 0 1 30 23Z' }
+	]
+} satisfies SvgData;
+
+export const icon_record = {
+	label: 'record',
+	paths: [{ d: 'M50 22a28 28 0 1 1 0 56a28 28 0 1 1 0-56z' }]
+} satisfies SvgData;
+
+export const icon_microphone = {
+	label: 'microphone',
+	paths: [
+		{
+			d: 'M50 8a14 14 0 0 1 14 14v26a14 14 0 0 1-28 0v-26a14 14 0 0 1 14-14zM22 44h8v4a20 20 0 0 0 40 0v-4h8v4a28 28 0 0 1-24 27.7v8.3h11a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-30a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h11v-8.3A28 28 0 0 1 22 48z'
+		}
+	]
+} satisfies SvgData;
+
+export const icon_microphone_muted = {
+	label: 'muted microphone, microphone with slash',
+	paths: [
+		{
+			d: 'M36 22.6V22A14 14 0 0 1 64 22V48A14 14 0 0 1 63.8 50.4zM36.1 49.5L48.5 61.9A14 14 0 0 1 36.1 49.5zM70 44h8v4A28 28 0 0 1 74.7 61.3L68.6 55.2A20 20 0 0 0 70 48zM22 44h8v4A20 20 0 0 0 54.2 67.6L60.5 73.9A28 28 0 0 1 54 75.7V84h11a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-30a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h11v-8.3A28 28 0 0 1 22 48zM14.4 8L92 85.6 85.6 92 8 14.4z'
+		}
+	]
+} satisfies SvgData;
+
+export const icon_speaker = {
+	label: 'speaker, sound waves',
+	paths: [
+		{
+			d: 'M8 36h18l24-22v72l-24-22h-18zM59 32A18.6 18.6 0 0 1 59 68A30 30 0 0 0 59 32zM68 16A36.1 36.1 0 0 1 68 84A46 46 0 0 0 68 16z'
+		}
+	]
+} satisfies SvgData;
+
+export const icon_camera = {
+	label: 'video camera',
+	paths: [
+		{
+			d: 'M11 24h48a6 6 0 0 1 6 6v40a6 6 0 0 1-6 6h-48a6 6 0 0 1-6-6v-40a6 6 0 0 1 6-6zM71 43l24-15v44l-24-15z'
+		}
+	]
+} satisfies SvgData;
+
+export const icon_screen_share = {
+	label: 'screen share, monitor with up arrow',
+	paths: [
+		{
+			d: 'M5 10h90v66h-39v8h15a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-42a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h15v-8h-39zM15 20v46h70v-46zM50 24l19 19h-14v19h-10v-19h-14z'
+		}
 	]
 } satisfies SvgData;
 
@@ -283,6 +334,15 @@ export const icon_double_chevron_right = {
 	]
 } satisfies SvgData;
 
+export const icon_menu = {
+	label: 'menu, three wide bars',
+	paths: [
+		{
+			d: 'M14 20h72a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-72a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zm0 25h72a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-72a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zm0 25h72a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-72a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z'
+		}
+	]
+} satisfies SvgData;
+
 // --- Editing ---
 
 export const icon_edit = {
@@ -298,7 +358,7 @@ export const icon_sort = {
 	label: 'sort, up and down arrows',
 	paths: [
 		{
-			d: 'M30 40l-20-25h12v-8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8h12zm40 20l20 25h-12v8a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2v-8h-12z'
+			d: 'M23 14a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v50h13l-18 24-18-24h13zM67 86a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-50h13l-18-24-18 24h13z'
 		}
 	]
 } satisfies SvgData;
@@ -499,6 +559,42 @@ export const icon_page = {
 	]
 } satisfies SvgData;
 
+export const icon_people = {
+	label: 'people, two figures',
+	paths: [
+		{
+			d: 'M36 16a14 14 0 1 1 0 28 14 14 0 1 1 0-28zM10 84v-8a26 26 0 0 1 52 0v8zM70 26a11 11 0 1 1 0 22 11 11 0 1 1 0-22zM69 84h23v-7a22 22 0 0 0-29.5-20.7A33 33 0 0 1 69 76z'
+		}
+	]
+} satisfies SvgData;
+
+export const icon_lock = {
+	label: 'lock, closed padlock',
+	paths: [
+		{
+			d: 'M27 46v-16a23 23 0 0 1 46 0v16h-10v-16a13 13 0 0 0-26 0v16zM19 42h62a5 5 0 0 1 5 5v41a5 5 0 0 1-5 5h-62a5 5 0 0 1-5-5v-41a5 5 0 0 1 5-5zM50 54a8 8 0 0 0-4 14.9v12.1h8v-12.1a8 8 0 0 0-4-14.9z'
+		}
+	]
+} satisfies SvgData;
+
+export const icon_globe = {
+	label: 'globe',
+	paths: [
+		{
+			d: 'M50 5a45 45 0 1 0 0 90 45 45 0 1 0 0-90zm0 10a35 35 0 1 1 0 70 35 35 0 1 1 0-70zM50 8a22 42 0 1 0 0 84 22 42 0 1 0 0-84zm0 7a14 35 0 1 1 0 70 14 35 0 1 1 0-70zM8 46v8h84v-8z'
+		}
+	]
+} satisfies SvgData;
+
+export const icon_git_branch = {
+	label: 'git branch, forking line',
+	paths: [
+		{
+			d: 'M28 7a13 13 0 1 1 0 26 13 13 0 1 1 0-26zm0 8a5 5 0 1 0 0 10 5 5 0 1 0 0-10zM28 67a13 13 0 1 1 0 26 13 13 0 1 1 0-26zm0 8a5 5 0 1 0 0 10 5 5 0 1 0 0-10zM74 17a13 13 0 1 1 0 26 13 13 0 1 1 0-26zm0 8a5 5 0 1 0 0 10 5 5 0 1 0 0-10zM23 31h10v38h-10zM69 41h10v3a24 24 0 0 1-24 24h-27v-10h27a14 14 0 0 0 14-14z'
+		}
+	]
+} satisfies SvgData;
+
 // --- Space/Container ---
 
 export const icon_space = {
@@ -552,7 +648,7 @@ export const icon_idea = {
 	label: 'idea, lightbulb',
 	paths: [
 		{
-			d: 'M50 5a30 30 0 0 0-30 30c0 12 7 22 15 28v12a5 5 0 0 0 5 5h20a5 5 0 0 0 5-5v-12c8-6 15-16 15-28a30 30 0 0 0-30-30zm0 12a18 18 0 0 1 18 18c0 8-5 15-12 20v8h-12v-8c-7-5-12-12-12-20a18 18 0 0 1 18-18zm-8 70h16v6h-16z'
+			d: 'M50 5a30 30 0 0 0-30 30c0 12 7 22 15 28v9a5 5 0 0 0 5 5h20a5 5 0 0 0 5-5v-9c8-6 15-16 15-28a30 30 0 0 0-30-30zm0 12a18 18 0 0 1 18 18c0 8-5 15-12 20v8h-12v-8c-7-5-12-12-12-20a18 18 0 0 1 18-18zM40 84h20a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-20a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z'
 		}
 	]
 } satisfies SvgData;
@@ -653,6 +749,16 @@ export const icon_arrow_right = {
 export const icon_arrow_left = {
 	label: 'arrow left',
 	paths: [{ d: 'M88 45h-53v-15l-25 20 25 20v-15h53a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2z' }]
+} satisfies SvgData;
+
+export const icon_arrow_up = {
+	label: 'arrow up',
+	paths: [{ d: 'M45 88v-53h-15l20-25 20 25h-15v53a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2z' }]
+} satisfies SvgData;
+
+export const icon_arrow_down = {
+	label: 'arrow down',
+	paths: [{ d: 'M45 12v53h-15l20 25 20-25h-15v-53a2 2 0 0 0-2-2h-6a2 2 0 0 0-2 2z' }]
 } satisfies SvgData;
 
 // --- Backend ---

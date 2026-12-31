@@ -1,3 +1,9 @@
+<!--
+@component
+
+A button that reads the clipboard's text and passes it to `onclipboardtext`. The browser may ask the
+user first. When the read fails, or they decline, nothing shows it unless you handle `onerror`.
+-->
 <script lang="ts">
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
@@ -29,8 +35,6 @@
 
 	const get_texts = fuz_ui_texts_context.get();
 	const texts = $derived(get_texts());
-
-	// TODO add docs entry, see also CopyButton.svelte
 </script>
 
 <button

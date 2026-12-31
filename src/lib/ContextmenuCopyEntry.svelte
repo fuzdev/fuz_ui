@@ -84,11 +84,6 @@ the menu open, and marks the entry failed. A copy that worked is announced to sc
 	 */
 	let loaded: string | null = null;
 
-	/** The browser's own error, which the entry shows nowhere, only that the copy failed. */
-	const log_copy_error = (error: unknown): void => {
-		console.error('failed to copy text: ', error); // eslint-disable-line no-console
-	};
-
 	/**
 	 * Announces a copy. The message is about what the menu opened on and not the entry, which is
 	 * gone once the menu closes. It waits a tick, so an entry that's still about to announce its
@@ -105,7 +100,8 @@ the menu open, and marks the entry failed. A copy that worked is announced to sc
 		target: ContextmenuState['target']
 	): ContextmenuActivateResult | Promise<ContextmenuActivateResult> => {
 		const onerror = (error: unknown): ContextmenuActivateResult => {
-			log_copy_error(error);
+			// the browser's own error, which the entry shows nowhere, only that the copy failed
+			console.error('failed to copy text: ', error); // eslint-disable-line no-console
 			return { ok: false };
 		};
 		try {
@@ -126,16 +122,12 @@ the menu open, and marks the entry failed. A copy that worked is announced to sc
 		const c = await load();
 		// an empty file copies as empty — only no content at all copies nothing
 		if (c == null) return;
-		try {
-			await navigator.clipboard.writeText(c);
-		} catch (error) {
-			// the wait can outlast the click's user activation — loaded now, so
-			// the menu stays open and a second click copies at once
-			log_copy_error(error);
-			loaded = c;
-			return { ok: false, message: texts.contextmenu_copy_again() };
-		}
-		void announce_copied(target);
+		const result = await write(c, target);
+		if (result?.ok !== false) return result;
+		// the wait can outlast the click's user activation — loaded now, so
+		// the menu stays open and a second click copies at once
+		loaded = c;
+		return { ok: false, message: texts.contextmenu_copy_again() };
 	};
 
 	const run = (): ContextmenuActivateResult | Promise<ContextmenuActivateResult> => {

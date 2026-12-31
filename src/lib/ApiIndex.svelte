@@ -5,6 +5,8 @@ The API docs index: a search over the library's modules and declarations, with t
 of each declaration. Render it inside `Docs`.
 -->
 <script lang="ts">
+	import { page } from '$app/state';
+
 	import { set_library_context_with_fallback, type Library } from './library.svelte.ts';
 	import { tome_get_by_slug, type Tome } from './tome.ts';
 	import TomeContent from './TomeContent.svelte';
@@ -13,13 +15,18 @@ of each declaration. Render it inside `Docs`.
 	import ApiModulesList from './ApiModulesList.svelte';
 	import ApiDeclarationList from './ApiDeclarationList.svelte';
 	import { ApiSearchState } from './api_search.svelte.ts';
+	import { docs_links_context } from './docs_helpers.svelte.ts';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 	import SplitText from './SplitText.svelte';
+
+	const docs_links = docs_links_context.get(
+		'`ApiIndex` requires `docs_links_context`, which `Docs` sets'
+	);
 
 	const {
 		library: library_prop,
 		tome = tome_get_by_slug('api'),
-		minimal = false
+		minimal: minimal_prop
 	}: {
 		/** The library to render. Defaults to the one in `library_context`. */
 		library?: Library;
@@ -29,14 +36,17 @@ of each declaration. Render it inside `Docs`.
 		 */
 		tome?: Tome;
 		/**
-		 * Renders only the tome's header and a link to its page, for a page that lists the API
-		 * among other tomes, and leaves the page's title alone.
+		 * Renders only the tome's header and a link to its page, and leaves the page's title
+		 * alone. Defaults to whether the current page is the docs root, which lists the API among
+		 * the other tomes.
 		 */
 		minimal?: boolean;
 	} = $props();
 
 	const get_library = set_library_context_with_fallback(() => library_prop, 'ApiIndex');
 	const library = $derived(get_library());
+
+	const minimal = $derived(minimal_prop ?? docs_links.is_root(page.url));
 
 	const search = $derived(new ApiSearchState(library));
 
@@ -67,10 +77,8 @@ of each declaration. Render it inside `Docs`.
 				<DocsSearch
 					module_count={search.modules.length}
 					declaration_count={search.declarations.length}
-					filtered_module_count={search.query.trim() ? search.modules_filtered.length : undefined}
-					filtered_declaration_count={search.query.trim()
-						? search.declarations_filtered.length
-						: undefined}
+					filtered_module_count={search.modules_filtered.length}
+					filtered_declaration_count={search.declarations_filtered.length}
 					bind:search_query={search.query}
 				/>
 			{/if}

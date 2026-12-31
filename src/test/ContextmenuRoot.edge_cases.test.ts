@@ -18,14 +18,6 @@ import {
 } from './test_helpers.ts';
 import { mount_contextmenu_root } from './contextmenu_test_helpers.ts';
 
-// ResizeObserver is not currently available in jsdom
-class ResizeObserverMock {
-	observe = vi.fn();
-	unobserve = vi.fn();
-	disconnect = vi.fn();
-}
-vi.stubGlobal('ResizeObserver', ResizeObserverMock);
-
 create_shared_edge_case_tests(ContextmenuRoot, 'ContextmenuRoot');
 
 describe('ContextmenuRoot - Reopen While Open', () => {

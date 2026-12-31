@@ -39,13 +39,53 @@ beforeEach(() => {
 describe('ApiIndex', () => {
 	const library = create_test_library();
 	const tome = create_test_tome('api');
-	const render_index = (props: { minimal?: boolean; tome?: Tome }) =>
+	const render_index = (props: { minimal?: boolean; tome?: Tome }, docs_links?: DocsLinks) =>
 		render(DocsPageHarness, {
-			props: { Component: ApiIndex, tomes: [props.tome ?? tome], props: { library, ...props } }
+			props: {
+				Component: ApiIndex,
+				tomes: [props.tome ?? tome],
+				props: { library, ...props },
+				docs_links
+			}
 		});
+	const TITLE = '<title>API docs - pkg</title>';
+
+	beforeEach(() => {
+		mock_page.url = new URL('https://fuz.test/docs/api');
+	});
 
 	test('titles the page', () => {
-		assert.include(render_index({}).head, '<title>API docs - pkg</title>');
+		assert.include(render_index({}).head, TITLE);
+	});
+
+	test.each<[pathname: string, root_path: string | undefined, prefix: string, minimal: boolean]>([
+		['/docs', undefined, '', true],
+		['/docs/', undefined, '', true],
+		['/docs/api', undefined, '', false],
+		['/docs/api/', undefined, '', false],
+		['/guide', '/guide', '', true],
+		['/docs', '/guide', '', false],
+		['/base/docs', undefined, '/base', true]
+	])(
+		'is minimal only at the docs root: %s with root %s',
+		(pathname, root_path, prefix, minimal) => {
+			mock_paths.prefix = prefix;
+			mock_page.url = new URL(pathname, 'https://fuz.test');
+			const { head } = render_index({}, new DocsLinks(root_path));
+			assert.strictEqual(!head.includes('<title>'), minimal);
+		}
+	);
+
+	test('a `minimal` prop wins over the default', () => {
+		mock_page.url = new URL('https://fuz.test/docs');
+		assert.include(render_index({ minimal: false }).head, TITLE);
+	});
+
+	test('says what it needs outside `Docs`', () => {
+		assert.throws(
+			() => render(ApiIndex, { props: { library } }).body,
+			'`ApiIndex` requires `docs_links_context`, which `Docs` sets'
+		);
 	});
 
 	test('leaves the title to the page that lists it when minimal', () => {
@@ -135,6 +175,14 @@ describe('TomeHeader', () => {
 		});
 	}
 
+	test('is an h2 with a link on another page whose path ends in its slug', () => {
+		const { body } = render(DocsPageHarness, {
+			props: { Component: TomeHeader, tome: create_test_tome('docs') }
+		});
+		assert.match(body, /<h2 class="tome-header[ "]/);
+		assert.include(body, 'href="/docs/docs"');
+	});
+
 	test("keeps a caller's class beside its own", () => {
 		const { body } = render(DocsPageHarness, {
 			props: { Component: TomeHeader, tome: create_test_tome('a'), props: { class: 'custom' } }
@@ -169,7 +217,7 @@ describe('DocsTertiaryNav', () => {
 			props: {
 				Component: DocsTertiaryNav,
 				tomes,
-				props: { tomes, tomes_by_slug: new Map(tomes.map((t) => [t.slug, t])) }
+				props: { tomes }
 			}
 		}).body;
 
@@ -211,12 +259,7 @@ describe('a docs root other than `/docs`', () => {
 		[
 			['TomeLink', TomeLink, { slug: 'b' }, '/guide/b'],
 			['DocsMenu', DocsMenu, { tomes }, '/guide/b'],
-			[
-				'DocsTertiaryNav',
-				DocsTertiaryNav,
-				{ tomes, tomes_by_slug: new Map(tomes.map((t) => [t.slug, t])) },
-				'/guide/b'
-			],
+			['DocsTertiaryNav', DocsTertiaryNav, { tomes }, '/guide/b'],
 			['ModuleLink', ModuleLink, { module_path: 'z.ts' }, '/guide/api/z.ts']
 		];
 	test.each(cases)('is followed by %s', (_name, Component, props, href) => {

@@ -26,7 +26,7 @@
 import { untrack } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
 import { on } from 'svelte/events';
-import { swallow } from '@fuzdev/fuz_util/dom.ts';
+import { is_key_composing, swallow } from '@fuzdev/fuz_util/dom.ts';
 
 import type { Position, Alignment } from './position_helpers.ts';
 import { anchored_is_out_of_view, place_at_anchor } from './anchor_placement.ts';
@@ -245,7 +245,7 @@ export class Popover {
 		this.#outside_click_cleanup ??= this.#listen_outside_click();
 		if (this.#escape_cleanup) return;
 		const off = on(document, 'keydown', (event) => {
-			if (event.key !== 'Escape' || event.defaultPrevented) return;
+			if (event.key !== 'Escape' || event.defaultPrevented || is_key_composing(event)) return;
 			if (!this.#takes_escape()) return;
 			// a newer one handles it
 			const newer = escape_stack.slice(escape_stack.indexOf(this) + 1);

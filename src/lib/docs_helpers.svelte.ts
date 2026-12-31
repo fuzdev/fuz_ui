@@ -1,9 +1,9 @@
 import { resolve } from '$app/paths';
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
-import { ensure_end, ensure_start } from '@fuzdev/fuz_util/string.ts';
 import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
 
 import { create_context } from './context_helpers.ts';
+import { href_is_current_page } from './page_helpers.ts';
 
 /**
  * The current docs page's links. `Docs` sets it unless an ancestor already has.
@@ -38,30 +38,6 @@ export const docs_slugify = (str: string): string => {
 export const DOCS_PATH_DEFAULT = '/docs';
 /** The default docs root as a link's `href`, with the app's base path. */
 export const DOCS_PATH = resolve('/docs');
-/** The default API docs root as a link's `href`, with the app's base path. */
-export const DOCS_API_PATH = DOCS_PATH + '/api';
-
-/**
- * The path of the docs page `path_slug`, and whether the current `pathname` is on it.
- *
- * `path` goes through SvelteKit's `resolve`, as in `tome_to_pathname`. `path_segment` is the
- * last segment of `pathname`.
- *
- * `path_is_selected` compares only the last segment of `pathname`, so it's true at any path
- * that ends in the slug, and false when the pathname has a trailing slash.
- *
- * @param root_path - without the app's base path
- */
-export const to_docs_path_info = (
-	path_slug: string,
-	pathname: string,
-	root_path = DOCS_PATH_DEFAULT
-): { path: string; path_is_selected: boolean; path_segment: string | undefined } => {
-	const path_segment = pathname.split('/').at(-1);
-	const path = resolve((ensure_end(ensure_start(root_path, '/'), '/') + path_slug) as any);
-	const path_is_selected = path_segment === path_slug; // messy but works
-	return { path, path_is_selected, path_segment };
-};
 
 export type DocsLinkTag = 'h2' | 'h3' | 'h4';
 
@@ -135,6 +111,11 @@ export class DocsLinks {
 
 	constructor(root_path = DOCS_PATH_DEFAULT) {
 		this.root_path = root_path;
+	}
+
+	/** Whether the page at `url` is the docs root, which lists every tome (`href_is_current_page`). */
+	is_root(url: Pick<URL, 'href' | 'origin' | 'pathname'>): boolean {
+		return href_is_current_page(resolve(this.root_path as any), url);
 	}
 
 	/**

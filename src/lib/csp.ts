@@ -7,7 +7,9 @@ import type { Defined } from '@fuzdev/fuz_util/types.ts';
  * Leaves out boolean directives like `upgrade-insecure-requests`, which can't be appended to.
  */
 export type CspDirectiveSourcesMap = {
-	[K in CspDirective as CspDirectives[K] extends ReadonlyArray<any> ? K : never]?: CspDirectives[K];
+	[
+		K in CspDirective as CspDirectiveValue<K> extends ReadonlyArray<any> ? K : never
+	]?: CspDirectiveValue<K>;
 };
 
 /**
@@ -349,6 +351,34 @@ export interface CspDirectiveSpec {
 	fallback_of: Array<CspDirective> | null;
 }
 
+/** Every directive's `fallback`, in the order of `csp_directive_specs`. */
+const CSP_DIRECTIVE_FALLBACKS: Record<CspDirective, Array<CspDirective> | null> = {
+	'default-src': null,
+	'script-src': ['default-src'],
+	'script-src-elem': ['script-src', 'default-src'],
+	'script-src-attr': ['script-src', 'default-src'],
+	'style-src': ['default-src'],
+	'style-src-elem': ['style-src', 'default-src'],
+	'style-src-attr': ['style-src', 'default-src'],
+	'img-src': ['default-src'],
+	'media-src': ['default-src'],
+	'font-src': ['default-src'],
+	'manifest-src': ['default-src'],
+	'child-src': ['default-src'],
+	'connect-src': ['default-src'],
+	'frame-src': ['child-src', 'default-src'],
+	'frame-ancestors': null,
+	'form-action': null,
+	'worker-src': ['child-src', 'script-src', 'default-src'],
+	'object-src': ['default-src'],
+	'base-uri': null,
+	'upgrade-insecure-requests': null,
+	'report-to': null,
+	'require-trusted-types-for': null,
+	'trusted-types': null,
+	sandbox: null
+};
+
 /**
  * Data about each directive in `CspDirectives`: its name and its fallbacks in both directions.
  * Deprecated directives are left out.
@@ -359,144 +389,12 @@ export interface CspDirectiveSpec {
  * @see https://w3c.github.io/webappsec-csp/#directive-fallback-list
  * @see https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy
  */
-export const csp_directive_specs: Array<CspDirectiveSpec> = [
-	{
-		name: 'default-src',
-		fallback: null,
-		fallback_of: [
-			'script-src',
-			'script-src-elem',
-			'script-src-attr',
-			'style-src',
-			'style-src-elem',
-			'style-src-attr',
-			'img-src',
-			'media-src',
-			'font-src',
-			'manifest-src',
-			'child-src',
-			'connect-src',
-			'frame-src',
-			'worker-src',
-			'object-src'
-		]
-	},
-	{
-		name: 'script-src',
-		fallback: ['default-src'],
-		fallback_of: ['script-src-elem', 'script-src-attr', 'worker-src']
-	},
-	{
-		name: 'script-src-elem',
-		fallback: ['script-src', 'default-src'],
-		fallback_of: null
-	},
-	{
-		name: 'script-src-attr',
-		fallback: ['script-src', 'default-src'],
-		fallback_of: null
-	},
-	{
-		name: 'style-src',
-		fallback: ['default-src'],
-		fallback_of: ['style-src-elem', 'style-src-attr']
-	},
-	{
-		name: 'style-src-elem',
-		fallback: ['style-src', 'default-src'],
-		fallback_of: null
-	},
-	{
-		name: 'style-src-attr',
-		fallback: ['style-src', 'default-src'],
-		fallback_of: null
-	},
-	{
-		name: 'img-src',
-		fallback: ['default-src'],
-		fallback_of: null
-	},
-	{
-		name: 'media-src',
-		fallback: ['default-src'],
-		fallback_of: null
-	},
-	{
-		name: 'font-src',
-		fallback: ['default-src'],
-		fallback_of: null
-	},
-	{
-		name: 'manifest-src',
-		fallback: ['default-src'],
-		fallback_of: null
-	},
-	{
-		name: 'child-src',
-		fallback: ['default-src'],
-		fallback_of: ['frame-src', 'worker-src']
-	},
-	{
-		name: 'connect-src',
-		fallback: ['default-src'],
-		fallback_of: null
-	},
-	{
-		name: 'frame-src',
-		fallback: ['child-src', 'default-src'],
-		fallback_of: null
-	},
-	{
-		name: 'frame-ancestors',
-		fallback: null,
-		fallback_of: null
-	},
-	{
-		name: 'form-action',
-		fallback: null,
-		fallback_of: null
-	},
-	{
-		name: 'worker-src',
-		fallback: ['child-src', 'script-src', 'default-src'],
-		fallback_of: null
-	},
-	{
-		name: 'object-src',
-		fallback: ['default-src'],
-		fallback_of: null
-	},
-	{
-		name: 'base-uri',
-		fallback: null,
-		fallback_of: null
-	},
-	{
-		name: 'upgrade-insecure-requests',
-		fallback: null,
-		fallback_of: null
-	},
-	{
-		name: 'report-to',
-		fallback: null,
-		fallback_of: null
-	},
-	{
-		name: 'require-trusted-types-for',
-		fallback: null,
-		fallback_of: null
-	},
-	{
-		name: 'trusted-types',
-		fallback: null,
-		fallback_of: null
-	},
-	{
-		name: 'sandbox',
-		fallback: null,
-		fallback_of: null
-	}
-];
+export const csp_directive_specs: Array<CspDirectiveSpec> = (
+	Object.entries(CSP_DIRECTIVE_FALLBACKS) as Array<[CspDirective, Array<CspDirective> | null]>
+).map(([name, fallback], _, entries) => {
+	const fallback_of = entries.filter(([, f]) => f?.includes(name)).map(([n]) => n);
+	return { name, fallback, fallback_of: fallback_of.length ? fallback_of : null };
+});
 
 export const csp_directive_spec_by_name: Map<CspDirective, CspDirectiveSpec> = new Map(
 	csp_directive_specs.map((s) => [s.name, s])

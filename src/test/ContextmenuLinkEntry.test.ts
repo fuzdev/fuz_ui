@@ -51,6 +51,12 @@ describe('ContextmenuLinkEntry', () => {
 		}
 	);
 
+	test('a disabled one has no href, so a click or a middle-click goes nowhere', () => {
+		const entry = mount_link({ href: '/x', disabled: true });
+		assert.isFalse(entry.hasAttribute('href'));
+		assert.equal(entry.getAttribute('aria-disabled'), 'true');
+	});
+
 	test('external_rel replaces the default for a link to another site', () => {
 		assert.equal(
 			mount_link({ href: 'https://other.dev/', external_rel: 'nofollow' }).getAttribute('rel'),

@@ -61,7 +61,6 @@ const library = create_test_library();
 
 const cases: Array<[name: string, Component: any, own: string, props: Record<string, unknown>]> = [
 	['Alert', Alert, 'alert panel', { children }],
-	['Alert as a button', Alert, 'alert', { children, onclick: () => {} }],
 	['Breadcrumb', Breadcrumb, 'breadcrumb', {}],
 	['ColumnLayout', ColumnLayout, 'column-layout', { aside: children, children }],
 	['DocsContent', DocsContent, 'width_atmost_md', { tomes: [], library }],
@@ -69,12 +68,7 @@ const cases: Array<[name: string, Component: any, own: string, props: Record<str
 	['DocsMenu', DocsMenu, 'docs-list docs-menu', { tomes: [] }],
 	['DocsMenuHeader', DocsMenuHeader, 'mb_sm', { children }],
 	['DocsPageLinks', DocsPageLinks, 'docs-list docs-page-links margin', {}],
-	[
-		'DocsTertiaryNav',
-		DocsTertiaryNav,
-		'docs-tertiary-nav unstyled',
-		{ tomes: [], tomes_by_slug: new Map() }
-	],
+	['DocsTertiaryNav', DocsTertiaryNav, 'docs-tertiary-nav unstyled', { tomes: [] }],
 	['EcosystemLinksPanel', EcosystemLinksPanel, 'panel p_lg', {}],
 	['GithubLink', GithubLink, 'github-link white-space:nowrap', { path: 'fuzdev/fuz_ui' }],
 	[
@@ -208,21 +202,23 @@ describe('a class passed to a component', () => {
 		assert.match(to_body({ class: 'pane' }), / class="[^"]*\bpane\b/);
 	});
 
+	test('Card marks a link to the current page', () => {
+		const to_body = (href: string): string => render(Card, { props: { children, href } }).body;
+		assert.include(to_body('/docs'), 'aria-current="page"');
+		assert.notInclude(to_body('/other'), 'aria-current');
+	});
+
+	test("Card keeps the caller's `aria-current`", () => {
+		for (const href of ['/docs', '/other']) {
+			const props = { children, href, 'aria-current': 'step' as const };
+			assert.include(render(Card, { props }).body, 'aria-current="step"');
+		}
+	});
+
 	test("Card's a_attrs keeps one named as a class it leaves off", () => {
 		assert.include(
 			render_classes(Card, { children, href: '/other', a_attrs: { class: 'selected' } }),
 			'selected'
-		);
-	});
-
-	test.each([
-		['button_attrs', 'alert c d', { onclick: () => {} }],
-		['div_attrs', 'alert panel c d', {}]
-	])("Alert's %s", (name, expected, props) => {
-		const attrs = { class: [{ d: true, e: false }] };
-		assert.deepEqual(
-			render_classes(Alert, { ...props, children, class: 'c', [name]: attrs }),
-			to_classes(expected)
 		);
 	});
 });

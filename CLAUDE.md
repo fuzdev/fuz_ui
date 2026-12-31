@@ -158,9 +158,8 @@ TSDoc support (build-time extraction, runtime mdz rendering — see
 [mdz rendering](#mdz-rendering)).
 
 **Projects** - `ProjectLinks` lists the @fuzdev ecosystem's projects. Add an entry in
-`projects.ts` and a logo in `logos.ts`, and show the logo on the `logos` tome's page,
-which lists them by hand. A piece of the Fuz stack page also has an icon in
-`stack_logos.ts`, and a color there when `projects.ts` doesn't list it.
+`projects.ts` and a logo in `logos.ts`. A piece of the Fuz stack page that `projects.ts`
+doesn't list has its icon and color in `stack_logos.ts`.
 
 ### Library and API generation
 

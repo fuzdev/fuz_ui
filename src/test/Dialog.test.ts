@@ -335,10 +335,13 @@ describe('Dialog', () => {
 		assert.equal(onbeforeclose.mock.calls.length, 0);
 	});
 
-	test('an Escape that cancels an IME composition does not close', () => {
+	test.each([
+		['isComposing', { isComposing: true }],
+		['keyCode 229, as in Safari', { keyCode: 229 }]
+	])('an Escape that cancels an IME composition does not close: %s', (_, init) => {
 		const onbeforeclose = vi.fn();
 		const dialog = mount_dialog({ onbeforeclose });
-		const event = create_keyboard_event('Escape', { isComposing: true });
+		const event = create_keyboard_event('Escape', init);
 		dialog.dispatchEvent(event);
 		assert(!event.defaultPrevented);
 		assert.equal(onbeforeclose.mock.calls.length, 0);
