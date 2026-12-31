@@ -1,5 +1,5 @@
 ---
-'@fuzdev/fuz_ui': minor
+'@fuzdev/fuz_ui': patch
 ---
 
 feat: the server renders a docs page's links, the "On this page" list of `Docs`. A `DocsPageLinks` of your own has to render after the page's content, or it's empty until the browser fills it in

@@ -1,5 +1,5 @@
 ---
-'@fuzdev/fuz_ui': minor
+'@fuzdev/fuz_ui': patch
 ---
 
-feat: add `Splitter`, a focusable separator that resizes the pane beside it by a drag or the arrow keys, with Enter and a double click to reset and restore its size
+feat: add `Splitter`, a focusable separator between two panes. A drag, the arrow keys, Home, and End report a new size for one of them, which you apply. With `onreset`, Enter or a double click goes back to your default size, and a second one restores the size from before

@@ -2,4 +2,4 @@
 '@fuzdev/fuz_ui': patch
 ---
 
-fix: level probes read 0 while their context isn't running, not the last level before it paused
+fix: an `AudioLevelProbe`'s `read` and `RemoteAudio.read_level` are 0 while the context isn't running, not the last level before it paused
