@@ -30,8 +30,7 @@ click toggles the popover and goes no further.
 
 @example
 ```svelte
-<ConfirmButton onconfirm={handle_revoke} class="icon_button plain" title="revoke">
-	revoke
+<ConfirmButton onconfirm={handle_revoke} class="plain" label="revoke">
 	{#snippet popover_button_content()}revoke{/snippet}
 </ConfirmButton>
 ```

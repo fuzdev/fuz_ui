@@ -44,7 +44,7 @@
 			content={`// vite.config.ts
 import {defineConfig} from 'vite';
 import {sveltekit} from '@sveltejs/kit/vite';
-import {svelte_preprocess_mdz} from '@fuzdev/mdz/svelte_preprocess_mdz.js';
+import {svelte_preprocess_mdz} from '@fuzdev/mdz/svelte_preprocess_mdz.ts';
 
 export default defineConfig({
   plugins: [

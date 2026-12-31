@@ -10,7 +10,7 @@
 	<TomeSectionHeader text="iOS compatibility" />
 	<p>
 		Fuz provides two versions of the contextmenu root component with different tradeoffs due to iOS
-		Safari not supporting the <code>contextmenu</code> event as of October 2025, see
+		Safari not supporting the <code>contextmenu</code> event, see
 		<a href="https://bugs.webkit.org/show_bug.cgi?id=213953">WebKit bug #213953</a>.
 	</p>
 	<p>

@@ -100,8 +100,19 @@
 		</li>
 		<li>holding Shift opens the system contextmenu, bypassing the Fuz contextmenu</li>
 		<li>
-			keyboard navigation and activation should work similarly to the W3C
-			<a href="https://www.w3.org/WAI/ARIA/apg/patterns/menubar/">APG menubar pattern</a>
+			the menu takes the focus when it opens, on its first item when a key opened it, and returns it
+			when it closes, unless the focus has already moved elsewhere
+		</li>
+		<li>the up and down arrows move between items, and Home and End go to the first and last</li>
+		<li>
+			a submenu opens when its item is selected, the right arrow moves into it, and the left arrow
+			or Escape closes it
+		</li>
+		<li>Enter or Space activates an item</li>
+		<li>Tab closes the menu from anywhere, and so does Escape in the top menu</li>
+		<li>
+			see also the W3C
+			<a href="https://www.w3.org/WAI/ARIA/apg/patterns/menubar/">APG menu and menubar pattern</a>
 		</li>
 	</ul>
 	<h4>Touch devices:</h4>

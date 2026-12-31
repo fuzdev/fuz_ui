@@ -19,7 +19,10 @@
 		SvelteHTMLElements['div'],
 		'title' | 'children' | 'onselect' | 'role' | 'aria-label'
 	> & {
-		/** The object whose `color_scheme` is read and set, `theme_state` by default. */
+		/**
+		 * The object whose `color_scheme` is read and set. Defaults to the `ThemeState` in
+		 * `theme_state_context`, which has to be set even when this is given (`ThemeRoot` sets it).
+		 */
 		value?: { color_scheme: ColorSchemePreference };
 		/** Called after a pick by click or key, a click on the selected color scheme included. */
 		onselect?: (color_scheme: ColorSchemePreference) => void;

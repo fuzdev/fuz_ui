@@ -21,7 +21,7 @@
 			<TomeLink slug="Svg" /> component. Only the ones you use are included in your bundle.
 		</p>
 		<Code
-			content={`import Svg from '@fuzdev/fuz_ui/Svg.svelte';\nimport {icon_add} from '@fuzdev/fuz_ui/icons.js';`}
+			content={`import Svg from '@fuzdev/fuz_ui/Svg.svelte';\nimport {icon_add} from '@fuzdev/fuz_ui/icons.ts';`}
 			lang="ts"
 		/>
 		<Code content={`<Svg data={icon_add} />`} />

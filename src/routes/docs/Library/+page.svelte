@@ -25,8 +25,8 @@
 		</p>
 		<Code
 			lang="ts"
-			content={`import {library_json_from_modules} from '@fuzdev/fuz_util/library_json.js';
-import {Library} from '@fuzdev/fuz_ui/library.svelte.js';
+			content={`import {library_json_from_modules} from '@fuzdev/fuz_util/library_json.ts';
+import {Library} from '@fuzdev/fuz_ui/library.svelte.ts';
 import {modules} from 'virtual:svelte-docinfo';
 import pkg_json from 'virtual:pkg.json';
 
@@ -41,7 +41,7 @@ const library = new Library(library_json);`}
 			lang="svelte"
 			content={`<!-- src/routes/docs/+layout.svelte -->
 <script lang="ts">
-  import {Library, library_context} from '@fuzdev/fuz_ui/library.svelte.js';
+  import {Library, library_context} from '@fuzdev/fuz_ui/library.svelte.ts';
   import {library_json} from '#routes/library.ts';
 
   const library = new Library(library_json);

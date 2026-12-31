@@ -2,8 +2,8 @@
 @component
 
 The alternative to `ContextmenuRoot` that works on iOS Safari, which doesn't fire the
-`contextmenu` event as of October 2025 (https://bugs.webkit.org/show_bug.cgi?id=213953). It
-detects the longpress itself, with touch listeners and a timeout.
+`contextmenu` event (https://bugs.webkit.org/show_bug.cgi?id=213953). It detects the
+longpress itself, with touch listeners and a timeout.
 
 Prefer `ContextmenuRoot` unless you need iOS Safari. This one is more complex, and some
 browsers block its haptic feedback (`navigator.vibrate()`), which runs from the timeout.

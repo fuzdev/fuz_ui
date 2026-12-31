@@ -61,7 +61,7 @@
 			lang="ts"
 			content={`// vite.config.ts\nimport {defineConfig} from 'vite';
 import {sveltekit} from '@sveltejs/kit/vite';
-import {vite_plugin_pkg_json} from '@fuzdev/fuz_ui/vite_plugin_pkg_json.js';
+import {vite_plugin_pkg_json} from '@fuzdev/fuz_ui/vite_plugin_pkg_json.ts';
 
 export default defineConfig({
 	plugins: [sveltekit(), vite_plugin_pkg_json()],
@@ -74,7 +74,7 @@ export default defineConfig({
 		<Code
 			lang="ts"
 			content={`// src/app.d.ts\ndeclare module 'virtual:pkg.json' {
-	import type {PkgJson} from '@fuzdev/fuz_util/pkg_json.js';
+	import type {PkgJson} from '@fuzdev/fuz_util/pkg_json.ts';
 	const pkg_json: PkgJson;
 	export default pkg_json;
 }`}
@@ -93,7 +93,7 @@ export default defineConfig({
 		<Code
 			lang="ts"
 			content={`// +layout.svelte or some other root\nimport pkg_json from 'virtual:pkg.json';
-import {SiteState, site_context} from '@fuzdev/fuz_ui/site.svelte.js';
+import {SiteState, site_context} from '@fuzdev/fuz_ui/site.svelte.ts';
 
 // glyph + repo_url derive from pkg_json.glyph and pkg_json.repository
 site_context.set(new SiteState({pkg_json}));`}
@@ -107,7 +107,7 @@ site_context.set(new SiteState({pkg_json}));`}
 		</p>
 		<Code
 			lang="ts"
-			content={`// src/routes/library.ts\nimport {library_json_from_modules} from '@fuzdev/fuz_util/library_json.js';
+			content={`// src/routes/library.ts\nimport {library_json_from_modules} from '@fuzdev/fuz_util/library_json.ts';
 import {modules} from 'virtual:svelte-docinfo';
 import pkg_json from 'virtual:pkg.json';
 
@@ -144,7 +144,7 @@ export const library_json = library_json_from_modules(pkg_json, modules);`}
 		<Code
 			lang="ts"
 			content={`// src/routes/pkg_json_keys.ts has one shared const for all three sites
-import {pkg_json_keys} from '@fuzdev/fuz_util/pkg_json.js';
+import {pkg_json_keys} from '@fuzdev/fuz_util/pkg_json.ts';
 
 export const custom_keys = [...pkg_json_keys, 'keywords'] as const;`}
 		/>
@@ -169,7 +169,7 @@ library_json_from_modules(pkg_json, modules, custom_keys);`}
 		<Code
 			lang="ts"
 			content={`// src/app.d.ts\ndeclare module 'virtual:pkg.json' {
-	import type {PackageJson} from '@fuzdev/fuz_util/package_json.js';
+	import type {PackageJson} from '@fuzdev/fuz_util/package_json.ts';
 	import type {custom_keys} from '#routes/pkg_json_keys.ts';
 	const pkg_json: Pick<PackageJson, (typeof custom_keys)[number]>;
 	export default pkg_json;

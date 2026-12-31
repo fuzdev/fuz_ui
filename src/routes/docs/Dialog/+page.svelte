@@ -294,8 +294,7 @@
 	<Dialog onclose={() => (dialog_overflowing_opened = false)}>
 		<DialogContent>
 			{#snippet children({ close, title_id })}
-				<!-- the close button no longer takes initial focus, so focus a top element to
-				open the overflowing dialog scrolled to the top -->
+				<!-- focus the heading, so the overflowing dialog opens scrolled to the top -->
 				<!-- svelte-ignore a11y_autofocus -->
 				<h1 id={title_id} tabindex="-1" autofocus>attention</h1>
 				{#each { length: 120 } as _, i (i)}

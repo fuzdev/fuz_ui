@@ -23,7 +23,7 @@
 			/>
 			<p>
 				Opening the contextmenu on <a href="https://ui.fuz.dev/">a link like this one</a> has
-				special behavior by default. To accesss your browser's normal contextmenu, open the
+				special behavior by default. To access your browser's normal contextmenu, open the
 				contextmenu on the link inside the contextmenu itself or hold <code>Shift</code>.
 			</p>
 			<p>

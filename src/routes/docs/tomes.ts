@@ -37,8 +37,6 @@ import vite_plugin_pkg_json from './vite_plugin_pkg_json/+page.svelte';
 
 // TODO consider with auto-discovery and exported metadata per-component
 
-// TODO maybe decouple related links from Tome to get bidirectionality for free
-
 export const tomes: Array<Tome> = [
 	{
 		slug: 'introduction',
@@ -165,9 +163,12 @@ export const tomes: Array<Tome> = [
 		related_declarations: [
 			'Contextmenu',
 			'ContextmenuRoot',
+			'ContextmenuRootForSafariCompatibility',
 			'ContextmenuEntry',
 			'ContextmenuCopyEntry',
-			'ContextmenuToggleEntry'
+			'ContextmenuToggleEntry',
+			'ContextmenuSubmenu',
+			'ContextmenuState'
 		]
 	},
 	{
@@ -184,7 +185,7 @@ export const tomes: Array<Tome> = [
 		Component: Dialog,
 		related_tomes: [],
 		related_modules: ['dialog.ts'],
-		related_declarations: ['Dialog', 'DialogContent']
+		related_declarations: ['Dialog', 'DialogContent', 'DialogContext']
 	},
 	{
 		slug: 'HueInput',
@@ -318,8 +319,8 @@ export const tomes: Array<Tome> = [
 		slug: 'ThemeRoot',
 		category: 'components',
 		Component: ThemeRoot,
-		related_tomes: ['theming'],
+		related_tomes: ['theming', 'RadioGroup'],
 		related_modules: [],
-		related_declarations: ['ThemeRoot']
+		related_declarations: ['ThemeRoot', 'ColorSchemeInput', 'ContrastInput', 'ThemeInput']
 	}
 ];

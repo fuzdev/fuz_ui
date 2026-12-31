@@ -54,7 +54,7 @@
 		<p>Example usage:</p>
 		<Code
 			lang="ts"
-			content={`import {create_csp_directives, type CspDirectives} from '@fuzdev/fuz_ui/csp.js';
+			content={`import {create_csp_directives, type CspDirectives} from '@fuzdev/fuz_ui/csp.ts';
 
 // The library defaults, \`csp_directive_value_defaults\`.
 const csp = create_csp_directives();
@@ -74,7 +74,7 @@ const csp_with_sources = create_csp_directives({
 });
 
 // Combine a shared map with your own:
-import {csp_directives_of_fuzdev} from '@fuzdev/fuz_ui/csp_of_fuzdev.js';
+import {csp_directives_of_fuzdev} from '@fuzdev/fuz_ui/csp_of_fuzdev.ts';
 const csp_composed = create_csp_directives({
   extend: [
     csp_directives_of_fuzdev,
@@ -162,7 +162,7 @@ const csp_blank = create_csp_directives({
 		</p>
 		<Code
 			lang="ts"
-			content={`import {csp_directives_of_fuzdev} from '@fuzdev/fuz_ui/csp_of_fuzdev.js';
+			content={`import {csp_directives_of_fuzdev} from '@fuzdev/fuz_ui/csp_of_fuzdev.ts';
 
 create_csp_directives({
   extend: [
@@ -320,7 +320,8 @@ create_csp_directives({replace_defaults: {}, overrides: {/* ... */}});`}
 				A result with an empty array throws. A directive with no sources blocks everything, so say
 				that with <code>['none']</code>, or omit the directive. <code>report-to</code> and
 				<code>require-trusted-types-for</code> take no sources, so omit those. <code>sandbox</code>
-				and <code>trusted-types</code> can be empty, which is their strictest value.
+				and <code>trusted-types</code> can be empty, which is their strictest value. Set that with
+				<code>overrides</code>, since an empty array in <code>extend</code> adds nothing.
 			</li>
 			<li>
 				A result with <code>'unsafe-inline'</code> beside a hash or nonce throws, in the directive

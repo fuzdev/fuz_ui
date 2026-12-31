@@ -40,8 +40,11 @@
 			<RadioGroup label="size" options={sizes} bind:value={size} option_label={(s) => s} />
 		</div>
 		<p>
-			The group is one tab stop, on the selected option. The arrow keys move the focus and select at
-			once, and wrap at the ends.
+			The group is one tab stop, on the selected option, or on the first when none is selected. The
+			arrow keys move the focus and select at once, and wrap at the ends.
+		</p>
+		<p>
+			<code>onselect</code> is called after each pick, a click on the selected option included.
 		</p>
 	</section>
 	<TomeSection>
@@ -54,11 +57,12 @@
 		</p>
 	</TomeSection>
 	<TomeSection>
-		<TomeSectionHeader text="Layout and title" />
+		<TomeSectionHeader text="Layout and name" />
 		<p>
 			A <code>class</code> of <code>unstyled</code> drops the joined row and its color, so the
-			buttons can be laid out as a grid or a stack. Each group needs a name, a <code>label</code> or
-			the <code>id</code> of a visible title:
+			buttons can be laid out as a grid or a stack. Give each group a name, with a
+			<code>label</code> or with the <code>id</code> of a visible title in
+			<code>aria-labelledby</code>:
 		</p>
 		<Code
 			content={`<div class="title" id="day">Day</div>
@@ -81,6 +85,17 @@
 			/>
 		</div>
 		<p><code>disabled</code> disables the whole group.</p>
+		<p>
+			The <code>title</code> prop doesn't name the group: it's a function that returns the
+			<code>title</code> of each option's button.
+		</p>
+	</TomeSection>
+	<TomeSection>
+		<TomeSectionHeader text="Custom content" />
+		<p>
+			Pass <code>children</code> to render each button's content from its option.
+			<code>option_label</code> is then the button's accessible name.
+		</p>
 	</TomeSection>
 	<TomeSection>
 		<TomeSectionHeader text="Refusing a pick" />

@@ -31,8 +31,8 @@
 		</p>
 		<Code
 			lang="ts"
-			content={`import {SiteState, site_context} from '@fuzdev/fuz_ui/site.svelte.js';
-import {logo_fuz} from '@fuzdev/fuz_ui/logos.js';
+			content={`import {SiteState, site_context} from '@fuzdev/fuz_ui/site.svelte.ts';
+import {logo_fuz} from '@fuzdev/fuz_ui/logos.ts';
 
 site_context.set(new SiteState({icon: logo_fuz, glyph: '🧶'}));`}
 		/>

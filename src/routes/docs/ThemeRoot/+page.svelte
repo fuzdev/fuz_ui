@@ -281,7 +281,7 @@
 		</p>
 		<Code
 			lang="ts"
-			content={`import {ThemeState} from '@fuzdev/fuz_ui/theme_state.svelte.js';\nconst theme_state = new ThemeState(...);`}
+			content={`import {ThemeState} from '@fuzdev/fuz_ui/theme_state.svelte.ts';\nconst theme_state = new ThemeState(...);`}
 		/>
 		<Code
 			content={`<ThemeRoot {theme_state}>
@@ -295,7 +295,7 @@
 			lang="ts"
 			content={`// get values from the Svelte context provided by
 // the nearest \`ThemeRoot\` ancestor:
-import {theme_state_context} from '@fuzdev/fuz_ui/theme_state.svelte.js';
+import {theme_state_context} from '@fuzdev/fuz_ui/theme_state.svelte.ts';
 const get_theme_state = theme_state_context.get();
 const theme_state = $derived(get_theme_state());
 theme_state.theme.name; // '${theme_state.theme.name}'

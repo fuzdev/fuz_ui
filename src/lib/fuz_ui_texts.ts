@@ -3,9 +3,9 @@ import { create_texts, define_texts, type Texts } from '@fuzdev/fuz_util/texts.t
 import { create_context } from './context_helpers.ts';
 
 /**
- * The English of the texts fuz_ui's components show on their own: tooltips, accessible
- * names, headings, chips. What a caller passes in isn't here, nor what the docs render from
- * an analyzed library or an app's tomes.
+ * The English of the texts fuz_ui's components show or announce on their own, such as tooltips,
+ * accessible names, headings, chips, and the browser's title in the docs. What a caller passes in
+ * isn't here, nor what the docs render from an analyzed library or an app's tomes.
  *
  * An app adds its languages with the `extend_texts` of fuz_util's `create_text_definers`,
  * reads the result through `create_texts`, and sets that as `fuz_ui_texts_context` at its

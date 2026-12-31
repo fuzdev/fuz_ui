@@ -3,10 +3,9 @@
 
 The default contextmenu root, which opens the menu on the browser's `contextmenu` event.
 
-iOS Safari doesn't fire that event as of October 2025
-(https://bugs.webkit.org/show_bug.cgi?id=213953). Where the menu has to work there, use
-`ContextmenuRootForSafariCompatibility`, which detects the longpress itself. It's more
-complex, and some browsers block its haptic feedback.
+iOS Safari doesn't fire that event (https://bugs.webkit.org/show_bug.cgi?id=213953). Where the
+menu has to work there, use `ContextmenuRootForSafariCompatibility`, which detects the longpress
+itself. It's more complex, and some browsers block its haptic feedback.
 -->
 <script lang="ts">
 	import {

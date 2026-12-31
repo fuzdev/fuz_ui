@@ -1,14 +1,15 @@
 <!--
 @component
 
-A focusable `separator` between two panes that resizes one of them, the ARIA window splitter. You
-hold the pane's size: this reports a new one, and you apply it.
+A focusable `separator` between two panes that resizes one of them, after the ARIA window splitter
+pattern, except that Enter doesn't collapse the pane. You hold the pane's size: this reports a new
+one, and you apply it.
 
 A drag reports each size to `onpreview`, and the one it ends at to `onresize`. Escape cancels the
 drag. The arrow keys along the axis move the boundary by 16 pixels, or by 64 with Shift, and Home
 and End go to `min` and `max`. With `onreset`, Enter or a double click goes back to your default
-size, and a second one restores the size from before. Name the pane for assistive tech with its
-`id` in `aria-controls`.
+size, and a second one restores the size from before. Put the `id` of the pane it sizes in
+`aria-controls`, so assistive tech can tell which pane that is.
 
 Put it between the panes, as a child of their flex or grid container, or in a wrapper you place on
 the boundary. It fills the container's other axis and takes no room: its grab band lies over the

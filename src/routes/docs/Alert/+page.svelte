@@ -70,7 +70,7 @@
 			icon and color.
 		</p>
 		<Code
-			content="// @fuzdev/fuz_ui/alert.js
+			content="// @fuzdev/fuz_ui/alert.ts
 export type AlertStatus = 'inform' | 'help' | 'error';"
 			lang="ts"
 		/>

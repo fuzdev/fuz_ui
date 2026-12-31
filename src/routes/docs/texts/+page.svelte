@@ -16,10 +16,11 @@
 <TomeContent {tome}>
 	<section>
 		<p>
-			The text fuz_ui's components show on their own (control titles, accessible names, option
-			names) comes from <DeclarationLink name="FuzUiTexts" /> in
-			<ModuleLink module_path="fuz_ui_texts.ts" />, English by default. An app in another language
-			sets <DeclarationLink name="fuz_ui_texts_context" /> once, at its root.
+			The text fuz_ui's components show or announce on their own (control titles, accessible names,
+			option names, messages to screen readers, the docs' browser titles) comes from
+			<DeclarationLink name="FuzUiTexts" /> in <ModuleLink module_path="fuz_ui_texts.ts" />, English
+			by default. An app in another language sets <DeclarationLink name="fuz_ui_texts_context" />
+			once, at its root.
 		</p>
 		<TextsDemo />
 	</section>

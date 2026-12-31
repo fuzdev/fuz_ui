@@ -34,7 +34,7 @@
 			lang="svelte"
 			content={`<!-- src/routes/+layout.svelte -->
 <script lang="ts">
-  import {SiteState, site_context} from '@fuzdev/fuz_ui/site.svelte.js';
+  import {SiteState, site_context} from '@fuzdev/fuz_ui/site.svelte.ts';
   import pkg_json from 'virtual:pkg.json';
 
   site_context.set(new SiteState({pkg_json}));
@@ -45,7 +45,7 @@
 			content={`<!-- src/routes/docs/+layout.svelte -->
 <script lang="ts">
   import Docs from '@fuzdev/fuz_ui/Docs.svelte';
-  import {Library, library_context} from '@fuzdev/fuz_ui/library.svelte.js';
+  import {Library, library_context} from '@fuzdev/fuz_ui/library.svelte.ts';
   import {library_json} from '#routes/library.ts';
   import {tomes} from '#routes/docs/tomes.ts';
 
@@ -59,6 +59,13 @@
   {@render children()}
 </Docs>`}
 		/>
+		<p>
+			<code>Docs</code> sets the browser's title on each page: the tome's title and the package's
+			name on a tome's page and those below it, and "docs" and the package's name on the rest. A
+			page's own <code>&lt;title></code> wins over it, and it wins over one in the layout around it.
+			Svelte doesn't bring that one back when you leave the docs, so give each page outside them its
+			own.
+		</p>
 		<p>
 			On screens wider than the page and its columns, <code>layout</code> places the tome menu:
 			<code>'centered'</code>, the default, sets it against the centered page, and
