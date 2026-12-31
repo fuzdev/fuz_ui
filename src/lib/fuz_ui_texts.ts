@@ -13,7 +13,7 @@ import { create_context } from './context_helpers.ts';
  * that fuz_ui adds is a type error in the app and not English left on its pages.
  *
  * Some text isn't in the set and stays English, such as that of `EcosystemLinks`,
- * `EcosystemLinksPanel`, and `ProjectLinks`, `LibrarySummary`'s `npm` link and install
+ * `EcosystemLinksPanel`, `LayerGarden`, and `ProjectLinks`, `LibrarySummary`'s `npm` link and install
  * command, the default of `Library.logo_alt`, the labels in `icons.ts` and `logos.ts`, and
  * code terms like `bindable`.
  *

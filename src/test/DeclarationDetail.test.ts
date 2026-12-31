@@ -82,7 +82,8 @@ describe('DeclarationDetail signature', () => {
 		const block = container.querySelector('code.signature-block');
 		assert.ok(block, 'expected the composed signature');
 		assert.strictEqual(block.textContent, 'f(a: A, b?: number): R');
-		assert.strictEqual(block.getAttribute('title'), '(a: A, b?: number | undefined): R');
+		// a `title` would show to a mouse only
+		assert.notOk(container.querySelector('[title]'));
 		assert.strictEqual(block.querySelector('strong')?.textContent, 'f');
 		assert.deepEqual(
 			Array.from(block.querySelectorAll('a')).map((a) => a.getAttribute('href')),
@@ -322,12 +323,7 @@ describe('DeclarationDetail fields', () => {
 			entries[2]!.querySelector('.declaration-signature a')?.getAttribute('href'),
 			'/docs/api/x.ts#Options'
 		);
-		assert.strictEqual(
-			entries[2]!.querySelector('.declaration-signature')?.getAttribute('title'),
-			'(options?: Options | undefined): A'
-		);
-		// a property's line is already its flat signature, so no hover text
-		assert.isFalse(entries[0]!.querySelector('.declaration-signature')!.hasAttribute('title'));
+		assert.notOk(section.querySelector('[title]'));
 		// the name's heading sits in a block-level wrapper, where a heading may be
 		assert.strictEqual(entries[0]!.querySelector('h5')?.parentElement?.tagName, 'DIV');
 	});

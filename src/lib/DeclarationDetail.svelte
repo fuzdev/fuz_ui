@@ -42,7 +42,6 @@ as an `id`, except for an overload's parameters and names that
 	import {
 		css_hook_value_names,
 		parameter_has_detail,
-		prop_is_composable,
 		to_declaration_field_fragment,
 		to_default_block,
 		to_function_signature_tokens,
@@ -216,9 +215,9 @@ as an `id`, except for an overload's parameters and names that
 	{/each}
 {/snippet}
 
-<!-- A function's or overload's signature as a block; `title` keeps the checker's flat rendering reachable on hover. -->
-{#snippet signature_block(tokens: Array<SignatureToken>, title: string | undefined)}
-	<code class="declaration-signature signature-block" {title}>
+<!-- A function's or overload's signature as a block. -->
+{#snippet signature_block(tokens: Array<SignatureToken>)}
+	<code class="declaration-signature signature-block">
 		{@render signature(tokens, 'strong')}
 	</code>
 {/snippet}
@@ -228,12 +227,11 @@ as an `id`, except for an overload's parameters and names that
 	tokens: Array<SignatureToken>,
 	tag: HeadingTag,
 	fragment: string | undefined,
-	chips?: Array<string>,
-	title?: string
+	chips?: Array<string>
 )}
 	<div class="field-header mb_sm">
 		<div class="flex:1 min-width:0">
-			<div class="declaration-signature field-signature" {title}>
+			<div class="declaration-signature field-signature">
 				{@render signature(tokens, tag)}
 			</div>
 			{#if chips}
@@ -359,8 +357,7 @@ as an `id`, except for an overload's parameters and names that
 				to_function_signature_tokens(
 					name,
 					omit_return ? { ...overload, returnType: undefined } : overload
-				),
-				overload.typeSignature
+				)
 			)}
 			{#if overload.docComment}
 				<Mdz content={overload.docComment} class="mb_md" />
@@ -500,7 +497,7 @@ as an `id`, except for an overload's parameters and names that
 
 <!-- signature: composed for functions and snippets, else the flat one -->
 {#if signature_tokens}
-	{@render signature_block(signature_tokens, declaration.type_signature)}
+	{@render signature_block(signature_tokens)}
 {:else if type_signature_shown}
 	<Code lang="ts" content={type_signature_shown} />
 {/if}
@@ -510,7 +507,7 @@ as an `id`, except for an overload's parameters and names that
 {#if declaration.type_info_expanded}
 	<p class="row gap_md">
 		<strong>{texts.api_type()}</strong>
-		<TypeJsonView type_info={declaration.type_info_expanded} title={declaration.type_signature} />
+		<TypeJsonView type_info={declaration.type_info_expanded} />
 	</p>
 {/if}
 
@@ -565,9 +562,7 @@ as an `id`, except for an overload's parameters and names that
 					to_prop_signature_tokens(prop),
 					field_tag,
 					to_declaration_field_fragment(declaration.name, prop.name),
-					prop.bindable ? ['bindable'] : undefined,
-					// the checker's flat type, where the composed callback replaced it
-					prop_is_composable(prop) ? prop.type : undefined
+					prop.bindable ? ['bindable'] : undefined
 				)}
 				{@render default_block(prop.defaultValue)}
 				{#if prop.description}
@@ -775,9 +770,7 @@ as an `id`, except for an overload's parameters and names that
 					to_declaration_field_fragment(declaration.name, member.name),
 					member.kind === 'variable' && member.reactivity
 						? chip_modifiers.concat(member.reactivity)
-						: chip_modifiers,
-					// the checker's flat signature, where the composed one replaced it
-					member.kind === 'variable' ? undefined : member.typeSignature
+						: chip_modifiers
 				)}
 				{#if member.kind !== 'constructor'}
 					{@render default_block(member.defaultValue)}
@@ -852,8 +845,9 @@ as an `id`, except for an overload's parameters and names that
 	/* a field reached by its fragment: the tint spreads past the text without
 	   moving it */
 	.field-header:has(:global(:target)) {
-		background-color: var(--ink_05);
-		box-shadow: 0 0 0 var(--space_xs) var(--ink_05);
+		/* near the page's own lightness, so it reads as a highlight and not a shadow */
+		background-color: var(--accent_05);
+		box-shadow: 0 0 0 var(--space_xs) var(--accent_05);
 		border-radius: var(--border_radius_xs);
 	}
 	/* flows inline with the chips after it */

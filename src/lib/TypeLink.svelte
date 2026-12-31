@@ -30,8 +30,7 @@ names that `to_type_text_tokens` finds, so `(a: Options) => Result` links `Optio
 			type: string;
 			/**
 			 * svelte-docinfo's structured tree for `type`, when it has one. It renders in place
-			 * of `type`, which becomes the hover text, and every other prop and attribute is
-			 * ignored.
+			 * of `type`, and every other prop and attribute is ignored.
 			 */
 			type_info?: TypeJson;
 			/** URL fragment for a whole-string declaration link, with or without the `#`. */
@@ -64,9 +63,7 @@ names that `to_type_text_tokens` finds, so `(a: Options) => Result` links `Optio
 </script>
 
 {#if type_info}
-	<!-- the flat string rides along as hover text so the checker's expansion
-		stays reachable where the tree replaced it with a recovered name -->
-	<TypeJsonView {type_info} title={type} />
+	<TypeJsonView {type_info} />
 {:else if links_whole}
 	<DeclarationLink {...rest} {...a_attrs} name={type} {hash} />
 {:else if tokens_link}

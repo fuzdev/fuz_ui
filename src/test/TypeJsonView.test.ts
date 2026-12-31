@@ -19,12 +19,8 @@ afterEach(async () => {
 	}
 });
 
-const mount_view = (
-	type_info: TypeJson,
-	library: Library = fake_library(),
-	title?: string
-): HTMLElement => {
-	mounted = mount_component(TypeJsonViewHarness as any, { type_info, library, title });
+const mount_view = (type_info: TypeJson, library: Library = fake_library()): HTMLElement => {
+	mounted = mount_component(TypeJsonViewHarness as any, { type_info, library });
 	flushSync();
 	return mounted.container;
 };
@@ -105,7 +101,7 @@ describe('TypeJsonView', () => {
 	});
 
 	test('a terminal root naming a declaration renders as a bare link', () => {
-		const container = mount_view({ kind: 'function', text: 'A' }, fake_library(['A']), 'flat');
+		const container = mount_view({ kind: 'function', text: 'A' }, fake_library(['A']));
 		assert.strictEqual(container.querySelector('code.type-json-view'), null);
 		const link = container.querySelector('a');
 		assert.ok(link, 'expected a link');
@@ -171,33 +167,6 @@ describe('TypeJsonView', () => {
 		const link = container.querySelector('code.type-json-view a');
 		assert.ok(link, 'expected a link inside the wrapper');
 		assert.strictEqual(link.getAttribute('href'), '/docs/api/y.ts#A');
-	});
-
-	test('title lands on the wrapper of a composite tree', () => {
-		const container = mount_view(
-			{
-				kind: 'union',
-				members: [
-					{ kind: 'reference', name: 'A' },
-					{ kind: 'intrinsic', text: 'null' }
-				]
-			},
-			fake_library(),
-			'A | null'
-		);
-		assert.strictEqual(
-			container.querySelector('code.type-json-view')?.getAttribute('title'),
-			'A | null'
-		);
-	});
-
-	test('title lands on the root element of a bare name', () => {
-		const container = mount_view(
-			{ kind: 'reference', name: 'A' },
-			fake_library(['A']),
-			'expansion'
-		);
-		assert.strictEqual(container.querySelector('a')?.getAttribute('title'), 'expansion');
 	});
 
 	test('an alias-carrying union links its alias instead of expanding', () => {

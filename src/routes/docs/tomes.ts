@@ -12,6 +12,7 @@ import Tooltip from './Tooltip/+page.svelte';
 import Alert from './Alert/+page.svelte';
 import AppShell from './AppShell/+page.svelte';
 import Docs from './Docs/+page.svelte';
+import LayerGarden from './LayerGarden/+page.svelte';
 import Library from './Library/+page.svelte';
 import Contextmenu from './Contextmenu/+page.svelte';
 import RadioGroup from './RadioGroup/+page.svelte';
@@ -202,6 +203,14 @@ export const tomes: Array<Tome> = [
 		related_tomes: ['AppShell', 'Library', 'LibrarySummary'],
 		related_modules: [],
 		related_declarations: ['Docs']
+	},
+	{
+		slug: 'LayerGarden',
+		category: 'components',
+		Component: LayerGarden,
+		related_tomes: ['logos'],
+		related_modules: ['layer_garden.ts', 'stack_logos.ts'],
+		related_declarations: ['LayerGarden', 'create_layer_garden']
 	},
 	{
 		slug: 'Library',

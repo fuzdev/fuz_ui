@@ -29,7 +29,7 @@ const mount_link = (
 };
 
 describe('TypeLink', () => {
-	test('delegates to TypeJsonView when given type_info, with the flat string as hover text', () => {
+	test('delegates to TypeJsonView when given type_info', () => {
 		const container = mount_link(
 			{
 				type: '{ x: number; y: number; }',
@@ -47,7 +47,6 @@ describe('TypeLink', () => {
 		assert.strictEqual(container.textContent, 'A | null');
 		const wrapper = container.querySelector('code.type-json-view');
 		assert.ok(wrapper, 'expected the structured wrapper');
-		assert.strictEqual(wrapper.getAttribute('title'), '{ x: number; y: number; }');
 		assert.ok(wrapper.querySelector('a'), 'expected a link inside the tree');
 	});
 

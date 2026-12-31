@@ -17,14 +17,7 @@ they would in a flat string (`link_type_json_terminals`).
 	import { library_context } from './library.svelte.ts';
 	import { link_type_json_terminals } from './type_link.ts';
 
-	const {
-		type_info,
-		title
-	}: {
-		type_info: TypeJson;
-		/** Hover text for the root element — pass the flat type string so the checker's expansion stays reachable. */
-		title?: string;
-	} = $props();
+	const { type_info }: { type_info: TypeJson } = $props();
 
 	const get_library = library_context.get(
 		'`TypeJsonView` requires `library_context`; set it in your docs layout'
@@ -52,21 +45,21 @@ they would in a flat string (`link_type_json_terminals`).
 			: library.module_by_path.get(module)?.get_declaration_by_name(name) !== undefined;
 </script>
 
-{#snippet name_view(name: string, module: string | undefined, root_title?: string)}
+{#snippet name_view(name: string, module: string | undefined)}
 	{#if resolves(name, module)}
-		<DeclarationLink {name} module_path={module} title={root_title} />
+		<DeclarationLink {name} module_path={module} />
 	{:else}
-		<Code lang="ts" content={name} inline title={root_title} />
+		<Code lang="ts" content={name} inline />
 	{/if}
 {/snippet}
 
 {#if bare_name_token}
-	{@render name_view(bare_name_token.name, bare_name_token.module, title)}
+	{@render name_view(bare_name_token.name, bare_name_token.module)}
 {:else}
 	<!-- token adjacency survives the multi-line template: Svelte trims
 		block-boundary whitespace here, locked by the `TypeJsonView` render tests
 		(`textContent` equality would catch stray spaces) -->
-	<code class="type-json-view" {title}>
+	<code class="type-json-view">
 		{#each tokens as token, i (i)}
 			{#if token.kind === 'text'}
 				{token.text}

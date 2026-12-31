@@ -10,10 +10,9 @@ can resolve names against a caller-supplied (typically fake) `Library`.
 	import TypeJsonView from '#lib/TypeJsonView.svelte';
 	import { library_context, type Library } from '#lib/library.svelte.ts';
 
-	const { type_info, library, title }: { type_info: TypeJson; library: Library; title?: string } =
-		$props();
+	const { type_info, library }: { type_info: TypeJson; library: Library } = $props();
 
 	library_context.set(() => library);
 </script>
 
-<TypeJsonView {type_info} {title} />
+<TypeJsonView {type_info} />
