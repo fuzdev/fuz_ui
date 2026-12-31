@@ -87,13 +87,14 @@ children, for the caller to lay out.
 				onselect?.(option);
 			}}
 		>
-			<div class="content">
+			<!-- a `span`, since a `button` holds phrasing content -->
+			<span class="content">
 				{#if children}
 					{@render children(option, selected)}
 				{:else}
 					{option_label(option)}
 				{/if}
-			</div>
+			</span>
 		</button>
 	{/each}
 </div>
