@@ -25,7 +25,7 @@
 		children,
 		title,
 		...rest
-	}: OmitStrict<SvelteHTMLElements['button'], 'children' | 'title'> & {
+	}: OmitStrict<SvelteHTMLElements['button'], 'children' | 'title' | 'oncopy'> & {
 		/**
 		 * The text to copy. Unless `disabled` is given, `null` disables the button, and so does an
 		 * empty string without `allow_copying_empty_string`.
@@ -48,8 +48,8 @@
 		 * @default true
 		 */
 		icon_button?: boolean;
-		/** Called after the text was copied, and not when copying failed. */
-		oncopy?: (text: string | null, e: MouseEvent) => void;
+		/** Called with the text after it was copied, and not when copying failed. */
+		oncopy?: (text: string, e: MouseEvent) => void;
 		children?: Snippet<[copied: boolean, failed: boolean]>;
 	} = $props();
 
@@ -66,13 +66,14 @@
 	const copy = async (e: MouseEvent & { currentTarget: HTMLElement }) => {
 		const el = e.currentTarget; // `null` after the `await`
 		clearTimeout(copy_timeout);
-		if (text === null) return; // allows copying ''
+		const copying = text; // `text` may change during the `await`
+		if (copying === null) return; // allows copying ''
 
 		copied = false;
 		failed = false;
 
 		try {
-			await navigator.clipboard.writeText(text);
+			await navigator.clipboard.writeText(copying);
 			copied = true;
 		} catch (_err) {
 			failed = true;
@@ -85,7 +86,7 @@
 			failed = false;
 		}, copied_display_duration);
 
-		if (copied) oncopy?.(text, e);
+		if (copied) oncopy?.(copying, e);
 	};
 </script>
 
