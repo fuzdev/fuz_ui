@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy, type Snippet } from 'svelte';
+	import { onDestroy, untrack, type Snippet } from 'svelte';
 
 	const {
 		to,
@@ -30,7 +30,8 @@
 	const move = (el: HTMLElement, to: HTMLElement): void => {
 		moved = true;
 		to.appendChild(el);
-		onmove?.(el, to);
+		// untracked, since this runs in the effect, which would move the content again
+		untrack(() => onmove?.(el, to));
 	};
 
 	onDestroy(() => {

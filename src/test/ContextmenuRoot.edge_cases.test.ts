@@ -82,7 +82,7 @@ describe('ContextmenuRoot - Reopen While Open', () => {
 	// Guards the interleaved add/destroy case: when the keyed each replaces entries
 	// within a single batch, the destroyed entries' teardowns must remove only
 	// themselves without losing concurrently-registered entries
-	// (see `ContextmenuItemsState`'s non-reactive source array).
+	// (see `ContextmenuItemList`'s non-reactive source array).
 	test('reopening while open replaces root_menu items with the new entries', () => {
 		const { contextmenu, open_second_target, cleanup } = mount_and_open_first_target();
 

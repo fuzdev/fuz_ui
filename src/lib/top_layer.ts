@@ -30,6 +30,33 @@ export const insert_in_layer = (layer: Element, surface: Element): void => {
 	}
 };
 
+const surface_origins: WeakMap<Element, Element> = new WeakMap();
+
+/**
+ * Records the element that `surface` was opened from, for `opened_from_within`.
+ *
+ * @internal
+ */
+export const set_surface_origin = (surface: Element, origin: Element | null | undefined): void => {
+	if (origin) surface_origins.set(surface, origin);
+	else surface_origins.delete(surface);
+};
+
+/**
+ * Whether `target` is in a contextmenu that was opened from inside `container`. The menu renders
+ * elsewhere in the document, so `contains` doesn't tell.
+ *
+ * @internal
+ */
+export const opened_from_within = (
+	target: EventTarget | null,
+	container: Element | null | undefined
+): boolean => {
+	const surface = target instanceof Element ? target.closest('.contextmenu') : null;
+	const origin = surface && surface_origins.get(surface);
+	return !!origin && !!container?.contains(origin);
+};
+
 /**
  * The focused element, looked up through open shadow roots, whose host the document gives. A
  * host can't always take the focus back for the element inside it.

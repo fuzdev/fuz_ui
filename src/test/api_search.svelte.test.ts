@@ -72,7 +72,7 @@ describe('DeclarationSearchState', () => {
 	test.each(cases)('finds %s', (_label, query, expected) => {
 		search.query = query;
 		assert.deepEqual(
-			search.filtered.map((d) => d.name),
+			search.declarations_filtered.map((d) => d.name),
 			expected
 		);
 	});

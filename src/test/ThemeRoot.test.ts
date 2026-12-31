@@ -2,20 +2,21 @@
  * @vitest-environment jsdom
  */
 import { describe, test, assert, vi, afterEach, beforeEach } from 'vitest';
-import { flushSync } from 'svelte';
+import { createRawSnippet, flushSync } from 'svelte';
 import { fromStore, writable } from 'svelte/store';
 import { default_themes } from '@fuzdev/fuz_css/themes.ts';
+import { render_theme_style } from '@fuzdev/fuz_css/theme.ts';
 import { ledger_theme } from '@fuzdev/fuz_css/themes/ledger.ts';
 import { phosphor_theme } from '@fuzdev/fuz_css/themes/phosphor.ts';
 import { resolve_theme_stance } from '@fuzdev/fuz_css/theme_stance.ts';
 
+import ThemeRoot from '#lib/ThemeRoot.svelte';
 import {
 	COLOR_SCHEME_STORAGE_KEY,
 	CONTRAST_STORAGE_KEY,
 	THEME_STORAGE_KEY,
 	ThemeState
 } from '#lib/theme_state.svelte.ts';
-import ThemeRootHarness from './ThemeRootHarness.svelte';
 import { mount_component, unmount_component } from './test_helpers.ts';
 import { stub_match_media, type MatchMediaStub } from './match_media_test_helpers.ts';
 
@@ -43,25 +44,28 @@ afterEach(async () => {
 	vi.unstubAllGlobals();
 });
 
-const mount_root = (props: Record<string, any> = {}): HTMLElement => {
-	mounted = mount_component(ThemeRootHarness as any, props);
+const mount_root = (props: Record<string, any> = {}): void => {
+	const children = createRawSnippet(() => ({ render: () => '<main></main>' }));
+	// assigned and not spread, which would read a getter once
+	mounted = mount_component(ThemeRoot as any, Object.assign(props, { children }));
 	flushSync();
-	return mounted.container;
+	assert.ok(mounted.container.querySelector('main'), 'it renders its children');
 };
 
-const get_style = (container: HTMLElement): string =>
-	container.querySelector('[data-testid="style"]')!.textContent;
+/** The CSS that the mounted `ThemeRoot` adds to the head, `''` for none. */
+const get_style = (): string => document.head.querySelector('style')?.textContent ?? '';
 
 describe('ThemeRoot', () => {
 	test('the default theme renders no style', () => {
-		assert.equal(get_style(mount_root()), '');
+		mount_root();
+		assert.equal(get_style(), '');
 	});
 
 	test('a registry theme saved by name renders', () => {
 		localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify('ledger'));
-		const container = mount_root();
-		assert.include(get_style(container), '@layer fuz.theme');
-		assert.equal(container.querySelector('[data-testid="theme_name"]')!.textContent, 'ledger');
+		mount_root();
+		assert.include(get_style(), '@layer fuz.theme');
+		assert.equal(get_style(), render_theme_style(ledger_theme));
 	});
 
 	test('a stanced registry theme without a resolver throws', () => {
@@ -80,12 +84,11 @@ describe('ThemeRoot', () => {
 
 	test('a stanced registry theme with a resolver renders its mirror', () => {
 		localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify('phosphor'));
-		const style = get_style(
-			mount_root({
-				themes: [default_theme, phosphor_theme],
-				resolve_theme: resolve_theme_stance
-			})
-		);
+		mount_root({
+			themes: [default_theme, phosphor_theme],
+			resolve_theme: resolve_theme_stance
+		});
+		const style = get_style();
 		assert.include(style, 'color-scheme: dark');
 		assert.include(style, MIRROR_ONLY_VARIABLE);
 	});
@@ -93,7 +96,8 @@ describe('ThemeRoot', () => {
 	test('the resolver passes a dual-scheme theme through', () => {
 		localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify('ledger'));
 		const resolve_theme = vi.fn(resolve_theme_stance);
-		const style = get_style(mount_root({ resolve_theme }));
+		mount_root({ resolve_theme });
+		const style = get_style();
 		assert.equal(resolve_theme.mock.calls[0]![0], ledger_theme);
 		assert.include(style, '@layer fuz.theme');
 		assert.notInclude(style, MIRROR_ONLY_VARIABLE);
@@ -109,7 +113,8 @@ describe('ThemeRoot', () => {
 				variables: [{ name: 'hue_accent', base: '200' }]
 			})
 		);
-		const style = get_style(mount_root());
+		mount_root();
+		const style = get_style();
 		assert.equal(error.mock.calls.length, 1);
 		assert.include(String(error.mock.calls[0]![0]), '"saved_dark"');
 		assert.include(style, '--hue_accent: 200');
@@ -131,6 +136,25 @@ describe('ThemeRoot', () => {
 		assert.equal(localStorage.getItem(COLOR_SCHEME_STORAGE_KEY), null);
 	});
 
+	test('the auto color scheme follows a later change of the OS, and a picked one does not', () => {
+		const { classList } = document.documentElement;
+		const theme_state = new ThemeState({ color_scheme: 'auto' });
+		mount_root({ theme_state });
+		assert.ok(classList.contains('light'));
+		media.set_matches(true);
+		flushSync();
+		assert.ok(classList.contains('dark') && !classList.contains('light'));
+		theme_state.color_scheme = 'dark';
+		flushSync();
+		media.set_matches(false);
+		flushSync();
+		assert.ok(classList.contains('dark'));
+		theme_state.color_scheme = 'auto';
+		flushSync();
+		assert.ok(classList.contains('light') && !classList.contains('dark'));
+		assert.equal(localStorage.getItem(COLOR_SCHEME_STORAGE_KEY), 'auto');
+	});
+
 	test('a changed color scheme applies and saves', () => {
 		const theme_state = new ThemeState({ color_scheme: 'dark' });
 		mount_root({ theme_state });
@@ -143,27 +167,29 @@ describe('ThemeRoot', () => {
 
 	test('contrast composes over the picked theme, the default one included', () => {
 		const theme_state = new ThemeState({ contrast: 'high' });
-		const container = mount_root({ theme_state });
-		assert.include(get_style(container), '--contrast: ');
+		mount_root({ theme_state });
+		assert.include(get_style(), '--contrast: ');
 		theme_state.theme = ledger_theme;
 		flushSync();
-		assert.include(get_style(container), '--contrast: ');
+		assert.include(get_style(), '--contrast: ');
 		assert.strictEqual(theme_state.theme, ledger_theme);
 		theme_state.contrast = 'default';
 		flushSync();
-		assert.notInclude(get_style(container), '--contrast: ');
+		assert.notInclude(get_style(), '--contrast: ');
 		assert.equal(localStorage.getItem(CONTRAST_STORAGE_KEY), 'default');
 	});
 
 	test('a saved contrast loads', () => {
 		localStorage.setItem(CONTRAST_STORAGE_KEY, 'high');
-		assert.include(get_style(mount_root()), '--contrast: ');
+		mount_root();
+		assert.include(get_style(), '--contrast: ');
 	});
 
 	test('contrast keeps a stanced theme its mirror, resolving the picked theme', () => {
 		const resolve_theme = vi.fn(resolve_theme_stance);
 		const theme_state = new ThemeState({ theme: phosphor_theme, contrast: 'high' });
-		const style = get_style(mount_root({ theme_state, resolve_theme }));
+		mount_root({ theme_state, resolve_theme });
+		const style = get_style();
 		assert.strictEqual(resolve_theme.mock.calls[0]![0], phosphor_theme);
 		assert.include(style, MIRROR_ONLY_VARIABLE);
 		assert.include(style, '--contrast: ');
@@ -202,7 +228,7 @@ describe('ThemeRoot', () => {
 		const save_theme = vi.fn();
 		const themes = writable(default_themes);
 		const themes_ref = fromStore(themes);
-		const container = mount_root({
+		mount_root({
 			save_theme,
 			load_theme: () => ledger_theme,
 			// a second load differs, so a state made again would show
@@ -211,10 +237,10 @@ describe('ThemeRoot', () => {
 				return themes_ref.current;
 			}
 		});
-		assert.include(get_style(container), '--contrast: ');
+		assert.include(get_style(), '--contrast: ');
 		themes.set([...default_themes]);
 		flushSync();
-		assert.include(get_style(container), '--contrast: ', 'the state is the one made on mount');
+		assert.include(get_style(), '--contrast: ', 'the state is the one made on mount');
 		assert.equal(save_theme.mock.calls.length, 0);
 	});
 });

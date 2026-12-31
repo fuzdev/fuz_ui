@@ -19,7 +19,7 @@ A row of spiders, one per color, in a random order and each turned at random.
 	import { logo_fuz } from './logos.ts';
 
 	const {
-		spiders = [
+		colors = [
 			'var(--palette_a_50)',
 			'var(--palette_b_50)',
 			'var(--palette_c_50)',
@@ -32,26 +32,28 @@ A row of spiders, one per color, in a random order and each turned at random.
 			'var(--palette_j_50)'
 		],
 		seed = minute_of_day(),
-		random = create_random_alea(seed),
 		...rest
 	}: {
 		/** The color of each spider. */
-		spiders?: Array<string>;
-		/** Seeds the default `random`. Defaults to the minute of the day. */
+		colors?: Array<string>;
+		/** Decides the order and the rotations. Defaults to the minute of the day. */
 		seed?: unknown;
-		/** Decides the order and the rotations, in place of a generator made from `seed`. */
-		random?: typeof Math.random;
 	} & SvelteHTMLElements['div'] = $props();
 
-	const shuffled = $derived(shuffle(spiders.slice(), (min, max) => random_int(min, max, random)));
-	const rotations = $derived(shuffled.map(() => random_int(0, 359, random)));
+	const spiders = $derived.by(() => {
+		const random = create_random_alea(seed);
+		return shuffle(colors.slice(), (min, max) => random_int(min, max, random)).map((color) => ({
+			color,
+			rotation: random_int(0, 359, random)
+		}));
+	});
 </script>
 
 <!-- TODO animate each in randomly -->
-<!-- TODO show when intersected in viewport, maybe inline `svelte-intersect` in Fuz? -->
-<div {...rest} class={['spiders', rest.class]} style:--spider_count={spiders.length}>
-	{#each shuffled as color, i (i)}
-		<Svg data={logo_fuz} fill={color} style="transform: rotate({rotations[i]}deg)" />
+<!-- TODO show when in the viewport, with `intersect` -->
+<div {...rest} class={['spiders', rest.class]} style:--spider_count={colors.length}>
+	{#each spiders as { color, rotation }, i (i)}
+		<Svg data={logo_fuz} fill={color} style="transform: rotate({rotation}deg)" />
 	{/each}
 </div>
 

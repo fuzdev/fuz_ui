@@ -1,22 +1,21 @@
 <!--
 @component
 
-The tome menu, grouped by category in the order the tomes first name them, with the current
-tome marked. The links follow the root in `docs_links_context`, and are under `/docs` when it
-isn't set above the menu.
+The tome menu, grouped by category in the order the tomes first name them. The current tome is
+marked, on the pages below its own too. The links follow the root in `docs_links_context`, and
+are under `/docs` when it isn't set above the menu.
 
 @cssprop --docs_menu_category_spacing - margin above and below each category, `--space_xl6`
 by default
 -->
 <script lang="ts">
-	import { page } from '$app/state';
 	import type { Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
 	import DocsList from './DocsList.svelte';
 	import { tome_to_pathname, tome_to_title, type DocsMenuTome } from './tome.ts';
 	import { DOCS_PATH_DEFAULT, docs_links_context } from './docs_helpers.svelte.ts';
-	import { href_is_current_page } from './page_helpers.ts';
+	import MenuLink from './MenuLink.svelte';
 	import DocsMenuHeader from './DocsMenuHeader.svelte';
 
 	const {
@@ -52,8 +51,6 @@ by default
 	});
 </script>
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -->
-
 <DocsList {...rest} margin={false} class={['docs-menu', rest.class]}>
 	<ul class="unstyled">
 		{#each tomes_by_category as [category, tomes] (category)}
@@ -65,16 +62,10 @@ by default
 				{/if}
 				<ul class="unstyled">
 					{#each tomes as item (item)}
-						{const pathname = $derived(tome_to_pathname(item, docs_path))}
-						{const current = $derived(href_is_current_page(pathname, page.url))}
 						<li>
-							<a
-								class={['menuitem', { selected: current }]}
-								href={pathname}
-								aria-current={current ? 'page' : undefined}
-							>
+							<MenuLink class="menuitem" href={tome_to_pathname(item, docs_path)}>
 								<div class="ellipsis">{tome_to_title(item)}</div>
-							</a>
+							</MenuLink>
 						</li>
 					{/each}
 				</ul>

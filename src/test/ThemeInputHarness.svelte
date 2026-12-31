@@ -14,7 +14,6 @@
 		theme_state?: ThemeState;
 		owner?: { theme: Theme };
 		value?: Theme;
-		enable_editing?: boolean;
 		onselect?: (theme: Theme) => void;
 		onedit?: (theme: Theme) => void;
 	} = $props();

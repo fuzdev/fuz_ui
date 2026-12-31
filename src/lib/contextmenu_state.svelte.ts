@@ -11,7 +11,7 @@ import { Dimensions } from './dimensions.svelte.ts';
 import { create_context } from './context_helpers.ts';
 import { url_to_root_relative } from './library_helpers.ts';
 import type { SvgData } from './svg.ts';
-import { focus_is_in_or_lost, get_focused_element } from './top_layer.ts';
+import { focus_is_in_or_lost, get_focused_element, set_surface_origin } from './top_layer.ts';
 
 /**
  * Focuses `el` and leaves the text selected on the page as it is. WebKit clears it when the focus
@@ -36,15 +36,23 @@ const focus_keeping_selection = (el: Element & HTMLOrSVGElement): void => {
 
 export const contextmenu_context = create_context<() => ContextmenuState>();
 
-export const contextmenu_submenu_context = create_context<SubmenuState>();
+const contextmenu_submenu_context = create_context<ContextmenuSubmenuState>();
 
 export const contextmenu_dimensions_context = create_context(() => new Dimensions());
 
 export type ContextmenuParams =
 	| Snippet
 	// TODO maybe this should be generic?
-	| { snippet: 'link'; props: { href: string; icon?: SvgData | string } }
-	| { snippet: 'text'; props: { label: string; icon?: SvgData | string; run: ContextmenuRun } }
+	| { snippet: 'link'; props: { href: string; icon?: SvgData | string; disabled?: boolean } }
+	| {
+			snippet: 'text';
+			props: {
+				label: string;
+				icon?: SvgData | string;
+				disabled?: boolean;
+				run: ContextmenuRun;
+			};
+	  }
 	/** Copies `text`, as `contextmenu_open` adds for selected text. */
 	| { snippet: 'copy'; props: { text: string } }
 	| { snippet: 'separator'; props: SvelteHTMLElements['li'] };
@@ -57,11 +65,11 @@ export type ContextmenuParams =
 export type ContextmenuActivateResult =
 	void | undefined | Result<{ close?: boolean }, { message?: string }>;
 
-export type ItemState = SubmenuState | EntryState;
+export type ContextmenuItemState = ContextmenuSubmenuState | ContextmenuEntryState;
 
-export class EntryState {
+export class ContextmenuEntryState {
 	readonly is_menu = false; // TODO rename to `type`?
-	readonly menu: SubmenuState | RootMenuState;
+	readonly menu: ContextmenuSubmenuState | ContextmenuRootMenuState;
 
 	readonly run: () => ContextmenuRun;
 	readonly disabled: () => boolean;
@@ -75,7 +83,7 @@ export class EntryState {
 	promise: Promise<ContextmenuActivateResult> | null = $state.raw(null);
 
 	constructor(
-		menu: SubmenuState | RootMenuState,
+		menu: ContextmenuSubmenuState | ContextmenuRootMenuState,
 		run: () => ContextmenuRun,
 		disabled: () => boolean = () => false
 	) {
@@ -93,15 +101,15 @@ export class EntryState {
  * can observe stale signal values mid-batch, so read-copy-write against the reactive array
  * could lose a registration, as when the menu is reopened while it's open.
  */
-export class ContextmenuItemsState {
-	#items_source: Array<ItemState> = [];
-	#items: ReadonlyArray<ItemState> = $state.raw([]);
+export class ContextmenuItemList {
+	#items_source: Array<ContextmenuItemState> = [];
+	#items: ReadonlyArray<ContextmenuItemState> = $state.raw([]);
 
-	get items(): ReadonlyArray<ItemState> {
+	get items(): ReadonlyArray<ContextmenuItemState> {
 		return this.#items;
 	}
 
-	add_item(item: ItemState): void {
+	add_item(item: ContextmenuItemState): void {
 		this.#items_source.push(item);
 		this.#items = [...this.#items_source];
 	}
@@ -110,7 +118,7 @@ export class ContextmenuItemsState {
 	 * No-ops when `item` is absent. Safe to call from an effect teardown, since it reads only
 	 * the non-reactive source array.
 	 */
-	remove_item(item: ItemState): void {
+	remove_item(item: ContextmenuItemState): void {
 		const index = this.#items_source.indexOf(item);
 		if (index === -1) return;
 		this.#items_source.splice(index, 1);
@@ -118,9 +126,9 @@ export class ContextmenuItemsState {
 	}
 }
 
-export class SubmenuState extends ContextmenuItemsState {
+export class ContextmenuSubmenuState extends ContextmenuItemList {
 	readonly is_menu = true;
-	readonly menu: SubmenuState | RootMenuState;
+	readonly menu: ContextmenuSubmenuState | ContextmenuRootMenuState;
 	readonly depth: number;
 	/** Whether the submenu can't be opened. One that's already open stays open. */
 	readonly disabled: () => boolean;
@@ -133,7 +141,7 @@ export class SubmenuState extends ContextmenuItemsState {
 	expanded: boolean = $state.raw(false);
 
 	constructor(
-		menu: SubmenuState | RootMenuState,
+		menu: ContextmenuSubmenuState | ContextmenuRootMenuState,
 		depth: number,
 		disabled: () => boolean = () => false
 	) {
@@ -144,7 +152,7 @@ export class SubmenuState extends ContextmenuItemsState {
 	}
 }
 
-export class RootMenuState extends ContextmenuItemsState {
+export class ContextmenuRootMenuState extends ContextmenuItemList {
 	readonly is_menu = true;
 	readonly menu = null;
 	readonly depth = 1;
@@ -192,12 +200,12 @@ export class ContextmenuState {
 	#menu_el: HTMLElement | null = null;
 	/** What had the focus when the menu took it. */
 	#opener: (Element & HTMLOrSVGElement) | null = null;
-	readonly #item_els: WeakMap<ItemState, HTMLElement> = new WeakMap();
+	readonly #item_els: WeakMap<ContextmenuItemState, HTMLElement> = new WeakMap();
 
 	// These arrays use immutable updates (reassignment, not mutation) - readers can depend
-	// on snapshot identity, and `ContextmenuItemsState` documents the publication contract.
-	readonly root_menu: RootMenuState = new RootMenuState();
-	selections: ReadonlyArray<ItemState> = $state.raw([]);
+	// on snapshot identity, and `ContextmenuItemList` documents the publication contract.
+	readonly root_menu: ContextmenuRootMenuState = new ContextmenuRootMenuState();
+	selections: ReadonlyArray<ContextmenuItemState> = $state.raw([]);
 
 	readonly can_collapse: boolean = $derived(this.selections.length > 1);
 
@@ -266,6 +274,7 @@ export class ContextmenuState {
 	focus_menu: Attachment<HTMLElement> = (el) => {
 		this.#menu_el = el;
 		this.#opener = get_focused_element();
+		set_surface_origin(el, this.target ?? this.#opener);
 		focus_keeping_selection(el);
 		return () => {
 			// for a menu that goes without `close`, as when it's reopened or its root unmounts
@@ -280,7 +289,7 @@ export class ContextmenuState {
 	 * last of the `selections`. A custom entry component needs it for the keyboard's selection to
 	 * reach a screen reader. The element must be focusable, as with `tabindex="-1"`.
 	 */
-	focus_item(item: ItemState): Attachment<HTMLElement> {
+	focus_item(item: ContextmenuItemState): Attachment<HTMLElement> {
 		return (el) => {
 			this.#item_els.set(item, el);
 			// `selected` first, so a selection reruns this for the items it changes and not for all
@@ -299,7 +308,7 @@ export class ContextmenuState {
 	 * Takes the focus back after a run that left the menu open, unless the run moved it, or it was
 	 * async and the opener is editable, where someone may be typing by now.
 	 */
-	#retake_focus(item: EntryState): void {
+	#retake_focus(item: ContextmenuEntryState): void {
 		if (!this.opened || !this.#menu_el) return;
 		if (get_focused_element() === this.#opener) {
 			if (item.pending && is_editable(this.#opener)) return;
@@ -321,7 +330,7 @@ export class ContextmenuState {
 		this.selections = [];
 	}
 
-	reset_items(items: ReadonlyArray<ItemState>): void {
+	reset_items(items: ReadonlyArray<ContextmenuItemState>): void {
 		for (const item of items) {
 			if (item.is_menu) {
 				this.reset_items(item.items);
@@ -338,7 +347,7 @@ export class ContextmenuState {
 	 * Sets the error state for a failed activation. The message stays data, so the entry
 	 * words it in the reader's language.
 	 */
-	#handle_error(item: EntryState, message: string | undefined): void {
+	#handle_error(item: ContextmenuEntryState, message: string | undefined): void {
 		item.failed = true;
 		item.error_message = message || null;
 		this.error = message;
@@ -346,7 +355,7 @@ export class ContextmenuState {
 	}
 
 	/** Applies an activation result, returning `false` when it failed. */
-	#handle_result(item: EntryState, result: ContextmenuActivateResult): boolean {
+	#handle_result(item: ContextmenuEntryState, result: ContextmenuActivateResult): boolean {
 		if (typeof result?.ok === 'boolean') {
 			if (result.ok) {
 				if (result.close === false) {
@@ -376,7 +385,7 @@ export class ContextmenuState {
 	 * reopens first. Otherwise `false` when the item was disabled or the entry failed (a throw or
 	 * `{ok: false}`), else `true`
 	 */
-	activate(item: ItemState): boolean | Promise<ContextmenuActivateResult> {
+	activate(item: ContextmenuItemState): boolean | Promise<ContextmenuActivateResult> {
 		if (item.disabled()) return false;
 		if (item.is_menu) {
 			// select before expanding - `expand_selected` operates on the selection
@@ -448,7 +457,7 @@ export class ContextmenuState {
 	 * Selects `item` and its ancestor menus, expanding each of them, and deselects everything else.
 	 * A disabled submenu is selected without expanding.
 	 */
-	select(item: ItemState): void {
+	select(item: ContextmenuItemState): void {
 		let menu = item.is_menu && !item.disabled() ? item : item.menu;
 		while (menu.menu) {
 			menu.expanded = true;
@@ -456,8 +465,8 @@ export class ContextmenuState {
 		}
 		if (this.selections.at(-1) === item) return;
 		for (const s of this.selections) s.selected = false;
-		const new_selections: Array<ItemState> = [];
-		let i: ItemState | RootMenuState = item;
+		const new_selections: Array<ContextmenuItemState> = [];
+		let i: ContextmenuItemState | ContextmenuRootMenuState = item;
 		do {
 			i.selected = true;
 			new_selections.unshift(i);
@@ -534,9 +543,12 @@ export class ContextmenuState {
 	 * Registers an entry in the enclosing menu until the component is destroyed. Call it
 	 * during component init, as a custom entry component does, which also attaches `focus_item`.
 	 */
-	add_entry(run: () => ContextmenuRun, disabled: () => boolean = () => false): EntryState {
+	add_entry(
+		run: () => ContextmenuRun,
+		disabled: () => boolean = () => false
+	): ContextmenuEntryState {
 		const menu = contextmenu_submenu_context.get_maybe() ?? this.root_menu;
-		const entry = new EntryState(menu, run, disabled);
+		const entry = new ContextmenuEntryState(menu, run, disabled);
 		menu.add_item(entry);
 		onDestroy(() => {
 			menu.remove_item(entry);
@@ -548,9 +560,9 @@ export class ContextmenuState {
 	 * Registers a submenu in the enclosing menu until the component is destroyed, and makes
 	 * it the enclosing menu of the components inside. Call it during component init.
 	 */
-	add_submenu(disabled: () => boolean = () => false): SubmenuState {
+	add_submenu(disabled: () => boolean = () => false): ContextmenuSubmenuState {
 		const menu = contextmenu_submenu_context.get_maybe() ?? this.root_menu;
-		const submenu = new SubmenuState(menu, menu.depth + 1, disabled);
+		const submenu = new ContextmenuSubmenuState(menu, menu.depth + 1, disabled);
 		menu.add_item(submenu);
 		contextmenu_submenu_context.set(submenu);
 		onDestroy(() => {

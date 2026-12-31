@@ -2,9 +2,9 @@ import { describe, test, assert, beforeEach } from 'vitest';
 
 import {
 	ContextmenuState,
-	EntryState,
-	SubmenuState,
-	RootMenuState
+	ContextmenuEntryState,
+	ContextmenuSubmenuState,
+	ContextmenuRootMenuState
 } from '#lib/contextmenu_state.svelte.ts';
 import { add_test_entry } from './contextmenu_state_test_helpers.ts';
 import { Dimensions } from '#lib/dimensions.svelte.ts';
@@ -31,7 +31,7 @@ describe('ContextmenuState - Edge Cases', () => {
 		});
 
 		test('async errors display correctly', async () => {
-			const entry = new EntryState(contextmenu.root_menu, () => async () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => async () => {
 				throw new Error('async error');
 			});
 
@@ -42,10 +42,10 @@ describe('ContextmenuState - Edge Cases', () => {
 		});
 
 		test('multiple errors in sequence handled', async () => {
-			const entry1 = new EntryState(contextmenu.root_menu, () => () => {
+			const entry1 = new ContextmenuEntryState(contextmenu.root_menu, () => () => {
 				throw new Error('error 1');
 			});
-			const entry2 = new EntryState(contextmenu.root_menu, () => () => {
+			const entry2 = new ContextmenuEntryState(contextmenu.root_menu, () => () => {
 				throw new Error('error 2');
 			});
 
@@ -203,11 +203,11 @@ describe('ContextmenuState - Edge Cases', () => {
 
 		test('maximum depth nesting', () => {
 			// Create 10-level deep menu
-			let current_menu: SubmenuState | RootMenuState = contextmenu.root_menu;
+			let current_menu: ContextmenuSubmenuState | ContextmenuRootMenuState = contextmenu.root_menu;
 			const depth = 10;
 
 			for (let i = 1; i <= depth; i++) {
-				const submenu = new SubmenuState(current_menu, i + 1) as any;
+				const submenu = new ContextmenuSubmenuState(current_menu, i + 1) as any;
 
 				current_menu.add_item(submenu);
 				current_menu = submenu;
@@ -282,7 +282,7 @@ describe('ContextmenuState - Edge Cases', () => {
 			let resolve: any;
 			const promise = new Promise((r) => (resolve = r));
 
-			const entry = new EntryState(contextmenu.root_menu, () => async () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => async () => {
 				await promise;
 				return { ok: true };
 			});

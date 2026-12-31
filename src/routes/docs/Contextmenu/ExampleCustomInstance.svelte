@@ -9,7 +9,14 @@
 	import { ContextmenuState } from '#lib/contextmenu_state.svelte.ts';
 	import TomeSectionHeader from '#lib/TomeSectionHeader.svelte';
 	import TomeSection from '#lib/TomeSection.svelte';
-	import Glyph from '#lib/Glyph.svelte';
+	import Icon from '#lib/Icon.svelte';
+	import {
+		icon_arrow_down,
+		icon_arrow_left,
+		icon_arrow_right,
+		icon_arrow_up,
+		icon_placeholder
+	} from '#lib/icons.ts';
 	import { selected_contextmenu_root_component_context } from './selected_root_component.svelte.ts';
 
 	const selected = selected_contextmenu_root_component_context.get();
@@ -105,6 +112,7 @@
 						<div class="box">
 							<button
 								type="button"
+								aria-label="select previous"
 								class="border-bottom-left-radius:0 border-bottom-right-radius:0 {selected_palette_class}"
 								disabled={!contextmenu.can_select_sibling}
 								onmousedowncapture={(e) => {
@@ -112,11 +120,12 @@
 									contextmenu.select_previous();
 								}}
 							>
-								<Glyph glyph="↑" />
+								<Icon data={icon_arrow_up} />
 							</button>
 							<div class="row">
 								<button
 									type="button"
+									aria-label="collapse the submenu"
 									class="border-bottom-right-radius:0 border-top-right-radius:0 {selected_palette_class}"
 									disabled={!contextmenu.can_collapse}
 									onmousedowncapture={(e) => {
@@ -124,10 +133,11 @@
 										contextmenu.collapse_selected();
 									}}
 								>
-									<Glyph glyph="←" />
+									<Icon data={icon_arrow_left} />
 								</button>
 								<button
 									type="button"
+									aria-label="activate"
 									class="border-radius:0 {selected_palette_class}"
 									disabled={!contextmenu.can_activate}
 									onmousedowncapture={async (e) => {
@@ -135,10 +145,11 @@
 										await contextmenu.activate_selected();
 									}}
 								>
-									<Glyph glyph="↵" />
+									<Icon data={icon_placeholder} />
 								</button>
 								<button
 									type="button"
+									aria-label="expand the submenu"
 									class="border-bottom-left-radius:0 border-top-left-radius:0 {selected_palette_class}"
 									disabled={!contextmenu.can_expand}
 									onmousedowncapture={(e) => {
@@ -146,11 +157,12 @@
 										contextmenu.expand_selected();
 									}}
 								>
-									<Glyph glyph="→" />
+									<Icon data={icon_arrow_right} />
 								</button>
 							</div>
 							<button
 								type="button"
+								aria-label="select next"
 								class="border-top-left-radius:0 border-top-right-radius:0 {selected_palette_class}"
 								disabled={!contextmenu.can_select_sibling}
 								onmousedowncapture={(e) => {
@@ -158,7 +170,7 @@
 									contextmenu.select_next();
 								}}
 							>
-								<Glyph glyph="↓" />
+								<Icon data={icon_arrow_down} />
 							</button>
 						</div>
 					</div>

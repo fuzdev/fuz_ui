@@ -3,8 +3,7 @@
 
 The links from the site's root down to a path, one for each of its segments.
 
-It's a `<nav>`, named by the `breadcrumb` text unless you pass an `aria-label` or
-`aria-labelledby`, so don't wrap it in another.
+It's a `<nav>`, so don't wrap it in another.
 -->
 <script lang="ts">
 	import { parse_path_pieces, type PathPiece } from '@fuzdev/fuz_util/path.ts';
@@ -13,6 +12,7 @@ It's a `<nav>`, named by the `breadcrumb` text unless you pass an `aria-label` o
 	import type { Snippet } from 'svelte';
 	import { strip_end, strip_start, ensure_end } from '@fuzdev/fuz_util/string.ts';
 	import type { SvelteHTMLElements } from 'svelte/elements';
+	import type { OmitStrict } from '@fuzdev/fuz_util/types.ts';
 
 	import Svg from './Svg.svelte';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
@@ -27,8 +27,9 @@ It's a `<nav>`, named by the `breadcrumb` text unless you pass an `aria-label` o
 		separator,
 		piece,
 		children,
+		label,
 		...rest
-	}: SvelteHTMLElements['nav'] & {
+	}: OmitStrict<SvelteHTMLElements['nav'], 'aria-label' | 'children'> & {
 		/** Starts with a slash and leaves out the base path. Defaults to the current page's. */
 		path?: string | undefined;
 		/**
@@ -55,6 +56,11 @@ It's a `<nav>`, named by the `breadcrumb` text unless you pass an `aria-label` o
 		 * an `Svg`, then the `site_context` glyph, then `•`.
 		 */
 		children?: Snippet;
+		/**
+		 * The `nav`'s accessible name in place of the texts' `breadcrumb`. An `aria-labelledby` names
+		 * it instead of either.
+		 */
+		label?: string;
 	} = $props();
 
 	const get_texts = fuz_ui_texts_context.get();
@@ -102,11 +108,7 @@ It's a `<nav>`, named by the `breadcrumb` text unless you pass an `aria-label` o
 	// `transition:slide={{axis: 'x'}}`
 </script>
 
-<nav
-	{...rest}
-	aria-label={rest['aria-label'] ?? texts.breadcrumb()}
-	class={['breadcrumb', rest.class]}
->
+<nav {...rest} aria-label={label ?? texts.breadcrumb()} class={['breadcrumb', rest.class]}>
 	<a
 		{...to_link_attrs(
 			root_href,

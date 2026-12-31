@@ -1,33 +1,32 @@
 <!--
 @component
 
-All of the docs on one page: the library's summary, then each tome.
+All of the docs on one page: the library's summary, then each tome. Render it inside `Docs`,
+whose tomes and library it reads from context.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
-	import type { Library } from './library.svelte.ts';
-	import type { Tome } from './tome.ts';
+	import { library_context } from './library.svelte.ts';
+	import { tomes_context } from './tome.ts';
 	import LibrarySummary from './LibrarySummary.svelte';
 
 	const {
-		tomes,
-		library,
 		repo_name,
-		content,
 		header,
 		...rest
 	}: SvelteHTMLElements['div'] & {
-		tomes: Array<Tome>;
-		library: Library;
 		/** Passed to the `LibrarySummary`, so unused when there's a `header`. */
 		repo_name?: Snippet<[repo_name: string]>;
-		/** Replaces the tomes. */
-		content?: Snippet;
 		/** Replaces the `LibrarySummary`. */
 		header?: Snippet;
 	} = $props();
+
+	const get_tomes = tomes_context.get('`DocsContent` requires `tomes_context`, which `Docs` sets');
+	const get_library = library_context.get(
+		'`DocsContent` requires `library_context`; set it in your docs layout'
+	);
 </script>
 
 <div {...rest} class={['width_atmost_md', rest.class]}>
@@ -35,16 +34,12 @@ All of the docs on one page: the library's summary, then each tome.
 		{@render header()}
 	{:else}
 		<div class="box mb_xl5">
-			<LibrarySummary {library} {repo_name} />
+			<LibrarySummary library={get_library()} {repo_name} />
 		</div>
 	{/if}
 	<div>
-		{#if content}
-			{@render content()}
-		{:else}
-			{#each tomes as tome (tome)}
-				<tome.Component />
-			{/each}
-		{/if}
+		{#each get_tomes().values() as tome (tome)}
+			<tome.Component />
+		{/each}
 	</div>
 </div>

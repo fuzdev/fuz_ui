@@ -74,6 +74,32 @@ export const create_shared_rendering_tests = (
 			assert.strictEqual(layout, null);
 		});
 
+		test('`disabled` in the `text` and `link` params disables their entries', () => {
+			mounted = mount_contextmenu_root(Component);
+
+			const { container, contextmenu } = mounted;
+
+			contextmenu.open(
+				[
+					{
+						snippet: 'text' as const,
+						props: { label: 'Text', run: () => undefined, disabled: true }
+					},
+					{ snippet: 'link' as const, props: { href: 'https://example.com/', disabled: true } },
+					{ snippet: 'text' as const, props: { label: 'Enabled', run: () => undefined } }
+				],
+				100,
+				200
+			);
+			flushSync();
+
+			const items = Array.from(container.querySelectorAll('.contextmenu [role="menuitem"]'));
+			assert.deepEqual(
+				items.map((item) => item.getAttribute('aria-disabled') === 'true'),
+				[true, true, false]
+			);
+		});
+
 		test('entry renders the pending animation during async activation and the error state on failure', async () => {
 			mounted = mount_contextmenu_root(Component);
 

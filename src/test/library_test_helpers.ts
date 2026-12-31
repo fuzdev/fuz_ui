@@ -18,6 +18,7 @@ export const fake_library = (
 		url_github: undefined
 	});
 	return {
+		lookup_declaration: Library.prototype.lookup_declaration,
 		declaration_by_name: new Map(names.map((name) => [name, to_declaration(name, 'x.ts')])),
 		module_by_path: new Map(
 			Object.entries(modules).map(([path, module_names]) => [

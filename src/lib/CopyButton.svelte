@@ -52,7 +52,7 @@ it as `failed`.
 		 */
 		icon_button?: boolean;
 		/** Called with the text after it was copied, and not when copying failed. */
-		oncopy?: (text: string, e: MouseEvent) => void;
+		oncopy?: (text: string) => void;
 		children?: Snippet<[copied: boolean, failed: boolean]>;
 	} = $props();
 
@@ -89,7 +89,7 @@ it as `failed`.
 			failed = false;
 		}, copied_display_duration);
 
-		if (copied) oncopy?.(copying, e);
+		if (copied) oncopy?.(copying);
 	};
 </script>
 
@@ -100,7 +100,7 @@ it as `failed`.
 	aria-label={rest['aria-label'] ?? tooltip_props['aria-label']}
 	class={[
 		'copy-button',
-		{ icon_button: children ? false : icon_button, copied, failed, palette_c: failed },
+		{ icon_button: children ? false : icon_button, copied, failed, intent_negative: failed },
 		rest.class
 	]}
 	onclick={(e) => {

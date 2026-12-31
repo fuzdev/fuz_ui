@@ -1,6 +1,10 @@
 import { describe, test, assert, beforeEach } from 'vitest';
 
-import { ContextmenuState, EntryState, SubmenuState } from '#lib/contextmenu_state.svelte.ts';
+import {
+	ContextmenuState,
+	ContextmenuEntryState,
+	ContextmenuSubmenuState
+} from '#lib/contextmenu_state.svelte.ts';
 import { add_test_entry, add_test_submenu } from './contextmenu_state_test_helpers.ts';
 
 describe('ContextmenuState - Activation', () => {
@@ -13,7 +17,7 @@ describe('ContextmenuState - Activation', () => {
 	describe('activation', () => {
 		test('activate() runs synchronous callback and closes', () => {
 			let ran = false;
-			const entry = new EntryState(contextmenu.root_menu, () => () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => () => {
 				ran = true;
 			});
 
@@ -77,7 +81,7 @@ describe('ContextmenuState - Activation', () => {
 
 		test('activate() handles async success and closes', async () => {
 			let resolved = false;
-			const entry = new EntryState(contextmenu.root_menu, () => async () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => async () => {
 				resolved = true;
 				return { ok: true };
 			});
@@ -96,7 +100,7 @@ describe('ContextmenuState - Activation', () => {
 		});
 
 		test('activate() handles async error', async () => {
-			const entry = new EntryState(contextmenu.root_menu, () => async () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => async () => {
 				throw new Error('async error');
 			});
 
@@ -109,7 +113,7 @@ describe('ContextmenuState - Activation', () => {
 		});
 
 		test('activate() handles async failure result', async () => {
-			const entry = new EntryState(contextmenu.root_menu, () => async () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => async () => {
 				return { ok: false, message: 'failed' };
 			});
 
@@ -122,7 +126,7 @@ describe('ContextmenuState - Activation', () => {
 		});
 
 		test('activate() on submenu calls expand_selected', () => {
-			const submenu = new SubmenuState(contextmenu.root_menu, 2);
+			const submenu = new ContextmenuSubmenuState(contextmenu.root_menu, 2);
 			const child = add_test_entry(submenu);
 
 			contextmenu.select(submenu);
@@ -183,7 +187,7 @@ describe('ContextmenuState - Activation', () => {
 		});
 
 		test('activate() closes on void return (async)', async () => {
-			const entry = new EntryState(contextmenu.root_menu, () => async () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => async () => {
 				// Implicit undefined/void return
 			});
 
@@ -200,7 +204,7 @@ describe('ContextmenuState - Activation', () => {
 			const promise2: Promise<{ ok: true }> = new Promise((r) => (resolve2 = r));
 
 			let call_count = 0;
-			const entry = new EntryState(contextmenu.root_menu, () => async () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => async () => {
 				call_count++;
 				return call_count === 1 ? await promise1 : await promise2;
 			});
@@ -228,7 +232,7 @@ describe('ContextmenuState - Activation', () => {
 		});
 
 		test('activate() with close: false keeps menu open (async)', async () => {
-			const entry = new EntryState(contextmenu.root_menu, () => async () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => async () => {
 				return { ok: true, close: false };
 			});
 
@@ -239,7 +243,7 @@ describe('ContextmenuState - Activation', () => {
 		});
 
 		test('activate() with close: true explicitly closes menu (async)', async () => {
-			const entry = new EntryState(contextmenu.root_menu, () => async () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => async () => {
 				return { ok: true, close: true };
 			});
 
@@ -250,7 +254,7 @@ describe('ContextmenuState - Activation', () => {
 		});
 
 		test('activate() with {ok: true} defaults to closing (async)', async () => {
-			const entry = new EntryState(contextmenu.root_menu, () => async () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => async () => {
 				return { ok: true };
 			});
 
@@ -261,7 +265,7 @@ describe('ContextmenuState - Activation', () => {
 		});
 
 		test('activate() with close: false keeps menu open (sync)', () => {
-			const entry = new EntryState(contextmenu.root_menu, () => () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => () => {
 				return { ok: true, close: false };
 			});
 
@@ -272,7 +276,7 @@ describe('ContextmenuState - Activation', () => {
 		});
 
 		test('activate() with {ok: true} defaults to closing (sync)', () => {
-			const entry = new EntryState(contextmenu.root_menu, () => () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => () => {
 				return { ok: true };
 			});
 
@@ -283,7 +287,7 @@ describe('ContextmenuState - Activation', () => {
 		});
 
 		test('activate() with {ok: false} never closes', async () => {
-			const entry = new EntryState(contextmenu.root_menu, () => async () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => async () => {
 				return { ok: false, message: 'error' };
 			});
 
@@ -337,7 +341,7 @@ describe('ContextmenuState - Activation', () => {
 			let resolve: any;
 			const promise = new Promise((r) => (resolve = r));
 
-			const entry = new EntryState(contextmenu.root_menu, () => async () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => async () => {
 				await promise;
 				return { ok: true };
 			});
@@ -359,7 +363,7 @@ describe('ContextmenuState - Activation', () => {
 		});
 
 		test("activation error doesn't corrupt state", async () => {
-			const entry = new EntryState(contextmenu.root_menu, () => async () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => async () => {
 				throw new Error('corruption test');
 			});
 
@@ -391,7 +395,7 @@ describe('ContextmenuState - Activation', () => {
 			const promise = new Promise((r) => (resolve = r));
 			let completed = false;
 
-			const entry = new EntryState(contextmenu.root_menu, () => async () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => async () => {
 				await promise;
 				completed = true;
 				return { ok: true };
@@ -443,7 +447,7 @@ describe('ContextmenuState - Activation', () => {
 		});
 
 		test('activate() marks a non-Error sync throw failed with no message', () => {
-			const entry = new EntryState(contextmenu.root_menu, () => () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => () => {
 				throw 'not an Error object'; // eslint-disable-line @typescript-eslint/only-throw-error
 			});
 
@@ -455,7 +459,7 @@ describe('ContextmenuState - Activation', () => {
 		});
 
 		test('activate() marks a non-Error async rejection failed with no message', async () => {
-			const entry = new EntryState(contextmenu.root_menu, () => async () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => async () => {
 				throw 42; // eslint-disable-line @typescript-eslint/only-throw-error
 			});
 
@@ -468,7 +472,7 @@ describe('ContextmenuState - Activation', () => {
 		});
 
 		test('activate() reads a failure with an empty message as having none', () => {
-			const entry = new EntryState(contextmenu.root_menu, () => () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => () => {
 				return { ok: false, message: '' };
 			});
 
@@ -535,7 +539,7 @@ describe('ContextmenuState - Activation', () => {
 		});
 
 		test('activate() marks a sync {ok: false} without message failed with no message', () => {
-			const entry = new EntryState(contextmenu.root_menu, () => () => {
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => () => {
 				return { ok: false };
 			});
 

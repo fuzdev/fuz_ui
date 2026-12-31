@@ -69,8 +69,8 @@ describe('Breadcrumb', () => {
 			return /<nav[^>]*>/.exec(body)![0];
 		};
 		assert.include(render_tag({}), 'aria-label="breadcrumb"');
-		assert.include(render_tag({ 'aria-label': undefined }), 'aria-label="breadcrumb"');
-		const named = render_tag({ 'aria-label': 'you are here' });
+		assert.include(render_tag({ label: undefined }), 'aria-label="breadcrumb"');
+		const named = render_tag({ label: 'you are here' });
 		assert.include(named, 'aria-label="you are here"');
 		assert.notInclude(named, 'aria-label="breadcrumb"');
 	});

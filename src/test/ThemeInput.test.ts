@@ -117,7 +117,7 @@ describe('ThemeInput', () => {
 	});
 
 	test('the edit buttons have no native title', () => {
-		const container = mount_input({ theme_state: new ThemeState(), enable_editing: true });
+		const container = mount_input({ theme_state: new ThemeState(), onedit: () => {} });
 		assert.isNull(container.querySelector('[title]'));
 	});
 
@@ -125,7 +125,7 @@ describe('ThemeInput', () => {
 		const onselect = vi.fn();
 		const onedit = vi.fn();
 		const theme_state = new ThemeState({ theme: base });
-		const container = mount_input({ theme_state, enable_editing: true, onselect, onedit });
+		const container = mount_input({ theme_state, onselect, onedit });
 		const edits = container.querySelectorAll<HTMLButtonElement>('button:not([role])');
 		assert.deepEqual(
 			Array.from(edits, (e) => e.ariaLabel),
@@ -154,7 +154,7 @@ describe('ThemeInput', () => {
 	test('an arrow key goes to the next theme as a click does, past the edit buttons', () => {
 		const onselect = vi.fn();
 		const theme_state = new ThemeState({ theme: base });
-		const container = mount_input({ theme_state, enable_editing: true, onselect });
+		const container = mount_input({ theme_state, onedit: () => {}, onselect });
 		assert.deepEqual(get_tab_stops(container), [base.name]);
 		container.querySelector<HTMLButtonElement>('[role="radio"]')!.focus();
 		press('ArrowDown');
@@ -175,7 +175,7 @@ describe('ThemeInput', () => {
 
 	test('an edit button takes no arrow key', () => {
 		const theme_state = new ThemeState({ theme: base });
-		const container = mount_input({ theme_state, enable_editing: true });
+		const container = mount_input({ theme_state, onedit: () => {} });
 		const edit = container.querySelector<HTMLButtonElement>('button:not([role])')!;
 		edit.focus();
 		assert.notOk(press('ArrowDown').defaultPrevented);

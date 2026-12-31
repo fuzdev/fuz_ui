@@ -25,12 +25,12 @@ browsers block its haptic feedback (`navigator.vibrate()`), which runs from the 
 		separator_entry_default
 	} from './ContextmenuMenu.svelte';
 	import {
-		CONTEXTMENU_DEFAULT_OPEN_OFFSET_X,
-		CONTEXTMENU_DEFAULT_OPEN_OFFSET_Y,
-		CONTEXTMENU_DEFAULT_BYPASS_WINDOW,
-		CONTEXTMENU_DEFAULT_BYPASS_MOVE_TOLERANCE,
-		CONTEXTMENU_DEFAULT_LONGPRESS_DURATION,
-		CONTEXTMENU_DEFAULT_LONGPRESS_MOVE_TOLERANCE,
+		CONTEXTMENU_OPEN_OFFSET_X_DEFAULT,
+		CONTEXTMENU_OPEN_OFFSET_Y_DEFAULT,
+		CONTEXTMENU_BYPASS_WINDOW_DEFAULT,
+		CONTEXTMENU_BYPASS_MOVE_TOLERANCE_DEFAULT,
+		CONTEXTMENU_LONGPRESS_DURATION_DEFAULT,
+		CONTEXTMENU_LONGPRESS_MOVE_TOLERANCE_DEFAULT,
 		contextmenu_is_valid_target,
 		contextmenu_resolve_contextmenu_event,
 		ContextmenuBypassTracker,
@@ -40,13 +40,13 @@ browsers block its haptic feedback (`navigator.vibrate()`), which runs from the 
 
 	const {
 		contextmenu = new ContextmenuState(),
-		longpress_move_tolerance = CONTEXTMENU_DEFAULT_LONGPRESS_MOVE_TOLERANCE,
-		longpress_duration = CONTEXTMENU_DEFAULT_LONGPRESS_DURATION,
+		longpress_move_tolerance = CONTEXTMENU_LONGPRESS_MOVE_TOLERANCE_DEFAULT,
+		longpress_duration = CONTEXTMENU_LONGPRESS_DURATION_DEFAULT,
 		bypass_with_tap_then_longpress = true,
-		bypass_window = CONTEXTMENU_DEFAULT_BYPASS_WINDOW,
-		bypass_move_tolerance = CONTEXTMENU_DEFAULT_BYPASS_MOVE_TOLERANCE,
-		open_offset_x = CONTEXTMENU_DEFAULT_OPEN_OFFSET_X,
-		open_offset_y = CONTEXTMENU_DEFAULT_OPEN_OFFSET_Y,
+		bypass_window = CONTEXTMENU_BYPASS_WINDOW_DEFAULT,
+		bypass_move_tolerance = CONTEXTMENU_BYPASS_MOVE_TOLERANCE_DEFAULT,
+		open_offset_x = CONTEXTMENU_OPEN_OFFSET_X_DEFAULT,
+		open_offset_y = CONTEXTMENU_OPEN_OFFSET_Y_DEFAULT,
 		scoped = false,
 		link_entry = link_entry_default,
 		text_entry = text_entry_default,
@@ -56,12 +56,12 @@ browsers block its haptic feedback (`navigator.vibrate()`), which runs from the 
 	}: ContextmenuRootBaseProps & {
 		/**
 		 * The number of pixels the pointer can move without canceling the longpress.
-		 * @default CONTEXTMENU_DEFAULT_LONGPRESS_MOVE_TOLERANCE
+		 * @default CONTEXTMENU_LONGPRESS_MOVE_TOLERANCE_DEFAULT
 		 */
 		longpress_move_tolerance?: number;
 		/**
 		 * The number of milliseconds after a touch starts before opening the Fuz contextmenu.
-		 * @default CONTEXTMENU_DEFAULT_LONGPRESS_DURATION
+		 * @default CONTEXTMENU_LONGPRESS_DURATION_DEFAULT
 		 */
 		longpress_duration?: number;
 	} = $props();

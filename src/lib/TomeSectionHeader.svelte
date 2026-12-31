@@ -15,7 +15,7 @@ links, except on the docs root. It throws outside a `TomeSection`.
 		section_depth_context,
 		section_id_context
 	} from './TomeSection.svelte';
-	import { docs_links_context, docs_slugify, type DocsLinkTag } from './docs_helpers.svelte.ts';
+	import { docs_links_context, docs_slugify } from './docs_helpers.svelte.ts';
 
 	const {
 		text,
@@ -35,7 +35,7 @@ links, except on the docs root. It throws outside a `TomeSection`.
 			 */
 			fragment?: string;
 			/** Defaults to `h2` for a top section, `h3` for one inside it, and `h4` for any deeper. */
-			tag?: DocsLinkTag;
+			tag?: 'h2' | 'h3' | 'h4';
 			children?: Snippet;
 		} = $props();
 

@@ -39,7 +39,7 @@ export type DocsMenuTome = Pick<Tome, 'slug' | 'title' | 'category'>;
  * base path. With SvelteKit's default `paths.relative` it's relative to the page in a server
  * render, so compare it with `href_is_current_page`, not `===`.
  *
- * @param docs_path - without the base path, so not `DOCS_PATH`. The root in
+ * @param docs_path - as a route, without the base path. The root in
  * `docs_links_context` isn't read, so pass its `root_path` for one other than `/docs`
  * @param hash - URL fragment to append, with or without the `#`
  */

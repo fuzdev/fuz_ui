@@ -8,7 +8,6 @@
 	import Svg from '#lib/Svg.svelte';
 	import { logo_fuz_ui } from '#lib/logos.ts';
 	import { FUZ_DEV_URL, MAIN_HEADER_MARGIN_TOP } from '#lib/constants.ts';
-	import { DOCS_PATH } from '#lib/docs_helpers.svelte.ts';
 
 	const site = site_context.get();
 </script>
@@ -34,8 +33,7 @@
 						emphasizes capability and efficiency and tries to be simple for those goals.
 					</p>
 					<p>
-						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-						To learn more see <a href={DOCS_PATH}>the docs</a> and
+						To learn more see <a href={resolve('/docs')}>the docs</a> and
 						<a href="https://github.com/fuzdev/fuz_ui#readme">readme</a>. Feel free to take the
 						ideas and <a href="https://github.com/fuzdev/fuz_ui">code</a> for your own purposes.
 					</p>
@@ -44,7 +42,7 @@
 		</section>
 		<section>
 			<!-- TODO add color variants -->
-			<Card href={DOCS_PATH} icon={site.glyph}>docs</Card>
+			<Card href={resolve('/docs')} icon={site.glyph}>docs</Card>
 		</section>
 		<section class="panel p_lg shadow_inset_xs">
 			<ProjectLinks />

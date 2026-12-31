@@ -77,6 +77,8 @@ interface RemoteAudioEntry {
 	stream: MediaStream;
 	element: HTMLAudioElement | null;
 	source: MediaStreamAudioSourceNode | null;
+	/** The stream's audio tracks when `source` was made, one of which it plays. */
+	source_tracks: Array<MediaStreamTrack>;
 	gain: GainNode | null;
 	probe: AudioLevelProbe | null;
 	unlisten: () => void;
@@ -180,7 +182,8 @@ export class RemoteAudio {
 	/**
 	 * Plays `stream` under `id`, typically a member's id. A new stream under
 	 * a known id replaces the old one and keeps its volume and mute. A stream
-	 * with no audio track yet is wired when one arrives (`addtrack`).
+	 * with no audio track yet plays when one arrives, and a track that takes the place of a
+	 * removed one plays, whichever comes first.
 	 */
 	add(id: string, stream: MediaStream): void {
 		const existing = this.#entries.get(id);
@@ -193,6 +196,7 @@ export class RemoteAudio {
 			stream,
 			element: null,
 			source: null,
+			source_tracks: [],
 			gain: null,
 			probe: null,
 			unlisten: noop
@@ -205,9 +209,13 @@ export class RemoteAudio {
 			element.play().catch(noop);
 			entry.element = element;
 		}
-		const on_addtrack = (): void => this.#wire(entry);
-		stream.addEventListener('addtrack', on_addtrack);
-		entry.unlisten = () => stream.removeEventListener('addtrack', on_addtrack);
+		const wire = (): void => this.#wire(entry);
+		stream.addEventListener('addtrack', wire);
+		stream.addEventListener('removetrack', wire);
+		entry.unlisten = () => {
+			stream.removeEventListener('addtrack', wire);
+			stream.removeEventListener('removetrack', wire);
+		};
 		this.#entries.set(id, entry);
 		this.#wire(entry);
 	}
@@ -369,13 +377,20 @@ export class RemoteAudio {
 
 	#wire(entry: RemoteAudioEntry): void {
 		const context = this.context;
-		if (!context || entry.source || !entry.stream.getAudioTracks().length) return;
+		const tracks = entry.stream.getAudioTracks();
+		if (!context || !tracks.length) return;
+		if (entry.source) {
+			// a source keeps the track it was made with, even one that has left the stream
+			if (entry.source_tracks.every((track) => tracks.includes(track))) return;
+			this.#unwire(entry);
+		}
 		const source = context.createMediaStreamSource(entry.stream);
 		const gain = context.createGain();
 		gain.gain.value = this.#to_gain(entry.id);
 		source.connect(gain);
 		gain.connect(this.#output?.node ?? context.destination);
 		entry.source = source;
+		entry.source_tracks = tracks;
 		entry.gain = gain;
 	}
 

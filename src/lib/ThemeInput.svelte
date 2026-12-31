@@ -19,7 +19,6 @@ at once. Without a `value` it changes the site's theme.
 	let {
 		value = $bindable(VALUE_FROM_THEME_STATE),
 		themes = default_themes,
-		enable_editing = false,
 		onselect,
 		onedit,
 		label,
@@ -37,16 +36,14 @@ at once. Without a `value` it changes the site's theme.
 		 * `default_themes`. An app that gives `ThemeRoot` its own `themes` passes them here too.
 		 */
 		themes?: ReadonlyArray<Theme>;
-		/** Whether each theme gets a button that calls `onedit`. */
-		enable_editing?: boolean;
 		/**
 		 * Called after a pick by click or key, even one the owner refuses, and for a click on the
 		 * selected theme.
 		 */
 		onselect?: (theme: Theme) => void;
 		/**
-		 * Called by a click on a theme's edit button, which only `enable_editing` renders. The click
-		 * doesn't select the theme.
+		 * Gives each theme an edit button, and is called by a click on one, which doesn't select the
+		 * theme.
 		 */
 		onedit?: (theme: Theme) => void;
 		/** The group's accessible name in place of the texts' `theme`. */
@@ -95,14 +92,14 @@ at once. Without a `value` it changes the site's theme.
 			>
 				{theme.name}
 			</button>
-			{#if enable_editing}
+			{#if onedit}
 				<button
 					type="button"
 					class="icon_button plain ml_sm"
 					{...tooltip(texts.edit_theme({ theme: theme.name }), { label: true, position: 'right' })}
 					onclick={(e) => {
 						swallow(e);
-						onedit?.(theme);
+						onedit(theme);
 					}}
 				>
 					<span aria-hidden="true">•••</span>

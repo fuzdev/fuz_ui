@@ -25,7 +25,7 @@
 
 <nav
 	{...rest}
-	aria-label={rest['aria-label'] ?? texts.secondary_nav()}
+	aria-label={rest['aria-label'] ?? texts.docs_secondary_nav()}
 	class={['docs-secondary-nav p_md', rest.class]}
 >
 	{@render header?.()}

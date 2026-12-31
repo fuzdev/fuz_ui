@@ -2,7 +2,7 @@
 	import Code from '@fuzdev/fuz_code/Code.svelte';
 
 	import { tome_get_by_slug } from '#lib/tome.ts';
-	import { intersect } from '#lib/intersect.svelte.ts';
+	import { intersect, type IntersectParams } from '#lib/intersect.svelte.ts';
 	import TomeContent from '#lib/TomeContent.svelte';
 	import TomeSection from '#lib/TomeSection.svelte';
 	import TomeSectionHeader from '#lib/TomeSectionHeader.svelte';
@@ -29,6 +29,23 @@
 	let count_2_key = $state.raw(0);
 	let configurable_key = $state.raw(0);
 </script>
+
+{#snippet demo_list(params?: Omit<IntersectParams, 'onintersect'>)}
+	<ul class="demo-list">
+		{#each items as item (item)}
+			<li
+				{@attach intersect(() => ({
+					onintersect: ({ intersecting, el }) => {
+						el.classList.toggle('intersecting', intersecting);
+					},
+					...params
+				}))}
+			>
+				item {item}
+			</li>
+		{/each}
+	</ul>
+{/snippet}
 
 <TomeContent {tome}>
 	<section>
@@ -74,19 +91,7 @@
   content
 </div>`}
 		/>
-		<ul class="demo-list">
-			{#each items as item (item)}
-				<li
-					{@attach intersect(() => ({
-						onintersect: ({ intersecting, el }) => {
-							el.classList.toggle('intersecting', intersecting);
-						}
-					}))}
-				>
-					item {item}
-				</li>
-			{/each}
-		</ul>
+		{@render demo_list()}
 	</TomeSection>
 
 	<TomeSection>
@@ -102,20 +107,7 @@
   content
 </div>`}
 		/>
-		<ul class="demo-list">
-			{#each items as item (item)}
-				<li
-					{@attach intersect(() => ({
-						onintersect: ({ intersecting, el }) => {
-							el.classList.toggle('intersecting', intersecting);
-						},
-						options: { threshold: 0.5 }
-					}))}
-				>
-					item {item}
-				</li>
-			{/each}
-		</ul>
+		{@render demo_list({ options: { threshold: 0.5 } })}
 	</TomeSection>
 
 	<TomeSection>
@@ -131,20 +123,7 @@
   content
 </div>`}
 		/>
-		<ul class="demo-list">
-			{#each items as item (item)}
-				<li
-					{@attach intersect(() => ({
-						onintersect: ({ intersecting, el }) => {
-							el.classList.toggle('intersecting', intersecting);
-						},
-						options: { threshold: 1 }
-					}))}
-				>
-					item {item}
-				</li>
-			{/each}
-		</ul>
+		{@render demo_list({ options: { threshold: 1 } })}
 	</TomeSection>
 
 	<TomeSection>
@@ -165,20 +144,7 @@
 </div>`}
 		/>
 		{#key count_1_key}
-			<ul class="demo-list">
-				{#each items as item (item)}
-					<li
-						{@attach intersect(() => ({
-							onintersect: ({ intersecting, el }) => {
-								el.classList.toggle('intersecting', intersecting);
-							},
-							count: 1
-						}))}
-					>
-						item {item}
-					</li>
-				{/each}
-			</ul>
+			{@render demo_list({ count: 1 })}
 		{/key}
 		<button type="button" onclick={() => count_1_key++}>reset</button>
 	</TomeSection>
@@ -197,20 +163,7 @@
 </div>`}
 		/>
 		{#key count_2_key}
-			<ul class="demo-list">
-				{#each items as item (item)}
-					<li
-						{@attach intersect(() => ({
-							onintersect: ({ intersecting, el }) => {
-								el.classList.toggle('intersecting', intersecting);
-							},
-							count: 2
-						}))}
-					>
-						item {item}
-					</li>
-				{/each}
-			</ul>
+			{@render demo_list({ count: 2 })}
 		{/key}
 		<button type="button" onclick={() => count_2_key++}>reset</button>
 	</TomeSection>
@@ -249,21 +202,7 @@
 			</label>
 		</div>
 		{#key configurable_key}
-			<ul class="demo-list">
-				{#each items as item (item)}
-					<li
-						{@attach intersect(() => ({
-							onintersect: ({ intersecting, el }) => {
-								el.classList.toggle('intersecting', intersecting);
-							},
-							count,
-							options: { threshold, rootMargin }
-						}))}
-					>
-						item {item}
-					</li>
-				{/each}
-			</ul>
+			{@render demo_list({ count, options: { threshold, rootMargin } })}
 		{/key}
 		<button type="button" onclick={() => configurable_key++}>reset</button>
 	</TomeSection>

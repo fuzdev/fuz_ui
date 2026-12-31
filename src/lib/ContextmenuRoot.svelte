@@ -20,10 +20,10 @@ itself. It's more complex, and some browsers block its haptic feedback.
 		separator_entry_default
 	} from './ContextmenuMenu.svelte';
 	import {
-		CONTEXTMENU_DEFAULT_OPEN_OFFSET_X,
-		CONTEXTMENU_DEFAULT_OPEN_OFFSET_Y,
-		CONTEXTMENU_DEFAULT_BYPASS_WINDOW,
-		CONTEXTMENU_DEFAULT_BYPASS_MOVE_TOLERANCE,
+		CONTEXTMENU_OPEN_OFFSET_X_DEFAULT,
+		CONTEXTMENU_OPEN_OFFSET_Y_DEFAULT,
+		CONTEXTMENU_BYPASS_WINDOW_DEFAULT,
+		CONTEXTMENU_BYPASS_MOVE_TOLERANCE_DEFAULT,
 		contextmenu_is_valid_target,
 		contextmenu_resolve_contextmenu_event,
 		ContextmenuBypassTracker,
@@ -33,11 +33,11 @@ itself. It's more complex, and some browsers block its haptic feedback.
 
 	const {
 		contextmenu = new ContextmenuState(),
-		open_offset_x = CONTEXTMENU_DEFAULT_OPEN_OFFSET_X,
-		open_offset_y = CONTEXTMENU_DEFAULT_OPEN_OFFSET_Y,
+		open_offset_x = CONTEXTMENU_OPEN_OFFSET_X_DEFAULT,
+		open_offset_y = CONTEXTMENU_OPEN_OFFSET_Y_DEFAULT,
 		bypass_with_tap_then_longpress = true,
-		bypass_window = CONTEXTMENU_DEFAULT_BYPASS_WINDOW,
-		bypass_move_tolerance = CONTEXTMENU_DEFAULT_BYPASS_MOVE_TOLERANCE,
+		bypass_window = CONTEXTMENU_BYPASS_WINDOW_DEFAULT,
+		bypass_move_tolerance = CONTEXTMENU_BYPASS_MOVE_TOLERANCE_DEFAULT,
 		scoped = false,
 		link_entry = link_entry_default,
 		text_entry = text_entry_default,

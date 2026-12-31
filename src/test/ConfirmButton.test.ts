@@ -184,7 +184,7 @@ describe('ConfirmButton', () => {
 		const confirm = find_confirm(container);
 		assert.ok(confirm);
 		assert.ok(confirm.classList.contains('extra'));
-		assert.ok(confirm.classList.contains('palette_c'));
+		assert.ok(confirm.classList.contains('intent_negative'));
 		assert.ok(confirm.classList.contains('icon_button'));
 	});
 

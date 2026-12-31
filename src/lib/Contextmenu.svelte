@@ -21,7 +21,6 @@ which selectors like `ul > li` see. To add entries to one element with no wrappe
 		children,
 		...rest
 	}: SvelteHTMLElements[T] & {
-		// TODO custom tag?
 		tag?: T;
 		entries: Snippet;
 		children: Snippet;

@@ -14,6 +14,21 @@ afterEach(async () => {
 	mounted = null;
 });
 
+describe('HueInput number field', () => {
+	test('takes a fraction', () => {
+		mounted = mount_component(HueInput, {});
+		const input = mounted.container.querySelector<HTMLInputElement>('.hue')!;
+		input.value = '12.5';
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		flushSync();
+		assert.isTrue(input.validity.valid);
+		assert.equal(
+			mounted.container.querySelector<HTMLElement>('.hue-input')!.style.getPropertyValue('--hue'),
+			'12.5'
+		);
+	});
+});
+
 describe('HueInput strip', () => {
 	// the pointer's position is rounded and the strip's edges aren't
 	test.each([

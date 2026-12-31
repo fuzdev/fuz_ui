@@ -6,7 +6,7 @@
 import { flushSync, type Component } from 'svelte';
 import { assert, vi } from 'vitest';
 
-import { CONTEXTMENU_DEFAULT_LONGPRESS_DURATION } from '#lib/contextmenu_helpers.ts';
+import { CONTEXTMENU_LONGPRESS_DURATION_DEFAULT } from '#lib/contextmenu_helpers.ts';
 import { contextmenu_attachment, ContextmenuState } from '#lib/contextmenu_state.svelte.ts';
 import { create_contextmenu_event, create_touch_event, mount_component } from './test_helpers.ts';
 
@@ -130,7 +130,7 @@ export const open_menu = (
 ): HTMLElement => {
 	if (requires_longpress) {
 		touch(target, 'touchstart', [[100, 200]]);
-		vi.advanceTimersByTime(CONTEXTMENU_DEFAULT_LONGPRESS_DURATION);
+		vi.advanceTimersByTime(CONTEXTMENU_LONGPRESS_DURATION_DEFAULT);
 	} else {
 		target.dispatchEvent(create_contextmenu_event(100, 200));
 	}

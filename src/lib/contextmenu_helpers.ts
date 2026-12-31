@@ -17,12 +17,12 @@ import type ContextmenuTextEntry from './ContextmenuTextEntry.svelte';
 import type ContextmenuSeparator from './ContextmenuSeparator.svelte';
 
 // Constants for default prop values
-export const CONTEXTMENU_DEFAULT_OPEN_OFFSET_X = -2;
-export const CONTEXTMENU_DEFAULT_OPEN_OFFSET_Y = -2;
-export const CONTEXTMENU_DEFAULT_BYPASS_WINDOW = 750;
-export const CONTEXTMENU_DEFAULT_BYPASS_MOVE_TOLERANCE = 11;
-export const CONTEXTMENU_DEFAULT_LONGPRESS_DURATION = 633;
-export const CONTEXTMENU_DEFAULT_LONGPRESS_MOVE_TOLERANCE = 21;
+export const CONTEXTMENU_OPEN_OFFSET_X_DEFAULT = -2;
+export const CONTEXTMENU_OPEN_OFFSET_Y_DEFAULT = -2;
+export const CONTEXTMENU_BYPASS_WINDOW_DEFAULT = 750;
+export const CONTEXTMENU_BYPASS_MOVE_TOLERANCE_DEFAULT = 11;
+export const CONTEXTMENU_LONGPRESS_DURATION_DEFAULT = 633;
+export const CONTEXTMENU_LONGPRESS_MOVE_TOLERANCE_DEFAULT = 21;
 
 /**
  * Props shared by `ContextmenuRoot` and `ContextmenuRootForSafariCompatibility`, with the
@@ -37,13 +37,13 @@ export interface ContextmenuRootBaseProps {
 	/**
 	 * The number of pixels to offset from the pointer X position when opened. Useful to
 	 * ensure the first menu item is immediately under the pointer.
-	 * @default CONTEXTMENU_DEFAULT_OPEN_OFFSET_X
+	 * @default CONTEXTMENU_OPEN_OFFSET_X_DEFAULT
 	 */
 	open_offset_x?: number;
 	/**
 	 * The number of pixels to offset from the pointer Y position when opened. Useful to
 	 * ensure the first menu item is immediately under the pointer.
-	 * @default CONTEXTMENU_DEFAULT_OPEN_OFFSET_Y
+	 * @default CONTEXTMENU_OPEN_OFFSET_Y_DEFAULT
 	 */
 	open_offset_y?: number;
 	/**
@@ -57,13 +57,13 @@ export interface ContextmenuRootBaseProps {
 	 * `bypass_with_tap_then_longpress`. If it's too long, it'll detect more false positives
 	 * and interrupt normal usage. If it's too short, some people will have difficulty
 	 * performing the gesture.
-	 * @default CONTEXTMENU_DEFAULT_BYPASS_WINDOW
+	 * @default CONTEXTMENU_BYPASS_WINDOW_DEFAULT
 	 */
 	bypass_window?: number;
 	/**
 	 * The number of pixels the pointer can move between taps to detect the gesture of
 	 * `bypass_with_tap_then_longpress`.
-	 * @default CONTEXTMENU_DEFAULT_BYPASS_MOVE_TOLERANCE
+	 * @default CONTEXTMENU_BYPASS_MOVE_TOLERANCE_DEFAULT
 	 */
 	bypass_move_tolerance?: number;
 	/**
@@ -230,8 +230,8 @@ export const contextmenu_open_from_event = (
 	options?: ContextmenuOpenFromEventOptions
 ): boolean => {
 	const {
-		open_offset_x = CONTEXTMENU_DEFAULT_OPEN_OFFSET_X,
-		open_offset_y = CONTEXTMENU_DEFAULT_OPEN_OFFSET_Y
+		open_offset_x = CONTEXTMENU_OPEN_OFFSET_X_DEFAULT,
+		open_offset_y = CONTEXTMENU_OPEN_OFFSET_Y_DEFAULT
 	} = options ?? EMPTY_OBJECT;
 	const { target } = e;
 	if (!contextmenu_is_valid_target(target, e.shiftKey)) return false;

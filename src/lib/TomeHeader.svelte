@@ -60,17 +60,13 @@ The title of the tome in `tome_context`: an `h1` on the tome's own page, and els
 	class={['tome-header', props.class]}
 >
 	{#if path_is_selected}
-		{@render content(title)}
+		{title}
 	{:else}
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-		<a href={path}>{@render content(title)}</a>
+		<a href={path}>{title}</a>
 	{/if}
 	<Hashlink {fragment} />
 </svelte:element>
-
-{#snippet content(text: string)}
-	{text}
-{/snippet}
 
 <style>
 	.tome-header {

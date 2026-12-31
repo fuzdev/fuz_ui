@@ -1,6 +1,6 @@
 import { describe, test, assert, beforeEach } from 'vitest';
 
-import { ContextmenuState, EntryState } from '#lib/contextmenu_state.svelte.ts';
+import { ContextmenuState, ContextmenuEntryState } from '#lib/contextmenu_state.svelte.ts';
 import { add_test_entry, add_test_submenu } from './contextmenu_state_test_helpers.ts';
 
 describe('ContextmenuState - Lifecycle', () => {
@@ -25,7 +25,7 @@ describe('ContextmenuState - Lifecycle', () => {
 
 		test('open clears selections', () => {
 			// Setup some selections first
-			const entry = new EntryState(contextmenu.root_menu, () => () => {});
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => () => {});
 			entry.selected = true;
 			contextmenu.selections = [...contextmenu.selections, entry];
 

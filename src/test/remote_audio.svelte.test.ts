@@ -268,6 +268,36 @@ describe('RemoteAudio streams', () => {
 		assert.closeTo(heard(contexts[0]!), 0.3, 1e-9, 'wired once');
 	});
 
+	test('a track that replaces a removed one plays, at the same volume', async () => {
+		const audio = new RemoteAudio({ deps });
+		await audio.unlock();
+		audio.set_volume('ada', 0.5);
+		const stream = peer_stream(0.4);
+		audio.add('ada', stream.as_stream());
+		assert.closeTo(audio.read_level('ada'), 0.4, 1e-6);
+		stream.remove_remote_track(stream.getAudioTracks()[0]!);
+		assert.strictEqual(heard(contexts[0]!), 0);
+		stream.add_remote_track(new FakeTrack('audio'));
+		assert.closeTo(heard(contexts[0]!), 0.2, 1e-9);
+		assert.closeTo(audio.read_level('ada'), 0.4, 1e-6);
+		assert.strictEqual(contexts[0]!.destination.inputs.size, 1, 'replaced, not doubled');
+	});
+
+	test('a track that arrives before the one it replaces is removed plays', async () => {
+		const audio = new RemoteAudio({ deps });
+		await audio.unlock();
+		const stream = peer_stream(0.4);
+		const [old_track] = stream.getAudioTracks();
+		audio.add('ada', stream.as_stream());
+		stream.add_remote_track(new FakeTrack('audio'));
+		stream.remove_remote_track(old_track!);
+		assert.closeTo(heard(contexts[0]!), 0.4, 1e-9);
+		audio.remove('ada');
+		stream.add_remote_track(new FakeTrack('audio'));
+		stream.remove_remote_track(stream.getAudioTracks()[0]!);
+		assert.strictEqual(contexts[0]!.destination.inputs.size, 0, 'no longer listening');
+	});
+
 	test('read_level reads before volume and mute', async () => {
 		const audio = new RemoteAudio({ deps });
 		await audio.unlock();

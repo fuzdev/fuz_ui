@@ -27,7 +27,6 @@ import DocsPageLinks from '#lib/DocsPageLinks.svelte';
 import DocsTertiaryNav from '#lib/DocsTertiaryNav.svelte';
 import EcosystemLinksPanel from '#lib/EcosystemLinksPanel.svelte';
 import GithubLink from '#lib/GithubLink.svelte';
-import Glyph from '#lib/Glyph.svelte';
 import Hashlink from '#lib/Hashlink.svelte';
 import HueInput from '#lib/HueInput.svelte';
 import LibrarySummary from '#lib/LibrarySummary.svelte';
@@ -63,7 +62,7 @@ const cases: Array<[name: string, Component: any, own: string, props: Record<str
 	['Alert', Alert, 'alert panel', { children }],
 	['Breadcrumb', Breadcrumb, 'breadcrumb', {}],
 	['ColumnLayout', ColumnLayout, 'column-layout', { aside: children, children }],
-	['DocsContent', DocsContent, 'width_atmost_md', { tomes: [], library }],
+	['DocsContent', DocsContent, 'width_atmost_md', {}],
 	['DocsFooter', DocsFooter, 'box', {}],
 	['DocsMenu', DocsMenu, 'docs-list docs-menu', { tomes: [] }],
 	['DocsMenuHeader', DocsMenuHeader, 'mb_sm', { children }],
@@ -71,12 +70,6 @@ const cases: Array<[name: string, Component: any, own: string, props: Record<str
 	['DocsTertiaryNav', DocsTertiaryNav, 'docs-tertiary-nav unstyled', { tomes: [] }],
 	['EcosystemLinksPanel', EcosystemLinksPanel, 'panel p_lg', {}],
 	['GithubLink', GithubLink, 'github-link white-space:nowrap', { path: 'fuzdev/fuz_ui' }],
-	[
-		'Glyph',
-		Glyph,
-		'glyph inline-block text-align:center line-height:1 white-space:nowrap font-weight:400',
-		{ glyph: 'g' }
-	],
 	['Hashlink', Hashlink, 'hashlink', { fragment: 'a' }],
 	['HueInput', HueInput, 'hue-input', {}],
 	['LibrarySummary', LibrarySummary, 'library-summary', { library }],
@@ -116,7 +109,7 @@ const flag_cases: Array<
 		{ sidebar: children, children, sidebar_state: new SidebarState({ enabled: () => false }) }
 	],
 	['Card', Card, 'link selected', { children }],
-	['CopyButton', CopyButton, 'copied failed icon_button palette_c', { text: 'a', children }],
+	['CopyButton', CopyButton, 'copied failed icon_button intent_negative', { text: 'a', children }],
 	['Dialog', Dialog, 'align-top', { children }],
 	['DocsList', DocsList, 'margin', { children, margin: false }],
 	['MenuLink', MenuLink, 'selected', { href: '/other' }],

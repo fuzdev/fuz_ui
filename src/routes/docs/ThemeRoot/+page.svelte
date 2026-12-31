@@ -309,10 +309,11 @@ theme_state.contrast; // '${theme_state.contrast}'`}
 		<TomeSectionHeader text="More details" />
 		<p>
 			<DeclarationLink name="ThemeRoot" /> applies the color scheme to the page: when it mounts and
-			whenever the setting changes, <code>sync_color_scheme</code> puts the <code>.dark</code> or
-			<code>.light</code> class on the <code>:root</code> element, resolving <code>auto</code> from
-			the OS preference, and <code>save_color_scheme</code> saves a changed setting to
-			<code>localStorage</code>. A root with neither class follows the OS preference in plain CSS.
+			whenever the setting changes, or the OS preference with <code>auto</code>,
+			<code>sync_color_scheme</code> puts the <code>.dark</code> or <code>.light</code> class on the
+			<code>:root</code> element, resolving <code>auto</code> from the OS preference, and
+			<code>save_color_scheme</code> saves a changed setting to <code>localStorage</code>. A root
+			with neither class follows the OS preference in plain CSS.
 		</p>
 		<p>
 			This strategy enables color scheme and theme support with minimal CSS and optimal performance

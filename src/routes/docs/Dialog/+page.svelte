@@ -11,7 +11,7 @@
 	import TomeLink from '#lib/TomeLink.svelte';
 	import MdnLink from '#lib/MdnLink.svelte';
 	import DeclarationLink from '#lib/DeclarationLink.svelte';
-	import { dialog_aligns, type DialogAlign } from '#lib/dialog.ts';
+	import type { DialogAlign } from '#lib/dialog.ts';
 	import { icon_remove } from '#lib/icons.ts';
 	import { tooltip } from '#lib/tooltip_state.svelte.ts';
 	import Svg from '#lib/Svg.svelte';
@@ -317,7 +317,7 @@
 					This is a <DeclarationLink name="Dialog" /> with
 					<code>
 						align="<select class="ml_0" bind:value={selected_align}>
-							{#each dialog_aligns as align (align)}
+							{#each ['center', 'top'] as const as align (align)}
 								<option value={align}>{align}</option>
 							{/each}
 						</select>"

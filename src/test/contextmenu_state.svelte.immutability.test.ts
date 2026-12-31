@@ -1,6 +1,10 @@
 import { describe, test, assert, beforeEach } from 'vitest';
 
-import { ContextmenuState, EntryState, SubmenuState } from '#lib/contextmenu_state.svelte.ts';
+import {
+	ContextmenuState,
+	ContextmenuEntryState,
+	ContextmenuSubmenuState
+} from '#lib/contextmenu_state.svelte.ts';
 import { add_test_entry } from './contextmenu_state_test_helpers.ts';
 
 describe('ContextmenuState - Immutability', () => {
@@ -13,7 +17,7 @@ describe('ContextmenuState - Immutability', () => {
 	describe('items array immutability', () => {
 		test('adding entry to root menu creates new items array reference', () => {
 			const old_items = contextmenu.root_menu.items;
-			const entry = new EntryState(contextmenu.root_menu, () => () => {});
+			const entry = new ContextmenuEntryState(contextmenu.root_menu, () => () => {});
 			contextmenu.root_menu.add_item(entry);
 
 			assert.notStrictEqual(contextmenu.root_menu.items, old_items);
@@ -23,7 +27,7 @@ describe('ContextmenuState - Immutability', () => {
 
 		test('adding submenu to root menu creates new items array reference', () => {
 			const old_items = contextmenu.root_menu.items;
-			const submenu = new SubmenuState(contextmenu.root_menu, 2);
+			const submenu = new ContextmenuSubmenuState(contextmenu.root_menu, 2);
 			contextmenu.root_menu.add_item(submenu);
 
 			assert.notStrictEqual(contextmenu.root_menu.items, old_items);
@@ -32,10 +36,10 @@ describe('ContextmenuState - Immutability', () => {
 		});
 
 		test('nested submenu items remain immutable', () => {
-			const submenu = new SubmenuState(contextmenu.root_menu, 2);
+			const submenu = new ContextmenuSubmenuState(contextmenu.root_menu, 2);
 			const old_submenu_items = submenu.items;
 
-			const entry = new EntryState(submenu, () => () => {});
+			const entry = new ContextmenuEntryState(submenu, () => () => {});
 			submenu.add_item(entry);
 
 			assert.notStrictEqual(submenu.items, old_submenu_items);
@@ -44,12 +48,12 @@ describe('ContextmenuState - Immutability', () => {
 
 		test('multiple additions each create new references', () => {
 			const ref1 = contextmenu.root_menu.items;
-			const entry1 = new EntryState(contextmenu.root_menu, () => () => {});
+			const entry1 = new ContextmenuEntryState(contextmenu.root_menu, () => () => {});
 			contextmenu.root_menu.add_item(entry1);
 
 			const ref2 = contextmenu.root_menu.items;
 			assert.notStrictEqual(ref2, ref1);
-			const entry2 = new EntryState(contextmenu.root_menu, () => () => {});
+			const entry2 = new ContextmenuEntryState(contextmenu.root_menu, () => () => {});
 			contextmenu.root_menu.add_item(entry2);
 
 			const ref3 = contextmenu.root_menu.items;
@@ -59,7 +63,7 @@ describe('ContextmenuState - Immutability', () => {
 	});
 
 	describe('selections array immutability', () => {
-		let entry1: EntryState;
+		let entry1: ContextmenuEntryState;
 
 		beforeEach(() => {
 			entry1 = add_test_entry(contextmenu.root_menu);
@@ -102,7 +106,7 @@ describe('ContextmenuState - Immutability', () => {
 		});
 
 		test('collapse_selected creates new selections array reference', () => {
-			const submenu = new SubmenuState(contextmenu.root_menu, 2);
+			const submenu = new ContextmenuSubmenuState(contextmenu.root_menu, 2);
 			add_test_entry(submenu);
 			contextmenu.root_menu.add_item(submenu);
 
@@ -116,7 +120,7 @@ describe('ContextmenuState - Immutability', () => {
 		});
 
 		test('expand_selected creates new selections array reference', () => {
-			const submenu = new SubmenuState(contextmenu.root_menu, 2);
+			const submenu = new ContextmenuSubmenuState(contextmenu.root_menu, 2);
 			add_test_entry(submenu);
 			contextmenu.root_menu.add_item(submenu);
 
@@ -159,14 +163,14 @@ describe('ContextmenuState - Immutability', () => {
 
 	describe('concurrent read safety', () => {
 		test('captured items reference unaffected by subsequent modifications', () => {
-			const entry1 = new EntryState(contextmenu.root_menu, () => () => {});
+			const entry1 = new ContextmenuEntryState(contextmenu.root_menu, () => () => {});
 			contextmenu.root_menu.add_item(entry1);
 
 			const captured_items = contextmenu.root_menu.items;
 			assert.strictEqual(captured_items.length, 1);
 
 			// Add more entries
-			const entry2 = new EntryState(contextmenu.root_menu, () => () => {});
+			const entry2 = new ContextmenuEntryState(contextmenu.root_menu, () => () => {});
 			contextmenu.root_menu.add_item(entry2);
 
 			// Captured reference should still have original data

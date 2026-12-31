@@ -33,7 +33,7 @@
 	<section>
 		<Code
 			content={`<Redirect
-	host="https://www.fuz.dev"
+	origin="https://www.fuz.dev"
 	path="/docs"
 	auto={false}
 >
@@ -42,7 +42,7 @@
 	{/snippet}
 </Redirect>`}
 		/>
-		<Redirect host="https://www.fuz.dev" path="/docs" auto={false}>
+		<Redirect origin="https://www.fuz.dev" path="/docs" auto={false}>
 			{#snippet children(url)}
 				the redirect url is {url}
 			{/snippet}

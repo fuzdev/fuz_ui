@@ -2,8 +2,6 @@ import { getContext, setContext } from 'svelte';
 
 // a function rather than a class, for the overloaded types
 
-// TODO maybe remove `error_message`?
-
 /**
  * A typed Svelte context with a key of its own. When no value is set, `get` throws and
  * `get_maybe` returns `undefined`. `null` counts as a value.

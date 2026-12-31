@@ -5,9 +5,9 @@ import { describe, test, assert, beforeEach, afterEach, vi } from 'vitest';
 
 import ContextmenuRootForSafariCompatibility from '#lib/ContextmenuRootForSafariCompatibility.svelte';
 import {
-	CONTEXTMENU_DEFAULT_BYPASS_MOVE_TOLERANCE,
-	CONTEXTMENU_DEFAULT_BYPASS_WINDOW,
-	CONTEXTMENU_DEFAULT_LONGPRESS_DURATION
+	CONTEXTMENU_BYPASS_MOVE_TOLERANCE_DEFAULT,
+	CONTEXTMENU_BYPASS_WINDOW_DEFAULT,
+	CONTEXTMENU_LONGPRESS_DURATION_DEFAULT
 } from '#lib/contextmenu_helpers.ts';
 import { unmount_component, create_contextmenu_event } from './test_helpers.ts';
 import { create_menu_target, mount_contextmenu_root, touch } from './contextmenu_test_helpers.ts';
@@ -53,7 +53,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 
 	/** Holds the current touch, and asserts that it opens nothing, as does its `contextmenu`. */
 	const assert_bypassed = (x = X): void => {
-		vi.advanceTimersByTime(CONTEXTMENU_DEFAULT_LONGPRESS_DURATION);
+		vi.advanceTimersByTime(CONTEXTMENU_LONGPRESS_DURATION_DEFAULT);
 		assert.isFalse(mounted.contextmenu.opened);
 		assert.isFalse(contextmenu_event(x).defaultPrevented);
 		assert.isFalse(mounted.contextmenu.opened);
@@ -61,7 +61,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 
 	/** Holds the current touch, and asserts that the longpress opens the menu, at its end. */
 	const assert_opens = (): void => {
-		vi.advanceTimersByTime(CONTEXTMENU_DEFAULT_LONGPRESS_DURATION - 1);
+		vi.advanceTimersByTime(CONTEXTMENU_LONGPRESS_DURATION_DEFAULT - 1);
 		assert.isFalse(mounted.contextmenu.opened);
 		vi.advanceTimersByTime(1);
 		assert.isTrue(mounted.contextmenu.opened);
@@ -126,7 +126,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 	// from the start of the first touch, which lasts 100ms
 	describe('`bypass_window`', () => {
 		test.each([
-			['the default', undefined, CONTEXTMENU_DEFAULT_BYPASS_WINDOW],
+			['the default', undefined, CONTEXTMENU_BYPASS_WINDOW_DEFAULT],
 			['a longer one', 1000, 1000],
 			['a shorter one', 400, 400]
 		])('%s holds up to its end', (_label, bypass_window, limit) => {
@@ -146,7 +146,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 
 	describe('`bypass_move_tolerance`', () => {
 		test.each([
-			['the default', undefined, CONTEXTMENU_DEFAULT_BYPASS_MOVE_TOLERANCE],
+			['the default', undefined, CONTEXTMENU_BYPASS_MOVE_TOLERANCE_DEFAULT],
 			['a larger one', 40, 40],
 			['a smaller one', 5, 5]
 		])('%s holds up to its distance', (_label, bypass_move_tolerance, limit) => {

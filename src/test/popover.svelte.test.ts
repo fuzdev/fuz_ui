@@ -12,6 +12,7 @@ import { describe, test, assert, vi, beforeEach, afterEach } from 'vitest';
 import { flushSync, untrack } from 'svelte';
 
 import { Popover } from '#lib/popover.svelte.ts';
+import { ContextmenuState } from '#lib/contextmenu_state.svelte.ts';
 import type { Position } from '#lib/position_helpers.ts';
 import { stub_rect, stub_size, stub_matches, next_frame } from './placement_test_helpers.ts';
 import { read_state_on } from './test_helpers.ts';
@@ -477,6 +478,51 @@ describe('Popover', () => {
 			open();
 			click(item);
 			assert.isTrue(popover.visible);
+		});
+
+		describe("clicking a contextmenu's entry", () => {
+			/** Opens a menu at `target`, or with none given at the focused element, as an app may. */
+			const open_menu = (target?: HTMLElement): HTMLButtonElement => {
+				const menu = document.createElement('div');
+				menu.className = 'contextmenu';
+				menu.tabIndex = -1;
+				const entry = menu.appendChild(document.createElement('button'));
+				document.body.append(menu);
+				const contextmenu = new ContextmenuState();
+				contextmenu.open([], 0, 0, target);
+				const unfocus = contextmenu.focus_menu(menu);
+				cleanups.push(() => {
+					unfocus?.();
+					menu.remove();
+				});
+				return entry;
+			};
+
+			test('is not outside when the menu was opened in the content', () => {
+				open();
+				const entry = open_menu(els.content);
+				press_pointer(document.body); // like a scroll by touch, which leaves the menu open
+				click(entry);
+				assert.isTrue(popover.visible);
+				click(document.body);
+				assert.isFalse(popover.visible);
+			});
+
+			test('is not outside when the menu was opened with no target from the focus inside', () => {
+				open();
+				const button = els.content.appendChild(document.createElement('button'));
+				button.focus();
+				click(open_menu());
+				assert.isTrue(popover.visible);
+			});
+
+			test('is outside when the menu was opened outside', () => {
+				open();
+				const entry = open_menu(document.body);
+				press_pointer(els.content);
+				click(entry);
+				assert.isFalse(popover.visible);
+			});
 		});
 
 		test('a press inside that ends outside, like a drag, leaves it open', () => {

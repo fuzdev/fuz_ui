@@ -31,6 +31,7 @@ once, around the whole page.
 </script>
 
 <script lang="ts">
+	import { MediaQuery } from 'svelte/reactivity';
 	import { onMount, untrack, type Snippet } from 'svelte';
 	import {
 		compose_themes,
@@ -97,14 +98,8 @@ once, around the whole page.
 		 * saved ones, read by the `load_*` props.
 		 */
 		theme_state?: ThemeState;
-		/**
-		 * The page. `style` is the selected theme's CSS, already rendered in the head, and
-		 * `theme_style_html` is the same in a `<style>` tag. Both are `null` when there's nothing to
-		 * add to the base styles, as for the default theme with the default contrast.
-		 */
-		children: Snippet<
-			[theme_state: ThemeState, style: string | null, theme_style_html: string | null]
-		>;
+		/** The page. */
+		children: Snippet;
 	} = $props();
 
 	if (DEV) {
@@ -147,6 +142,7 @@ once, around the whole page.
 
 	let logged_unresolved = false;
 
+	// the selected theme's CSS, or `null` when it adds nothing to the base styles
 	const style = $derived.by(() => {
 		const { theme, contrast } = theme_state;
 		const modifier = contrast === 'default' ? null : contrast_modifier_themes[contrast];
@@ -174,11 +170,13 @@ once, around the whole page.
 		}
 		return render_theme_style(compose_contrast(theme, modifier)) || null;
 	});
-	const theme_style_html = $derived(style ? `<style>${style}</style>` : null);
 
 	// syncs on mount too, so an app without the inline no-flash script still
 	// renders the state's scheme rather than the OS preference
+	const prefers_dark = new MediaQuery('(prefers-color-scheme: dark)', false);
 	$effect(() => {
+		// `sync_color_scheme` reads the OS preference itself, so this only reruns it on a change
+		if (theme_state.color_scheme === 'auto') void prefers_dark.current;
 		sync_color_scheme(theme_state.color_scheme);
 	});
 	// saves only on change, so mounting writes nothing to storage
@@ -207,7 +205,7 @@ once, around the whole page.
 
 <!-- eslint-disable svelte/no-at-html-tags -->
 <svelte:head>
-	{#if theme_style_html}{@html theme_style_html}{/if}
+	{#if style}{@html `<style>${style}</style>`}{/if}
 </svelte:head>
 
-{@render children(theme_state, style, theme_style_html)}
+{@render children()}

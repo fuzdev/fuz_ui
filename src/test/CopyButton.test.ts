@@ -80,7 +80,7 @@ describe('CopyButton', () => {
 	test('hands `oncopy` the text it copied, when `text` changes during the write', async () => {
 		let resolve_write!: () => void;
 		write_text.mockReturnValue(new Promise((resolve) => (resolve_write = resolve)));
-		const oncopy = vi.fn<(text: string, e: MouseEvent) => void>();
+		const oncopy = vi.fn<(text: string) => void>();
 		mounted = mount_component(CopyButtonHarness, { initial_text: 'first', oncopy });
 		flushSync();
 		const button = mounted.container.querySelector('button');
@@ -91,9 +91,6 @@ describe('CopyButton', () => {
 		resolve_write();
 		await vi.advanceTimersByTimeAsync(0);
 		assert.deepEqual(write_text.mock.calls, [['first']]);
-		assert.deepEqual(
-			oncopy.mock.calls.map(([text]) => text),
-			['first']
-		);
+		assert.deepEqual(oncopy.mock.calls, [['first']]);
 	});
 });

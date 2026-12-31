@@ -1,7 +1,6 @@
 import { create_context } from './context_helpers.ts';
 
 export type DialogAlign = 'center' | 'top';
-export const dialog_aligns: Array<DialogAlign> = ['center', 'top'];
 
 /**
  * What `Dialog` gives its content, through `dialog_context` and as the argument of its

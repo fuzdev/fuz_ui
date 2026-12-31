@@ -56,11 +56,7 @@ When that library has no declaration of that name, it renders its content with n
 	);
 	const library = $derived(get_library());
 
-	const declaration = $derived(
-		module_path === undefined
-			? library.declaration_by_name.get(name)
-			: library.module_by_path.get(module_path)?.get_declaration_by_name(name)
-	);
+	const declaration = $derived(library.lookup_declaration(name, module_path));
 
 	const url_api = $derived(
 		(full && declaration?.url_api_full) || (declaration && resolve(declaration.url_api as any))

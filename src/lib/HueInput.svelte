@@ -44,13 +44,12 @@ stays in 0 to 359, but the number field takes any number, so `value` can be outs
 	};
 </script>
 
-<!-- TODO consider making this a text input or otherwise editable directly -->
 <div {...rest} class={['hue-input', rest.class]} style:--hue={value}>
 	<label class="unstyled">
 		{#if children}<div class="title" id="{id}-title">{@render children()}</div>{/if}
 		<div class="preview">
 			{texts.hue_field()}
-			<input type="number" step="0" class="hue" {value} oninput={on_input_event} />
+			<input type="number" step="any" class="hue" {value} oninput={on_input_event} />
 		</div>
 	</label>
 	<div class="minimap-wrapper">

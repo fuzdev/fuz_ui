@@ -1,20 +1,20 @@
 import { describe, test, assert, beforeEach } from 'vitest';
 
-import { EntryState, RootMenuState } from '#lib/contextmenu_state.svelte.ts';
+import { ContextmenuEntryState, ContextmenuRootMenuState } from '#lib/contextmenu_state.svelte.ts';
 
 /**
- * Direct tests for `ContextmenuItemsState` (via the concrete `RootMenuState`),
+ * Direct tests for `ContextmenuItemList` (via the concrete `ContextmenuRootMenuState`),
  * focusing on the invariant between the non-reactive source array and the
  * published immutable snapshots - the mutators and the setter must stay
  * consistent no matter how they interleave.
  */
-describe('ContextmenuItemsState', () => {
-	let menu: RootMenuState;
+describe('ContextmenuItemList', () => {
+	let menu: ContextmenuRootMenuState;
 
-	const create_entry = () => new EntryState(menu, () => () => {});
+	const create_entry = () => new ContextmenuEntryState(menu, () => () => {});
 
 	beforeEach(() => {
-		menu = new RootMenuState();
+		menu = new ContextmenuRootMenuState();
 	});
 
 	test('add_item appends and publishes a new snapshot', () => {

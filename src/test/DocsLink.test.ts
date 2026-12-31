@@ -6,7 +6,7 @@ import { flushSync } from 'svelte';
 import type { DeclarationJsonInput } from 'svelte-docinfo/types.js';
 
 import { Declaration } from '#lib/declaration.svelte.ts';
-import type { Library } from '#lib/library.svelte.ts';
+import { Library } from '#lib/library.svelte.ts';
 import type { Module } from '#lib/module.svelte.ts';
 import DocsLink from '#lib/DocsLink.svelte';
 import DocsPageHarness from './DocsPageHarness.svelte';
@@ -26,6 +26,7 @@ afterEach(async () => {
 const create_library = (declarations: Array<Record<string, unknown>>): Library => {
 	const module = { url_api: '/docs/api/a.ts' };
 	return {
+		lookup_declaration: Library.prototype.lookup_declaration,
 		declaration_by_name: new Map(
 			declarations.map((json) => [
 				json.name as string,

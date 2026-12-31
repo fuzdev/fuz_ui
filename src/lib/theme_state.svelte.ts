@@ -66,7 +66,8 @@ export const theme_state_context = create_context<() => ThemeState>();
 
 /**
  * Puts the page in a color scheme by setting the `dark` or `light` class on the root element.
- * `auto` and `null` resolve the OS preference once, when called. Does nothing on the server.
+ * `auto` and `null` resolve the OS preference once, when called, so for `auto` `ThemeRoot` calls it
+ * again when that changes. Does nothing on the server.
  */
 export const sync_color_scheme = (color_scheme: ColorSchemePreference | null): void => {
 	if (!BROWSER) return;

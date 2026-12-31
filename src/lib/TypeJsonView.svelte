@@ -35,18 +35,11 @@ they would in a flat string (`link_type_json_terminals`).
 	const bare_name_token = $derived(
 		tokens.length === 1 && tokens[0]!.kind === 'name' ? tokens[0]! : undefined
 	);
-
-	// the gate mirrors `DeclarationLink`'s resolution exactly — a moduled token
-	// (registry-recovered reference) is scoped to its declaring module with no
-	// by-name fallback, so the gate can't admit a name the link then fails on
-	const resolves = (name: string, module?: string): boolean =>
-		module === undefined
-			? library.declaration_by_name.has(name)
-			: library.module_by_path.get(module)?.get_declaration_by_name(name) !== undefined;
 </script>
 
 {#snippet name_view(name: string, module: string | undefined)}
-	{#if resolves(name, module)}
+	<!-- the lookup `DeclarationLink` makes, so it links every name this lets through -->
+	{#if library.lookup_declaration(name, module)}
 		<DeclarationLink {name} module_path={module} />
 	{:else}
 		<Code lang="ts" content={name} inline />

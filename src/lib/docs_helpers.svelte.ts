@@ -36,10 +36,6 @@ export const docs_slugify = (str: string): string => {
 
 /** The default docs root as a route, without the app's base path. */
 export const DOCS_PATH_DEFAULT = '/docs';
-/** The default docs root as a link's `href`, with the app's base path. */
-export const DOCS_PATH = resolve('/docs');
-
-export type DocsLinkTag = 'h2' | 'h3' | 'h4';
 
 export interface DocsLinkInfo {
 	/** For a section's link, its `section_id_context` value. */

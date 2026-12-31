@@ -187,7 +187,7 @@ click toggles the popover and goes no further.
 				{...popover_button_attrs}
 				aria-label={popover_button_attrs?.['aria-label'] ?? confirm_tooltip['aria-label']}
 				class={[
-					'palette_c background-color:var(--paper_100)',
+					'intent_negative background-color:var(--paper_100)',
 					{ icon_button: !popover_button_content },
 					popover_button_attrs?.class
 				]}

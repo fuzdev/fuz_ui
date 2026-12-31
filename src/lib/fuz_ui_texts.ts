@@ -19,7 +19,7 @@ import { create_context } from './context_helpers.ts';
  *
  * A variant that carries more than a bare text has the bare text's key and a suffix
  * (`contextmenu_error`, `contextmenu_error_message`). The keys of the docs start with `docs_`,
- * except `secondary_nav`, and those of the API pages with `api_`. An `api_` key
+ * and those of the API pages with `api_`. An `api_` key
  * with no comment is a heading or label in `ApiModule` or `DeclarationDetail`. A value that renders
  * as markup (a link, a chip, code) is still a placeholder in the text, which `SplitText` renders
  * around it (`api_from`).
@@ -65,7 +65,7 @@ export const FUZ_UI_TEXT_SET = define_texts({
 	/** `Docs`' button that opens the tome menu on narrow screens. */
 	docs_menu_toggle: { en: 'menu' },
 	/** `DocsSecondaryNav`'s accessible name. */
-	secondary_nav: { en: 'Secondary nav' },
+	docs_secondary_nav: { en: 'Secondary nav' },
 	/** `ColorSchemeInput`'s accessible name, without a `label`. */
 	color_scheme: { en: 'color scheme' },
 	/** `ColorSchemeInput`'s name for the light scheme. */

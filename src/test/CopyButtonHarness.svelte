@@ -7,7 +7,7 @@
 		oncopy
 	}: {
 		initial_text: string | null;
-		oncopy: (text: string, e: MouseEvent) => void;
+		oncopy: (text: string) => void;
 	} = $props();
 
 	// svelte-ignore state_referenced_locally

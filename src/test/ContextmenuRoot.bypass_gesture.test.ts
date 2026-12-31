@@ -6,8 +6,8 @@ import { flushSync } from 'svelte';
 
 import ContextmenuRoot from '#lib/ContextmenuRoot.svelte';
 import {
-	CONTEXTMENU_DEFAULT_BYPASS_MOVE_TOLERANCE,
-	CONTEXTMENU_DEFAULT_BYPASS_WINDOW
+	CONTEXTMENU_BYPASS_MOVE_TOLERANCE_DEFAULT,
+	CONTEXTMENU_BYPASS_WINDOW_DEFAULT
 } from '#lib/contextmenu_helpers.ts';
 import { unmount_component, create_contextmenu_event, create_mouse_event } from './test_helpers.ts';
 import { create_menu_target, mount_contextmenu_root, touch } from './contextmenu_test_helpers.ts';
@@ -109,7 +109,7 @@ describe('ContextmenuRoot - Tap-Then-Longpress Bypass Gesture', () => {
 
 	describe('`bypass_window`', () => {
 		test.each([
-			['the default', undefined, CONTEXTMENU_DEFAULT_BYPASS_WINDOW],
+			['the default', undefined, CONTEXTMENU_BYPASS_WINDOW_DEFAULT],
 			['a longer one', 1000, 1000],
 			['a shorter one', 300, 300]
 		])('%s holds up to its end', (_label, bypass_window, limit) => {
@@ -128,7 +128,7 @@ describe('ContextmenuRoot - Tap-Then-Longpress Bypass Gesture', () => {
 
 	describe('`bypass_move_tolerance`', () => {
 		test.each([
-			['the default', undefined, CONTEXTMENU_DEFAULT_BYPASS_MOVE_TOLERANCE],
+			['the default', undefined, CONTEXTMENU_BYPASS_MOVE_TOLERANCE_DEFAULT],
 			['a larger one', 40, 40],
 			['a smaller one', 5, 5]
 		])('%s holds up to its distance', (_label, bypass_move_tolerance, limit) => {

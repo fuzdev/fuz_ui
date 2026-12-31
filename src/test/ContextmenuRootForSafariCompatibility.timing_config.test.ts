@@ -5,8 +5,8 @@ import { describe, test, assert, beforeEach, afterEach, vi } from 'vitest';
 
 import ContextmenuRootForSafariCompatibility from '#lib/ContextmenuRootForSafariCompatibility.svelte';
 import {
-	CONTEXTMENU_DEFAULT_LONGPRESS_DURATION,
-	CONTEXTMENU_DEFAULT_LONGPRESS_MOVE_TOLERANCE
+	CONTEXTMENU_LONGPRESS_DURATION_DEFAULT,
+	CONTEXTMENU_LONGPRESS_MOVE_TOLERANCE_DEFAULT
 } from '#lib/contextmenu_helpers.ts';
 import { unmount_component, create_contextmenu_event } from './test_helpers.ts';
 import { create_menu_target, mount_contextmenu_root, touch } from './contextmenu_test_helpers.ts';
@@ -44,7 +44,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 	};
 
 	test.each([
-		['the default', undefined, CONTEXTMENU_DEFAULT_LONGPRESS_DURATION],
+		['the default', undefined, CONTEXTMENU_LONGPRESS_DURATION_DEFAULT],
 		['a shorter one', 200, 200],
 		['a longer one', 2000, 2000]
 	])('`longpress_duration`: %s opens the menu at its end', (_label, longpress_duration, limit) => {
@@ -58,7 +58,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 
 	describe('`longpress_move_tolerance`', () => {
 		const cases: Array<[label: string, value: number | undefined, limit: number]> = [
-			['the default', undefined, CONTEXTMENU_DEFAULT_LONGPRESS_MOVE_TOLERANCE],
+			['the default', undefined, CONTEXTMENU_LONGPRESS_MOVE_TOLERANCE_DEFAULT],
 			['none', 0, 0],
 			['a smaller one', 2, 2],
 			['a larger one', 50, 50]
@@ -68,7 +68,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			mount(value === undefined ? undefined : { longpress_move_tolerance: value });
 			touch(target, 'touchstart', [[X, Y]]);
 			touch(target, 'touchmove', [[X + limit, Y]]);
-			vi.advanceTimersByTime(CONTEXTMENU_DEFAULT_LONGPRESS_DURATION);
+			vi.advanceTimersByTime(CONTEXTMENU_LONGPRESS_DURATION_DEFAULT);
 			assert.isTrue(mounted.contextmenu.opened);
 		});
 
@@ -76,7 +76,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			mount(value === undefined ? undefined : { longpress_move_tolerance: value });
 			touch(target, 'touchstart', [[X, Y]]);
 			touch(target, 'touchmove', [[X, Y + limit + 1]]);
-			vi.advanceTimersByTime(CONTEXTMENU_DEFAULT_LONGPRESS_DURATION);
+			vi.advanceTimersByTime(CONTEXTMENU_LONGPRESS_DURATION_DEFAULT);
 			assert.isFalse(mounted.contextmenu.opened);
 		});
 
@@ -84,7 +84,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			mount({ longpress_move_tolerance: 10 });
 			touch(target, 'touchstart', [[X, Y]]);
 			touch(target, 'touchmove', [[X + 6, Y + 8]]); // 10 away
-			vi.advanceTimersByTime(CONTEXTMENU_DEFAULT_LONGPRESS_DURATION);
+			vi.advanceTimersByTime(CONTEXTMENU_LONGPRESS_DURATION_DEFAULT);
 			assert.isTrue(mounted.contextmenu.opened);
 			mounted.contextmenu.close();
 
@@ -92,7 +92,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			vi.advanceTimersByTime(1000);
 			touch(target, 'touchstart', [[X, Y]]);
 			touch(target, 'touchmove', [[X + 8, Y + 8]]); // about 11.3 away
-			vi.advanceTimersByTime(CONTEXTMENU_DEFAULT_LONGPRESS_DURATION);
+			vi.advanceTimersByTime(CONTEXTMENU_LONGPRESS_DURATION_DEFAULT);
 			assert.isFalse(mounted.contextmenu.opened);
 		});
 	});

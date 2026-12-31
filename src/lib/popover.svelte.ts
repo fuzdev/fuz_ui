@@ -31,7 +31,7 @@ import { is_key_composing, swallow } from '@fuzdev/fuz_util/dom.ts';
 import type { Position, Alignment } from './position_helpers.ts';
 import { anchored_is_out_of_view, place_at_anchor } from './anchor_placement.ts';
 import { create_client_id } from './helpers.ts';
-import { modal_excludes } from './top_layer.ts';
+import { modal_excludes, opened_from_within } from './top_layer.ts';
 
 /**
  * The popovers listening for Escape, oldest first. Only the last one that can take the key
@@ -275,10 +275,10 @@ export class Popover {
 	 */
 	#listen_outside_click(): () => void {
 		let pressed_inside = false;
-		const is_inside = (event: Event): boolean => {
-			const target = event.target as Node;
-			return !!(this.#content_element?.contains(target) || this.#trigger_element?.contains(target));
-		};
+		const is_in = (el: Element | null | undefined, event: Event): boolean =>
+			!!el?.contains(event.target as Node) || opened_from_within(event.target, el);
+		const is_inside = (event: Event): boolean =>
+			is_in(this.#content_element, event) || is_in(this.#trigger_element, event);
 		const cleanups = [
 			on(document, 'pointerdown', (event) => (pressed_inside = is_inside(event)), {
 				capture: true

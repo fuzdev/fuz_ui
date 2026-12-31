@@ -6,8 +6,8 @@ import { flushSync } from 'svelte';
 
 import ContextmenuRootForSafariCompatibility from '#lib/ContextmenuRootForSafariCompatibility.svelte';
 import {
-	CONTEXTMENU_DEFAULT_LONGPRESS_DURATION,
-	CONTEXTMENU_DEFAULT_LONGPRESS_MOVE_TOLERANCE
+	CONTEXTMENU_LONGPRESS_DURATION_DEFAULT,
+	CONTEXTMENU_LONGPRESS_MOVE_TOLERANCE_DEFAULT
 } from '#lib/contextmenu_helpers.ts';
 import { unmount_component, create_mouse_event, create_contextmenu_event } from './test_helpers.ts';
 import {
@@ -41,7 +41,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 
 	/** Waits for as long as a longpress takes, and renders what it opened. */
 	const hold = (): void => {
-		vi.advanceTimersByTime(CONTEXTMENU_DEFAULT_LONGPRESS_DURATION);
+		vi.advanceTimersByTime(CONTEXTMENU_LONGPRESS_DURATION_DEFAULT);
 		flushSync();
 	};
 
@@ -322,9 +322,9 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 		test('goes when the touch scrolls', () => {
 			mount();
 			touch(target, 'touchstart', [[X, Y]]);
-			touch(target, 'touchmove', [[X + CONTEXTMENU_DEFAULT_LONGPRESS_MOVE_TOLERANCE, Y]]);
+			touch(target, 'touchmove', [[X + CONTEXTMENU_LONGPRESS_MOVE_TOLERANCE_DEFAULT, Y]]);
 			assert.isTrue(is_pending());
-			touch(target, 'touchmove', [[X + CONTEXTMENU_DEFAULT_LONGPRESS_MOVE_TOLERANCE + 1, Y]]);
+			touch(target, 'touchmove', [[X + CONTEXTMENU_LONGPRESS_MOVE_TOLERANCE_DEFAULT + 1, Y]]);
 			assert.isFalse(is_pending());
 		});
 
@@ -344,7 +344,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			mount();
 			touch(target, 'touchstart', [[X, Y]]);
 			assert.isTrue(touch(target, 'touchmove', [[X + 5, Y]]).defaultPrevented);
-			const scrolled = X + CONTEXTMENU_DEFAULT_LONGPRESS_MOVE_TOLERANCE + 1;
+			const scrolled = X + CONTEXTMENU_LONGPRESS_MOVE_TOLERANCE_DEFAULT + 1;
 			assert.isFalse(touch(target, 'touchmove', [[scrolled, Y]]).defaultPrevented);
 			// back near the start, the scroll goes on
 			assert.isFalse(touch(target, 'touchmove', [[X + 5, Y]]).defaultPrevented);

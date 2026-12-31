@@ -66,6 +66,11 @@ export class FakeStream extends EventTarget {
 		this.tracks.push(track);
 		this.dispatchEvent(new Event('addtrack'));
 	}
+	/** The remote side takes a track away. */
+	remove_remote_track(track: FakeTrack): void {
+		this.tracks = this.tracks.filter((t) => t !== track);
+		this.dispatchEvent(new Event('removetrack'));
+	}
 	as_stream(): MediaStream {
 		return this as unknown as MediaStream;
 	}
@@ -242,12 +247,18 @@ export class FakeAudioNode {
 
 export class FakeSourceNode extends FakeAudioNode {
 	readonly stream: FakeStream;
+	/** The track it plays, chosen when it's made and never changed. */
+	readonly track: FakeTrack;
 	constructor(context: FakeAudioContext, stream: FakeStream) {
 		super(context);
 		this.stream = stream;
+		this.track = stream.getAudioTracks()[0]!;
 	}
+	/** Silent once its track has left the stream, as one the remote side removed is. */
 	override output_level(): number {
-		return this.context.state === 'running' ? this.stream.level : 0;
+		return this.context.state === 'running' && this.stream.tracks.includes(this.track)
+			? this.stream.level
+			: 0;
 	}
 }
 

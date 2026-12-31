@@ -141,12 +141,6 @@ export class Library {
 		return this.published ? url_github_file(this.repo_url, 'CHANGELOG.md') : null;
 	}
 
-	/** The owner's GitHub page, `null` when `repo_url` isn't an `https://github.com/` URL. */
-	get org_url(): string | null {
-		const { owner_name } = this;
-		return owner_name ? 'https://github.com/' + owner_name : null;
-	}
-
 	#modules: Array<Module> | undefined;
 
 	get modules(): Array<Module> {
@@ -223,6 +217,16 @@ export class Library {
 			}
 		}
 		return result;
+	}
+
+	/**
+	 * The declaration that `DeclarationLink` links for a name. With a `module_path` it's in that
+	 * module or it's `undefined`, and never one with the name elsewhere.
+	 */
+	lookup_declaration(name: string, module_path?: string): Declaration | undefined {
+		return module_path === undefined
+			? this.declaration_by_name.get(name)
+			: this.module_by_path.get(module_path)?.get_declaration_by_name(name);
 	}
 
 	/**

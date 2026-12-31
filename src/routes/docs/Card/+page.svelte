@@ -9,7 +9,6 @@
 	import TomeContent from '#lib/TomeContent.svelte';
 	import TomeSectionHeader from '#lib/TomeSectionHeader.svelte';
 	import TomeSection from '#lib/TomeSection.svelte';
-	import { DOCS_PATH } from '#lib/docs_helpers.svelte.ts';
 
 	const TOME_SLUG = 'Card';
 	const tome = tome_get_by_slug(TOME_SLUG);
@@ -86,12 +85,12 @@
 			page, ignoring a trailing slash, the query, and the hash:
 		</p>
 		<Code
-			content={`<Card href="${DOCS_PATH}/Card">
+			content={`<Card href="${resolve('/docs/Card')}">
   href is<br />
   selected
 </Card>`}
 		/>
-		<Card href="{DOCS_PATH}/Card">
+		<Card href={resolve('/docs/Card')}>
 			href is<br />
 			selected
 		</Card>

@@ -41,7 +41,7 @@ server-render tests.
 </div>
 <PasteButton onclipboardtext={() => {}} />
 <div class="redirect">
-	<Redirect host="https://fuz.test" path="/x" auto={false} />
+	<Redirect origin="https://fuz.test" path="/x" auto={false} />
 </div>
 <ColumnLayout>
 	{#snippet aside()}aside{/snippet}

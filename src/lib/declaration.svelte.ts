@@ -7,7 +7,6 @@ import type {
 	ComponentCssPropertyJsonInput,
 	OverloadJsonInput,
 	Reactivity,
-	ReturnPredicateJsonInput,
 	TypeJson
 } from 'svelte-docinfo/types.js';
 import { generateImport, getDisplayName } from 'svelte-docinfo/declaration-helpers.js';
@@ -188,35 +187,6 @@ export class Declaration {
 
 	get props(): Array<ComponentPropJsonInput> | undefined {
 		return field(this.declaration_json, 'props');
-	}
-
-	get return_type(): string | undefined {
-		return field(this.declaration_json, 'returnType');
-	}
-
-	/**
-	 * Structured return type beside `return_type`, absent when the flat string
-	 * is the whole story. Present on `function` kind only.
-	 */
-	get return_type_info(): TypeJson | undefined {
-		return field(this.declaration_json, 'returnTypeInfo');
-	}
-
-	/**
-	 * A function's type predicate or assertion, which `return_type` (the
-	 * checker's `boolean` or `void`) can't show.
-	 */
-	get return_predicate(): ReturnPredicateJsonInput | undefined {
-		return field(this.declaration_json, 'returnPredicate');
-	}
-
-	/** The type of a function's declared `this` parameter, which `parameters` leaves out. */
-	get this_type(): string | undefined {
-		return field(this.declaration_json, 'thisType');
-	}
-
-	get this_type_info(): TypeJson | undefined {
-		return field(this.declaration_json, 'thisTypeInfo');
 	}
 
 	get return_description(): string | undefined {

@@ -8,7 +8,9 @@ export class ApiSearchState {
 
 	query: string = $state('');
 
-	readonly modules: Array<Module> = $derived.by(() => this.library.modules_sorted);
+	get modules(): Array<Module> {
+		return this.library.modules_sorted;
+	}
 
 	/**
 	 * The modules whose path or module comment contains each term of `query`, or every module
@@ -24,7 +26,9 @@ export class ApiSearchState {
 		});
 	});
 
-	readonly declarations: Array<Declaration> = $derived.by(() => this.library.declarations);
+	get declarations(): Array<Declaration> {
+		return this.library.declarations;
+	}
 
 	/**
 	 * The matches of `Library.search_declarations`, best first, or every declaration sorted by
@@ -53,7 +57,7 @@ export class DeclarationSearchState {
 	 * them. Never matches letters that are apart, which `Library.search_declarations` falls back
 	 * to.
 	 */
-	readonly filtered: Array<Declaration> = $derived.by(() => {
+	readonly declarations_filtered: Array<Declaration> = $derived.by(() => {
 		const trimmed_query = this.query.trim();
 		// spread before sort — `declarations` is the shared source array
 		if (!trimmed_query) return [...this.declarations].sort((a, b) => a.name.localeCompare(b.name));

@@ -7,11 +7,13 @@
  */
 
 import { describe, test, assert, beforeEach, vi } from 'vitest';
+import { createRawSnippet } from 'svelte';
 import { render } from 'svelte/server';
 
 import ApiIndex from '#lib/ApiIndex.svelte';
 import ApiModule from '#lib/ApiModule.svelte';
 import DeclarationLink from '#lib/DeclarationLink.svelte';
+import DocsContent from '#lib/DocsContent.svelte';
 import DocsMenu from '#lib/DocsMenu.svelte';
 import { DocsLinks } from '#lib/docs_helpers.svelte.ts';
 import DocsTertiaryNav from '#lib/DocsTertiaryNav.svelte';
@@ -210,6 +212,30 @@ describe('TomeSectionHeader', () => {
 	});
 });
 
+describe('DocsContent', () => {
+	test('says what it needs outside `Docs`', () => {
+		assert.throws(
+			() => render(DocsContent, { props: {} }).body,
+			'`DocsContent` requires `tomes_context`, which `Docs` sets'
+		);
+	});
+
+	test('renders the tomes in order, under the summary of the library', () => {
+		const to_tome = (slug: string): Tome =>
+			create_test_tome(slug, {
+				Component: createRawSnippet(() => ({ render: () => `<i>tome ${slug}</i>` })) as any
+			});
+		const { body } = render(DocsPageHarness, {
+			props: {
+				Component: DocsContent,
+				library: create_test_library(),
+				tomes: [to_tome('b'), to_tome('a')]
+			}
+		});
+		assert.match(body, /library-summary[^]*tome b[^]*tome a/);
+	});
+});
+
 describe('DocsTertiaryNav', () => {
 	const tomes = [create_test_tome('a', { related_tomes: ['b'] }), create_test_tome('b')];
 	const render_nav = () =>
@@ -270,6 +296,19 @@ describe('a docs root other than `/docs`', () => {
 
 	test('is where `DocsMenu` finds the current tome', () => {
 		assert.match(render_at_root(DocsMenu, { tomes }), /href="\/guide\/a"[^>]*aria-current="page"/);
+	});
+
+	test('is where `DocsMenu` finds the tome that the current page is below', () => {
+		mock_page.url = new URL('https://fuz.test/guide/a/b.ts');
+		const { body } = render(DocsPageHarness, {
+			props: { Component: DocsMenu, tomes, props: { tomes }, docs_links: new DocsLinks('/guide') }
+		});
+		assert.match(
+			body,
+			/class="selected menuitem" href="\/guide\/a"|href="\/guide\/a"[^>]*class="selected menuitem"/
+		);
+		assert.strictEqual(body.split('selected').length, 2);
+		assert.notInclude(body, 'aria-current');
 	});
 
 	test('can be the root of the site', () => {

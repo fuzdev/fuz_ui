@@ -108,7 +108,6 @@ primary nav. Inside an outer `AppShell` it's `0px` unless you set it, to clear a
 	// one in a page of another `Docs`, like a demo, leaves the browser's title to that one
 	const sets_title = tomes_context.get_maybe() === undefined;
 
-	// TODO this API is messy, inconsistent usage of props/context
 	const tomes_by_slug = $derived(new Map(tomes.map((t) => [t.slug, t])));
 	tomes_context.set(() => tomes_by_slug);
 

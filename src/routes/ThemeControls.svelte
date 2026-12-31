@@ -54,7 +54,6 @@
 	<ThemeInput
 		themes={lazy_themes}
 		bind:value={() => pending ?? theme_state.theme, (theme) => void select_theme(theme)}
-		enable_editing={!!onedit}
-		onedit={async (theme) => onedit?.(await load_lazy_theme(theme))}
+		onedit={onedit && (async (theme) => onedit(await load_lazy_theme(theme)))}
 	/>
 </div>

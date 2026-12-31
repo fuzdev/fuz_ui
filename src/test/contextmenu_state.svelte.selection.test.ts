@@ -1,6 +1,10 @@
 import { describe, test, assert, beforeEach } from 'vitest';
 
-import { ContextmenuState, EntryState, SubmenuState } from '#lib/contextmenu_state.svelte.ts';
+import {
+	ContextmenuState,
+	ContextmenuEntryState,
+	ContextmenuSubmenuState
+} from '#lib/contextmenu_state.svelte.ts';
 import { add_test_entry, add_test_submenu } from './contextmenu_state_test_helpers.ts';
 
 describe('ContextmenuState - Selection', () => {
@@ -11,9 +15,9 @@ describe('ContextmenuState - Selection', () => {
 	});
 
 	describe('selection management', () => {
-		let entry1: EntryState;
-		let entry2: EntryState;
-		let entry3: EntryState;
+		let entry1: ContextmenuEntryState;
+		let entry2: ContextmenuEntryState;
+		let entry3: ContextmenuEntryState;
 
 		beforeEach(() => {
 			entry1 = add_test_entry(contextmenu.root_menu);
@@ -113,7 +117,7 @@ describe('ContextmenuState - Selection', () => {
 		});
 
 		test('collapse_selected() deselects nested item', () => {
-			const submenu = new SubmenuState(contextmenu.root_menu, 2);
+			const submenu = new ContextmenuSubmenuState(contextmenu.root_menu, 2);
 			const nested_entry = add_test_entry(submenu);
 
 			// Manually set up a nested selection
@@ -157,7 +161,7 @@ describe('ContextmenuState - Selection', () => {
 		});
 
 		test('expand_selected() selects first child of submenu', () => {
-			const submenu = new SubmenuState(contextmenu.root_menu, 2);
+			const submenu = new ContextmenuSubmenuState(contextmenu.root_menu, 2);
 			const child = add_test_entry(submenu);
 			contextmenu.root_menu.add_item(submenu);
 
@@ -229,7 +233,7 @@ describe('ContextmenuState - Selection', () => {
 		});
 
 		test('selection state survives across multiple levels', () => {
-			const submenu1 = new SubmenuState(contextmenu.root_menu, 2);
+			const submenu1 = new ContextmenuSubmenuState(contextmenu.root_menu, 2);
 			const submenu2 = add_test_submenu(submenu1);
 			const deep_entry = add_test_entry(submenu2);
 

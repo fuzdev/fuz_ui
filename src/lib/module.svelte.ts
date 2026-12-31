@@ -157,20 +157,12 @@ export class Module {
 		return this.module_json.reExports ?? EMPTY_ARRAY;
 	}
 
-	get has_re_exports(): boolean {
-		return this.re_exports.length > 0;
-	}
-
 	/**
 	 * The modules this re-exports whole with `export *`, by path relative to `src/lib`, in
 	 * source order. The names they bring aren't in `declarations` or `re_exports`.
 	 */
 	get star_exports(): NonNullable<ModuleJsonInput['starExports']> {
 		return this.module_json.starExports ?? EMPTY_ARRAY;
-	}
-
-	get has_star_exports(): boolean {
-		return this.star_exports.length > 0;
 	}
 
 	#re_exports_by_module: Map<string, Array<ReExportJsonInput>> | undefined;
@@ -187,10 +179,6 @@ export class Module {
 	 */
 	get external_re_exports(): NonNullable<ModuleJsonInput['externalReExports']> {
 		return this.module_json.externalReExports ?? EMPTY_ARRAY;
-	}
-
-	get has_external_re_exports(): boolean {
-		return this.external_re_exports.length > 0;
 	}
 
 	#external_re_exports_by_specifier: Map<string, Array<ExternalReExportJsonInput>> | undefined;
@@ -215,20 +203,16 @@ export class Module {
 		return this.module_json.externalStarExports ?? EMPTY_ARRAY;
 	}
 
-	get has_external_star_exports(): boolean {
-		return this.external_star_exports.length > 0;
-	}
-
 	/**
 	 * Whether `re_exports`, `star_exports`, `external_re_exports`, or `external_star_exports`
 	 * has an entry. A renamed re-export of one of the project's declarations doesn't count.
 	 */
 	get has_any_re_exports(): boolean {
 		return (
-			this.has_re_exports ||
-			this.has_star_exports ||
-			this.has_external_re_exports ||
-			this.has_external_star_exports
+			this.re_exports.length > 0 ||
+			this.star_exports.length > 0 ||
+			this.external_re_exports.length > 0 ||
+			this.external_star_exports.length > 0
 		);
 	}
 

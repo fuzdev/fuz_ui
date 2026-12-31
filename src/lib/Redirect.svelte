@@ -1,7 +1,7 @@
 <!--
 @component
 
-Redirects to `host` and `path` in place of the current history entry, and renders a link to it
+Redirects to `path` on `origin` in place of the current history entry, and renders a link to it
 meanwhile. The redirect works without JS too.
 -->
 <script lang="ts">
@@ -14,17 +14,17 @@ meanwhile. The redirect works without JS too.
 	import SplitText from './SplitText.svelte';
 
 	const {
-		host = '',
+		origin = '',
 		path = page.url.pathname,
 		auto = true,
 		children
 	}: {
 		/**
-		 * The origin to redirect to, with its scheme, like `https://www.fuz.dev`. The default stays
-		 * on the current one.
+		 * Where to redirect to, with the scheme, like `https://www.fuz.dev`. The default stays on the
+		 * current origin.
 		 * @default ''
 		 */
-		host?: string;
+		origin?: string;
 		/** The path to redirect to. Defaults to the current page's, without its query and hash. */
 		path?: string;
 		/**
@@ -39,12 +39,12 @@ meanwhile. The redirect works without JS too.
 	const get_texts = fuz_ui_texts_context.get();
 	const texts = $derived(get_texts());
 
-	const url = $derived(host + path);
+	const url = $derived(origin + path);
 
 	onMount(() => {
 		if (!auto) return;
 		// `goto` rejects URLs that aren't routes of this app, like static files, other apps,
-		// and other hosts, which navigate the browser itself
+		// and other origins, which navigate the browser itself
 		goto(url, { replace: true }).catch(() => location.replace(url));
 	});
 </script>

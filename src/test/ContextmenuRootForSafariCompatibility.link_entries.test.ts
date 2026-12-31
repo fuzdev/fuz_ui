@@ -15,7 +15,7 @@ import {
 	mount_contextmenu_root,
 	setup_contextmenu_attachment
 } from './contextmenu_test_helpers.ts';
-import { CONTEXTMENU_DEFAULT_LONGPRESS_DURATION } from '#lib/contextmenu_helpers.ts';
+import { CONTEXTMENU_LONGPRESS_DURATION_DEFAULT } from '#lib/contextmenu_helpers.ts';
 import { create_shared_link_entry_tests } from './contextmenu_test_link_entries.ts';
 
 // Run shared link entry tests with longpress requirement
@@ -62,7 +62,7 @@ describe('ContextmenuRootForSafariCompatibility - Link Entry Handling (Safari-Sp
 			window.dispatchEvent(touchstart);
 
 			// Trigger longpress to open contextmenu
-			vi.advanceTimersByTime(CONTEXTMENU_DEFAULT_LONGPRESS_DURATION);
+			vi.advanceTimersByTime(CONTEXTMENU_LONGPRESS_DURATION_DEFAULT);
 			await tick();
 
 			assert.strictEqual(contextmenu.opened, true);
@@ -97,7 +97,7 @@ describe('ContextmenuRootForSafariCompatibility - Link Entry Handling (Safari-Sp
 			window.dispatchEvent(touchstart);
 
 			// Trigger longpress to open contextmenu on link element
-			vi.advanceTimersByTime(CONTEXTMENU_DEFAULT_LONGPRESS_DURATION);
+			vi.advanceTimersByTime(CONTEXTMENU_LONGPRESS_DURATION_DEFAULT);
 			await tick();
 
 			// Should open contextmenu
@@ -127,7 +127,7 @@ describe('ContextmenuRootForSafariCompatibility - Link Entry Handling (Safari-Sp
 			window.dispatchEvent(touchstart);
 
 			// Trigger longpress to open contextmenu
-			vi.advanceTimersByTime(CONTEXTMENU_DEFAULT_LONGPRESS_DURATION);
+			vi.advanceTimersByTime(CONTEXTMENU_LONGPRESS_DURATION_DEFAULT);
 			await tick();
 			flushSync();
 
@@ -166,7 +166,7 @@ describe('ContextmenuRootForSafariCompatibility - Link Entry Handling (Safari-Sp
 			window.dispatchEvent(touchstart);
 
 			// Trigger longpress to open contextmenu
-			vi.advanceTimersByTime(CONTEXTMENU_DEFAULT_LONGPRESS_DURATION);
+			vi.advanceTimersByTime(CONTEXTMENU_LONGPRESS_DURATION_DEFAULT);
 			await tick();
 			flushSync();
 
@@ -202,7 +202,7 @@ describe('ContextmenuRootForSafariCompatibility - Link Entry Handling (Safari-Sp
 			window.dispatchEvent(touchstart);
 
 			// Trigger longpress to open contextmenu
-			vi.advanceTimersByTime(CONTEXTMENU_DEFAULT_LONGPRESS_DURATION);
+			vi.advanceTimersByTime(CONTEXTMENU_LONGPRESS_DURATION_DEFAULT);
 			await tick();
 			flushSync();
 

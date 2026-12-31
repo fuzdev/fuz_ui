@@ -16,8 +16,8 @@ import {
 	contextmenu_popover_attachment,
 	contextmenu_resolve_contextmenu_event,
 	contextmenu_resolve_popover_host,
-	CONTEXTMENU_DEFAULT_OPEN_OFFSET_X,
-	CONTEXTMENU_DEFAULT_OPEN_OFFSET_Y
+	CONTEXTMENU_OPEN_OFFSET_X_DEFAULT,
+	CONTEXTMENU_OPEN_OFFSET_Y_DEFAULT
 } from '#lib/contextmenu_helpers.ts';
 import { ContextmenuState, contextmenu_attachment } from '#lib/contextmenu_state.svelte.ts';
 import {
@@ -448,8 +448,8 @@ describe('contextmenu_open_from_event', () => {
 		assert.strictEqual(contextmenu_open_from_event(event, contextmenu, undefined), true);
 
 		assert.strictEqual(contextmenu.opened, true);
-		assert.strictEqual(contextmenu.x, 100 + CONTEXTMENU_DEFAULT_OPEN_OFFSET_X);
-		assert.strictEqual(contextmenu.y, 200 + CONTEXTMENU_DEFAULT_OPEN_OFFSET_Y);
+		assert.strictEqual(contextmenu.x, 100 + CONTEXTMENU_OPEN_OFFSET_X_DEFAULT);
+		assert.strictEqual(contextmenu.y, 200 + CONTEXTMENU_OPEN_OFFSET_Y_DEFAULT);
 		assert.strictEqual(contextmenu.target, el);
 		assert.strictEqual(event.defaultPrevented, true);
 	});
