@@ -3,6 +3,7 @@ import { ensure_start, strip_end } from '@fuzdev/fuz_util/string.ts';
 import type { Url } from '@fuzdev/fuz_util/url.ts';
 
 import { create_context } from './context_helpers.ts';
+import { DOCS_PATH_DEFAULT } from './docs_helpers.svelte.ts';
 import { Declaration } from './declaration.svelte.ts';
 import { Module } from './module.svelte.ts';
 import {
@@ -41,7 +42,7 @@ export const set_library_context_with_fallback = (
 	const get_library = (): Library => {
 		const value = get_library_prop() ?? get_outer?.();
 		if (!value) {
-			throw Error(`${component_name} requires a \`library\` prop or a set \`library_context\``);
+			throw Error(`\`${component_name}\` requires a \`library\` prop or a set \`library_context\``);
 		}
 		return value;
 	};
@@ -49,14 +50,16 @@ export const set_library_context_with_fallback = (
 	return get_library;
 };
 
+/** The route of the API docs that `Library.api_path` defaults to. */
+export const LIBRARY_API_PATH_DEFAULT = DOCS_PATH_DEFAULT + '/api';
+
 /**
- * Strips a trailing `/` from a url prefix, then adds a leading one if it's missing. A falsy
- * or non-string value gives `''`, and so does `/`.
+ * Strips a trailing `/` from an API docs route, then adds a leading one if it's missing. The
+ * site's root, `/` or `''`, gives `''`.
  */
-export const parse_library_url_prefix = (value: unknown): string => {
-	if (!value || typeof value !== 'string') return '';
-	const prefix = ensure_start(strip_end(value, '/'), '/');
-	return prefix === '/' ? '' : prefix;
+export const parse_library_api_path = (value: string): string => {
+	const path = ensure_start(strip_end(value, '/'), '/');
+	return path === '/' ? '' : path;
 };
 
 /**
@@ -75,10 +78,11 @@ export class Library {
 	readonly library_json: LibraryJson = $state.raw()!;
 
 	/**
-	 * The path between `/docs/api` and a module's path in `url_api`, for a site that
-	 * documents several packages. Either `''` or starts with a `/`.
+	 * The route of this library's API docs in the site, without the app's base path, which
+	 * `url_api` puts before a module's path. A site that documents several packages gives each
+	 * its own, like `/docs/api/pkg`. Either `''` or starts with a `/`.
 	 */
-	readonly url_prefix: string;
+	readonly api_path: string;
 
 	get pkg_json(): LibraryJson['pkg_json'] {
 		return this.library_json.pkg_json;
@@ -185,11 +189,11 @@ export class Library {
 	}
 
 	/**
-	 * @param url_prefix - see the `url_prefix` property; normalized by
-	 * `parse_library_url_prefix`
+	 * @param api_path - see the `api_path` property; normalized by `parse_library_api_path`. For
+	 * a docs root like `/guide`, pass `/guide/api` and set the root in `docs_links_context`
 	 * @throws Error if `pkg_json.repository` is missing or can't be parsed
 	 */
-	constructor(library_json: LibraryJson, url_prefix = '') {
+	constructor(library_json: LibraryJson, api_path = LIBRARY_API_PATH_DEFAULT) {
 		// `repo_url` is exposed non-null and several derived URLs depend on it, so
 		// fail loud here rather than letting a missing/unparseable repository surface
 		// as a downstream `null`.
@@ -201,7 +205,7 @@ export class Library {
 			);
 		}
 		this.library_json = library_json;
-		this.url_prefix = parse_library_url_prefix(url_prefix);
+		this.api_path = parse_library_api_path(api_path);
 	}
 
 	/**

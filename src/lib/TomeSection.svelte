@@ -40,7 +40,9 @@ A section with no header of its own leaves the sections inside it out of the pag
 		children: Snippet;
 	} = $props();
 
-	const docs_links = docs_links_context.get();
+	const docs_links = docs_links_context.get(
+		'`TomeSection` requires `docs_links_context`, which `Docs` sets'
+	);
 
 	const parent_depth = section_depth_context.get();
 	const current_depth = parent_depth + 1;
@@ -60,7 +62,7 @@ A section with no header of its own leaves the sections inside it out of the pag
 	const assert_one_header = (): void => {
 		if (headers.length < 2) return;
 		throw Error(
-			`TomeSection already has header "${headers[0]!()}", cannot add "${headers.at(-1)!()}". Did you forget to wrap a TomeSectionHeader in its own TomeSection?`
+			`\`TomeSection\` already has header "${headers[0]!()}", cannot add "${headers.at(-1)!()}". Did you forget to wrap a \`TomeSectionHeader\` in its own \`TomeSection\`?`
 		);
 	};
 
@@ -101,8 +103,12 @@ A section with no header of its own leaves the sections inside it out of the pag
 	{...rest}
 	{@attach intersect(() => ({ intersecting }) => {
 		in_view = intersecting;
-		// eslint-disable-next-line no-console
-		if (DEV && !headers.length) console.error('TomeSectionHeader must be a child of TomeSection');
+		if (DEV && !headers.length) {
+			// eslint-disable-next-line no-console
+			console.error(
+				"`TomeSection` has no `TomeSectionHeader`, so it's missing from the page links"
+			);
+		}
 	})}
 >
 	{@render children()}

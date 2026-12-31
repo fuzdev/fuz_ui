@@ -17,10 +17,12 @@ The title of the tome in `tome_context`: an `h1` on the tome's own page, and els
 	// eslint-disable-next-line @typescript-eslint/no-duplicate-type-constituents
 	const props: SvelteHTMLElements['h1'] | SvelteHTMLElements['h2'] = $props();
 
-	const get_tome = tome_context.get('TomeHeader expects a tome in context');
+	const get_tome = tome_context.get('`TomeHeader` must be inside a `TomeContent`');
 	const tome = $derived(get_tome());
 
-	const docs_links = docs_links_context.get();
+	const docs_links = docs_links_context.get(
+		'`TomeHeader` requires `docs_links_context`, which `Docs` sets'
+	);
 
 	// The slug is the route segment + anchor fragment; only the visible label uses `title`.
 	const fragment = $derived(tome.slug);

@@ -8,8 +8,11 @@
 	import { theme_state_context } from './theme_state.svelte.ts';
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 	import { radio_handle_keydown } from './radio_helpers.ts';
+	import { tooltip } from './tooltip_state.svelte.ts';
 
-	const get_theme_state = theme_state_context.get();
+	const get_theme_state = theme_state_context.get(
+		'`ThemeInput` requires `theme_state_context`, which `ThemeRoot` sets'
+	);
 
 	const {
 		value = get_theme_state(),
@@ -19,7 +22,7 @@
 		onedit,
 		label,
 		...rest
-	}: OmitStrict<SvelteHTMLElements['menu'], 'children' | 'onselect' | 'role' | 'aria-label'> & {
+	}: OmitStrict<SvelteHTMLElements['div'], 'children' | 'onselect' | 'role' | 'aria-label'> & {
 		/**
 		 * The object whose `theme` is read and set. Defaults to the `ThemeState` in
 		 * `theme_state_context`, which has to be set even when this is given (`ThemeRoot` sets it).
@@ -29,7 +32,7 @@
 		 * The themes on offer, each with a name of its own. The default is fuz_css's
 		 * `default_themes`. An app that gives `ThemeRoot` its own `themes` passes them here too.
 		 */
-		themes?: Array<Theme>;
+		themes?: ReadonlyArray<Theme>;
 		/** Whether each theme gets a button that calls `onedit`. */
 		enable_editing?: boolean;
 		/** Called after a pick by click or key, a click on the selected theme included. */
@@ -50,16 +53,16 @@
 	);
 </script>
 
-<menu
+<div
 	{...rest}
-	class={['theme-input unstyled', rest.class]}
+	class={['theme-input', rest.class]}
 	role="radiogroup"
 	aria-label={label ?? texts.theme()}
 >
 	{#each themes as theme (theme.name)}
 		<!-- TODO @many proper equality check, won't work when we allow editing, need an id or unique names and a deep equality check -->
 		{const selected = $derived(theme.name === selected_name)}
-		<li class="row" role="none">
+		<div class="row">
 			<button
 				type="button"
 				class={['theme-button palette_a', { selected }]}
@@ -79,7 +82,7 @@
 				<button
 					type="button"
 					class="icon_button plain ml_sm"
-					title={texts.edit_theme({ theme: theme.name })}
+					{...tooltip(texts.edit_theme({ theme: theme.name }), { label: true, position: 'right' })}
 					onclick={(e) => {
 						swallow(e);
 						onedit?.(theme);
@@ -88,20 +91,20 @@
 					<span aria-hidden="true">•••</span>
 				</button>
 			{/if}
-		</li>
+		</div>
 	{/each}
-</menu>
+</div>
 
 <style>
 	.theme-button {
 		flex: 1;
 		border-radius: 0;
 	}
-	li:first-child .theme-button {
+	.row:first-child .theme-button {
 		border-top-left-radius: var(--border_radius_sm);
 		border-top-right-radius: var(--border_radius_sm);
 	}
-	li:last-child .theme-button {
+	.row:last-child .theme-button {
 		border-bottom-left-radius: var(--border_radius_sm);
 		border-bottom-right-radius: var(--border_radius_sm);
 	}

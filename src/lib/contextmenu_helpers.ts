@@ -11,6 +11,7 @@ import {
 	type ContextmenuOpenOptions,
 	type ContextmenuState
 } from './contextmenu_state.svelte.ts';
+import type ContextmenuCopyEntry from './ContextmenuCopyEntry.svelte';
 import type ContextmenuLinkEntry from './ContextmenuLinkEntry.svelte';
 import type ContextmenuTextEntry from './ContextmenuTextEntry.svelte';
 import type ContextmenuSeparator from './ContextmenuSeparator.svelte';
@@ -78,11 +79,14 @@ export interface ContextmenuRootBaseProps {
 	link_entry?: Snippet<[ComponentProps<typeof ContextmenuLinkEntry>]> | null;
 	/**
 	 * Snippet for rendering text entries, those registered as `text` params, with
-	 * `ContextmenuTextEntry` by default. `null` drops them, and the entries that copy: the
-	 * automatic one for selected text, which this doesn't render, and those registered as
-	 * `copy` params.
+	 * `ContextmenuTextEntry` by default. `null` drops them.
 	 */
 	text_entry?: Snippet<[ComponentProps<typeof ContextmenuTextEntry>]> | null;
+	/**
+	 * Snippet for rendering the entries that copy text, `ContextmenuCopyEntry` by default. `null`
+	 * drops them, both the automatic one for selected text and those registered as `copy` params.
+	 */
+	copy_entry?: Snippet<[ComponentProps<typeof ContextmenuCopyEntry>]> | null;
 	/**
 	 * Snippet for rendering separator entries, `ContextmenuSeparator` by default. `null`
 	 * drops them.

@@ -7,7 +7,9 @@
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 	import RadioGroup from './RadioGroup.svelte';
 
-	const get_theme_state = theme_state_context.get();
+	const get_theme_state = theme_state_context.get(
+		'`ColorSchemeInput` requires `theme_state_context`, which `ThemeRoot` sets'
+	);
 	const get_texts = fuz_ui_texts_context.get();
 	const texts = $derived(get_texts());
 
@@ -15,16 +17,14 @@
 		value = get_theme_state(),
 		label,
 		...rest
-	}: OmitStrict<
-		SvelteHTMLElements['div'],
-		'title' | 'children' | 'onselect' | 'role' | 'aria-label'
-	> & {
+	}: OmitStrict<SvelteHTMLElements['div'], 'children' | 'onselect' | 'role' | 'aria-label'> & {
 		/**
 		 * The object whose `color_scheme` is read and set. Defaults to the `ThemeState` in
 		 * `theme_state_context`, which has to be set even when this is given (`ThemeRoot` sets it).
+		 * An object that isn't reactive has to be made again after a pick, or the pick doesn't show.
 		 */
 		value?: { color_scheme: ColorSchemePreference };
-		/** Called after a pick by click or key, a click on the selected color scheme included. */
+		/** Called after a pick by click or key, but not for the color scheme that's already selected. */
 		onselect?: (color_scheme: ColorSchemePreference) => void;
 		/** The group's accessible name in place of the texts' `color_scheme`. */
 		label?: string;

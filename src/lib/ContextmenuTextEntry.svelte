@@ -7,17 +7,17 @@
 
 	const {
 		run,
-		content,
+		label,
 		icon
 	}: {
 		run: ContextmenuRun;
-		content: string; // TODO @many rethink this API
+		label: string;
 		icon?: SvgData | string | Snippet;
 	} = $props();
 
-	// TODO consider making this the implicit default entry, so consumers can simply declare `{run, content}`
+	// TODO consider making this the implicit default entry, so consumers can simply declare `{run, label}`
 </script>
 
 <ContextmenuEntry {run} {icon}>
-	{content}
+	{label}
 </ContextmenuEntry>

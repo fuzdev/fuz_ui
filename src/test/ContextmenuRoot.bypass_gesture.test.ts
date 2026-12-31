@@ -93,7 +93,7 @@ describe('ContextmenuRoot - Tap-Then-Longpress Bypass Gesture', () => {
 
 		// Setup contextmenu action so menu can open
 		await setup_contextmenu_attachment(target, [
-			{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+			{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 		]);
 
 		// First tap
@@ -132,7 +132,7 @@ describe('ContextmenuRoot - Tap-Then-Longpress Bypass Gesture', () => {
 
 		// Setup contextmenu action so menu can open
 		await setup_contextmenu_attachment(target, [
-			{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+			{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 		]);
 
 		// First tap
@@ -169,7 +169,7 @@ describe('ContextmenuRoot - Tap-Then-Longpress Bypass Gesture', () => {
 
 		// Setup contextmenu action so menu can open
 		await setup_contextmenu_attachment(target, [
-			{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+			{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 		]);
 
 		// First tap
@@ -276,7 +276,7 @@ describe('ContextmenuRoot - Tap-Then-Longpress Bypass Gesture', () => {
 
 		// Open the contextmenu first
 		contextmenu.open(
-			[{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }],
+			[{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }],
 			100,
 			200
 		);
@@ -299,7 +299,7 @@ describe('ContextmenuRoot - Tap-Then-Longpress Bypass Gesture', () => {
 
 		// Setup contextmenu action so menu can open
 		await setup_contextmenu_attachment(target, [
-			{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+			{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 		]);
 
 		// Contextmenu should open normally (no bypass since first tap was ignored)
@@ -339,7 +339,7 @@ describe('ContextmenuRoot - Tap-Then-Longpress Bypass Gesture', () => {
 
 		// Setup contextmenu action so menu can open
 		await setup_contextmenu_attachment(target, [
-			{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+			{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 		]);
 
 		// Contextmenu should open normally (no bypass)
@@ -404,7 +404,7 @@ describe('ContextmenuRoot - Tap-Then-Longpress Bypass Gesture', () => {
 
 		// Setup contextmenu action so menu can open
 		await setup_contextmenu_attachment(target, [
-			{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+			{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 		]);
 
 		// First tap with shift key - should be ignored
@@ -445,7 +445,7 @@ describe('ContextmenuRoot - Tap-Then-Longpress Bypass Gesture', () => {
 
 		// Setup contextmenu action so menu can open
 		await setup_contextmenu_attachment(target, [
-			{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+			{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 		]);
 
 		// First tap
@@ -557,7 +557,7 @@ describe('ContextmenuRoot - Tap-Then-Longpress Bypass Gesture', () => {
 
 		// Setup contextmenu action
 		await setup_contextmenu_attachment(target, [
-			{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+			{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 		]);
 
 		// First touch
@@ -625,7 +625,7 @@ describe('ContextmenuRoot - Tap-Then-Longpress Bypass Gesture', () => {
 
 		// Setup contextmenu action
 		await setup_contextmenu_attachment(target, [
-			{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+			{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 		]);
 
 		// First tap
@@ -662,7 +662,7 @@ describe('ContextmenuRoot - Tap-Then-Longpress Bypass Gesture', () => {
 		document.body.appendChild(target);
 
 		await setup_contextmenu_attachment(target, [
-			{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+			{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 		]);
 
 		// Tap, then a second touch arms the bypass...
@@ -707,7 +707,7 @@ describe('ContextmenuRoot - Tap-Then-Longpress Bypass Gesture', () => {
 
 		// Setup contextmenu action
 		await setup_contextmenu_attachment(target, [
-			{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+			{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 		]);
 
 		// Perform tap-then-longpress gesture

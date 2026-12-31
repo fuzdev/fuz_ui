@@ -4,7 +4,7 @@
 A contextmenu entry that copies text to the clipboard, labeled with a preview of what it
 copies.
 
-Without `load_content`, the click writes `content` with no await before the write, so the
+Without `load_text`, the click writes `text` with no await before the write, so the
 browser still sees the click's user activation. A write the browser refuses is logged, keeps
 the menu open, and marks the entry failed. A copy that worked is announced to screen readers.
 -->
@@ -25,8 +25,8 @@ the menu open, and marks the entry failed. A copy that worked is announced to sc
 	import { fuz_ui_texts_context } from './fuz_ui_texts.ts';
 
 	const {
-		content,
-		load_content,
+		text,
+		load_text,
 		label,
 		preview,
 		preview_limit = 100,
@@ -38,21 +38,21 @@ the menu open, and marks the entry failed. A copy that worked is announced to sc
 		 * The text to copy, or a thunk, read for the preview and again on the click. Empty text
 		 * copies nothing.
 		 */
-		content: string | Thunk<string> | undefined;
+		text: string | Thunk<string> | undefined;
 		/**
-		 * Loads the text to copy, for when `content` isn't loaded yet or its read failed. A
+		 * Loads the text to copy, for when `text` isn't loaded yet or its read failed. A
 		 * click awaits it and copies what it resolves to, `''` included, and nothing for `null`
-		 * or `undefined`. `content` and `preview` then only preview.
+		 * or `undefined`. `text` and `preview` then only preview.
 		 *
 		 * A rejection keeps the menu open and shows its message on the entry. The browser can
 		 * refuse the write when the load outlasts the click's user activation. Then the menu
 		 * stays open and the entry asks to copy again, and the next click writes the loaded
 		 * text without loading again.
 		 */
-		load_content?: (() => Promise<string | null | undefined>) | undefined;
+		load_text?: (() => Promise<string | null | undefined>) | undefined;
 		/** The entry's label, by default the `contextmenu_copy` text. */
 		label?: string | undefined;
-		/** Shown instead of a preview of `content`. */
+		/** Shown instead of a preview of `text`. */
 		preview?: string | undefined;
 		/** The preview's length limit, its `...` included. */
 		preview_limit?: number | undefined;
@@ -61,16 +61,18 @@ the menu open, and marks the entry failed. A copy that worked is announced to sc
 		children?: Snippet | undefined;
 	} = $props();
 
-	const get_contextmenu = contextmenu_context.get();
+	const get_contextmenu = contextmenu_context.get(
+		'`ContextmenuCopyEntry` requires `contextmenu_context`, which `ContextmenuRoot` sets'
+	);
 
 	const get_texts = fuz_ui_texts_context.get();
 	const texts = $derived(get_texts());
 
-	const read_content = () => (typeof content === 'function' ? content() : content);
+	const read_text = () => (typeof text === 'function' ? text() : text);
 
 	const final_preview: string | undefined = $derived.by(() => {
 		if (!show_preview) return undefined;
-		const p = preview ?? read_content();
+		const p = preview ?? read_text();
 		return p ? truncate(p, preview_limit) : undefined;
 	});
 
@@ -139,8 +141,8 @@ the menu open, and marks the entry failed. A copy that worked is announced to sc
 	const run = (): ContextmenuActivateResult | Promise<ContextmenuActivateResult> => {
 		const { target } = get_contextmenu(); // the menu drops it as it closes
 		if (loaded !== null) return write(loaded, target);
-		if (load_content) return copy_loaded(load_content, target);
-		const c = read_content();
+		if (load_text) return copy_loaded(load_text, target);
+		const c = read_text();
 		if (!c) return;
 		return write(c, target);
 	};

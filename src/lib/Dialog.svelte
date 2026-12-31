@@ -38,7 +38,7 @@ The dialog fills the viewport and scrolls, and its content surface is yours. Put
 		onclose,
 		children,
 		...rest
-	}: OmitStrict<SvelteHTMLElements['dialog'], 'children' | 'onclose'> & {
+	}: OmitStrict<SvelteHTMLElements['dialog'], 'children' | 'onclose' | 'open'> & {
 		/**
 		 * Whether the dialog is open. The default suits `{#if opened}<Dialog>…</Dialog>{/if}`,
 		 * where mounting opens it. Pass `show={opened}` to leave out the `{#if}`. Setting it to

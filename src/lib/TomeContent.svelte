@@ -31,7 +31,9 @@ Wraps a tome's content under its header, and sets `tome_context` for them. Rende
 		children: Snippet;
 	} = $props();
 
-	const docs_links = docs_links_context.get();
+	const docs_links = docs_links_context.get(
+		'`TomeContent` requires `docs_links_context`, which `Docs` sets'
+	);
 
 	tome_context.set(() => tome);
 

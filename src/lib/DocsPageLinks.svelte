@@ -18,7 +18,9 @@ view. Render it after the page's content, or it's empty until the browser fills 
 	const get_texts = fuz_ui_texts_context.get();
 	const texts = $derived(get_texts());
 
-	const docs_links = docs_links_context.get();
+	const docs_links = docs_links_context.get(
+		'`DocsPageLinks` requires `docs_links_context`, which `Docs` sets'
+	);
 
 	// decoded, as the links' fragments are
 	const hash = $derived.by(() => {

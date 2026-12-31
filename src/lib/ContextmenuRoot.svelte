@@ -16,6 +16,7 @@ itself. It's more complex, and some browsers block its haptic feedback.
 	import ContextmenuMenu, {
 		link_entry_default,
 		text_entry_default,
+		copy_entry_default,
 		separator_entry_default
 	} from './ContextmenuMenu.svelte';
 	import {
@@ -40,6 +41,7 @@ itself. It's more complex, and some browsers block its haptic feedback.
 		scoped = false,
 		link_entry = link_entry_default,
 		text_entry = text_entry_default,
+		copy_entry = copy_entry_default,
 		separator_entry = separator_entry_default,
 		children
 	}: ContextmenuRootBaseProps = $props();
@@ -59,6 +61,7 @@ itself. It's more complex, and some browsers block its haptic feedback.
 		open_offset_y,
 		link_enabled: link_entry !== null,
 		text_enabled: text_entry !== null,
+		copy_enabled: copy_entry !== null,
 		separator_enabled: separator_entry !== null
 	});
 
@@ -131,7 +134,15 @@ itself. It's more complex, and some browsers block its haptic feedback.
 	{@render children()}
 {/if}
 
-<ContextmenuMenu bind:el {contextmenu} {open_guard} {link_entry} {text_entry} {separator_entry} />
+<ContextmenuMenu
+	bind:el
+	{contextmenu}
+	{open_guard}
+	{link_entry}
+	{text_entry}
+	{copy_entry}
+	{separator_entry}
+/>
 
 <style>
 	.contextmenu-root {

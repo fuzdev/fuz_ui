@@ -118,6 +118,29 @@
 </AppShell>`}
 		/>
 		<p>
+			The docs are at <code>/docs</code> unless you say otherwise. For another root, set
+			<code>docs_links_context</code> above <code>Docs</code>, and above any
+			<DeclarationLink name="DocsMenu" /> in an outer sidebar, which otherwise links under
+			<code>/docs</code>. The menus and the links to tomes follow it. Give the
+			<DeclarationLink name="Library" /> its <code>api_path</code>, which the links to modules and
+			declarations in the site follow:
+		</p>
+		<Code
+			lang="svelte"
+			content={`<!-- src/routes/guide/+layout.svelte -->
+<script lang="ts">
+  import {DocsLinks, docs_links_context} from '@fuzdev/fuz_ui/docs_helpers.svelte.ts';
+  import {Library, library_context} from '@fuzdev/fuz_ui/library.svelte.ts';
+  import {library_json} from '#routes/library.ts';
+
+  docs_links_context.set(new DocsLinks('/guide'));
+  const library = new Library(library_json, '/guide/api');
+  library_context.set(() => library);
+<\/script>
+
+<!-- then \`Docs\` as above -->`}
+		/>
+		<p>
 			For live and complete examples, see the docs layouts in
 			<GithubLink path="fuzdev/fuz_ui/blob/main/src/routes/docs/%2Blayout.svelte">
 				fuz_ui

@@ -42,7 +42,9 @@ names that `to_type_text_tokens` finds, so `(a: Options) => Result` links `Optio
 			code_attrs?: SvelteHTMLElements['code'];
 		} = $props();
 
-	const get_library = library_context.get();
+	const get_library = library_context.get(
+		'`TypeLink` requires `library_context`; set it in your docs layout'
+	);
 	const library = $derived(get_library());
 
 	// a keyword type (`string`) never links, even when the library exports a

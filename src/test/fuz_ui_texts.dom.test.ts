@@ -107,7 +107,7 @@ describe('fuz_ui_texts_context in the context menu', () => {
 				{
 					snippet: 'text' as const,
 					props: {
-						content: 'Run',
+						label: 'Run',
 						icon: 'x',
 						run: () => ({ ok: false as const, ...(message === undefined ? {} : { message }) })
 					}

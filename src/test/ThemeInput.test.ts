@@ -59,6 +59,13 @@ describe('ThemeInput', () => {
 		assert.deepEqual(onselect.mock.calls, [[other]]);
 	});
 
+	test('a click on the selected theme calls onselect, since another object can have its name', () => {
+		const onselect = vi.fn();
+		const container = mount_input({ theme_state: new ThemeState({ theme: base }), onselect });
+		click_option(container, base.name);
+		assert.deepEqual(onselect.mock.calls, [[base]]);
+	});
+
 	test('a passed value is set in place of the theme state', () => {
 		const theme_state = new ThemeState({ theme: base });
 		const value = new ThemeState({ theme: other });
@@ -79,6 +86,11 @@ describe('ThemeInput', () => {
 		assert.deepEqual(get_selected(container), [other.name]);
 	});
 
+	test('the edit buttons have no native title', () => {
+		const container = mount_input({ theme_state: new ThemeState(), enable_editing: true });
+		assert.isNull(container.querySelector('[title]'));
+	});
+
 	test('onedit is called with the theme of its button, and selects nothing', () => {
 		const onselect = vi.fn();
 		const onedit = vi.fn();
@@ -86,7 +98,7 @@ describe('ThemeInput', () => {
 		const container = mount_input({ theme_state, enable_editing: true, onselect, onedit });
 		const edits = container.querySelectorAll<HTMLButtonElement>('button:not([role])');
 		assert.deepEqual(
-			Array.from(edits, (e) => e.title),
+			Array.from(edits, (e) => e.ariaLabel),
 			default_themes.map((t) => `edit ${t.name}`)
 		);
 		edits[1]!.click();

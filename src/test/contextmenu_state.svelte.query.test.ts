@@ -46,7 +46,7 @@ describe('contextmenu_open DOM querying', () => {
 		stale.appendChild(target);
 
 		const params = [
-			{ snippet: 'text' as const, props: { content: 'outer entry', icon: '🙂', run: () => {} } }
+			{ snippet: 'text' as const, props: { label: 'outer entry', icon: '🙂', run: () => {} } }
 		];
 		const cleanup = contextmenu_attachment(params)(outer);
 
@@ -62,7 +62,7 @@ describe('contextmenu_open DOM querying', () => {
 		root.appendChild(el);
 
 		const params = [
-			{ snippet: 'text' as const, props: { content: 'entry', icon: '🙂', run: () => {} } }
+			{ snippet: 'text' as const, props: { label: 'entry', icon: '🙂', run: () => {} } }
 		];
 		const cleanup = contextmenu_attachment(params)(el);
 		assert.strictEqual(el.dataset.contextmenu, '');
@@ -84,7 +84,7 @@ describe('contextmenu_open DOM querying', () => {
 
 		const param = {
 			snippet: 'text' as const,
-			props: { content: 'entry', icon: '🙂', run: () => {} }
+			props: { label: 'entry', icon: '🙂', run: () => {} }
 		};
 		const cleanup = contextmenu_attachment(param)(el);
 
@@ -102,11 +102,11 @@ describe('contextmenu_open DOM querying', () => {
 
 		const outer_param = {
 			snippet: 'text' as const,
-			props: { content: 'outer', icon: '🅾️', run: () => {} }
+			props: { label: 'outer', icon: '🅾️', run: () => {} }
 		};
 		const inner_params = [
-			{ snippet: 'text' as const, props: { content: 'inner a', icon: '🅰️', run: () => {} } },
-			{ snippet: 'text' as const, props: { content: 'inner b', icon: '🅱️', run: () => {} } }
+			{ snippet: 'text' as const, props: { label: 'inner a', icon: '🅰️', run: () => {} } },
+			{ snippet: 'text' as const, props: { label: 'inner b', icon: '🅱️', run: () => {} } }
 		];
 		const cleanup_outer = contextmenu_attachment(outer_param)(outer);
 		const cleanup_inner = contextmenu_attachment(inner_params)(inner);
@@ -125,7 +125,7 @@ describe('contextmenu_open copy-text entry', () => {
 
 	const text_param = {
 		snippet: 'text' as const,
-		props: { content: 'entry', icon: '🙂', run: () => {} }
+		props: { label: 'entry', icon: '🙂', run: () => {} }
 	};
 
 	beforeEach(() => {
@@ -153,7 +153,7 @@ describe('contextmenu_open copy-text entry', () => {
 		assert.strictEqual(contextmenu.params.length, 2);
 		assert.deepEqual(contextmenu.params[0], {
 			snippet: 'copy',
-			props: { content: 'selected text' }
+			props: { text: 'selected text' }
 		});
 
 		cleanup?.();
@@ -202,14 +202,14 @@ describe('contextmenu_open copy-text entry', () => {
 		assert.strictEqual(contextmenu.opened, false);
 	});
 
-	test('text_enabled: false drops the copy-text entry', () => {
+	test('copy_enabled: false drops the copy-text entry', () => {
 		const el = document.createElement('div');
 		root.appendChild(el);
 		const separator_param = { snippet: 'separator' as const, props: {} };
 		const cleanup = contextmenu_attachment([separator_param])(el);
 		stub_selection('selected text');
 
-		assert.strictEqual(contextmenu_open(el, 0, 0, contextmenu, { text_enabled: false }), true);
+		assert.strictEqual(contextmenu_open(el, 0, 0, contextmenu, { copy_enabled: false }), true);
 		assert.deepEqual(contextmenu.params, [separator_param]);
 
 		cleanup?.();
@@ -230,7 +230,7 @@ describe('contextmenu_open vibrate', () => {
 		el = document.createElement('div');
 		root.appendChild(el);
 		cleanup = contextmenu_attachment([
-			{ snippet: 'text' as const, props: { content: 'entry', icon: '🙂', run: () => {} } }
+			{ snippet: 'text' as const, props: { label: 'entry', icon: '🙂', run: () => {} } }
 		])(el);
 		// jsdom has no `navigator.vibrate` - define a stub
 		vibrate = vi.fn(() => true);
@@ -267,7 +267,7 @@ describe('contextmenu_open entry filtering', () => {
 
 	const text_param = {
 		snippet: 'text' as const,
-		props: { content: 'entry', icon: '🙂', run: () => {} }
+		props: { label: 'entry', icon: '🙂', run: () => {} }
 	};
 	const separator_param = { snippet: 'separator' as const, props: {} };
 
@@ -311,15 +311,33 @@ describe('contextmenu_open entry filtering', () => {
 		cleanup?.();
 	});
 
+	test('text and copy params are dropped apart', () => {
+		const el = document.createElement('div');
+		root.appendChild(el);
+		const copy_param = { snippet: 'copy' as const, props: { text: 'a' } };
+		const cleanup = contextmenu_attachment([text_param, copy_param])(el);
+
+		assert.strictEqual(contextmenu_open(el, 0, 0, contextmenu, { text_enabled: false }), true);
+		assert.deepEqual(contextmenu.params, [copy_param]);
+		contextmenu.close();
+
+		assert.strictEqual(contextmenu_open(el, 0, 0, contextmenu, { copy_enabled: false }), true);
+		assert.deepEqual(contextmenu.params, [text_param]);
+
+		cleanup?.();
+	});
+
 	test('returns false when filtering removes every param', () => {
 		const el = document.createElement('div');
 		root.appendChild(el);
-		const cleanup = contextmenu_attachment([
-			text_param,
-			{ snippet: 'copy', props: { content: 'a' } }
-		])(el);
+		const cleanup = contextmenu_attachment([text_param, { snippet: 'copy', props: { text: 'a' } }])(
+			el
+		);
 
-		assert.strictEqual(contextmenu_open(el, 0, 0, contextmenu, { text_enabled: false }), false);
+		assert.strictEqual(
+			contextmenu_open(el, 0, 0, contextmenu, { text_enabled: false, copy_enabled: false }),
+			false
+		);
 		assert.strictEqual(contextmenu.opened, false);
 
 		cleanup?.();

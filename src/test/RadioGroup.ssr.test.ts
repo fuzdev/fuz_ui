@@ -32,8 +32,8 @@ const render_group = (props: Record<string, unknown> = {}): Array<string> =>
 		}).body
 	);
 
-const radio = (checked: boolean, tabindex: 0 | -1, extra = ''): string =>
-	`<button role="radio"${extra} aria-checked="${checked}" tabindex="${tabindex}">`;
+const radio = (checked: boolean, tabindex: 0 | -1): string =>
+	`<button role="radio" aria-checked="${checked}" tabindex="${tabindex}">`;
 
 describe('RadioGroup', () => {
 	test('is a named group with one tab stop, on the checked radio', () => {
@@ -64,20 +64,41 @@ describe('RadioGroup', () => {
 		assert.lengthOf([...named, unnamed], 3);
 	});
 
+	test('has a type that takes an owner with nothing picked', () => {
+		type Size = 's' | 'm';
+		const labels: Record<Size, string> = { s: 'small', m: 'medium' };
+		const picked = undefined as Size | undefined;
+		const props = <T>(p: ComponentProps<typeof RadioGroup<T>>): typeof p => p;
+		assert.ok(
+			props({
+				options: ['s', 'm'] as Array<Size>,
+				value: picked,
+				label: 'size',
+				// `option` would be `Size | undefined` if `value` widened it
+				option_label: (option) => labels[option]
+			})
+		);
+	});
+
+	test('has a type that checks the value against the options', () => {
+		const props = <T>(p: ComponentProps<typeof RadioGroup<T>>): typeof p => p;
+		const options: Array<'s' | 'm'> = ['s', 'm'];
+		assert.ok(
+			props({
+				options,
+				// @ts-expect-error -- not an option, and it would widen `T` if `value` inferred it
+				value: 'l',
+				label: 'size',
+				option_label: String
+			})
+		);
+	});
+
 	test('has its tab stop on the first radio with none checked', () => {
 		assert.deepEqual(render_group({ value: undefined }).slice(1), [
 			radio(false, 0),
 			radio(false, -1),
 			radio(false, -1)
-		]);
-	});
-
-	test('takes a `title` for each option', () => {
-		const title = (option: string, selected: boolean): string => `${option} ${selected}`;
-		assert.deepEqual(render_group({ title }).slice(1), [
-			radio(false, -1, ' title="a false"'),
-			radio(true, 0, ' title="b true"'),
-			radio(false, -1, ' title="c false"')
 		]);
 	});
 
@@ -102,10 +123,9 @@ describe('the inputs with fixed options', () => {
 			'<div role="radiogroup" aria-label="contrast">',
 			radio(true, 0),
 			radio(false, -1),
-			'<menu role="radiogroup" aria-label="theme">',
-			'<li role="none">',
+			'<div role="radiogroup" aria-label="theme">',
 			radio(true, 0),
-			...others.flatMap(() => ['<li role="none">', radio(false, -1)])
+			...others.map(() => radio(false, -1))
 		]);
 	});
 
@@ -117,7 +137,7 @@ describe('the inputs with fixed options', () => {
 			[
 				'<div aria-labelledby="y" role="radiogroup" aria-label="x">',
 				'<div aria-labelledby="y" role="radiogroup" aria-label="x">',
-				'<menu aria-labelledby="y" role="radiogroup" aria-label="x">'
+				'<div aria-labelledby="y" role="radiogroup" aria-label="x">'
 			]
 		);
 	});

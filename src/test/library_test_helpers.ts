@@ -32,11 +32,11 @@ export const fake_library = (
 };
 
 /** A real `Library` of a package `pkg` with one empty module, `z.ts`. */
-export const create_test_library = (url_prefix?: string): Library =>
+export const create_test_library = (api_path?: string): Library =>
 	new Library(
 		{
 			pkg_json: { name: 'pkg', version: '0.0.0', repository: 'https://github.com/fuzdev/pkg' },
 			source_json: { name: 'pkg', version: '0.0.0', modules: [{ path: 'z.ts' }] }
 		} as any,
-		url_prefix
+		api_path
 	);

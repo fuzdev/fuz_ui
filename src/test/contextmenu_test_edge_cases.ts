@@ -37,7 +37,7 @@ export const create_shared_edge_case_tests = (
 			container.appendChild(svg);
 
 			await setup_contextmenu_attachment(rect, [
-				{ snippet: 'text', props: { content: 'SVG Test', icon: '🎨', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'SVG Test', icon: '🎨', run: () => undefined } }
 			]);
 
 			const event = create_contextmenu_event(100, 200);
@@ -108,7 +108,7 @@ export const create_shared_edge_case_tests = (
 			const div = document.createElement('div');
 			container.appendChild(div);
 			await setup_contextmenu_attachment(div, [
-				{ snippet: 'text', props: { content: 'HTML', icon: '📄', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'HTML', icon: '📄', run: () => undefined } }
 			]);
 
 			const event1 = create_contextmenu_event(100, 100);
@@ -122,7 +122,7 @@ export const create_shared_edge_case_tests = (
 			const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
 			container.appendChild(circle);
 			await setup_contextmenu_attachment(circle, [
-				{ snippet: 'text', props: { content: 'SVG', icon: '🎨', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'SVG', icon: '🎨', run: () => undefined } }
 			]);
 
 			const event2 = create_contextmenu_event(200, 200);

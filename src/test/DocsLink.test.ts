@@ -23,7 +23,7 @@ afterEach(async () => {
 // real `Declaration`s over a stub module, since field resolution reads the
 // declaration's own members and props
 const create_library = (declarations: Array<Record<string, unknown>>): Library => {
-	const module = { path: 'a.ts', library: { pkg_json: { name: 'pkg' }, url_prefix: '' } };
+	const module = { path: 'a.ts', library: { pkg_json: { name: 'pkg' }, api_path: '/docs/api' } };
 	return {
 		declaration_by_name: new Map(
 			declarations.map((json) => [

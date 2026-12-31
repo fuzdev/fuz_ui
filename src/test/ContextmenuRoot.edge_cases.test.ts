@@ -49,16 +49,16 @@ describe('ContextmenuRoot - Reopen While Open', () => {
 		const target_a = document.createElement('div');
 		container.appendChild(target_a);
 		const cleanup_a = contextmenu_attachment([
-			{ snippet: 'text' as const, props: { content: 'A1', icon: '🍎', run: () => undefined } },
-			{ snippet: 'text' as const, props: { content: 'A2', icon: '🍎', run: () => undefined } }
+			{ snippet: 'text' as const, props: { label: 'A1', icon: '🍎', run: () => undefined } },
+			{ snippet: 'text' as const, props: { label: 'A2', icon: '🍎', run: () => undefined } }
 		])(target_a);
 
 		const target_b = document.createElement('div');
 		container.appendChild(target_b);
 		const cleanup_b = contextmenu_attachment([
-			{ snippet: 'text' as const, props: { content: 'B1', icon: '🍌', run: () => undefined } },
-			{ snippet: 'text' as const, props: { content: 'B2', icon: '🍌', run: () => undefined } },
-			{ snippet: 'text' as const, props: { content: 'B3', icon: '🍌', run: () => undefined } }
+			{ snippet: 'text' as const, props: { label: 'B1', icon: '🍌', run: () => undefined } },
+			{ snippet: 'text' as const, props: { label: 'B2', icon: '🍌', run: () => undefined } },
+			{ snippet: 'text' as const, props: { label: 'B3', icon: '🍌', run: () => undefined } }
 		])(target_b);
 
 		// Open from the first target - its entries mount and register in root_menu.items.
@@ -116,8 +116,8 @@ describe('ContextmenuRoot - Reopen While Open', () => {
 		const target = document.createElement('div');
 		container.appendChild(target);
 		const cleanup = contextmenu_attachment([
-			{ snippet: 'text' as const, props: { content: 'A1', icon: '🍎', run: () => undefined } },
-			{ snippet: 'text' as const, props: { content: 'A2', icon: '🍎', run: () => undefined } }
+			{ snippet: 'text' as const, props: { label: 'A1', icon: '🍎', run: () => undefined } },
+			{ snippet: 'text' as const, props: { label: 'A2', icon: '🍎', run: () => undefined } }
 		])(target);
 
 		const open_from_target = (x: number, y: number) => {
@@ -195,7 +195,7 @@ describe('ContextmenuRoot - Synthesized Click After Touch Open', () => {
 			{
 				snippet: 'text' as const,
 				props: {
-					content: 'First',
+					label: 'First',
 					icon: '🧪',
 					run: () => {
 						activated = true;
@@ -269,7 +269,7 @@ describe('ContextmenuRoot - Blocked Click After Touch Open', () => {
 			{
 				snippet: 'text' as const,
 				props: {
-					content: 'First',
+					label: 'First',
 					icon: '🧪',
 					run: () => {
 						activated = true;
@@ -339,12 +339,12 @@ describe('ContextmenuRoot - Reopen Gesture Ordering', () => {
 		const target_a = document.createElement('div');
 		container.appendChild(target_a);
 		const cleanup_a = contextmenu_attachment([
-			{ snippet: 'text' as const, props: { content: 'A', icon: '🍎', run: () => undefined } }
+			{ snippet: 'text' as const, props: { label: 'A', icon: '🍎', run: () => undefined } }
 		])(target_a);
 		const target_b = document.createElement('div');
 		container.appendChild(target_b);
 		const cleanup_b = contextmenu_attachment([
-			{ snippet: 'text' as const, props: { content: 'B', icon: '🍌', run: () => undefined } }
+			{ snippet: 'text' as const, props: { label: 'B', icon: '🍌', run: () => undefined } }
 		])(target_b);
 		const dispatch = (e: Event, target: Element, flush = true, time_stamp?: number) => {
 			if (time_stamp !== undefined) set_event_time(e, time_stamp);
@@ -557,7 +557,7 @@ describe('ContextmenuRoot - Overlapping Press On Open', () => {
 			{
 				snippet: 'text' as const,
 				props: {
-					content: 'First',
+					label: 'First',
 					icon: '🧪',
 					run: () => {
 						activated = true;
@@ -651,7 +651,7 @@ describe('ContextmenuRoot - Contextmenu On Entryless Target', () => {
 		const target = document.createElement('div');
 		container.appendChild(target);
 		const cleanup = contextmenu_attachment([
-			{ snippet: 'text' as const, props: { content: 'A', icon: '🍎', run: () => undefined } }
+			{ snippet: 'text' as const, props: { label: 'A', icon: '🍎', run: () => undefined } }
 		])(target);
 		const bare = document.createElement('div');
 		container.appendChild(bare);

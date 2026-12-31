@@ -56,7 +56,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			const touchstart = create_touch_event('touchstart', [{ clientX: 100, clientY: 200, target }]);
@@ -81,7 +81,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			const touchstart = create_touch_event('touchstart', [{ clientX: 100, clientY: 200, target }]);
@@ -110,7 +110,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			const touchstart = create_touch_event('touchstart', [{ clientX: 100, clientY: 200, target }]);
@@ -139,7 +139,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Brief touch that might be unintentional
@@ -166,7 +166,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			const touchstart = create_touch_event('touchstart', [{ clientX: 100, clientY: 200, target }]);
@@ -200,7 +200,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			const touchstart = create_touch_event('touchstart', [{ clientX: 100, clientY: 200, target }]);
@@ -232,7 +232,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			const touchstart = create_touch_event('touchstart', [{ clientX: 100, clientY: 200, target }]);
@@ -264,7 +264,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			const touchstart = create_touch_event('touchstart', [{ clientX: 100, clientY: 200, target }]);
@@ -296,7 +296,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			const touchstart = create_touch_event('touchstart', [{ clientX: 100, clientY: 200, target }]);
@@ -327,7 +327,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			const touchstart = create_touch_event('touchstart', [{ clientX: 100, clientY: 200, target }]);
@@ -359,7 +359,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// First tap
@@ -402,7 +402,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// First tap
@@ -445,7 +445,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// First tap
@@ -490,7 +490,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// First tap
@@ -533,7 +533,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// First tap
@@ -582,7 +582,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Try bypass gesture - first tap
@@ -626,7 +626,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Normal flow should work
@@ -655,7 +655,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Should still function (maybe not optimally, but not crash)
@@ -684,7 +684,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch
@@ -720,7 +720,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch
@@ -755,7 +755,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch
@@ -788,7 +788,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// First tap
@@ -827,7 +827,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Bypass gesture - first tap
@@ -876,7 +876,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			const touchstart = create_touch_event('touchstart', [{ clientX: 100, clientY: 200, target }]);
@@ -905,7 +905,7 @@ describe('ContextmenuRootForSafariCompatibility - Timing Configurations', () => 
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			const touchstart = create_touch_event('touchstart', [{ clientX: 100, clientY: 200, target }]);

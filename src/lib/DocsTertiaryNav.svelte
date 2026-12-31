@@ -22,8 +22,12 @@
 		tomes_by_slug: Map<string, Tome>;
 	} = $props();
 
+	const docs_links = docs_links_context.get(
+		'`DocsTertiaryNav` requires `docs_links_context`, which `Docs` sets'
+	);
+
 	const selected_tome = $derived(
-		tomes.find((t) => href_is_current_page(tome_to_pathname(t), page.url))
+		tomes.find((t) => href_is_current_page(tome_to_pathname(t, docs_links.root_path), page.url))
 	);
 
 	const tomes_related_to_selected = $derived(
@@ -32,7 +36,9 @@
 			.filter((t) => t !== undefined) ?? []
 	);
 
-	const get_library = library_context.get();
+	const get_library = library_context.get(
+		'`DocsTertiaryNav` requires `library_context`; set it in your docs layout'
+	);
 	const library = $derived(get_library());
 
 	const modules_related_to_selected = $derived(
@@ -46,8 +52,6 @@
 			.map((name) => library.declaration_by_name.get(name))
 			.filter((d) => d !== undefined) ?? []
 	);
-
-	const docs_links = docs_links_context.get();
 
 	const get_texts = fuz_ui_texts_context.get();
 	const texts = $derived(get_texts());

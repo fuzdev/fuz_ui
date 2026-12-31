@@ -14,7 +14,8 @@ With `wrapped`, each `Tab` gets a CSS variable, so Svelte puts an element around
 		tabs,
 		wrapped = false,
 		...rest
-	}: Omit<ComponentProps<typeof Tabs>, 'children'> & {
+	}: Omit<ComponentProps<typeof Tabs>, 'children' | 'label'> & {
+		label: string;
 		tabs: Array<Omit<ComponentProps<typeof Tab>, 'children'> & { text: string }>;
 		wrapped?: boolean;
 	} = $props();

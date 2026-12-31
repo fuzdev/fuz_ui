@@ -2,7 +2,8 @@
 @component
 
 The tome menu, grouped by category in the order the tomes first name them, with the current
-tome marked.
+tome marked. The links follow the root in `docs_links_context`, and are under `/docs` when it
+isn't set above the menu.
 
 @cssprop --docs_menu_category_spacing - margin above and below each category, `--space_xl6`
 by default
@@ -14,6 +15,7 @@ by default
 
 	import DocsList from './DocsList.svelte';
 	import { tome_to_pathname, tome_to_title, type DocsMenuTome } from './tome.ts';
+	import { DOCS_PATH_DEFAULT, docs_links_context } from './docs_helpers.svelte.ts';
 	import { href_is_current_page } from './page_helpers.ts';
 	import DocsMenuHeader from './DocsMenuHeader.svelte';
 
@@ -30,6 +32,9 @@ by default
 		/** Replaces the header of each category. */
 		children?: Snippet<[category: string]>;
 	} = $props();
+
+	// a menu in an outer sidebar can be above the `Docs` that sets it
+	const docs_path = docs_links_context.get_maybe()?.root_path ?? DOCS_PATH_DEFAULT;
 
 	// a `Map` and not an object, which would put integer-like categories first
 	const tomes_by_category = $derived.by(() => {
@@ -60,7 +65,7 @@ by default
 				{/if}
 				<ul class="unstyled">
 					{#each tomes as item (item)}
-						{const pathname = $derived(tome_to_pathname(item))}
+						{const pathname = $derived(tome_to_pathname(item, docs_path))}
 						{const current = $derived(href_is_current_page(pathname, page.url))}
 						<li>
 							<a

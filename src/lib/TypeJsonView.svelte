@@ -26,7 +26,9 @@ they would in a flat string (`link_type_json_terminals`).
 		title?: string;
 	} = $props();
 
-	const get_library = library_context.get();
+	const get_library = library_context.get(
+		'`TypeJsonView` requires `library_context`; set it in your docs layout'
+	);
 	const library = $derived(get_library());
 
 	const tokens = $derived(

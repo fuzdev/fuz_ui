@@ -34,11 +34,11 @@ export const docs_slugify = (str: string): string => {
 	);
 };
 
-/** The docs root as a route, without the app's base path. */
+/** The default docs root as a route, without the app's base path. */
 export const DOCS_PATH_DEFAULT = '/docs';
-/** The docs root as a link's `href`, with the app's base path. */
+/** The default docs root as a link's `href`, with the app's base path. */
 export const DOCS_PATH = resolve('/docs');
-/** The API docs root as a link's `href`, with the app's base path. */
+/** The default API docs root as a link's `href`, with the app's base path. */
 export const DOCS_API_PATH = DOCS_PATH + '/api';
 
 /**

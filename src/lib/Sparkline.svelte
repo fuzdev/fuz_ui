@@ -26,7 +26,10 @@ The line has the `color` in effect. It fades where values are low, linearly what
 		end_dot = false,
 		label,
 		...rest
-	}: OmitStrict<SvelteHTMLElements['svg'], 'values' | 'width' | 'height' | 'scale'> & {
+	}: OmitStrict<
+		SvelteHTMLElements['svg'],
+		'values' | 'width' | 'height' | 'scale' | 'viewBox' | 'role' | 'aria-label' | 'aria-hidden'
+	> & {
 		/** Numbers from 0 up. Fewer than two draw no line or dot. */
 		values: Array<number>;
 		/**

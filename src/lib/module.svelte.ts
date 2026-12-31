@@ -103,12 +103,12 @@ export class Module {
 
 	/** The path of this module in the site's own API docs, without the app's base path. */
 	get url_api(): string {
-		return `/docs/api${this.library.url_prefix}/${this.path}`;
+		return `${this.library.api_path}/${this.path}`;
 	}
 
 	/**
-	 * The url of this module in the library's own deployed docs, `undefined` without a
-	 * `homepage_url`.
+	 * The url of this module in the library's own deployed docs, taken to be at `/docs/api`
+	 * whatever the `api_path`. `undefined` without a `homepage_url`.
 	 */
 	get url_api_full(): string | undefined {
 		const { homepage_url } = this.library;

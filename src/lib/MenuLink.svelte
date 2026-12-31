@@ -19,7 +19,7 @@ page above it (`/admin` for `/admin/repos`). A link to the current page itself a
 		selected: selected_prop,
 		children,
 		...rest
-	}: OmitStrict<SvelteHTMLElements['a'], 'href' | 'children'> & {
+	}: OmitStrict<SvelteHTMLElements['a'], 'href' | 'children' | 'aria-current'> & {
 		/** The link's `href`, already resolved (e.g. with `resolve` from `$app/paths`). */
 		href: string;
 		/**

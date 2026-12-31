@@ -28,7 +28,7 @@
 	if (DEV) {
 		$effect.pre(() => {
 			if (!path && !href_prop) {
-				throw new Error('GithubLink requires either `path` or `href` prop');
+				throw new Error('`GithubLink` requires a `path` or `href` prop');
 			}
 		});
 	}

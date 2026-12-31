@@ -98,7 +98,7 @@ describe('TomeSectionHeader', () => {
 	test('a second in the same section throws', () => {
 		assert.throws(
 			() => mount_headers({ initial_texts: ['One', 'Two'] }),
-			'TomeSection already has header "One", cannot add "Two"'
+			'`TomeSection` already has header "One", cannot add "Two"'
 		);
 	});
 
@@ -106,7 +106,7 @@ describe('TomeSectionHeader', () => {
 		const { set_texts } = mount_headers({ initial_texts: ['One'] });
 		assert.throws(
 			() => set_texts(['One', 'Two']),
-			'TomeSection already has header "One", cannot add "Two"'
+			'`TomeSection` already has header "One", cannot add "Two"'
 		);
 	});
 
@@ -158,7 +158,9 @@ describe('TomeSectionHeader', () => {
 			const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 			mount_headers({ initial_texts: [] });
 			intersection.report(true);
-			assert.deepEqual(error.mock.calls, [['TomeSectionHeader must be a child of TomeSection']]);
+			assert.deepEqual(error.mock.calls, [
+				["`TomeSection` has no `TomeSectionHeader`, so it's missing from the page links"]
+			]);
 		});
 	});
 });

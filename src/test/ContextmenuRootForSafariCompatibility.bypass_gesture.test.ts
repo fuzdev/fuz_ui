@@ -55,7 +55,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// First tap
@@ -106,7 +106,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// First tap
@@ -150,7 +150,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// First tap
@@ -194,7 +194,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Try bypass gesture
@@ -239,7 +239,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// First tap
@@ -283,7 +283,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// First tap
@@ -329,7 +329,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(input);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// First tap on valid target
@@ -387,7 +387,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// First tap
@@ -436,7 +436,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// First tap
@@ -478,7 +478,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Trigger bypass
@@ -539,7 +539,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// First tap
@@ -581,12 +581,12 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Open menu
 			contextmenu.open(
-				[{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }],
+				[{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }],
 				150,
 				250
 			);
@@ -629,7 +629,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Multi-touch should not start bypass tracking
@@ -675,7 +675,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Tap on input
@@ -717,7 +717,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Tap with shift key
@@ -765,7 +765,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Bypass gesture
@@ -812,7 +812,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Trigger bypass
@@ -867,7 +867,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Bypass gesture and consume
@@ -922,7 +922,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Three rapid taps
@@ -961,7 +961,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Tap, cancel, tap, cancel pattern
@@ -1010,7 +1010,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Touch tap
@@ -1048,7 +1048,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Trigger bypass
@@ -1090,7 +1090,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start first touch
@@ -1135,7 +1135,7 @@ describe('ContextmenuRootForSafariCompatibility - Tap-Then-Longpress Bypass Gest
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Trigger and consume bypass

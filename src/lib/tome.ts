@@ -1,6 +1,6 @@
 import { resolve } from '$app/paths';
 import type { Component } from 'svelte';
-import { ensure_start } from '@fuzdev/fuz_util/string.ts';
+import { ensure_end, ensure_start } from '@fuzdev/fuz_util/string.ts';
 
 import { create_context } from './context_helpers.ts';
 import { DOCS_PATH_DEFAULT } from './docs_helpers.svelte.ts';
@@ -39,7 +39,8 @@ export type DocsMenuTome = Pick<Tome, 'slug' | 'title' | 'category'>;
  * base path. With SvelteKit's default `paths.relative` it's relative to the page in a server
  * render, so compare it with `href_is_current_page`, not `===`.
  *
- * @param docs_path - without the base path, so not `DOCS_PATH`
+ * @param docs_path - without the base path, so not `DOCS_PATH`. The root in
+ * `docs_links_context` isn't read, so pass its `root_path` for one other than `/docs`
  * @param hash - URL fragment to append, with or without the `#`
  */
 export const tome_to_pathname = (
@@ -48,7 +49,7 @@ export const tome_to_pathname = (
 	hash?: string
 ): string => {
 	const slug = typeof item === 'string' ? item : item.slug;
-	const path = docs_path + '/' + slug;
+	const path = ensure_end(ensure_start(docs_path, '/'), '/') + slug;
 	return resolve((hash ? path + ensure_start(hash, '#') : path) as any);
 };
 
@@ -63,7 +64,9 @@ export const tome_to_title = (tome: Pick<Tome, 'slug' | 'title'>): string =>
  * @throws Error if no tome has the slug, or outside `Docs`
  */
 export const tome_get_by_slug = (slug: string): Tome => {
-	const get_tomes = tomes_context.get();
+	const get_tomes = tomes_context.get(
+		'`tome_get_by_slug` requires `tomes_context`, which `Docs` sets'
+	);
 	const tome = get_tomes().get(slug);
 	if (!tome) throw Error(`unable to find tome "${slug}"`);
 	return tome;

@@ -12,10 +12,13 @@ import { render } from 'svelte/server';
 import ApiIndex from '#lib/ApiIndex.svelte';
 import ApiModule from '#lib/ApiModule.svelte';
 import DeclarationLink from '#lib/DeclarationLink.svelte';
+import DocsMenu from '#lib/DocsMenu.svelte';
+import { DocsLinks } from '#lib/docs_helpers.svelte.ts';
 import DocsTertiaryNav from '#lib/DocsTertiaryNav.svelte';
 import { Library } from '#lib/library.svelte.ts';
 import ModuleLink from '#lib/ModuleLink.svelte';
 import TomeHeader from '#lib/TomeHeader.svelte';
+import TomeLink from '#lib/TomeLink.svelte';
 import TomeSectionHeader from '#lib/TomeSectionHeader.svelte';
 import type { Tome } from '#lib/tome.ts';
 import DocsPageHarness from './DocsPageHarness.svelte';
@@ -142,7 +145,7 @@ describe('TomeHeader', () => {
 	test('says what it needs without a tome', () => {
 		assert.throws(
 			() => render(DocsPageHarness, { props: { Component: TomeHeader } }).body,
-			'TomeHeader expects a tome in context'
+			'`TomeHeader` must be inside a `TomeContent`'
 		);
 	});
 });
@@ -154,7 +157,7 @@ describe('TomeSectionHeader', () => {
 				render(DocsPageHarness, {
 					props: { Component: TomeSectionHeader, props: { text: 'a' } }
 				}).body,
-			'TomeSectionHeader must be a child of TomeSection'
+			'`TomeSectionHeader` must be inside a `TomeSection`'
 		);
 	});
 });
@@ -186,5 +189,55 @@ describe('DocsTertiaryNav', () => {
 
 	test('links none at another page', () => {
 		assert.notInclude(render_nav(), 'href="/docs/b"');
+	});
+});
+
+describe('a docs root other than `/docs`', () => {
+	const tomes = [create_test_tome('a', { related_tomes: ['b'] }), create_test_tome('b')];
+	const render_at_root = (Component: any, props: Record<string, unknown>): string => {
+		mock_page.url = new URL('https://fuz.test/guide/a');
+		return render(DocsPageHarness, {
+			props: {
+				Component,
+				tomes,
+				props,
+				docs_links: new DocsLinks('/guide'),
+				library: create_test_library('/guide/api')
+			}
+		}).body;
+	};
+
+	const cases: Array<[name: string, Component: any, props: Record<string, unknown>, href: string]> =
+		[
+			['TomeLink', TomeLink, { slug: 'b' }, '/guide/b'],
+			['DocsMenu', DocsMenu, { tomes }, '/guide/b'],
+			[
+				'DocsTertiaryNav',
+				DocsTertiaryNav,
+				{ tomes, tomes_by_slug: new Map(tomes.map((t) => [t.slug, t])) },
+				'/guide/b'
+			],
+			['ModuleLink', ModuleLink, { module_path: 'z.ts' }, '/guide/api/z.ts']
+		];
+	test.each(cases)('is followed by %s', (_name, Component, props, href) => {
+		const body = render_at_root(Component, props);
+		assert.include(body, `href="${href}"`);
+		assert.notInclude(body, 'href="/docs');
+	});
+
+	test('is where `DocsMenu` finds the current tome', () => {
+		assert.match(render_at_root(DocsMenu, { tomes }), /href="\/guide\/a"[^>]*aria-current="page"/);
+	});
+
+	test('can be the root of the site', () => {
+		const { body } = render(DocsPageHarness, {
+			props: { Component: DocsMenu, tomes, props: { tomes }, docs_links: new DocsLinks('/') }
+		});
+		assert.include(body, 'href="/b"');
+	});
+
+	test("gives way to `TomeLink`'s `docs_path`", () => {
+		const body = render_at_root(TomeLink, { slug: 'b', docs_path: '/other' });
+		assert.include(body, 'href="/other/b"');
 	});
 });

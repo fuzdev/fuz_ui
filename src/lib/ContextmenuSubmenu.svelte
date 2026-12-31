@@ -21,7 +21,9 @@
 		children: Snippet;
 	} = $props();
 
-	const get_contextmenu = contextmenu_context.get();
+	const get_contextmenu = contextmenu_context.get(
+		'`ContextmenuSubmenu` requires `contextmenu_context`, which `ContextmenuRoot` sets'
+	);
 	const contextmenu = $derived(get_contextmenu());
 
 	// add_submenu registers on the current instance at init — not reactive to contextmenu getter changes

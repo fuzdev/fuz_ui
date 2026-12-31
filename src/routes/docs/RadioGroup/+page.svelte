@@ -44,7 +44,9 @@
 			arrow keys move the focus and select at once, and wrap at the ends.
 		</p>
 		<p>
-			<code>onselect</code> is called after each pick, a click on the selected option included.
+			<code>onselect</code> is called after each pick, but not for the option that's already
+			selected. For a group with nothing picked yet, <code>value</code> can be
+			<code>undefined</code>.
 		</p>
 	</section>
 	<TomeSection>
@@ -85,16 +87,17 @@
 			/>
 		</div>
 		<p><code>disabled</code> disables the whole group.</p>
-		<p>
-			The <code>title</code> prop doesn't name the group: it's a function that returns the
-			<code>title</code> of each option's button.
-		</p>
 	</TomeSection>
 	<TomeSection>
 		<TomeSectionHeader text="Custom content" />
 		<p>
 			Pass <code>children</code> to render each button's content from its option.
 			<code>option_label</code> is then the button's accessible name.
+		</p>
+		<p>
+			For radio buttons of your own in a <code>role="radiogroup"</code>,
+			<DeclarationLink name="radio_handle_keydown" /> gives them the arrow keys. The tab stop is
+			yours to set.
 		</p>
 	</TomeSection>
 	<TomeSection>

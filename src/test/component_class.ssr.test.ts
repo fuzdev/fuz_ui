@@ -95,7 +95,7 @@ const cases: Array<[name: string, Component: any, own: string, props: Record<str
 		{ label: 'a', options: ['a'], value: 'a', option_label: (option: string) => option }
 	],
 	['Spiders', Spiders, 'spiders', {}],
-	['ThemeInput', ThemeInput, 'theme-input unstyled', {}],
+	['ThemeInput', ThemeInput, 'theme-input', {}],
 	[
 		'TomeContent',
 		TomeContent,

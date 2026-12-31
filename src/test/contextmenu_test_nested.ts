@@ -55,7 +55,7 @@ export const create_shared_nested_tests = (
 				container.appendChild(target);
 
 				await setup_contextmenu_attachment(target, [
-					{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+					{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 				]);
 
 				// Open contextmenu
@@ -115,7 +115,7 @@ export const create_shared_nested_tests = (
 				container.appendChild(target);
 
 				await setup_contextmenu_attachment(target, [
-					{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+					{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 				]);
 
 				// Open contextmenu
@@ -179,7 +179,7 @@ export const create_shared_nested_tests = (
 				container.appendChild(target);
 
 				await setup_contextmenu_attachment(target, [
-					{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+					{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 				]);
 
 				// Open contextmenu
@@ -235,7 +235,7 @@ export const create_shared_nested_tests = (
 				container.appendChild(target);
 
 				await setup_contextmenu_attachment(target, [
-					{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+					{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 				]);
 
 				// Open contextmenu at specific position
@@ -288,7 +288,7 @@ export const create_shared_nested_tests = (
 				container.appendChild(target);
 
 				await setup_contextmenu_attachment(target, [
-					{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+					{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 				]);
 
 				// Open contextmenu
@@ -407,7 +407,7 @@ export const create_shared_nested_tests = (
 
 				// Setup contextmenu with nested structure (simplified)
 				await setup_contextmenu_attachment(target, [
-					{ snippet: 'text', props: { content: 'Parent', icon: '📁', run: () => undefined } },
+					{ snippet: 'text', props: { label: 'Parent', icon: '📁', run: () => undefined } },
 					{ snippet: 'link', props: { href: 'https://fuz.dev', content: 'Nested Link' } }
 				]);
 

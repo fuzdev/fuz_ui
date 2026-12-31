@@ -82,7 +82,7 @@ export const create_shared_rendering_tests = (
 			let reject!: (error: unknown) => void;
 			const promise = new Promise<ContextmenuActivateResult>((_, r) => (reject = r));
 			contextmenu.open(
-				[{ snippet: 'text' as const, props: { content: 'Async', icon: '⏳', run: () => promise } }],
+				[{ snippet: 'text' as const, props: { label: 'Async', icon: '⏳', run: () => promise } }],
 				100,
 				200
 			);

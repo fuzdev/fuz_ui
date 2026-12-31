@@ -25,28 +25,23 @@ children, for the caller to lay out.
 		label,
 		option_label,
 		disabled = false,
-		title,
 		key = (option: T): unknown => option,
 		children,
 		...rest
-	}: OmitStrict<
-		SvelteHTMLElements['div'],
-		'title' | 'children' | 'onselect' | 'role' | 'aria-label'
-	> & {
+	}: OmitStrict<SvelteHTMLElements['div'], 'children' | 'onselect' | 'role' | 'aria-label'> & {
 		options: ReadonlyArray<T>;
 		/**
-		 * The selected option, compared by identity; bindable. An owner that may refuse a pick binds a
-		 * getter and a setter. Not bound, the group shows a pick until it's passed another value.
+		 * The selected option, compared by identity; bindable. With no match, none is selected. An
+		 * owner that may refuse a pick binds a getter and a setter. Not bound, the group shows a
+		 * pick until it's passed another value.
 		 */
-		value: T;
-		/** Called after a pick by click or key, a click on the selected option included. */
+		value: NoInfer<T> | undefined;
+		/** Called after a pick by click or key, but not for the option that's already selected. */
 		onselect?: (option: T) => void;
 		/** The text of an option, and its accessible name when `children` renders it. */
 		option_label: (option: T) => string;
 		/** Whether every option is disabled. */
 		disabled?: boolean;
-		/** A button's `title`. Without it there's none. */
-		title?: (option: T, selected: boolean) => string;
 		/**
 		 * The key of an option in the list, unique among the options. It defaults to the option
 		 * itself, so a button keeps its focus when its label changes.
@@ -65,7 +60,9 @@ children, for the caller to lay out.
 	// and nothing tells the options, so one that read it later would disagree with the rest
 	const selected_option = $derived(value);
 
-	const tab_stop = $derived(options.includes(selected_option) ? selected_option : options[0]);
+	const tab_stop = $derived(
+		options.some((option) => option === selected_option) ? selected_option : options[0]
+	);
 </script>
 
 <div {...rest} class={['radio-group', rest.class]} role="radiogroup" aria-label={label}>
@@ -75,7 +72,6 @@ children, for the caller to lay out.
 			type="button"
 			class={['radio-group-item', { selected }]}
 			role="radio"
-			title={title?.(option, selected)}
 			aria-label={children && option_label(option)}
 			aria-checked={selected}
 			{disabled}
@@ -83,6 +79,7 @@ children, for the caller to lay out.
 			onkeydown={radio_handle_keydown}
 			onclick={(e) => {
 				swallow(e);
+				if (selected) return;
 				value = option;
 				onselect?.(option);
 			}}

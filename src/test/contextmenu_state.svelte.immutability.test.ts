@@ -143,13 +143,13 @@ describe('ContextmenuState - Immutability', () => {
 	describe('params array immutability', () => {
 		test('open creates new params array reference', () => {
 			const params1 = [
-				{ snippet: 'text' as const, props: { content: 'A', icon: '1', run: () => {} } }
+				{ snippet: 'text' as const, props: { label: 'A', icon: '1', run: () => {} } }
 			];
 			contextmenu.open(params1, 0, 0);
 
 			const old_params = contextmenu.params;
 			const params2 = [
-				{ snippet: 'text' as const, props: { content: 'B', icon: '2', run: () => {} } }
+				{ snippet: 'text' as const, props: { label: 'B', icon: '2', run: () => {} } }
 			];
 			contextmenu.open(params2, 10, 10);
 

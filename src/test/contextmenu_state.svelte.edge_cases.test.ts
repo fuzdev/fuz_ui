@@ -132,7 +132,7 @@ describe('ContextmenuState - Edge Cases', () => {
 		test('null/undefined handling', () => {
 			// Open with valid params
 			contextmenu.open(
-				[{ snippet: 'text' as const, props: { content: 'Test', icon: '🧪', run: () => {} } }],
+				[{ snippet: 'text' as const, props: { label: 'Test', icon: '🧪', run: () => {} } }],
 				0,
 				0
 			);

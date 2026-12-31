@@ -52,7 +52,9 @@ Any other reference renders as `<code>`.
 			children?: Snippet<[Declaration | undefined, Module | undefined]>;
 		} = $props();
 
-	const get_library = library_context.get();
+	const get_library = library_context.get(
+		'`DocsLink` requires `library_context`; set it in your docs layout'
+	);
 	const css_vocabulary = css_vocabulary_context.get();
 	const library = $derived(get_library());
 

@@ -249,7 +249,13 @@ export const tomes: Array<Tome> = [
 		Component: RadioGroup,
 		related_tomes: ['Tabs', 'ThemeRoot'],
 		related_modules: ['radio_helpers.ts'],
-		related_declarations: ['RadioGroup', 'ColorSchemeInput', 'ContrastInput', 'ThemeInput']
+		related_declarations: [
+			'RadioGroup',
+			'ColorSchemeInput',
+			'ContrastInput',
+			'ThemeInput',
+			'radio_handle_keydown'
+		]
 	},
 	{
 		slug: 'Redirect',

@@ -16,7 +16,7 @@
 	const contextmenu = new ContextmenuState();
 
 	let link_entry_disabled = $state.raw(false);
-	let text_entry_disabled = $state.raw(false);
+	let copy_entry_disabled = $state.raw(false);
 	let custom_entry_included = $state.raw(true);
 
 	let toggled = $state.raw(false);
@@ -41,7 +41,7 @@
 
 	<Code
 		content={`<${root_component_name}${link_entry_disabled ? ' link_entry={null}' : ''}${
-			text_entry_disabled ? ' text_entry={null}' : ''
+			copy_entry_disabled ? ' copy_entry={null}' : ''
 		}>`}
 	/>
 
@@ -51,8 +51,8 @@
 			<span>disable automatic link entries, <code>link_entry={'{'}null}</code></span>
 		</label>
 		<label class="row">
-			<input type="checkbox" bind:checked={text_entry_disabled} />
-			<span>disable automatic copy text entries, <code>text_entry={'{'}null}</code></span>
+			<input type="checkbox" bind:checked={copy_entry_disabled} />
+			<span>disable automatic copy text entries, <code>copy_entry={'{'}null}</code></span>
 		</label>
 	</fieldset>
 
@@ -60,7 +60,7 @@
 		{contextmenu}
 		scoped
 		link_entry={link_entry_disabled ? null : undefined}
-		text_entry={text_entry_disabled ? null : undefined}
+		copy_entry={copy_entry_disabled ? null : undefined}
 	>
 		{#if custom_entry_included}
 			<Contextmenu>
@@ -85,13 +85,14 @@
 		</label>
 	</div>
 
-	{#if custom_entry_included || !link_entry_disabled || !text_entry_disabled}
+	<!-- a copy entry never opens the menu alone -->
+	{#if custom_entry_included || !link_entry_disabled}
 		<p><strong>Expected:</strong> the Fuz contextmenu will open and show:</p>
 		<ul>
 			{#if custom_entry_included}
 				<li>custom "some custom entry" entry</li>
 			{/if}
-			{#if !text_entry_disabled}
+			{#if !copy_entry_disabled}
 				<li>"copy text" entry when text is selected</li>
 			{/if}
 			{#if !link_entry_disabled}

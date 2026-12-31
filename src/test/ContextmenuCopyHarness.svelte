@@ -2,7 +2,8 @@
 @component
 
 Test harness: a `ContextmenuRoot` under `texts`, around a `p` whose menu has a
-`ContextmenuCopyEntry` with `copy_props`.
+`ContextmenuCopyEntry` with `copy_props`. `root_props` go to the root, and `custom` replaces its
+`copy_entry` with one that shows the props it's given.
 -->
 <script lang="ts">
 	import type { ComponentProps } from 'svelte';
@@ -14,16 +15,24 @@ Test harness: a `ContextmenuRoot` under `texts`, around a `p` whose menu has a
 
 	const {
 		copy_props,
+		root_props,
+		custom = false,
 		texts = FUZ_UI_TEXTS_EN
 	}: {
 		copy_props: ComponentProps<typeof ContextmenuCopyEntry>;
+		root_props?: Partial<ComponentProps<typeof ContextmenuRoot>>;
+		custom?: boolean;
 		texts?: FuzUiTexts;
 	} = $props();
 
 	fuz_ui_texts_context.set(() => texts);
 </script>
 
-<ContextmenuRoot>
+{#snippet custom_copy(props: ComponentProps<typeof ContextmenuCopyEntry>)}
+	<li class="custom-copy">{JSON.stringify(props)}</li>
+{/snippet}
+
+<ContextmenuRoot {...root_props} {...custom ? { copy_entry: custom_copy } : {}}>
 	<Contextmenu>
 		{#snippet entries()}
 			<ContextmenuCopyEntry {...copy_props} />

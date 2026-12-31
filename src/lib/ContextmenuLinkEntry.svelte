@@ -26,7 +26,9 @@
 		external_rel?: string;
 	} = $props();
 
-	const get_contextmenu = contextmenu_context.get();
+	const get_contextmenu = contextmenu_context.get(
+		'`ContextmenuLinkEntry` requires `contextmenu_context`, which `ContextmenuRoot` sets'
+	);
 	const contextmenu = $derived(get_contextmenu());
 
 	let anchor_el: HTMLAnchorElement | undefined = $state.raw();

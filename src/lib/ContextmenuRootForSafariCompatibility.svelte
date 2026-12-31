@@ -21,6 +21,7 @@ browsers block its haptic feedback (`navigator.vibrate()`), which runs from the 
 	import ContextmenuMenu, {
 		link_entry_default,
 		text_entry_default,
+		copy_entry_default,
 		separator_entry_default
 	} from './ContextmenuMenu.svelte';
 	import {
@@ -49,6 +50,7 @@ browsers block its haptic feedback (`navigator.vibrate()`), which runs from the 
 		scoped = false,
 		link_entry = link_entry_default,
 		text_entry = text_entry_default,
+		copy_entry = copy_entry_default,
 		separator_entry = separator_entry_default,
 		children
 	}: ContextmenuRootBaseProps & {
@@ -115,6 +117,7 @@ browsers block its haptic feedback (`navigator.vibrate()`), which runs from the 
 		open_offset_y,
 		link_enabled: link_entry !== null,
 		text_enabled: text_entry !== null,
+		copy_enabled: copy_entry !== null,
 		separator_enabled: separator_entry !== null
 	});
 
@@ -273,7 +276,15 @@ browsers block its haptic feedback (`navigator.vibrate()`), which runs from the 
 	{@render children()}
 {/if}
 
-<ContextmenuMenu bind:el {contextmenu} {open_guard} {link_entry} {text_entry} {separator_entry} />
+<ContextmenuMenu
+	bind:el
+	{contextmenu}
+	{open_guard}
+	{link_entry}
+	{text_entry}
+	{copy_entry}
+	{separator_entry}
+/>
 
 <style>
 	:global(body.contextmenu-pending) {

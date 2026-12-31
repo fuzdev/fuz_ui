@@ -9,18 +9,23 @@ Links to a tome's page, with the tome's title as its default text. In DEV it thr
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
 	import { tome_get_by_slug, tome_to_pathname, tome_to_title, tomes_context } from './tome.ts';
-	import { DOCS_PATH_DEFAULT } from './docs_helpers.svelte.ts';
+	import { DOCS_PATH_DEFAULT, docs_links_context } from './docs_helpers.svelte.ts';
+
+	const docs_links = docs_links_context.get_maybe();
 
 	const {
 		slug,
-		docs_path = DOCS_PATH_DEFAULT,
+		docs_path = docs_links?.root_path ?? DOCS_PATH_DEFAULT,
 		hash,
 		children,
 		class: class_prop = 'chip',
 		...rest
 	}: SvelteHTMLElements['a'] & {
 		slug: string; // TODO type, generate from `tomes`?
-		/** The docs root as a route, without the app's base path. */
+		/**
+		 * The docs root as a route, without the app's base path. Defaults to the root in
+		 * `docs_links_context`.
+		 */
 		docs_path?: string;
 		/** URL fragment to append, with or without the `#`. */
 		hash?: string;

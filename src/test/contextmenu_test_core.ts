@@ -51,7 +51,7 @@ export const create_shared_core_tests = (
 					container.appendChild(target);
 
 					await setup_contextmenu_attachment(target, [
-						{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+						{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 					]);
 
 					const event = create_contextmenu_event(100, 200);
@@ -164,7 +164,7 @@ export const create_shared_core_tests = (
 					menu_el.appendChild(target);
 
 					contextmenu_attachment([
-						{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+						{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 					])(target);
 
 					// Try to open another contextmenu from within the existing menu
@@ -194,7 +194,7 @@ export const create_shared_core_tests = (
 					container.appendChild(target);
 
 					await setup_contextmenu_attachment(target, [
-						{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+						{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 					]);
 
 					const event = create_contextmenu_event(100, 200);

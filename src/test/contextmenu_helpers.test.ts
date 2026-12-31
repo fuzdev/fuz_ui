@@ -450,7 +450,7 @@ describe('contextmenu_open_from_event', () => {
 	let cleanup: (() => void) | void;
 
 	const test_params = [
-		{ snippet: 'text' as const, props: { content: 'Test', icon: '🧪', run: () => undefined } }
+		{ snippet: 'text' as const, props: { label: 'Test', icon: '🧪', run: () => undefined } }
 	];
 
 	beforeEach(() => {
@@ -791,7 +791,7 @@ describe('contextmenu_resolve_contextmenu_event', () => {
 	let cleanup: (() => void) | void;
 
 	const test_params = [
-		{ snippet: 'text' as const, props: { content: 'Test', icon: '🧪', run: () => undefined } }
+		{ snippet: 'text' as const, props: { label: 'Test', icon: '🧪', run: () => undefined } }
 	];
 
 	beforeEach(() => {

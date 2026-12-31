@@ -20,8 +20,8 @@ beforeEach(() => {
 	vi.useFakeTimers();
 	mounted = mount_entry({
 		copy_props: {
-			content: 'a',
-			load_content: () =>
+			text: 'a',
+			load_text: () =>
 				new Promise<string | null>((resolve, reject) => {
 					settle = { resolve, reject };
 				})
@@ -80,7 +80,7 @@ describe('ContextmenuEntry', () => {
 	test('a run that fails at once is announced each time', async () => {
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 		await unmount_component(mounted!.instance, mounted!.container);
-		mounted = mount_entry({ copy_props: { content: 'a' } }); // jsdom has no clipboard to copy to
+		mounted = mount_entry({ copy_props: { text: 'a' } }); // jsdom has no clipboard to copy to
 		for (let i = 0; i < 2; i++) {
 			await click();
 			assert.strictEqual(read_announced(), '');

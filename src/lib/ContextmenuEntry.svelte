@@ -29,7 +29,9 @@
 		checked?: boolean;
 	} = $props();
 
-	const get_contextmenu = contextmenu_context.get();
+	const get_contextmenu = contextmenu_context.get(
+		'`ContextmenuEntry` requires `contextmenu_context`, which `ContextmenuRoot` sets'
+	);
 	const contextmenu = $derived(get_contextmenu());
 
 	// add_entry registers on the current instance at init — not reactive to contextmenu getter changes

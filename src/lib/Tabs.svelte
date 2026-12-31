@@ -28,10 +28,13 @@ wrap the nav in an element, where it loses the margin below it.
 		children,
 		...rest
 	}: OmitStrict<SvelteHTMLElements['nav'], 'aria-label' | 'children'> & {
-		/** The nav's accessible name, which sets it apart from the page's other navs. */
-		label: string;
+		/**
+		 * The nav's accessible name, which sets it apart from the page's other navs. It's required
+		 * unless `aria-labelledby` has the `id` of a visible title.
+		 */
+		label?: string;
 		children: Snippet;
-	} = $props();
+	} & ({ label: string } | { 'aria-labelledby': string }) = $props();
 
 	// unset until the script measures, for the fade that needs none
 	let bar_width: number | undefined = $state.raw();

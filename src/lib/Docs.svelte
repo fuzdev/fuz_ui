@@ -101,7 +101,9 @@ primary nav. Inside an outer `AppShell` it's `0px` unless you set it, to clear a
 
 	const site = site_context.get('`Docs` requires `site_context`; set it in your root layout');
 
-	const get_library = library_context.get();
+	const get_library = library_context.get(
+		'`Docs` requires `library_context`; set it in your docs layout'
+	);
 
 	// one in a page of another `Docs`, like a demo, leaves the browser's title to that one
 	const sets_title = tomes_context.get_maybe() === undefined;

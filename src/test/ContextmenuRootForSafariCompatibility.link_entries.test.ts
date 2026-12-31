@@ -164,7 +164,7 @@ describe('ContextmenuRootForSafariCompatibility - Link Entry Handling (Safari-Sp
 			// Setup contextmenu with nested structure
 			// Note: This is a simplified test - actual submenu implementation may differ
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Parent Item', icon: '📁', run: () => undefined } },
+				{ snippet: 'text', props: { label: 'Parent Item', icon: '📁', run: () => undefined } },
 				{ snippet: 'link', props: { href: 'https://fuz.dev', content: 'Nested Link' } }
 			]);
 

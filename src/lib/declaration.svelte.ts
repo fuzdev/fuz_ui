@@ -93,7 +93,7 @@ export class Declaration {
 
 	/** The path of this declaration in the site's own API docs, without the app's base path. */
 	get url_api(): string {
-		return `/docs/api${this.library.url_prefix}/${this.module_path}#${this.name}`;
+		return `${this.library.api_path}/${this.module_path}#${this.name}`;
 	}
 
 	#import_statement: string | undefined;
@@ -116,8 +116,8 @@ export class Declaration {
 	}
 
 	/**
-	 * The url of this declaration in the library's own deployed docs, `undefined` without a
-	 * `homepage_url`.
+	 * The url of this declaration in the library's own deployed docs, taken to be at `/docs/api`
+	 * whatever the `api_path`. `undefined` without a `homepage_url`.
 	 */
 	get url_api_full(): string | undefined {
 		return this.library.homepage_url

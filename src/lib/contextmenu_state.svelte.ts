@@ -44,9 +44,9 @@ export type ContextmenuParams =
 	| Snippet
 	// TODO maybe this should be generic?
 	| { snippet: 'link'; props: { href: string; icon?: string } }
-	| { snippet: 'text'; props: { content: string; icon: SvgData | string; run: ContextmenuRun } }
-	/** Copies `content`, as `contextmenu_open` adds for selected text. */
-	| { snippet: 'copy'; props: { content: string } }
+	| { snippet: 'text'; props: { label: string; icon: SvgData | string; run: ContextmenuRun } }
+	/** Copies `text`, as `contextmenu_open` adds for selected text. */
+	| { snippet: 'copy'; props: { text: string } }
 	| { snippet: 'separator'; props: SvelteHTMLElements['li'] };
 
 /**
@@ -595,6 +595,8 @@ const CONTEXTMENU_OPEN_VIBRATE_DURATION = 17;
 export interface ContextmenuOpenOptions {
 	link_enabled?: boolean;
 	text_enabled?: boolean;
+	/** Both the registered `copy` params and the automatic one for selected text. */
+	copy_enabled?: boolean;
 	separator_enabled?: boolean;
 	vibrate?: boolean;
 }
@@ -619,6 +621,7 @@ export const contextmenu_open = (
 	const {
 		link_enabled = true,
 		text_enabled = true,
+		copy_enabled = true,
 		separator_enabled = true,
 		vibrate = true
 	} = options ?? EMPTY_OBJECT;
@@ -627,7 +630,8 @@ export const contextmenu_open = (
 		(p) =>
 			typeof p === 'function' ||
 			((p.snippet !== 'link' || link_enabled) &&
-				((p.snippet !== 'text' && p.snippet !== 'copy') || text_enabled) &&
+				(p.snippet !== 'text' || text_enabled) &&
+				(p.snippet !== 'copy' || copy_enabled) &&
 				(p.snippet !== 'separator' || separator_enabled))
 	);
 
@@ -635,9 +639,9 @@ export const contextmenu_open = (
 	if (!params?.length) return false;
 
 	// after the filter, so the copy entry never opens a menu alone
-	const text = text_enabled && window.getSelection()?.toString();
+	const text = copy_enabled && window.getSelection()?.toString();
 	if (text) {
-		params.unshift({ snippet: 'copy', props: { content: text } });
+		params.unshift({ snippet: 'copy', props: { text } });
 	}
 
 	contextmenu.open(params, x, y, target);

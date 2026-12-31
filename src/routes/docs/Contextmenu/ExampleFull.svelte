@@ -150,7 +150,7 @@
 		<Contextmenu>
 			{#snippet entries()}
 				{#if can_reset}
-					<ContextmenuTextEntry run={reset} content="Reset" icon="↻" />
+					<ContextmenuTextEntry run={reset} label="Reset" icon="↻" />
 				{/if}
 				<AppContextmenu {toggle_about_dialog} />
 			{/snippet}

@@ -54,7 +54,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			const event = create_touch_event('touchstart', [{ clientX: 100, clientY: 200, target }]);
@@ -90,7 +90,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			const event = create_touch_event('touchstart', [{ clientX: 100, clientY: 200, target }]);
@@ -120,7 +120,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch
@@ -152,7 +152,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch
@@ -181,7 +181,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch
@@ -212,12 +212,12 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Open menu manually
 			contextmenu.open(
-				[{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }],
+				[{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }],
 				150,
 				250
 			);
@@ -245,7 +245,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Two-finger touch
@@ -293,7 +293,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			const event = create_touch_event('touchstart', [{ clientX: 123, clientY: 456, target }]);
@@ -319,7 +319,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Simulate longpress opening the menu
@@ -356,7 +356,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch
@@ -392,7 +392,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch
@@ -448,7 +448,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Browser fires contextmenu (e.g., from right-click on desktop)
@@ -486,7 +486,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 
 			let clicked = false;
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => (clicked = true) } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => (clicked = true) } }
 			]);
 
 			// Start touch
@@ -519,7 +519,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch
@@ -550,7 +550,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// First tap
@@ -602,7 +602,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch
@@ -633,7 +633,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// First tap
@@ -683,7 +683,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch
@@ -713,7 +713,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Open menu via longpress
@@ -747,7 +747,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch
@@ -779,7 +779,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch
@@ -812,7 +812,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch
@@ -842,7 +842,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch
@@ -874,7 +874,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Open menu via longpress
@@ -907,7 +907,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 
 			let clicked = false;
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => (clicked = true) } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => (clicked = true) } }
 			]);
 
 			// Start touch
@@ -953,7 +953,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Open menu via longpress
@@ -1003,7 +1003,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// First interaction: open menu via longpress
@@ -1062,12 +1062,12 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Open menu manually (not via longpress+touchend, so block_next_click not set)
 			contextmenu.open(
-				[{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }],
+				[{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }],
 				100,
 				200
 			);
@@ -1098,7 +1098,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch
@@ -1119,7 +1119,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			// Even though we can't test the internal flag directly, we can verify behavior:
 			// If we manually open a menu now, clicks should NOT be blocked (flag not set)
 			contextmenu.open(
-				[{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }],
+				[{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }],
 				100,
 				200
 			);
@@ -1151,7 +1151,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// touchstart on valid target
@@ -1176,7 +1176,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch (adds class)
@@ -1207,7 +1207,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch (adds class)
@@ -1241,7 +1241,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch (adds class)
@@ -1274,7 +1274,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch (adds class)
@@ -1329,7 +1329,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Two-finger touch (pinch, zoom, etc.)
@@ -1357,7 +1357,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// First tap
@@ -1405,7 +1405,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 
 			// Now if we manually open a menu, clicks should NOT be blocked (bypass doesn't set flag)
 			contextmenu.open(
-				[{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }],
+				[{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }],
 				100,
 				200
 			);
@@ -1437,7 +1437,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch
@@ -1463,7 +1463,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Start touch
@@ -1495,7 +1495,7 @@ describe('ContextmenuRootForSafariCompatibility - Touch Event Handling', () => {
 			container.appendChild(target);
 
 			await setup_contextmenu_attachment(target, [
-				{ snippet: 'text', props: { content: 'Test', icon: '🧪', run: () => undefined } }
+				{ snippet: 'text', props: { label: 'Test', icon: '🧪', run: () => undefined } }
 			]);
 
 			// Open menu via longpress
@@ -1572,7 +1572,7 @@ describe('ContextmenuRootForSafariCompatibility - Synthesized Click After Native
 			{
 				snippet: 'text',
 				props: {
-					content: 'First',
+					label: 'First',
 					icon: '🧪',
 					run: () => {
 						activated = true;

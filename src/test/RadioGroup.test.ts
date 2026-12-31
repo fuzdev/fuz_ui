@@ -182,6 +182,29 @@ describe('RadioGroup', () => {
 		});
 	});
 
+	test('a click on the selected option is no pick', () => {
+		const onselect = vi.fn();
+		mount({ onselect });
+		get_radio('a').click();
+		flushSync();
+		assert.lengthOf(onselect.mock.calls, 0);
+		get_radio('b').click();
+		flushSync();
+		get_radio('b').click();
+		flushSync();
+		assert.deepEqual(onselect.mock.calls, [['b']]);
+	});
+
+	test('a refused option can be picked again', () => {
+		const onselect = vi.fn();
+		mount({ onselect, accepts: () => false });
+		get_radio('b').click();
+		flushSync();
+		get_radio('b').click();
+		flushSync();
+		assert.deepEqual(onselect.mock.calls, [['b'], ['b']]);
+	});
+
 	test('a pick written to an object that tells no one selects no option later', () => {
 		mount({ plain: { picked: 'a' } });
 		get_radio('b').click();

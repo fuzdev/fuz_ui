@@ -44,7 +44,7 @@ links, except on the docs root. It throws outside a `TomeSection`.
 	const fragment = $derived(fragment_prop ?? docs_slugify(text));
 
 	const register_section_header = register_section_header_context.get(
-		'TomeSectionHeader must be a child of TomeSection'
+		'`TomeSectionHeader` must be inside a `TomeSection`'
 	);
 
 	const docs_links = docs_links_context.get();

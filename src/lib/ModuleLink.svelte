@@ -33,7 +33,9 @@ that library has no module at that path, it renders its content with no link.
 		full?: boolean;
 	} = $props();
 
-	const get_library = library_context.get();
+	const get_library = library_context.get(
+		'`ModuleLink` requires `library_context`; set it in your docs layout'
+	);
 	const library = $derived(get_library());
 
 	const module = $derived(library.module_by_path.get(module_path));

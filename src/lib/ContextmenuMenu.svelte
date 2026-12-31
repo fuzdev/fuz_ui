@@ -15,7 +15,7 @@ is how the menu opens.
 <script module lang="ts">
 	// The default entry snippets are shared by `ContextmenuRoot.svelte`
 	// and `ContextmenuRootForSafariCompatibility.svelte`.
-	export { link_entry_default, text_entry_default, separator_entry_default };
+	export { link_entry_default, text_entry_default, copy_entry_default, separator_entry_default };
 </script>
 
 <script lang="ts">
@@ -47,6 +47,7 @@ is how the menu opens.
 		open_guard,
 		link_entry,
 		text_entry,
+		copy_entry,
 		separator_entry,
 		el = $bindable()
 	}: {
@@ -57,6 +58,8 @@ is how the menu opens.
 		link_entry: Snippet<[ComponentProps<typeof ContextmenuLinkEntry>]> | null;
 		/** Snippet for rendering text entries, or `null` to disable them. */
 		text_entry: Snippet<[ComponentProps<typeof ContextmenuTextEntry>]> | null;
+		/** Snippet for rendering the entries that copy text, or `null` to disable them. */
+		copy_entry: Snippet<[ComponentProps<typeof ContextmenuCopyEntry>]> | null;
 		/** Snippet for rendering separator entries, or `null` to disable them. */
 		separator_entry: Snippet<[ComponentProps<typeof ContextmenuSeparator>]> | null;
 		/** The menu element while opened, bound by the roots for their gesture handlers. */
@@ -167,12 +170,12 @@ is how the menu opens.
 					{@render link_entry?.(p.props)}
 				{:else if p.snippet === 'text'}
 					{@render text_entry?.(p.props)}
-				{:else if p.snippet === 'copy' && text_entry}
-					<ContextmenuCopyEntry
-						content={p.props.content}
-						label={texts.contextmenu_copy_text()}
-						show_preview={false}
-					/>
+				{:else if p.snippet === 'copy'}
+					{@render copy_entry?.({
+						...p.props,
+						label: texts.contextmenu_copy_text(),
+						show_preview: false
+					})}
 				{:else if p.snippet === 'separator'}
 					{@render separator_entry?.(p.props)}
 				{/if}
@@ -187,6 +190,10 @@ is how the menu opens.
 
 {#snippet text_entry_default(props: ComponentProps<typeof ContextmenuTextEntry>)}
 	<ContextmenuTextEntry {...props} />
+{/snippet}
+
+{#snippet copy_entry_default(props: ComponentProps<typeof ContextmenuCopyEntry>)}
+	<ContextmenuCopyEntry {...props} />
 {/snippet}
 
 {#snippet separator_entry_default(props: ComponentProps<typeof ContextmenuSeparator>)}

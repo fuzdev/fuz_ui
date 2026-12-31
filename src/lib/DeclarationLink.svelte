@@ -49,7 +49,9 @@ When that library has no declaration of that name, it renders its content with n
 		full?: boolean;
 	} = $props();
 
-	const get_library = library_context.get();
+	const get_library = library_context.get(
+		'`DeclarationLink` requires `library_context`; set it in your docs layout'
+	);
 	const library = $derived(get_library());
 
 	const declaration = $derived(

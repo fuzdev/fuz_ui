@@ -72,7 +72,7 @@ like `box` for a centered column or `column` for an uncentered one. It has
 		children: Snippet<[dialog: DialogContext]>;
 	} = $props();
 
-	const dialog = dialog_context.get('DialogContent must be rendered inside a Dialog');
+	const dialog = dialog_context.get('`DialogContent` must be inside a `Dialog`');
 	const get_texts = fuz_ui_texts_context.get();
 	const texts = $derived(get_texts());
 

@@ -55,8 +55,11 @@ and controls, pass `style="margin: 0"`.
 		| 'onkeydown'
 		| 'onresize'
 	> & {
-		/** The accessible name, which says what it resizes, like "resize the list". */
-		label: string;
+		/**
+		 * The accessible name, which says what it resizes, like "resize the list". It's required
+		 * unless `aria-labelledby` has the `id` of the pane's visible title.
+		 */
+		label?: string;
 		/**
 		 * The pane's size as rendered, in pixels, which the keys and a drag start from. When CSS
 		 * can size the pane, bind its `offsetWidth` or `offsetHeight`. It may follow a drag's
@@ -95,7 +98,7 @@ and controls, pass `style="margin: 0"`.
 		 * or a key has moved the boundary since. Without `onreset`, neither does anything.
 		 */
 		onreset?: () => void;
-	} = $props();
+	} & ({ label: string } | { 'aria-labelledby': string }) = $props();
 
 	// the bounds and every reported size are whole pixels
 	const lowest = $derived(Math.ceil(min));
