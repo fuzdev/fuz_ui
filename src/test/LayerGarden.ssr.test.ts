@@ -83,8 +83,8 @@ describe('LayerGarden', () => {
 		const row = Array.from('abcdefghijkl', (name) => ({ name, layer: 'only' }));
 		const wide = create_layer_garden({ layers: ['only'], projects: row, foundations: [] }, 'only');
 		for (const { name } of [wide.nodes[0]!, wide.nodes.at(-1)!]) {
-			const ring = to_body({ garden: wide, compact: true, active: name }).match(
-				/<circle class="halo[^"]*" cx="([^"]*)" cy="[^"]*" r="([^"]*)"/
+			const ring = /<circle class="halo[^"]*" cx="([^"]*)" cy="[^"]*" r="([^"]*)"/.exec(
+				to_body({ garden: wide, compact: true, active: name })
 			)!;
 			const [x, r] = [Number(ring[1]), Number(ring[2])];
 			assert.isAtLeast(x - r, 0, name);

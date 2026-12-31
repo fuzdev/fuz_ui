@@ -35,6 +35,7 @@ children, for the caller to lay out.
 		 * owner that may refuse a pick binds a getter and a setter. Not bound, the group shows a
 		 * pick until it's passed another value.
 		 */
+		// eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents -- it reads the generic as `unknown`
 		value: NoInfer<T> | undefined;
 		/**
 		 * Called after a pick by click or key, even one the owner refuses, but not for the option

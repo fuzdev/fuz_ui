@@ -176,7 +176,7 @@ once, around the whole page.
 	const prefers_dark = new MediaQuery('(prefers-color-scheme: dark)', false);
 	$effect(() => {
 		// `sync_color_scheme` reads the OS preference itself, so this only reruns it on a change
-		if (theme_state.color_scheme === 'auto') void prefers_dark.current;
+		if (theme_state.color_scheme === 'auto') prefers_dark.current;
 		sync_color_scheme(theme_state.color_scheme);
 	});
 	// saves only on change, so mounting writes nothing to storage

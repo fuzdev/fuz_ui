@@ -298,7 +298,7 @@ describe('extend per-key undefined and null', () => {
 		// matches the no-op semantics of `replace_defaults` and `overrides`.
 		const csp = create_csp_directives({
 			replace_defaults: { 'img-src': ['self'] },
-			extend: [{ 'img-src': undefined as any }]
+			extend: [{ 'img-src': undefined }]
 		});
 
 		assert.deepEqual(csp, { 'img-src': ['self'] });
@@ -307,7 +307,7 @@ describe('extend per-key undefined and null', () => {
 	test('per-key undefined alongside other keys leaves the other keys intact', () => {
 		const csp = create_csp_directives({
 			replace_defaults: { 'img-src': ['self'], 'connect-src': ['self'] },
-			extend: [{ 'img-src': [A], 'connect-src': undefined as any }]
+			extend: [{ 'img-src': [A], 'connect-src': undefined }]
 		});
 
 		assert.deepEqual(csp, {
