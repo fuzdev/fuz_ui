@@ -65,7 +65,7 @@ See [the library](https://ui.fuz.dev/docs) for more.
 ## Develop
 
 ```bash
-npm i # node >=24.14
+npm i # node >=26.15
 
 # development
 npm run dev
