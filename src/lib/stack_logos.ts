@@ -11,7 +11,6 @@ import { logo_corpora, logo_fuz_forge, logo_zervo } from './logos.ts';
 
 /** Pieces named apart from their `project_items` entry. */
 const PROJECT_ITEM_NAMES: Readonly<Record<string, string>> = {
-	'tsv-format': 'tsv',
 	'fuz-stack': 'docs.fuz.dev'
 };
 
