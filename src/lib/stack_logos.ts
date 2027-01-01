@@ -7,7 +7,7 @@
 
 import type { SvgData } from './svg.ts';
 import { project_items, type ProjectItem } from './projects.ts';
-import { logo_corpora, logo_fuz_forge, logo_zervo } from './logos.ts';
+import { logo_corpora, logo_zervo } from './logos.ts';
 
 /** Pieces named apart from their `project_items` entry. */
 const PROJECT_ITEM_NAMES: Readonly<Record<string, string>> = {
@@ -28,7 +28,6 @@ export const stack_icons: Readonly<Record<string, SvgData | string>> = {
 		])
 	),
 	zervo: logo_zervo,
-	fuz_forge: logo_fuz_forge,
 	corpora: logo_corpora,
 	blake3: '#️⃣'
 };
@@ -36,7 +35,6 @@ export const stack_icons: Readonly<Record<string, SvgData | string>> = {
 /** Color classes for pieces that `project_items` doesn't list. */
 const STACK_COLOR_CLASSES: Readonly<Record<string, string>> = {
 	zervo: 'color_g_60',
-	fuz_forge: 'color_c_60',
 	corpora: 'color_f_60'
 };
 

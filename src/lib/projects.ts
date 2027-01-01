@@ -15,6 +15,7 @@ import {
 	logo_fuz_app,
 	logo_tsv,
 	logo_zzz,
+	logo_fuz_forge,
 	logo_cord,
 	logo_zap,
 	logo_pglet,
@@ -48,6 +49,7 @@ export type ProjectStatus = 'early' | 'experimental';
 export const project_items: Array<ProjectItem> = [
 	{name: 'cord', url: 'https://cord.fuz.dev/', logo: logo_cord, description: 'self-hosted voice, video, chat, and forums for connection with your people', glyph: '🔌', color_class: 'color_j_60', status: 'early'},
 	{name: 'zzz', url: 'https://github.com/fuzdev/zzz', logo: logo_zzz, description: 'software garage for power users and devs', glyph: '💤', color_class: 'color_g_60', status: 'experimental'},
+	{name: 'fuz_forge', url: 'https://github.com/fuzdev/fuz_forge', logo: logo_fuz_forge, description: 'personal-scale forge for self-hosting git repos, signed releases, and files', glyph: '🎛️', color_class: 'color_c_60', status: 'early'},
 	{name: 'fuz', url: 'https://github.com/fuzdev/fuz', logo: logo_fuz, description: "the fuz CLI, fuzd daemon, and Rust crates beneath the Fuz stack's servers", glyph: '🕸', color_class: 'color_f_60', status: 'early'},
 	{name: 'fuz_app', url: 'https://app.fuz.dev/', logo: logo_fuz_app, description: 'fullstack app library: auth, sessions, accounts, database, and middleware for SvelteKit and Hono', glyph: '🗝', color_class: 'color_j_60', status: 'early'},
 	{name: 'fuz_template', url: 'https://template.fuz.dev/', logo: logo_fuz_template, description: 'starter template for SvelteKit web apps, Rust native tools, or both', glyph: '❄', color_class: 'color_h_60'},
