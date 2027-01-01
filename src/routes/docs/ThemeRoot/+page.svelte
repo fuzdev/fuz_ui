@@ -170,11 +170,11 @@
 		<Code lang="ts" content={`import ContrastInput from '@fuzdev/fuz_ui/ContrastInput.svelte';`} />
 		<Code content="<ContrastInput />" />
 		<p>
-			<code>default</code> is the theme's own contrast, and <code>high</code> composes fuz_css' high
-			contrast modifier over the theme when <DeclarationLink name="ThemeRoot" /> renders it, so
-			<code>theme_state.theme</code> stays the theme that was picked. A browser set to
-			<MdnLink path="Web/CSS/@media/prefers-contrast" /> gets at least high contrast under either.
-			<DeclarationLink name="ContrastInput" /> takes the same <code>value</code> and
+			<code>default</code> uses the theme's own contrast. <code>high</code> adds fuz_css' high
+			contrast modifier when <DeclarationLink name="ThemeRoot" /> renders the theme, and
+			<code>theme_state.theme</code> stays the theme that was picked. With either one, a browser
+			that asks for more contrast (<MdnLink path="Web/CSS/@media/prefers-contrast" />) gets at least
+			high contrast. <DeclarationLink name="ContrastInput" /> takes the same <code>value</code> and
 			<code>onselect</code> props as <DeclarationLink name="ColorSchemeInput" />.
 		</p>
 	</TomeSection>
@@ -205,12 +205,11 @@
 	<TomeSection>
 		<TomeSectionHeader text="Theme registry" />
 		<p>
-			The <code>themes</code> prop is the app's theme registry, defaulting to fuz_css'
-			<code>default_themes</code>. <DeclarationLink name="ThemeRoot" /> persists a registry theme by
-			its name, so a returning user gets the registry's current version; any other theme persists
-			whole, trimmed to its <code>name</code>, <code>summary</code>, <code>scheme</code>, and
-			<code>variables</code>. Names identify registry themes, so a custom theme sharing one's name
-			loads as that registry theme.
+			The <code>themes</code> prop is the app's theme registry, and defaults to fuz_css'
+			<code>default_themes</code>. <DeclarationLink name="ThemeRoot" /> saves a registry theme by
+			its name, so a returning user gets its current version. It saves any other theme whole: its
+			<code>name</code>, <code>summary</code>, <code>scheme</code>, and <code>variables</code>. A
+			custom theme with the same name as a registry theme loads as the registry theme.
 		</p>
 		<Code
 			content={`<ThemeRoot themes={[...default_themes, my_theme]}>
@@ -218,10 +217,11 @@
 </ThemeRoot>`}
 		/>
 		<p>
-			A theme with a single-scheme <code>scheme</code> stance, like fuz_css' dark-only
-			<code>phosphor</code>, renders its one appearance in both color schemes through derived data
-			that a resolver computes. Inject fuz_css' <code>resolve_theme_stance</code> as
-			<code>resolve_theme</code> when the registry or <code>theme_fallback</code> holds one:
+			A theme's <code>scheme</code> can limit it to one color scheme. fuz_css'
+			<code>phosphor</code>, for example, is dark-only. A theme like this looks the same whether the
+			page is light or dark, which needs extra data that fuz_css' <code>resolve_theme_stance</code>
+			computes. Pass that function as <code>resolve_theme</code> when <code>themes</code> or
+			<code>theme_fallback</code> has a single-scheme theme:
 		</p>
 		<Code
 			content={`<` +
@@ -238,11 +238,12 @@
 </ThemeRoot>`}
 		/>
 		<p>
-			Without a resolver, <DeclarationLink name="ThemeRoot" /> throws when it's created if
-			<code>themes</code> or <code>theme_fallback</code> holds a stanced theme. A stanced theme that
-			arrives some other way, like a user's custom theme restored from storage, logs an error and
-			renders without its stance mirror instead. The resolver is injected rather than built in so
-			apps without a stanced theme don't ship the mirror's data.
+			Without <code>resolve_theme</code>, <DeclarationLink name="ThemeRoot" /> throws when it's
+			created if <code>themes</code> or <code>theme_fallback</code> has a single-scheme theme. One
+			that arrives some other way, like a user's custom theme restored from storage, logs an error
+			and looks wrong in one of the color schemes. <code>resolve_theme</code> is a prop, and not
+			built in, so that apps without a single-scheme theme don't ship the data that
+			<code>resolve_theme_stance</code> needs.
 		</p>
 	</TomeSection>
 	<TomeSection>
@@ -308,28 +309,27 @@ theme_state.contrast; // '${theme_state.contrast}'`}
 	<TomeSection>
 		<TomeSectionHeader text="More details" />
 		<p>
-			<DeclarationLink name="ThemeRoot" /> applies the color scheme to the page: when it mounts and
-			whenever the setting changes, or the OS preference with <code>auto</code>,
-			<code>sync_color_scheme</code> puts the <code>.dark</code> or <code>.light</code> class on the
-			<code>:root</code> element, resolving <code>auto</code> from the OS preference, and
-			<code>save_color_scheme</code> saves a changed setting to <code>localStorage</code>. A root
-			with neither class follows the OS preference in plain CSS.
+			<DeclarationLink name="ThemeRoot" /> applies the color scheme when it mounts and whenever the
+			setting changes, or the OS preference with <code>auto</code>. <code>sync_color_scheme</code>
+			puts the <code>.dark</code> or <code>.light</code> class on the <code>:root</code> element,
+			reading the OS preference for <code>auto</code>. <code>save_color_scheme</code> saves a
+			changed setting to <code>localStorage</code>. A root with neither class follows the OS
+			preference in plain CSS.
 		</p>
 		<p>
-			This strategy enables color scheme and theme support with minimal CSS and optimal performance
-			for most use cases. The system supports plain CSS usage that can be static or dynamic, or
-			imported at buildtime or runtime. It also allows runtime access to the underlying data like
-			the <a href="https://css.fuz.dev/docs/variables">style variables</a> if you want to pay the
+			The system supports plain CSS usage that can be static or dynamic, or imported at buildtime or
+			runtime. It also allows runtime access to the underlying data like the
+			<a href="https://css.fuz.dev/docs/variables">style variables</a> if you want to pay the
 			performance costs. Scoped theming to one part of the page is planned.
 		</p>
 		<p>
-			<DeclarationLink name="ThemeRoot" /> runs after the page loads, so a saved color scheme would
-			flash in. To prevent that, an app puts the inline script
-			<DeclarationLink name="COLOR_SCHEME_SCRIPT" /> in its <code>app.html</code>, which reads the
-			saved setting and sets the class before the first paint; the default CSP admits it by
-			<DeclarationLink name="COLOR_SCHEME_SCRIPT_HASH" />. The script only prevents the flash:
-			without it, <DeclarationLink name="ThemeRoot" /> still applies the color scheme when it
-			mounts. See also <DeclarationLink name="ColorSchemeInput" />.
+			<DeclarationLink name="ThemeRoot" /> runs after the page loads, so a saved color scheme that
+			differs from the OS preference would flash in. To prevent that, put the inline script
+			<DeclarationLink name="COLOR_SCHEME_SCRIPT" /> in your <code>app.html</code>. It reads the
+			saved setting and sets the class before the first paint, and the default CSP allows it by
+			<DeclarationLink name="COLOR_SCHEME_SCRIPT_HASH" />. Without the script,
+			<DeclarationLink name="ThemeRoot" /> still applies the color scheme when it mounts. See also
+			<DeclarationLink name="ColorSchemeInput" />.
 		</p>
 		<p>
 			A saved theme or contrast that differs from the fallback still flashes in after loading. We'll

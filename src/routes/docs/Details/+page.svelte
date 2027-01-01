@@ -23,11 +23,7 @@
 		</p>
 		<p>Benefits of lazy children:</p>
 		<ul>
-			<li>
-				children are transitioned in/out with an animation (TODO this may be doable with eager
-				children, if so it would probably be the better default, and then the prop should be swapped
-				to <code>lazy</code>)
-			</li>
+			<li>children slide in when the details open</li>
 			<li>improved performance, can significantly improve UX in some cases</li>
 		</ul>
 		<p>Tradeoffs:</p>

@@ -60,17 +60,18 @@
 	<section>
 		<p>
 			A <DeclarationLink name="Splitter" /> goes between two panes and resizes one of them, by a
-			drag or the keyboard. You hold the size: the splitter reports a new one, and you lay out the
-			pane. It takes no room between the panes and shows on hover, focus, and during a drag.
+			drag or the keyboard. Your code stores the size: the splitter reports each new one, and you
+			apply it to the pane. It takes no room between the panes, and shows on hover, on focus, and
+			during a drag.
 		</p>
 		<Code lang="ts" content={`import Splitter from '@fuzdev/fuz_ui/Splitter.svelte';`} />
 	</section>
 	<TomeSection>
 		<TomeSectionHeader text="Side by side" />
 		<p>
-			The splitter is a sibling of the panes in their flex or grid container, and <code>pane</code>
-			says which side of it the resized one is on. This one resizes the list, which keeps its width
-			when you reload the page:
+			Put the splitter between the panes in their flex or grid container. <code>pane</code> says
+			whether the pane it resizes comes before or after it. This one resizes the list, which keeps
+			its width when you reload the page:
 		</p>
 		<div class="example side-by-side mb_lg" bind:clientWidth={row_width}>
 			<div
@@ -140,9 +141,9 @@ const list_width = $derived(preview_width ?? saved_width);`}
 }`}
 		/>
 		<p>
-			<code>onpreview</code> gets each size during a drag and <code>null</code> when it's over, and
-			<code>onresize</code> gets the one to keep. Laying the pane out at the preview resizes it
-			live, and lets a cancelled drag go back.
+			<code>onpreview</code> is called with each size during a drag, and with <code>null</code> when
+			the drag ends. <code>onresize</code> is called with the size to keep. Using the preview for
+			the layout, as here, resizes the pane live and restores its size if the drag is cancelled.
 		</p>
 	</TomeSection>
 	<TomeSection>
@@ -215,9 +216,10 @@ let log_preview: number | null = $state.raw(null);`}
 	<TomeSection>
 		<TomeSectionHeader text="The grab band" />
 		<p>
-			The band lies over the edge of the pane that the splitter doesn't resize, and covers what's
-			there. <code>--splitter_size</code> sets how thick it is. To keep the band off that pane, give
-			it room of its own with <code>margin: 0</code>:
+			The grab band is the area you drag. It lies over the edge of the pane that the splitter
+			doesn't resize, and covers what's there, such as that pane's scrollbar.
+			<code>--splitter_size</code> sets its thickness. To give it room of its own instead, set
+			<code>margin: 0</code>:
 		</p>
 		<Code content={`<Splitter --splitter_size="var(--space_xs)" style="margin: 0" {...props} />`} />
 	</TomeSection>

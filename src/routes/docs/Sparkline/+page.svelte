@@ -44,11 +44,11 @@
 	<TomeSection>
 		<TomeSectionHeader text="With a nonlinear scale" />
 		<p>
-			Under a large shared <code>max</code>, low-activity series hug the baseline. Set
-			<code>scale</code> to compress the top of the range so small values stay legible:
+			Under a large shared <code>max</code>, series with low values stay close to the baseline. Set
+			<code>scale</code> to compress the top of the range so small values stay legible. It can be
 			<code>"sqrt"</code>, a power exponent (a number above 0 and up to 1, where a smaller one
 			compresses more), or <code>"log"</code>, which compresses more the larger the max is. The
-			alpha fade still tracks the linear ratio, so it keeps encoding true magnitude:
+			alpha fade doesn't use <code>scale</code>, so it still follows the actual values:
 		</p>
 		<Code
 			content={`<Sparkline values={b} max={12} scale="sqrt" />
@@ -67,7 +67,7 @@
 			The stroke uses
 			<MdnLink path="Web/CSS/color_value" hash="currentcolor_keyword">currentColor</MdnLink>, so set
 			<code>color</code> on the component or a parent: (see the
-			<a href="https://css.fuz.dev/docs/colors#color-variables">fuz_css colors docs</a>)
+			<a href="https://css.fuz.dev/docs/colors#Palette-variables">fuz_css colors docs</a>)
 		</p>
 		<Code content={`<span class="color_b_50"><Sparkline values={a} /></span>`} />
 		<p>

@@ -80,19 +80,18 @@
 			{/snippet}
 			<div class="panel p_md">
 				<p class="mb_md">
-					The <code>{root_component_name}</code> prop <code>contextmenu</code> accepts a custom
-					<code>ContextmenuState</code> instance, allowing you to observe its reactive state and
-					control it programmatically.
+					Pass your own <code>ContextmenuState</code> to <code>{root_component_name}</code> as the
+					<code>contextmenu</code> prop to read its reactive state and control the menu from code.
 				</p>
 				<Code lang="ts" content={`const contextmenu = new ContextmenuState();`} />
 				<Code
 					content={`<${root_component_name} {contextmenu} scoped>...</${root_component_name}>`}
 				/>
 				<p class="mb_md">
-					Try opening the contextmenu on this panel, then use the navigation buttons below to cycle
-					through entries -- just like the arrow keys. The color entries return
-					<code>{'{ok: true, close: false}'}</code> to keep the menu open after activation, allowing
-					you to select multiple colors using the activate button (↵).
+					Try opening the contextmenu on this panel, then use the buttons below, which work like the
+					arrow keys, to move through the entries. The color entries return
+					<code>{'{ok: true, close: false}'}</code>, which keeps the menu open so you can pick
+					several with the activate button (↵).
 				</p>
 				<div class="mb_md {selected_color_class}">
 					<p>Reactive state:</p>

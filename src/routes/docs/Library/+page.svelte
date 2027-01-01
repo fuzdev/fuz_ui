@@ -48,10 +48,6 @@ const library = new Library(library_json);`}
   library_context.set(() => library);
 <\/script>`}
 		/>
-		<p>
-			These docs you're reading are the live example. fuz_ui sets its own
-			<DeclarationLink name="Library" /> as described above. See <TomeLink slug="Docs" /> for the
-			surrounding layout, and <TomeLink slug="LibrarySummary" /> for the component that renders it.
-		</p>
+		<p>fuz_ui's own docs set their library this way.</p>
 	</section>
 </TomeContent>

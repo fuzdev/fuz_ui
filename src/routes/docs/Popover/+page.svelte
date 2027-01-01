@@ -63,15 +63,16 @@
 <TomeContent {tome}>
 	<section>
 		<p>
-			<DeclarationLink name="Popover" /> is a state class whose attachments hold content against a
-			trigger, close it on an outside click or Escape, and wire the ARIA between them.
-			<DeclarationLink name="PopoverButton" /> composes it with a button, and
-			<DeclarationLink name="ConfirmButton" /> puts a confirm step in front of an action.
+			A popover is content that opens beside the button that triggers it.
+			<DeclarationLink name="PopoverButton" /> is a button with a popover, and
+			<DeclarationLink name="ConfirmButton" /> asks for confirmation before it acts. Both use the
+			<DeclarationLink name="Popover" /> class, whose attachments place the content, close it on an
+			outside click or Escape, and set the ARIA attributes.
 		</p>
 		<p>
-			The content opens in the browser's top layer, so it paints over everything else and no
-			scrolling or clipping ancestor cuts it off. For text about an element that shows on hover and
-			focus, see <TomeLink slug="Tooltip" />.
+			The content opens in the browser's top layer, so it shows above the rest of the page and no
+			ancestor's scrolling or overflow cuts it off. For text that shows on hover and focus, see
+			<TomeLink slug="Tooltip" />.
 		</p>
 	</section>
 	<TomeSection>
@@ -98,10 +99,11 @@
 	<TomeSection>
 		<TomeSectionHeader text="Position and align" />
 		<p>
-			<code>position</code> places the popover against its button, and <code>align</code> lines it
-			up along that side. Both default to <DeclarationLink name="Popover" />'s: below, centered.
-			When it doesn't fit there and the other side has more room, it takes that one, and near an
-			edge of the viewport it slides along its side to stay in view.
+			<code>position</code> is where the popover opens: on a side of the button, centered over it
+			with <code>center</code>, or covering it with <code>overlay</code>. <code>align</code> lines
+			it up along its side. By default it opens below the button, centered. If it doesn't fit on its
+			side and the opposite side has more room, it opens there instead. Near an edge of the
+			viewport, a popover on a side slides along that side to stay in view.
 		</p>
 		<Code
 			content={`<PopoverButton position="${picked_popover.position}" align="${picked_popover.align}">
@@ -160,10 +162,11 @@
 	<TomeSection>
 		<TomeSectionHeader text="ConfirmButton" />
 		<p>
-			<code>title</code> says what's being confirmed. It shows as a <TomeLink slug="Tooltip" /> on
-			the trigger, which it names when the trigger is only an icon, and on the confirm button, after
-			"confirm". Leave it out when the <code>label</code> says it all, and the confirm button uses
-			the label.
+			<code>title</code> says what's being confirmed. It's the trigger's
+			<TomeLink slug="Tooltip" />, and its accessible name when the trigger is only an icon. The
+			confirm button's tooltip is "confirm" followed by the <code>title</code>, or by the
+			<code>label</code> when there's no <code>title</code>. Leave <code>title</code> out when the
+			<code>label</code> says enough.
 		</p>
 		<Code
 			content={`<ConfirmButton
@@ -218,15 +221,17 @@
 	<TomeSection>
 		<TomeSectionHeader text="The Popover class" />
 		<p>
-			To build your own, attach a <DeclarationLink name="Popover" />'s <code>trigger</code> to the
-			element that opens it and its <code>content</code> to the content, rendered beside the trigger
-			while <code>popover.visible</code>. The attachments add the behavior: opening, placement,
-			closing on an outside click or Escape, and the ARIA.
+			To build your own, create a <DeclarationLink name="Popover" />. Attach its
+			<code>trigger</code> to the element that opens it, and its <code>content</code> to the element
+			to show. Render the content element beside the trigger, only while
+			<code>popover.visible</code>. The attachments handle opening, placement, closing on an outside
+			click or Escape, and the ARIA attributes.
 		</p>
 		<p>
-			The content element becomes a <code>popover="manual"</code>, so the browser's popover style
-			applies to it: a border, padding, and the canvas colors. Reset what you don't set. Its
-			<code>margin</code> is the gap it keeps from the trigger, and from the viewport's edges.
+			The content element gets <code>popover="manual"</code>, so the browser's default popover
+			styles apply to it, including a border, padding, and system colors. Override the ones you
+			don't want. Its <code>margin</code> sets its gap from the trigger and from the viewport's
+			edges.
 		</p>
 		<Code lang="ts" content={`const popover = new Popover({position: 'right', align: 'start'});`} />
 		<Code
@@ -256,11 +261,12 @@
 	<TomeSection>
 		<TomeSectionHeader text="Content that outgrows the viewport" />
 		<p>
-			Nothing limits the content's height, and the page doesn't scroll to it. The room it has on its
-			side is published on the content element as <code>--anchor_available_height</code> and
-			<code>--anchor_available_width</code>, which the surface inside inherits: give it a
-			<code>max-height</code> of the first and an <code>overflow</code>. Content held to the room on
-			its side takes the other side when that one has more.
+			Nothing limits the content's height, and the page doesn't grow to fit it, so its far end can
+			be out of reach. For content that can outgrow the viewport, set <code>max-height</code> to
+			<code>--anchor_available_height</code> and add an <code>overflow</code>. The popover sets that
+			property, and <code>--anchor_available_width</code>, to the room on its side, and elements
+			inside inherit both. Content that fills the room on its side still moves to the opposite side
+			when there's more room there.
 		</p>
 		<Code
 			content={`<PopoverButton>
@@ -284,18 +290,17 @@
 	<TomeSection>
 		<TomeSectionHeader text="place_at_anchor" />
 		<p>
-			The placement beneath <DeclarationLink name="Popover" /> is
-			<DeclarationLink name="place_at_anchor" />, an attachment for anything of your own that sits
-			against another element, with no trigger and no dismissal. It shows its element in the top
-			layer and holds it against the anchor on every frame, through a scroll, a resize, or a change
-			of layout, and hides it once the anchor is out of view. It places as CSS anchor positioning
-			does: the element's own <code>margin</code> is the space it keeps, from the anchor and from
-			the viewport's edges.
+			<DeclarationLink name="Popover" /> places its content with
+			<DeclarationLink name="place_at_anchor" />. Use this attachment directly to hold any element
+			against another one, without a trigger or a way to close it. It shows the element in the top
+			layer, follows the anchor as the page scrolls, resizes, or changes layout, and hides the
+			element while the anchor is out of view. As in CSS anchor positioning, the element's
+			<code>margin</code> is its gap from the anchor and from the viewport's edges.
 		</p>
 		<p>
-			Here are four on one element, once with the default <code>align</code>, centered, and once
-			with <code>align: 'end'</code>, which lines each up with the element's far edge, its margin in
-			from it.
+			In each group here, four elements share an anchor. The first group uses the default
+			<code>align</code>, <code>'center'</code>. The second group uses <code>'end'</code>, which
+			lines each element up with the anchor's far edge, inset by its margin.
 		</p>
 		<Code
 			content={`<div class="pane p_lg" bind:this={anchor}>align: end</div>

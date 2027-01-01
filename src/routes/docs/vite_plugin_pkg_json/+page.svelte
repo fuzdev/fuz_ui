@@ -43,12 +43,10 @@
 			contains package identity plus Fuz extension fields, with everything else excluded.
 		</p>
 		<p>
-			The plugin strips <code>package.json</code> to the allowlist and serves only that, so info
-			like name/version/repository and the Fuz extension fields like logo are available to your
-			code. The docs system around the content you're reading relies on it. Importing the root
-			<code>package.json</code> directly instead inlines the whole file -- <code>scripts</code>,
-			<code>dependencies</code>, private config -- into the client bundle and trips SvelteKit's
-			<code>server.fs.allow</code> on a cold HMR reload; serving the curated subset avoids both.
+			Importing the root <code>package.json</code> directly would put the whole file in the client
+			bundle, including <code>scripts</code>, <code>dependencies</code>, and private config. It
+			would also trip SvelteKit's <code>server.fs.allow</code> on a cold HMR reload. The docs system
+			behind this page uses the plugin.
 		</p>
 	</section>
 
@@ -86,9 +84,9 @@ export default defineConfig({
 	<TomeSection>
 		<TomeSectionHeader text="Usage" />
 		<p>
-			fuz_ui has optional patterns that leverage the feature. One example is adding
-			<DeclarationLink name="SiteState" /> at the root layout, so <code>glyph</code> and
-			<code>repo_url</code> come from <code>package.json</code> instead of being hardcoded:
+			One use is a <DeclarationLink name="SiteState" /> at the root layout, which takes its
+			<code>glyph</code> and <code>repo_url</code> from <code>package.json</code>, so you don't
+			hardcode them:
 		</p>
 		<Code
 			lang="ts"
@@ -99,9 +97,9 @@ import {SiteState, site_context} from '@fuzdev/fuz_ui/site.svelte.ts';
 site_context.set(new SiteState({pkg_json}));`}
 		/>
 		<p>
-			It's also the curated <code>pkg_json</code> half of a
-			<a href="https://util.fuz.dev/docs/api#LibraryJson"><code>LibraryJson</code></a> rendered by
-			<TomeLink slug="LibrarySummary" />. The fuz_ui docs pattern combines it with the analyzed
+			<code>virtual:pkg.json</code> is also half of a
+			<a href="https://util.fuz.dev/docs/api#LibraryJson"><code>LibraryJson</code></a>, which
+			<TomeLink slug="LibrarySummary" /> renders. The other half is the analyzed
 			<code>modules</code> from <code>virtual:svelte-docinfo</code>
 			(<a href="https://svelte-docinfo.fuz.dev/">svelte-docinfo.fuz.dev</a>):
 		</p>
@@ -118,11 +116,8 @@ export const library_json = library_json_from_modules(pkg_json, modules);`}
 	<TomeSection>
 		<TomeSectionHeader text="What gets served" />
 		<p>
-			By default the plugin keeps only the keys in
-			<a href="https://util.fuz.dev/docs/api#pkg_json_keys">
-				<code>pkg_json_keys</code>
-			</a>, including package identity values and some Fuz extension fields. Everything else is
-			dropped:
+			By default the plugin serves only the fields in
+			<a href="https://util.fuz.dev/docs/api#pkg_json_keys"><code>pkg_json_keys</code></a>:
 		</p>
 		<ul>
 			{#each pkg_json_keys as key (key)}
@@ -149,9 +144,8 @@ import {pkg_json_keys} from '@fuzdev/fuz_util/pkg_json.ts';
 export const custom_keys = [...pkg_json_keys, 'keywords'] as const;`}
 		/>
 		<p>
-			Because <code>library_json_from_modules</code> re-strips at runtime, the same list must reach
-			all three places (the plugin, that runtime call, and the <code>virtual:pkg.json</code> ambient
-			type), or the extras get dropped:
+			<code>library_json_from_modules</code> strips the fields again at runtime, so pass it the same
+			list as the plugin, or it drops the extra ones:
 		</p>
 		<Code
 			lang="ts"
@@ -162,9 +156,9 @@ vite_plugin_pkg_json({keys: custom_keys});
 library_json_from_modules(pkg_json, modules, custom_keys);`}
 		/>
 		<p>
-			For type safety, widen the <code>src/app.d.ts</code> ambient type to match -- the same
-			<code>custom_keys</code> const drives it via <code>Pick</code> over
-			<a href="https://util.fuz.dev/docs/api#PackageJson"><code>PackageJson</code></a>:
+			Then widen the type in <code>src/app.d.ts</code> to match, with <code>Pick</code> over
+			<a href="https://util.fuz.dev/docs/api#PackageJson"><code>PackageJson</code></a> and the same
+			<code>custom_keys</code>:
 		</p>
 		<Code
 			lang="ts"

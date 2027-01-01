@@ -95,16 +95,16 @@
 			<code>option_label</code> is then the button's accessible name.
 		</p>
 		<p>
-			For radio buttons of your own in a <code>role="radiogroup"</code>,
-			<DeclarationLink name="radio_handle_keydown" /> gives them the arrow keys. The tab stop is
-			yours to set.
+			To build your own group with <code>role="radiogroup"</code>, use
+			<DeclarationLink name="radio_handle_keydown" /> on each radio button for the arrow keys, and
+			set the tab stop yourself.
 		</p>
 	</TomeSection>
 	<TomeSection>
 		<TomeSectionHeader text="Refusing a pick" />
 		<p>
-			To decide which picks to keep, bind a getter and a setter. With a plain <code>value</code> the
-			group shows a pick on its own, until it's passed another value.
+			To decide which picks to keep, bind a getter and a setter. With a plain <code>value</code>,
+			the group shows each pick even if your code ignores it, until you pass another value.
 		</p>
 		<Code
 			content={`<RadioGroup

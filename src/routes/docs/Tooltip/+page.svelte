@@ -44,15 +44,14 @@
 <TomeContent {tome}>
 	<section>
 		<p>
-			A tooltip is a small popup of text about an element. It shows while the pointer rests on the
-			element or the keyboard's focus is on it, and it never takes focus, so it holds text and
-			nothing to interact with. For content with a button or a link, use a
-			<TomeLink slug="Popover" />.
+			A tooltip is a small popup of text about an element. It shows when the pointer rests on the
+			element or the element has keyboard focus. It never takes focus itself, so it can't hold
+			anything interactive. For content with a button or a link, use a <TomeLink slug="Popover" />.
 		</p>
 		<p>
-			<DeclarationLink name="tooltip" /> gives any element a tooltip from a string, as props to
-			spread on it. Beneath it are <DeclarationLink name="TooltipState" />, which you can hold
-			yourself, and the <DeclarationLink name="Tooltip" /> component, its surface.
+			<DeclarationLink name="tooltip" /> takes a string and returns props to spread on any element.
+			For formatted content, use <DeclarationLink name="TooltipState" /> with the
+			<DeclarationLink name="Tooltip" /> component.
 		</p>
 		<Code lang="ts" content={`import {tooltip} from '@fuzdev/fuz_ui/tooltip_state.svelte.ts';`} />
 	</section>
@@ -66,21 +65,21 @@
 		/>
 		<button type="button" {...tooltip('saves the draft to this browser')}>save</button>
 		<p>
-			The props carry the text as the element's
+			The props set the text as the element's
 			<MdnLink path="Web/Accessibility/ARIA/Reference/Attributes/aria-description" />, which a
-			screen reader reads after the element's name, and the attachment that shows it. The text is in
-			the markup, so a server render has it. The tooltip works on any element, though only one that
-			takes focus offers its tooltip to the keyboard.
+			screen reader reads after the element's name, and attach the tooltip. Server-rendered HTML
+			includes the text. The tooltip works on any element, but keyboard users only get it on one
+			that takes focus.
 		</p>
 	</TomeSection>
 	<TomeSection>
 		<TomeSectionHeader text="Naming an icon button" />
 		<p>
-			An icon-only button has no text, so its tooltip is its name. Pass <code>label</code>, and the
-			text becomes the button's
-			<MdnLink path="Web/Accessibility/ARIA/Reference/Attributes/aria-label" /> where otherwise it
-			would only describe it. It takes the place of a <code>title</code>, which shows the browser's
-			own tooltip, and only to a mouse.
+			An icon-only button has no text, so its tooltip is its name. Pass <code>label</code> to set
+			the tooltip's text as the button's
+			<MdnLink path="Web/Accessibility/ARIA/Reference/Attributes/aria-label" /> instead of its
+			description. Use this instead of a <code>title</code>, whose browser tooltip only shows for a
+			mouse.
 		</p>
 		<Code
 			content={`<button type="button" class="icon_button plain" {...tooltip('copy', {label: true})}>
@@ -103,33 +102,34 @@
 		<TomeSectionHeader text="When it shows and hides" />
 		<ul>
 			<li>
-				A mouse or pen resting on the element shows it after a delay, <code>delay</code> in the
-				options, half a second unless set.
+				Resting a mouse or pen on the element shows it after half a second, or after the
+				<code>delay</code> option in milliseconds.
 			</li>
 			<li>
-				Focus from the keyboard shows it at once. Focus from a press shows none, a text field's
-				included, and neither does focus an Escape hands back, as when a dialog closes.
+				Keyboard focus shows it at once. Focus from a press doesn't, even in a text field, and
+				neither does focus that returns to the element after Escape closes something, like a dialog.
 			</li>
 			<li>
-				It stays for as long as the pointer is on the element or on the tooltip itself, or the
-				element keeps the focus that shows it. There is no timeout. Once it hides, that focus no
-				longer counts.
+				It stays while the pointer is on the element or the tooltip, or the element keeps its
+				keyboard focus. There is no timeout. Once it hides, the pointer or the focus has to leave
+				the element and return to show it again.
 			</li>
 			<li>
-				Escape hides it without moving the pointer or the focus. A dialog it sits in stays open for
-				the next Escape, and a popover closes along with it.
+				Escape hides it without moving the pointer or the focus. If the element is in a dialog, the
+				dialog stays open until the next Escape. If it's in a popover, the same Escape closes the
+				popover too.
 			</li>
 			<li>Pressing or activating the element hides it.</li>
 			<li>
-				A touch shows none. A tap acts on the element, and a long press belongs to the
-				<TomeLink slug="Contextmenu" />, so on a touch screen the tooltip's text reaches only a
-				screen reader. Keep anything a touch user needs on the page itself.
+				Touch doesn't show it, since a tap activates the element and a long press opens the
+				<TomeLink slug="Contextmenu" />. On a touch screen only a screen reader gets the text, so
+				put anything a touch user needs on the page itself.
 			</li>
 		</ul>
 		<p>
-			A disabled button takes no focus, so the keyboard never reaches its tooltip. For a tooltip
-			that says why a button is off, use <code>aria-disabled</code>, which fuz_css styles the same
-			way and leaves in the tab order.
+			A disabled button can't take focus, so keyboard users never see its tooltip. To explain why a
+			button is off, use <code>aria-disabled</code> instead. fuz_css styles it the same way, and the
+			button stays in the tab order.
 		</p>
 		<Code
 			content={`<button type="button" aria-disabled="true" {...tooltip('nothing to delete yet')}>
@@ -141,11 +141,11 @@
 	<TomeSection>
 		<TomeSectionHeader text="Position and align" />
 		<p>
-			<code>position</code> is the side of the element the tooltip sits on, above unless set, and
-			<code>align</code> lines it up along that side. When it doesn't fit there and the other side
-			has more room, it takes that one, and near an edge it slides along its side to stay in view.
-			It sits in the browser's top layer, so no scrolling or clipping ancestor cuts it off, and it
-			follows its element.
+			<code>position</code> is the side of the element the tooltip shows on, above by default, and
+			<code>align</code> lines it up along that side. If it doesn't fit there and the opposite side
+			has more room, it shows on that side instead. Near an edge of the viewport it shifts to stay
+			in view. It follows its element, and it's in the browser's top layer, so no ancestor's
+			scrolling or overflow cuts it off.
 		</p>
 		<Code
 			content={`<button type="button" {...tooltip('a tooltip', {position: '${placed_tooltip.position}', align: '${placed_tooltip.align}'})}>
@@ -195,8 +195,8 @@
 			that repeats the row's own text adds nothing, so leave it out.
 		</p>
 		<p>
-			For the rest, open the tooltip to the side. Above or below, it covers the next row, and it
-			stays while the pointer is on it, so it blocks the way there.
+			Otherwise, open the tooltip to the side. Above or below, it would cover the next row, and
+			since it stays while the pointer is on it, it would block the way to that row.
 		</p>
 		<Code
 			content={`<button type="button" class="menuitem" {...tooltip('ends every session', {position: 'right'})}>
@@ -204,19 +204,19 @@
 </button>`}
 		/>
 		<p>
-			A menu that closes when the pointer leaves it should be a <code>popover</code>, opened with
-			<DeclarationLink name="place_at_anchor" /> or as <code>popover="manual"</code>. The tooltip
-			then mounts inside the menu, and the pointer can reach it without leaving. Anywhere else it
-			mounts in the document's body, and reaching it closes the menu.
+			If a menu closes when the pointer leaves it, make the menu a <code>popover</code>, with
+			<DeclarationLink name="place_at_anchor" /> or <code>popover="manual"</code>. The tooltip is
+			then inside the menu, so the pointer can reach it without leaving the menu. Otherwise the
+			tooltip is outside the menu, and moving the pointer to it closes the menu.
 		</p>
 	</TomeSection>
 	<TomeSection>
 		<TomeSectionHeader text="Formatted content" />
 		<p>
-			For more than a string, hold a <DeclarationLink name="TooltipState" />, attach its
+			For more than plain text, create a <DeclarationLink name="TooltipState" />, attach its
 			<code>trigger</code> to the element, and render a <DeclarationLink name="Tooltip" /> with the
-			content. Formatting is fine. Anything to click or focus is not, since the tooltip never takes
-			focus.
+			content. The content can be formatted, but it can't be interactive, since the tooltip never
+			takes focus.
 		</p>
 		<Code
 			lang="ts"
@@ -236,22 +236,22 @@ const save_tooltip = new TooltipState({position: 'right'});`}
 			save the draft <kbd>ctrl</kbd> <kbd>s</kbd>
 		</Tooltip>
 		<p>
-			Here the element references the content, through
-			<MdnLink path="Web/Accessibility/ARIA/Reference/Attributes/aria-describedby" />, or
+			The element refers to the tooltip by
+			<MdnLink path="Web/Accessibility/ARIA/Reference/Attributes/aria-describedby" />, or by
 			<MdnLink path="Web/Accessibility/ARIA/Reference/Attributes/aria-labelledby" /> with
 			<code>label</code>, so the <DeclarationLink name="Tooltip" /> stays in the document while
-			hidden. It sits against the trigger wherever it renders: render it inside the same dialog as
-			its trigger, when there is one. Its <code>margin</code> is its gap from the trigger, which a
-			class changes. The state also has <code>show</code> and <code>hide</code>, and
-			<code>visible</code> to read.
+			hidden. You can render it anywhere, but if its trigger is in a dialog, render it in the same
+			one. Its <code>margin</code> sets its gap from the trigger, and a class can change it. To
+			control the tooltip from code, call <code>show</code> and <code>hide</code> on the state and
+			read <code>visible</code>.
 		</p>
 	</TomeSection>
 	<TomeSection>
 		<TomeSectionHeader text="Text that changes" />
 		<p>
-			The spread is evaluated again when state its arguments read changes, which hides a tooltip
-			that is showing. Pass the text as a function to change it in place, on the element and in the
-			tooltip.
+			When state used in the arguments changes, Svelte evaluates the spread again, which hides a
+			visible tooltip. To change the text without hiding it, pass a function. Both the element and
+			the tooltip update.
 		</p>
 		<Code
 			content={`<button type="button" {...tooltip(() => \`on this page for \${seconds} seconds\`)}>

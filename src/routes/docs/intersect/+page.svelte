@@ -56,8 +56,8 @@
 			<MdnLink path="Web/API/Intersection_Observer_API">Intersection Observer API</MdnLink>.
 		</p>
 		<p>
-			Uses the lazy function pattern to optimize reactivity: callbacks can update without recreating
-			the observer, preserving state.
+			It takes a function that returns the callback or params, so callbacks can change without
+			recreating the observer or losing its state.
 		</p>
 	</section>
 

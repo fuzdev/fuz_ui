@@ -69,8 +69,8 @@ import Tab from '@fuzdev/fuz_ui/Tab.svelte';`}
 			<Tab href={resolve('/docs/Card')}>Card</Tab>
 		</Tabs>
 		<p>
-			The first tab's page contains the others', so <code>exact</code> keeps it from being selected
-			on them. When neither rule fits, <code>selected</code> overrides both.
+			The pages of the other tabs are beneath the first tab's, so it needs <code>exact</code> to be
+			selected only on its own page. To decide the selection yourself, pass <code>selected</code>.
 		</p>
 	</section>
 	<TomeSection>
@@ -89,9 +89,9 @@ import Tab from '@fuzdev/fuz_ui/Tab.svelte';`}
 	<TomeSection>
 		<TomeSectionHeader text="Editor tabs" />
 		<p>
-			With <code>onclose</code> a tab has a close button, and <code>preview</code> makes its text
-			italic, for a tab that opening something else replaces. Other attributes go on the link, like
-			the <code>ondblclick</code> that keeps the preview here.
+			With <code>onclose</code>, a tab has a close button. <code>preview</code> makes the tab's text
+			italic, for a tab that is replaced when something else opens. Other attributes go on the link,
+			like <code>ondblclick</code> here, which makes the preview a regular tab.
 		</p>
 		<Code
 			content={`<Tab
@@ -120,13 +120,15 @@ import Tab from '@fuzdev/fuz_ui/Tab.svelte';`}
 		</Tabs>
 		<p><button type="button" onclick={reopen}>reopen the tabs</button></p>
 		<p>
-			<code>onclose</code> removes the tab, now, after a confirm, or not at all. When it does, the
-			focus goes from the close button to the next tab, or the one before, and stays put if it has
-			moved elsewhere. Closing the only tab leaves none to take it.
+			The close button only calls <code>onclose</code>. Your code removes the tab, at once, after a
+			confirm, or not at all. When it does, focus moves from the close button to the next tab, or to
+			the one before if there's no next, unless focus has already moved elsewhere. Closing the only
+			tab leaves no tab to take the focus.
 		</p>
 		<p>
-			A navigation resets the focus, so to close the selected tab and go to another page, keep it
-			with <code>reset: false</code>, which keeps the page's scroll too:
+			Navigating resets focus. If closing the selected tab also goes to another page, pass
+			<code>reset: false</code> to <code>goto</code> to keep the focus. This also keeps the page's
+			scroll position:
 		</p>
 		<Code
 			lang="ts"

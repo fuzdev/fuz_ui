@@ -21,10 +21,10 @@
 <TomeSection>
 	<TomeSectionHeader text="Introduction" />
 	<p>
-		Fuz provides a customizable contextmenu that overrides the system contextmenu to provide helpful
-		capabilities to users. Popular websites with similar features include Google Docs and Discord.
-		Below are caveats about this breaking some user expectations, and a workaround for iOS Safari
-		support. See also the <MdnLink path="Web/API/Element/contextmenu_event" /> docs and
+		Fuz provides a customizable contextmenu that replaces the system contextmenu with actions from
+		your app, as Google Docs and Discord do. This breaks some user expectations, and iOS Safari
+		needs a workaround. Both are covered below. See also the
+		<MdnLink path="Web/API/Element/contextmenu_event" /> docs and
 		<a href="https://www.w3.org/TR/uievents/#event-type-contextmenu">w3 spec</a>.
 	</p>
 	<p>
@@ -84,13 +84,10 @@
 		/>
 	</Details>
 	<p>
-		This simple hierarchical pattern gives users the full contextual actions by default -- not just
-		the actions for the target being clicked, but all ancestor actions too. This means users don't
-		need to hunt for specific parent elements to find the desired action, unlike many systems --
-		instead, all actions in the tree are available, improving UX convenience and predictability at
-		the cost of more noisy menus. Developers can opt out of this inheritance behavior by simply not
-		nesting <DeclarationLink name="Contextmenu" /> declarations, and submenus are useful for
-		managing complexity.
+		The menu shows the actions of the element you click and of all its ancestors, so users don't
+		need to find the right parent element for an action. The cost is a longer menu. To leave out an
+		ancestor's actions, don't nest the <DeclarationLink name="Contextmenu" /> components. Submenus
+		help organize a long menu.
 	</p>
 	<h4>Mouse and keyboard:</h4>
 	<ul>
@@ -100,8 +97,8 @@
 		</li>
 		<li>holding Shift opens the system contextmenu, bypassing the Fuz contextmenu</li>
 		<li>
-			the menu takes the focus when it opens, on its first item when a key opened it, and returns it
-			when it closes, unless the focus has already moved elsewhere
+			focus moves to the menu when it opens, or to its first item if a key opened it, and returns
+			when the menu closes, unless the focus has already moved elsewhere
 		</li>
 		<li>the up and down arrows move between items, and Home and End go to the first and last</li>
 		<li>

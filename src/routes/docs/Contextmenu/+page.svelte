@@ -36,13 +36,12 @@
 	<TomeSection>
 		<TomeSectionHeader text="Custom entries" />
 		<p>
-			An entry component of your own registers itself while it initializes, with
-			<code>contextmenu.add_entry(() => run, () => disabled)</code> on the
-			<DeclarationLink name="ContextmenuState" /> that the getter in
-			<code>contextmenu_context</code> returns. Its element calls
-			<code>contextmenu.activate(entry)</code> on click, and takes
+			To make your own entry component, get the <DeclarationLink name="ContextmenuState" /> from the
+			getter in <code>contextmenu_context</code>, and register the entry while the component
+			initializes with <code>contextmenu.add_entry(() => run, () => disabled)</code>. On the entry's
+			element, call <code>contextmenu.activate(entry)</code> on click, and add
 			<code>{'{@attach contextmenu.focus_item(entry)}'}</code> and a <code>tabindex</code> of
-			<code>-1</code>, or the keyboard's selection doesn't reach a screen reader.
+			<code>-1</code>, which let a screen reader follow the keyboard's selection.
 			<DeclarationLink name="ContextmenuEntry" /> is made this way.
 		</p>
 	</TomeSection>

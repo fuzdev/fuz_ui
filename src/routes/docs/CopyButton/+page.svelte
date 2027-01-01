@@ -52,8 +52,8 @@
 		<TomeSectionHeader text="With custom content" />
 		<p>
 			<code>children</code> replace the icon and name the button, and <code>title</code> then only
-			describes it. They're given whether the last copy worked or failed, for
-			<code>copied_display_duration</code> after it:
+			describes it. They're given <code>copied</code> and <code>failed</code>, one of which is true
+			for <code>copied_display_duration</code> after a copy:
 		</p>
 		<Code
 			content={`<CopyButton {text}>
@@ -72,8 +72,8 @@
 		<TomeSectionHeader text="PasteButton" />
 		<p>
 			<DeclarationLink name="PasteButton" /> reads the clipboard's text and passes it to
-			<code>onclipboardtext</code>. The browser may ask the user first. When they decline, or the
-			read fails, the page shows nothing unless you do, from <code>onerror</code>:
+			<code>onclipboardtext</code>. The browser may ask the user first. If they decline, or the read
+			fails, <code>onerror</code> is called. The page shows nothing unless you handle it:
 		</p>
 		<Code lang="ts" content={`import PasteButton from '@fuzdev/fuz_ui/PasteButton.svelte';`} />
 		<Code

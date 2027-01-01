@@ -49,10 +49,9 @@
 			default. The module also exports the CSP types and data about each directive.
 		</p>
 		<p>
-			A call reads as an audit log: each source you add is named on the directive it applies to, and
-			nothing spreads to other directives. A domain is on <code>script-src-elem</code> only if you
-			write <code>script-src-elem</code>. The library defaults apply unless you replace them with
-			<code>replace_defaults</code>.
+			Each source you add is named on the directive it applies to, and goes to no other. A domain is
+			on <code>script-src-elem</code> only if you write <code>script-src-elem</code>. The library
+			defaults apply unless you replace them with <code>replace_defaults</code>.
 		</p>
 		<p>Example usage:</p>
 		<Code
@@ -125,11 +124,10 @@ const csp_blank = create_csp_directives({
 					<DeclarationLink name="CreateCspDirectivesOptions" />
 					<code>replace_defaults</code>
 				</strong>
-				sets the starting state. Omitted, the start is
-				<DeclarationLink name="csp_directive_value_defaults" />. Given, it
-				<em>replaces the library defaults</em>: the start is exactly the directives you list.
-				<code>{'{}'}</code> starts blank. <code>null</code> throws, so a conditional can't drop the
-				defaults by accident.
+				sets the starting directives. Without it, they're
+				<DeclarationLink name="csp_directive_value_defaults" />. With it, they're exactly the ones
+				you list, so <code>{'{}'}</code> starts blank. <code>null</code> throws, so a conditional
+				can't drop the defaults by accident.
 			</li>
 			<li>
 				<strong><code>extend</code></strong> appends sources per directive. Its entries apply left
@@ -145,10 +143,7 @@ const csp_blank = create_csp_directives({
 
 	<TomeSection>
 		<TomeSectionHeader text="Adding sources via extend" />
-		<p>
-			<code>extend</code> is the common path. It adds sources to the directives you name and to no
-			others.
-		</p>
+		<p>Name each directive to add sources to:</p>
 		<Code
 			lang="ts"
 			content={`create_csp_directives({
@@ -183,16 +178,14 @@ create_csp_directives({
 			<code>object-src</code>, and <code>base-uri</code>. Put the sources in <code>overrides</code>
 			instead, so allowing anything on one of these is visible at the call site. An
 			<code>overrides</code> entry for the same directive doesn't prevent the throw, because
-			<code>extend</code> runs first. A directive set in your own <code>replace_defaults</code> can
-			be extended, but that option replaces every library default.
+			<code>extend</code> runs first.
 		</p>
 	</TomeSection>
 
 	<TomeSection>
 		<TomeSectionHeader text="Replacing values via overrides" />
 		<p>
-			<code>overrides</code> runs last. It replaces a directive's value or removes the directive,
-			and wins over <code>replace_defaults</code> and <code>extend</code>.
+			Give a directive its new value, or <code>null</code> to remove it:
 		</p>
 		<Code
 			lang="ts"
@@ -218,11 +211,9 @@ create_csp_directives({
 	<TomeSection>
 		<TomeSectionHeader text="Custom defaults via replace_defaults" />
 		<p>
-			<code>replace_defaults</code> sets the starting state, which is otherwise
-			<DeclarationLink name="csp_directive_value_defaults" />. Pass a complete map:
-			<strong>a directive you don't list is absent</strong>, including security defaults like
-			<code>default-src: ['none']</code>. To change a few directives and keep the rest, use
-			<code>extend</code> and <code>overrides</code> instead.
+			Pass a complete map, since <strong>a directive you don't list is absent</strong>, including
+			security defaults like <code>default-src: ['none']</code>. To change a few directives and keep
+			the rest, use <code>extend</code> and <code>overrides</code> instead.
 		</p>
 		<Code
 			lang="ts"
@@ -243,25 +234,20 @@ const csp = create_csp_directives({
 // A hand-written map, still validated on the way in and out.
 create_csp_directives({replace_defaults: {}, overrides: {/* ... */}});`}
 		/>
-		<p>
-			<code>null</code> throws, for the option and for any key in it. Omit the option for the
-			library defaults, pass <code>{'{}'}</code> to start blank, or remove one directive with
-			<code>overrides</code>.
-		</p>
 	</TomeSection>
 
 	<TomeSection>
 		<TomeSectionHeader text="Defaults" />
 		<p>
-			<DeclarationLink name="csp_directive_value_defaults" /> is the starting state unless
-			<code>replace_defaults</code> replaces it. Scripts load from the same origin only, with WASM
-			compilation allowed and <code>eval</code> not. Inline styles are allowed.
-			<DeclarationLink name="COLOR_SCHEME_SCRIPT_HASH" /> admits the inline script that sets the
-			color scheme before first paint. <DeclarationLink name="SVELTE_LOAD_HANDLER_HASH" /> admits
-			the one event handler that Svelte's server render adds to an <code>{'<img>'}</code> with
-			spread attributes, a <code>use:</code> action, or an <code>onload</code> or
-			<code>onerror</code>, and <code>'unsafe-hashes'</code> beside it admits no other. To block
-			that one too, set <code>'script-src-attr': ['none']</code> in <code>overrides</code>.
+			With <DeclarationLink name="csp_directive_value_defaults" />, scripts load from the same
+			origin only, WASM can compile, and <code>eval</code> is blocked. Inline styles are allowed.
+			<DeclarationLink name="COLOR_SCHEME_SCRIPT_HASH" /> allows the inline script that sets the
+			color scheme before first paint. <DeclarationLink name="SVELTE_LOAD_HANDLER_HASH" /> allows
+			one event handler. Svelte's server render adds it to an element that loads, like an
+			<code>{'<img>'}</code>, when the element has spread attributes, a <code>use:</code> action, or
+			an <code>onload</code> or <code>onerror</code>. The <code>'unsafe-hashes'</code> beside it
+			allows no other handler. To block that one too, set <code>'script-src-attr': ['none']</code>
+			in <code>overrides</code>.
 		</p>
 		<table>
 			<thead>
@@ -330,14 +316,14 @@ create_csp_directives({replace_defaults: {}, overrides: {/* ... */}});`}
 				<code>overrides</code>, since an empty array in <code>extend</code> adds nothing.
 			</li>
 			<li>
-				A result with <code>'unsafe-inline'</code> beside a hash or nonce throws, in the directive
-				that governs inline scripts: <code>script-src-elem</code>, or <code>script-src</code> or
-				<code>default-src</code> when it's absent. A browser ignores <code>'unsafe-inline'</code>
-				there, and SvelteKit's own inline script would be blocked. The defaults hold a hash, so to
-				allow every inline script, replace the directive with <code>overrides</code>. With
-				<code>'strict-dynamic'</code> there too, it's allowed. In <code>script-src-attr</code>,
-				which governs event handlers, <code>'unsafe-inline'</code> beside a hash or nonce always
-				throws.
+				A result with <code>'unsafe-inline'</code> beside a hash or nonce throws, because a browser
+				then ignores <code>'unsafe-inline'</code>. This is checked in <code>script-src-attr</code>,
+				which governs event handlers, and in the directive that governs inline scripts:
+				<code>script-src-elem</code>, or <code>script-src</code> or <code>default-src</code> when
+				it's absent. In the directive for inline scripts, the combination would also block
+				SvelteKit's own inline script. With <code>'strict-dynamic'</code> there too, it wouldn't, so
+				that's accepted. The defaults hold a hash, so to allow every inline script, replace the
+				directive with <code>overrides</code>.
 			</li>
 			<li>
 				A source that isn't a string throws. One can get in through <code>as any</code>, and would

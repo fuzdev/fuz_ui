@@ -14,9 +14,9 @@
 		<a href="https://bugs.webkit.org/show_bug.cgi?id=213953">WebKit bug #213953</a>.
 	</p>
 	<p>
-		Use <DeclarationLink name="ContextmenuRoot" /> by default for better performance and haptic
-		feedback. Use <DeclarationLink name="ContextmenuRootForSafariCompatibility" /> only if you need
-		iOS Safari support.
+		Use <DeclarationLink name="ContextmenuRoot" /> by default. It's simpler, and its haptic feedback
+		works in more browsers. Use <DeclarationLink name="ContextmenuRootForSafariCompatibility" />
+		only if you need iOS Safari support.
 	</p>
 	<h4>ContextmenuRoot</h4>
 	<ul>
@@ -27,10 +27,7 @@
 				<span class="font_family_mono">contextmenu</span> event
 			</MdnLink>
 		</li>
-		<li>
-			much simpler, better performance with fewer and less intrusive event handlers, fewer edge
-			cases that can go wrong
-		</li>
+		<li>simpler, with fewer event handlers and fewer edge cases</li>
 		<li>
 			does not work on iOS Safari until
 			<a href="https://bugs.webkit.org/show_bug.cgi?id=213953">WebKit bug #213953</a> is fixed
@@ -46,26 +43,21 @@
 			</a>
 		</li>
 		<li>
-			degraded experience because some browsers (including mobile Chrome) block
-			<code>navigator.vibrate</code> haptic feedback due to the timeout-based gesture detection
-			(because it's not a direct user action)
+			some browsers, including mobile Chrome, block its <code>navigator.vibrate</code> haptic
+			feedback, because the longpress is detected with a timeout, which isn't a direct user action
 		</li>
 		<li>works on all devices including iOS Safari</li>
 		<li>
-			more complex implementation with custom touch event handling and gesture detection, may cause
-			edge case UX problems on some devices
+			more complex, with its own touch handling and gesture detection, which may cause problems on
+			some devices
 		</li>
 		<li>a longpress is cancelled if you move the touch past a threshold before it triggers</li>
-		<li>opt into this version only if you need iOS Safari support</li>
 	</ul>
 	<RootComponentSelector />
 </TomeSection>
 <TomeSection>
 	<TomeSectionHeader text="Caveats" />
-	<p>
-		The Fuz contextmenu provides powerful app-specific UX, but it breaks from normal browser
-		behavior by replacing the system contextmenu.
-	</p>
+	<p>The Fuz contextmenu breaks normal browser behavior by replacing the system contextmenu.</p>
 	<p>To mitigate the downsides:</p>
 	<ul>
 		<li>
@@ -84,8 +76,4 @@
 		</li>
 		<li>Triggering the contextmenu inside the Fuz contextmenu shows the system contextmenu.</li>
 	</ul>
-	<p>
-		See also the <MdnLink path="Web/API/Element/contextmenu_event" /> docs and the
-		<a href="https://www.w3.org/TR/uievents/#event-type-contextmenu">w3 spec</a>.
-	</p>
 </TomeSection>

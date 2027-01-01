@@ -78,8 +78,9 @@
 	<TomeSection>
 		<TomeSectionHeader text="Two actions" />
 		<p>
-			<code>swapped_attrs</code> is spread over the other props while <code>swapped</code>, so it
-			swaps the handler, <code>disabled</code>, or anything else; <code>class</code> adds instead.
+			While <code>swapped</code>, each prop in <code>swapped_attrs</code> replaces the button's own
+			prop of that name, like the handler or <code>disabled</code>. A <code>class</code> is added to
+			the button's own instead.
 		</p>
 		<Code
 			content={`<SwapButton

@@ -68,10 +68,10 @@
 			says what it means; pass <code>label</code> when it stands alone outside a button.
 		</p>
 		<p>
-			An <code>icon_button</code> is sized for a <code>Svg</code>, which fills it, where an
-			<code>Icon</code> would sit at text size in the middle. Name an icon-only button with a
-			<TomeLink slug="Tooltip" />, which shows on hover and on focus from the keyboard, and not with
-			a <code>title</code>, which only a mouse can show.
+			In an <code>icon_button</code>, use a <code>Svg</code>, which fills it. An <code>Icon</code>
+			would stay at text size in the middle. Name an icon-only button with a
+			<TomeLink slug="Tooltip" />, which shows on hover and on keyboard focus, and not with a
+			<code>title</code>, which only shows for a mouse.
 		</p>
 		<Code content={`<button type="button"><Icon data={icon_copy} /> copy</button>`} />
 		<p>
@@ -83,7 +83,7 @@
 		<TomeSectionHeader text="With custom size" />
 		<p>
 			Set <code>size</code>: (see the
-			<a href="https://css.fuz.dev/docs/typography#font-sizes">fuz_css typography docs</a>)
+			<a href="https://css.fuz.dev/docs/typography#Font-sizes">fuz_css typography docs</a>)
 		</p>
 		<Code content={`<Svg data={logo_fuz} size="var(--icon_size_xl)" />`} />
 		<p><Svg data={logo_fuz} size="var(--icon_size_xl)" /></p>
@@ -101,7 +101,7 @@
 		<TomeSectionHeader text="With custom color" />
 		<p>
 			Set <code>fill</code>: (see the
-			<a href="https://css.fuz.dev/docs/colors#color-variables">fuz_css colors docs</a>)
+			<a href="https://css.fuz.dev/docs/colors#Palette-variables">fuz_css colors docs</a>)
 		</p>
 		<Code content={`<Svg data={logo_fuz} fill="var(--palette_d_50)" />`} />
 		<p class="width_atmost_sm">
@@ -152,10 +152,10 @@
 	<TomeSection>
 		<TomeSectionHeader text="With annotations" />
 		<p>
-			Put text in the drawing with <code>annotations</code>. Each is a point and its
-			<code>lines</code>, drawn over the paths and filled as they are. Text in an svg doesn't wrap,
-			so each line is given. Sizes are in the <code>viewBox</code>'s units, so the text scales with
-			the drawing, and its font is the page's.
+			Put text in the drawing with <code>annotations</code>. Each has a point and its
+			<code>lines</code>, listed one by one because text in an svg doesn't wrap. They're drawn over
+			the paths, with the same fill and the page's font. Sizes are in the <code>viewBox</code>'s
+			units, so the text scales with the drawing.
 		</p>
 		<Code
 			lang="ts"

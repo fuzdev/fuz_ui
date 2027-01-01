@@ -65,13 +65,13 @@
 <TomeContent {tome}>
 	<section>
 		<p>
-			A <DeclarationLink name="Dialog" /> is a modal that overlays the entire page. It uses the
-			native <MdnLink path="Web/HTML/Element/dialog" /> element, so opening it with
-			<MdnLink path="Web/API/HTMLDialogElement/showModal">showModal()</MdnLink> puts children in the
-			browser's top layer, escaping ancestor stacking (avoiding bugs and caveats, like unwanted
-			overflow containment and cascading styles, without using <TomeLink slug="Teleport" />). The
-			native element also traps focus, makes the rest of the page inert, closes on
-			<kbd>Escape</kbd>, and restores focus to the previously focused element when it closes.
+			A <DeclarationLink name="Dialog" /> is a modal that overlays the entire page. It opens a
+			native <MdnLink path="Web/HTML/Element/dialog" /> element with
+			<MdnLink path="Web/API/HTMLDialogElement/showModal">showModal()</MdnLink>, which puts it in
+			the browser's top layer. No ancestor's stacking or overflow affects it there, so it doesn't
+			need <TomeLink slug="Teleport" />. The native element also traps focus, makes the rest of the
+			page inert, closes on <kbd>Escape</kbd>, and restores focus to the previously focused element
+			when it closes.
 		</p>
 	</section>
 	<TomeSection>
@@ -169,11 +169,11 @@
 		<p>
 			<DeclarationLink name="DialogContent" /> adds a close button in the top-right corner, rendered
 			after the content so it doesn't take initial focus. Pass <code>close_button={'{false}'}</code>
-			to remove it, or a snippet to render your own. The snippet receives <code>attrs</code> with
-			type <DeclarationLink name="DialogCloseButtonAttrs" /> with the default button's placement,
-			styling, a11y, and the <code>onclick</code> that closes the dialog, plus the
-			<DeclarationLink name="DialogContext" />. Spread <code>attrs</code> to inherit the
-			corner-anchored button and override only the glyph, or ignore it to place the button freely:
+			to remove it, or a snippet to render your own. The snippet receives <code>attrs</code>, a
+			<DeclarationLink name="DialogCloseButtonAttrs" /> with the default button's placement,
+			styling, label, and <code>onclick</code>, and then the
+			<DeclarationLink name="DialogContext" />. Spread <code>attrs</code> on your button to keep its
+			place in the corner and change only its content, or leave them out to place the button freely:
 		</p>
 		<button type="button" class="mb_lg" onclick={() => (dialog_custom_close_opened = true)}>
 			open a dialog with a custom close button
@@ -257,8 +257,8 @@
 	<TomeSection>
 		<TomeSectionHeader text="Nested dialogs" />
 		<p>
-			Dialogs can open more dialogs, each stacking in the top layer. The deepest level in this demo
-			renders its own multi-pane surface via the bare-children path:
+			Dialogs can open more dialogs, each stacking in the top layer. The last one in this demo
+			renders two panes of its own, without <DeclarationLink name="DialogContent" />:
 		</p>
 		<button type="button" onclick={() => (dialog_nested_1_opened = true)}>
 			open nested dialogs

@@ -28,10 +28,10 @@
 	<TomeSection>
 		<TomeSectionHeader text="Setting the texts" />
 		<p>
-			The English is data, <DeclarationLink name="FUZ_UI_TEXT_SET" />, declared with fuz_util's
-			<code>define_texts</code>. An app adds its languages to it with the <code>extend_texts</code>
-			of fuz_util's <code>create_text_definers</code>, reads the result with
-			<code>create_texts</code> in its own locale, and sets it once at its root:
+			<DeclarationLink name="FUZ_UI_TEXT_SET" /> holds the English, declared with fuz_util's
+			<code>define_texts</code>. Add your app's languages with <code>extend_texts</code>, from
+			fuz_util's <code>create_text_definers</code>. Then read the result with
+			<code>create_texts</code> in the app's locale, and set the context once at the root:
 		</p>
 		<Code
 			lang="ts"
@@ -53,40 +53,39 @@ const texts = create_texts(FUZ_UI_TEXT_SET_TRANSLATED, () => text_context);
 fuz_ui_texts_context.set(() => texts);`}
 		/>
 		<p>
-			The context holds a getter and each text reads the context it was created with when called, so
-			a text context that follows the app's locale swaps every text in place when the locale
-			changes.
+			Each text reads <code>text_context</code> when it's called, so if that follows the app's
+			locale, every text on the page changes with it.
 		</p>
 		<p>
-			Every key is required, <code>null</code> for a text not yet translated: a text fuz_ui adds is
-			a type error where an app translates, rather than English left silently on its pages.
+			Every key is required, and <code>null</code> marks a text that isn't translated yet. When
+			fuz_ui adds a text, your app gets a type error instead of untranslated English on its pages.
 		</p>
 	</TomeSection>
 
 	<TomeSection>
-		<TomeSectionHeader text="The shape" />
+		<TomeSectionHeader text="Text functions and keys" />
 		<p>
-			Every text is a function. One with no value in it takes nothing (<code>close()</code>); one
-			with values takes one object of named values (<code>{'edit_theme({theme})'}</code>), and a
-			plural takes its <code>count</code>. A text destructured or passed around still reads the
-			current locale when called.
+			Every text is a function. One without values takes no arguments (<code>close()</code>), one
+			with values takes an object of them (<code>{'edit_theme({theme})'}</code>), and a plural takes
+			its <code>count</code>. Each call reads the current locale, so you can destructure the texts
+			or pass one around.
 		</p>
 		<p>
-			Where a text has a bare form and a variant carrying more, the variant is the bare key suffixed
-			by what it adds (<code>contextmenu_error</code>, <code>contextmenu_error_message</code>).
-			fuz_app's components read their own texts, whose keys are disjoint from these. The docs
-			system's texts are prefixed <code>docs_</code> for its chrome, and <code>api_</code> for its
-			API pages.
+			When one text extends another, its key is the other's key with a suffix
+			(<code>contextmenu_error</code>, <code>contextmenu_error_message</code>). Keys for the docs
+			system start with <code>docs_</code>, and those for its API pages with <code>api_</code>.
+			fuz_app's components have texts of their own, and no key is in both sets.
 		</p>
 		<p>
-			A text whose value renders as markup, a link or code, is called with a marker in its place:
-			fuz_util's <code>split_text</code> returns the text around the markers and each slot by name,
-			in the order the language puts them, and <DeclarationLink name="SplitText" /> renders them,
-			taking each slot's markup as a snippet.
+			Some values render as markup, like a link or code. For a text with one, pass its function to
+			<DeclarationLink name="SplitText" />, with the value names as <code>slots</code> and a snippet
+			that renders each slot's markup. The slots render in the order the text has them, which
+			differs between languages. <DeclarationLink name="SplitText" /> uses fuz_util's
+			<code>split_text</code>.
 		</p>
 		<p>
-			Wording a single usage needs differently stays a prop: <code>AppShell</code>'s
-			<code>sidebar_label</code> defaults to the texts' <code>sidebar</code>.
+			To change the wording in one place, use the component's prop, like <code>AppShell</code>'s
+			<code>sidebar_label</code>, which defaults to the <code>sidebar</code> text.
 		</p>
 	</TomeSection>
 </TomeContent>
