@@ -31,7 +31,7 @@
 		],
 		foundations: [
 			{ name: 'languages', items: ['TypeScript', 'Rust', 'WASM'] },
-			{ name: 'frontend', items: ['Svelte', 'SvelteKit', 'HTML', 'CSS'] }
+			{ name: 'frontend', items: ['Svelte', 'SvelteKit', 'Vite', 'HTML', 'CSS'] }
 		]
 	});
 </script>

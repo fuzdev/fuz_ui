@@ -45,7 +45,7 @@ export type ProjectStatus = 'early' | 'experimental';
  * The projects `ProjectLinks` lists, in the order of the Fuz stack page
  * (https://www.fuz.dev/stack). The statuses and most of the descriptions are copied from there.
  */
-// prettier-ignore
+// format-ignore
 export const project_items: Array<ProjectItem> = [
 	{name: 'cord', url: 'https://cord.fuz.dev/', logo: logo_cord, description: 'self-hosted voice, video, chat, and forums for connection with your people', glyph: '🔌', color_class: 'color_j_60', status: 'early'},
 	{name: 'zzz', url: 'https://github.com/fuzdev/zzz', logo: logo_zzz, description: 'software garage for power users and devs', glyph: '💤', color_class: 'color_g_60', status: 'experimental'},
